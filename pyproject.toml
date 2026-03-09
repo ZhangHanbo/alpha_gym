@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "robot_interface"
+version = "0.1.0"
+description = "Standalone robot environment interface for ManiSkill simulation."
+requires-python = ">=3.10"
+dependencies = [
+    "numpy",
+    "gymnasium",
+    "mani_skill",
+    "torch",
+]
+
+[tool.setuptools.packages.find]
+include = ["robot_interface*"]
