@@ -15,7 +15,7 @@ import termios
 import time
 import tty
 
-from robot_interface import ManiSkillEnv
+from robi_simulation import ManiSkillEnv
 
 HELP_TEXT = (
     "\nTeleop controls (whole-body, absolute targets):\n"

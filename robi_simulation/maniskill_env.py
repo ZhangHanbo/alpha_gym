@@ -16,7 +16,7 @@ import torch
 from mani_skill.sensors.camera import Camera
 from mani_skill.utils.structs.types import GPUMemoryConfig, SceneConfig, SimConfig
 
-from robot_interface.base import RobotEnv
+from robi_simulation.base import RobotEnv
 
 log = logging.getLogger(__name__)
 

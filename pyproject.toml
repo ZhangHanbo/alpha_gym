@@ -3,7 +3,7 @@ requires = ["setuptools"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "robot_interface"
+name = "robi_simulation"
 version = "0.1.0"
 description = "Standalone robot environment interface for ManiSkill simulation."
 requires-python = ">=3.10"
@@ -15,4 +15,4 @@ dependencies = [
 ]
 
 [tool.setuptools.packages.find]
-include = ["robot_interface*"]
+include = ["robi_simulation*"]
