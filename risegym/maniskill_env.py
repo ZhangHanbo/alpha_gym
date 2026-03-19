@@ -16,7 +16,7 @@ import torch
 from mani_skill.sensors.camera import Camera
 from mani_skill.utils.structs.types import GPUMemoryConfig, SceneConfig, SimConfig
 
-from robi_simulation.base import RobotEnv
+from risegym.base import RobotEnv
 
 log = logging.getLogger(__name__)
 
@@ -35,7 +35,7 @@ class ManiSkillEnv(RobotEnv):
         robot_uids: str = "fetch",
         obs_mode: str = "rgb+depth+state+segmentation",
         control_mode: str = "pd_joint_vel",
-        render_mode: Optional[str] = "human",
+        render_mode: Optional[str] = "rgb_array",
         camera_width: int = 640,
         camera_height: int = 480,
     ):
@@ -412,6 +412,45 @@ class ManiSkillEnv(RobotEnv):
     @property
     def is_sim(self) -> bool:
         return True
+
+    # ── Visualization ───────────────────────────────────────────────────
+
+    def record_frames(
+        self,
+        output_path: str = "output/maniskill_output.mp4",
+        duration: float = 5.0,
+        fps: int = 30,
+    ) -> str:
+        """Record frames from the head camera for *duration* seconds and save as MP4.
+
+        Can be called at any point while the env is running (e.g. during a
+        trajectory execution) to capture what the robot sees.
+
+        Returns the output file path.
+        """
+        import imageio
+
+        num_frames = int(duration * fps)
+        frames: List[np.ndarray] = []
+
+        for _ in range(num_frames):
+            frame = self.get_rgb()
+            if frame.dtype != np.uint8:
+                if frame.max() <= 1.0:
+                    frame = (frame * 255).astype(np.uint8)
+                else:
+                    frame = frame.astype(np.uint8)
+            frames.append(frame)
+            time.sleep(1.0 / fps)
+
+        if frames:
+            from pathlib import Path
+            Path(output_path).parent.mkdir(parents=True, exist_ok=True)
+            imageio.mimsave(output_path, frames, fps=fps)
+            log.info("Saved %d frames to %s", len(frames), output_path)
+        else:
+            log.warning("No frames captured.")
+        return output_path
 
     # ── Whole-body motion ────────────────────────────────────────────────
 

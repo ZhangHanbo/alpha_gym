@@ -3,10 +3,10 @@ requires = ["setuptools"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "robi_simulation"
+name = "risegym"
 version = "0.1.0"
 description = "Standalone robot environment interface for ManiSkill simulation."
-requires-python = ">=3.10"
+requires-python = ">=3.9"
 dependencies = [
     "numpy",
     "gymnasium",
@@ -15,4 +15,4 @@ dependencies = [
 ]
 
 [tool.setuptools.packages.find]
-include = ["robi_simulation*"]
+include = ["risegym*"]
