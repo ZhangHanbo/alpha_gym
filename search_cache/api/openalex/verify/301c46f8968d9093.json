@@ -1,0 +1,1002 @@
+[
+  {
+    "id": "https://openalex.org/W4200631833",
+    "doi": "https://doi.org/10.3929/ethz-b-000588709",
+    "title": "D-Grasp: Physically Plausible Dynamic Grasp Synthesis for Hand-Object Interactions",
+    "display_name": "D-Grasp: Physically Plausible Dynamic Grasp Synthesis for Hand-Object Interactions",
+    "publication_year": 2021,
+    "publication_date": "2021-12-01",
+    "ids": {
+      "openalex": "https://openalex.org/W4200631833",
+      "doi": "https://doi.org/10.3929/ethz-b-000588709"
+    },
+    "language": "en",
+    "primary_location": {
+      "id": "pmh:oai:arXiv.org:2112.03028",
+      "is_oa": true,
+      "landing_page_url": "http://arxiv.org/abs/2112.03028",
+      "pdf_url": "https://arxiv.org/pdf/2112.03028",
+      "source": {
+        "id": "https://openalex.org/S4306400194",
+        "display_name": "arXiv (Cornell University)",
+        "issn_l": null,
+        "issn": null,
+        "is_oa": true,
+        "is_in_doaj": false,
+        "is_core": false,
+        "host_organization": "https://openalex.org/I205783295",
+        "host_organization_name": "Cornell University",
+        "host_organization_lineage": [
+          "https://openalex.org/I205783295"
+        ],
+        "host_organization_lineage_names": [],
+        "type": "repository"
+      },
+      "license": null,
+      "license_id": null,
+      "version": "submittedVersion",
+      "is_accepted": false,
+      "is_published": false,
+      "raw_source_name": "",
+      "raw_type": "text"
+    },
+    "type": "preprint",
+    "indexed_in": [
+      "arxiv",
+      "datacite"
+    ],
+    "open_access": {
+      "is_oa": true,
+      "oa_status": "green",
+      "oa_url": "https://arxiv.org/pdf/2112.03028",
+      "any_repository_has_fulltext": true
+    },
+    "authorships": [
+      {
+        "author_position": "first",
+        "author": {
+          "id": "https://openalex.org/A5048915340",
+          "display_name": "Sammy Christen",
+          "orcid": "https://orcid.org/0000-0002-3511-8565"
+        },
+        "institutions": [],
+        "countries": [],
+        "is_corresponding": true,
+        "raw_author_name": "Christen, Sammy",
+        "raw_affiliation_strings": [],
+        "raw_orcid": null,
+        "affiliations": []
+      },
+      {
+        "author_position": "middle",
+        "author": {
+          "id": "https://openalex.org/A5042004395",
+          "display_name": "Muhammed Kocabas",
+          "orcid": "https://orcid.org/0000-0001-8593-0415"
+        },
+        "institutions": [],
+        "countries": [],
+        "is_corresponding": false,
+        "raw_author_name": "Kocabas, Muhammed",
+        "raw_affiliation_strings": [],
+        "raw_orcid": null,
+        "affiliations": []
+      },
+      {
+        "author_position": "middle",
+        "author": {
+          "id": "https://openalex.org/A5044027671",
+          "display_name": "Emre Aksan",
+          "orcid": "https://orcid.org/0000-0002-9836-9011"
+        },
+        "institutions": [],
+        "countries": [],
+        "is_corresponding": false,
+        "raw_author_name": "Aksan, Emre",
+        "raw_affiliation_strings": [],
+        "raw_orcid": null,
+        "affiliations": []
+      },
+      {
+        "author_position": "middle",
+        "author": {
+          "id": "https://openalex.org/A5080397455",
+          "display_name": "Jemin Hwangbo",
+          "orcid": "https://orcid.org/0000-0002-3444-8079"
+        },
+        "institutions": [],
+        "countries": [],
+        "is_corresponding": false,
+        "raw_author_name": "Hwangbo, Jemin",
+        "raw_affiliation_strings": [],
+        "raw_orcid": null,
+        "affiliations": []
+      },
+      {
+        "author_position": "middle",
+        "author": {
+          "id": "https://openalex.org/A5047371218",
+          "display_name": "Jie Song",
+          "orcid": "https://orcid.org/0000-0003-3671-6521"
+        },
+        "institutions": [],
+        "countries": [],
+        "is_corresponding": false,
+        "raw_author_name": "Song, Jie",
+        "raw_affiliation_strings": [],
+        "raw_orcid": null,
+        "affiliations": []
+      },
+      {
+        "author_position": "last",
+        "author": {
+          "id": "https://openalex.org/A5025000908",
+          "display_name": "Otmar Hilliges",
+          "orcid": "https://orcid.org/0000-0002-5068-3474"
+        },
+        "institutions": [],
+        "countries": [],
+        "is_corresponding": false,
+        "raw_author_name": "Hilliges, Otmar",
+        "raw_affiliation_strings": [],
+        "raw_orcid": null,
+        "affiliations": []
+      }
+    ],
+    "institutions": [],
+    "countries_distinct_count": 0,
+    "institutions_distinct_count": 6,
+    "corresponding_author_ids": [
+      "https://openalex.org/A5048915340"
+    ],
+    "corresponding_institution_ids": [],
+    "apc_list": null,
+    "apc_paid": null,
+    "fwci": 0.2775,
+    "has_fulltext": true,
+    "cited_by_count": 3,
+    "citation_normalized_percentile": {
+      "value": 0.57467364,
+      "is_in_top_1_percent": false,
+      "is_in_top_10_percent": false
+    },
+    "cited_by_percentile_year": {
+      "min": 90,
+      "max": 95
+    },
+    "biblio": {
+      "volume": null,
+      "issue": null,
+      "first_page": null,
+      "last_page": null
+    },
+    "is_retracted": false,
+    "is_paratext": false,
+    "is_xpac": false,
+    "primary_topic": {
+      "id": "https://openalex.org/T10653",
+      "display_name": "Robot Manipulation and Learning",
+      "score": 0.9991000294685364,
+      "subfield": {
+        "id": "https://openalex.org/subfields/2207",
+        "display_name": "Control and Systems Engineering"
+      },
+      "field": {
+        "id": "https://openalex.org/fields/22",
+        "display_name": "Engineering"
+      },
+      "domain": {
+        "id": "https://openalex.org/domains/3",
+        "display_name": "Physical Sciences"
+      }
+    },
+    "topics": [
+      {
+        "id": "https://openalex.org/T10653",
+        "display_name": "Robot Manipulation and Learning",
+        "score": 0.9991000294685364,
+        "subfield": {
+          "id": "https://openalex.org/subfields/2207",
+          "display_name": "Control and Systems Engineering"
+        },
+        "field": {
+          "id": "https://openalex.org/fields/22",
+          "display_name": "Engineering"
+        },
+        "domain": {
+          "id": "https://openalex.org/domains/3",
+          "display_name": "Physical Sciences"
+        }
+      },
+      {
+        "id": "https://openalex.org/T10812",
+        "display_name": "Human Pose and Action Recognition",
+        "score": 0.98580002784729,
+        "subfield": {
+          "id": "https://openalex.org/subfields/1707",
+          "display_name": "Computer Vision and Pattern Recognition"
+        },
+        "field": {
+          "id": "https://openalex.org/fields/17",
+          "display_name": "Computer Science"
+        },
+        "domain": {
+          "id": "https://openalex.org/domains/3",
+          "display_name": "Physical Sciences"
+        }
+      },
+      {
+        "id": "https://openalex.org/T10462",
+        "display_name": "Reinforcement Learning in Robotics",
+        "score": 0.9695000052452087,
+        "subfield": {
+          "id": "https://openalex.org/subfields/1702",
+          "display_name": "Artificial Intelligence"
+        },
+        "field": {
+          "id": "https://openalex.org/fields/17",
+          "display_name": "Computer Science"
+        },
+        "domain": {
+          "id": "https://openalex.org/domains/3",
+          "display_name": "Physical Sciences"
+        }
+      }
+    ],
+    "keywords": [
+      {
+        "id": "https://openalex.org/keywords/grasp",
+        "display_name": "GRASP",
+        "score": 0.9569958448410034
+      },
+      {
+        "id": "https://openalex.org/keywords/object",
+        "display_name": "Object (grammar)",
+        "score": 0.735419750213623
+      },
+      {
+        "id": "https://openalex.org/keywords/computer-science",
+        "display_name": "Computer science",
+        "score": 0.7283331751823425
+      },
+      {
+        "id": "https://openalex.org/keywords/artificial-intelligence",
+        "display_name": "Artificial intelligence",
+        "score": 0.5817145705223083
+      },
+      {
+        "id": "https://openalex.org/keywords/reinforcement-learning",
+        "display_name": "Reinforcement learning",
+        "score": 0.5694149732589722
+      },
+      {
+        "id": "https://openalex.org/keywords/task",
+        "display_name": "Task (project management)",
+        "score": 0.5525996088981628
+      },
+      {
+        "id": "https://openalex.org/keywords/imperfect",
+        "display_name": "Imperfect",
+        "score": 0.4764966368675232
+      },
+      {
+        "id": "https://openalex.org/keywords/motion",
+        "display_name": "Motion (physics)",
+        "score": 0.4724971354007721
+      },
+      {
+        "id": "https://openalex.org/keywords/articulation",
+        "display_name": "Articulation (sociology)",
+        "score": 0.41120344400405884
+      },
+      {
+        "id": "https://openalex.org/keywords/computer-vision",
+        "display_name": "Computer vision",
+        "score": 0.3859553933143616
+      },
+      {
+        "id": "https://openalex.org/keywords/human\u2013computer-interaction",
+        "display_name": "Human\u2013computer interaction",
+        "score": 0.34989452362060547
+      },
+      {
+        "id": "https://openalex.org/keywords/engineering",
+        "display_name": "Engineering",
+        "score": 0.1073543131351471
+      }
+    ],
+    "concepts": [
+      {
+        "id": "https://openalex.org/C171268870",
+        "wikidata": "https://www.wikidata.org/wiki/Q1486676",
+        "display_name": "GRASP",
+        "level": 2,
+        "score": 0.9569958448410034
+      },
+      {
+        "id": "https://openalex.org/C2781238097",
+        "wikidata": "https://www.wikidata.org/wiki/Q175026",
+        "display_name": "Object (grammar)",
+        "level": 2,
+        "score": 0.735419750213623
+      },
+      {
+        "id": "https://openalex.org/C41008148",
+        "wikidata": "https://www.wikidata.org/wiki/Q21198",
+        "display_name": "Computer science",
+        "level": 0,
+        "score": 0.7283331751823425
+      },
+      {
+        "id": "https://openalex.org/C154945302",
+        "wikidata": "https://www.wikidata.org/wiki/Q11660",
+        "display_name": "Artificial intelligence",
+        "level": 1,
+        "score": 0.5817145705223083
+      },
+      {
+        "id": "https://openalex.org/C97541855",
+        "wikidata": "https://www.wikidata.org/wiki/Q830687",
+        "display_name": "Reinforcement learning",
+        "level": 2,
+        "score": 0.5694149732589722
+      },
+      {
+        "id": "https://openalex.org/C2780451532",
+        "wikidata": "https://www.wikidata.org/wiki/Q759676",
+        "display_name": "Task (project management)",
+        "level": 2,
+        "score": 0.5525996088981628
+      },
+      {
+        "id": "https://openalex.org/C2780310539",
+        "wikidata": "https://www.wikidata.org/wiki/Q12547192",
+        "display_name": "Imperfect",
+        "level": 2,
+        "score": 0.4764966368675232
+      },
+      {
+        "id": "https://openalex.org/C104114177",
+        "wikidata": "https://www.wikidata.org/wiki/Q79782",
+        "display_name": "Motion (physics)",
+        "level": 2,
+        "score": 0.4724971354007721
+      },
+      {
+        "id": "https://openalex.org/C2779337067",
+        "wikidata": "https://www.wikidata.org/wiki/Q4800961",
+        "display_name": "Articulation (sociology)",
+        "level": 3,
+        "score": 0.41120344400405884
+      },
+      {
+        "id": "https://openalex.org/C31972630",
+        "wikidata": "https://www.wikidata.org/wiki/Q844240",
+        "display_name": "Computer vision",
+        "level": 1,
+        "score": 0.3859553933143616
+      },
+      {
+        "id": "https://openalex.org/C107457646",
+        "wikidata": "https://www.wikidata.org/wiki/Q207434",
+        "display_name": "Human\u2013computer interaction",
+        "level": 1,
+        "score": 0.34989452362060547
+      },
+      {
+        "id": "https://openalex.org/C127413603",
+        "wikidata": "https://www.wikidata.org/wiki/Q11023",
+        "display_name": "Engineering",
+        "level": 0,
+        "score": 0.1073543131351471
+      },
+      {
+        "id": "https://openalex.org/C138885662",
+        "wikidata": "https://www.wikidata.org/wiki/Q5891",
+        "display_name": "Philosophy",
+        "level": 0,
+        "score": 0.0
+      },
+      {
+        "id": "https://openalex.org/C17744445",
+        "wikidata": "https://www.wikidata.org/wiki/Q36442",
+        "display_name": "Political science",
+        "level": 0,
+        "score": 0.0
+      },
+      {
+        "id": "https://openalex.org/C41895202",
+        "wikidata": "https://www.wikidata.org/wiki/Q8162",
+        "display_name": "Linguistics",
+        "level": 1,
+        "score": 0.0
+      },
+      {
+        "id": "https://openalex.org/C199360897",
+        "wikidata": "https://www.wikidata.org/wiki/Q9143",
+        "display_name": "Programming language",
+        "level": 1,
+        "score": 0.0
+      },
+      {
+        "id": "https://openalex.org/C199539241",
+        "wikidata": "https://www.wikidata.org/wiki/Q7748",
+        "display_name": "Law",
+        "level": 1,
+        "score": 0.0
+      },
+      {
+        "id": "https://openalex.org/C94625758",
+        "wikidata": "https://www.wikidata.org/wiki/Q7163",
+        "display_name": "Politics",
+        "level": 2,
+        "score": 0.0
+      },
+      {
+        "id": "https://openalex.org/C201995342",
+        "wikidata": "https://www.wikidata.org/wiki/Q682496",
+        "display_name": "Systems engineering",
+        "level": 1,
+        "score": 0.0
+      }
+    ],
+    "mesh": [],
+    "locations_count": 4,
+    "locations": [
+      {
+        "id": "pmh:oai:arXiv.org:2112.03028",
+        "is_oa": true,
+        "landing_page_url": "http://arxiv.org/abs/2112.03028",
+        "pdf_url": "https://arxiv.org/pdf/2112.03028",
+        "source": {
+          "id": "https://openalex.org/S4306400194",
+          "display_name": "arXiv (Cornell University)",
+          "issn_l": null,
+          "issn": null,
+          "is_oa": true,
+          "is_in_doaj": false,
+          "is_core": false,
+          "host_organization": "https://openalex.org/I205783295",
+          "host_organization_name": "Cornell University",
+          "host_organization_lineage": [
+            "https://openalex.org/I205783295"
+          ],
+          "host_organization_lineage_names": [],
+          "type": "repository"
+        },
+        "license": null,
+        "license_id": null,
+        "version": "submittedVersion",
+        "is_accepted": false,
+        "is_published": false,
+        "raw_source_name": "",
+        "raw_type": "text"
+      },
+      {
+        "id": "pmh:oai:www.research-collection.ethz.ch:20.500.11850/588709",
+        "is_oa": true,
+        "landing_page_url": "http://hdl.handle.net/20.500.11850/588709",
+        "pdf_url": "https://www.research-collection.ethz.ch/bitstream/20.500.11850/588709/1/Christen_D-Grasp_Physically_Plausible_Dynamic_Grasp_Synthesis_for_Hand-Object_Interactions_CVPR_2022_paper.pdf",
+        "source": {
+          "id": "https://openalex.org/S4306402302",
+          "display_name": "Repository for Publications and Research Data (ETH Zurich)",
+          "issn_l": null,
+          "issn": null,
+          "is_oa": false,
+          "is_in_doaj": false,
+          "is_core": false,
+          "host_organization": "https://openalex.org/I35440088",
+          "host_organization_name": "ETH Zurich",
+          "host_organization_lineage": [
+            "https://openalex.org/I35440088"
+          ],
+          "host_organization_lineage_names": [],
+          "type": "repository"
+        },
+        "license": "other-oa",
+        "license_id": "https://openalex.org/licenses/other-oa",
+        "version": "submittedVersion",
+        "is_accepted": false,
+        "is_published": false,
+        "raw_source_name": "2022 IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)",
+        "raw_type": "info:eu-repo/semantics/acceptedVersion"
+      },
+      {
+        "id": "doi:10.48550/arxiv.2112.03028",
+        "is_oa": true,
+        "landing_page_url": "https://doi.org/10.48550/arxiv.2112.03028",
+        "pdf_url": null,
+        "source": {
+          "id": "https://openalex.org/S4306400194",
+          "display_name": "arXiv (Cornell University)",
+          "issn_l": null,
+          "issn": null,
+          "is_oa": true,
+          "is_in_doaj": false,
+          "is_core": false,
+          "host_organization": "https://openalex.org/I205783295",
+          "host_organization_name": "Cornell University",
+          "host_organization_lineage": [
+            "https://openalex.org/I205783295"
+          ],
+          "host_organization_lineage_names": [],
+          "type": "repository"
+        },
+        "license": null,
+        "license_id": null,
+        "version": null,
+        "is_accepted": false,
+        "is_published": null,
+        "raw_source_name": null,
+        "raw_type": "article"
+      },
+      {
+        "id": "doi:10.3929/ethz-b-000588709",
+        "is_oa": true,
+        "landing_page_url": "https://doi.org/10.3929/ethz-b-000588709",
+        "pdf_url": null,
+        "source": {
+          "id": "https://openalex.org/S7407051236",
+          "display_name": "ETH Z\u00fcrich Research Collection",
+          "issn_l": null,
+          "issn": [],
+          "is_oa": false,
+          "is_in_doaj": false,
+          "is_core": false,
+          "host_organization": null,
+          "host_organization_name": null,
+          "host_organization_lineage": [],
+          "host_organization_lineage_names": [],
+          "type": "repository"
+        },
+        "license": null,
+        "license_id": null,
+        "version": null,
+        "is_accepted": false,
+        "is_published": null,
+        "raw_source_name": null,
+        "raw_type": "article-journal"
+      }
+    ],
+    "best_oa_location": {
+      "id": "pmh:oai:arXiv.org:2112.03028",
+      "is_oa": true,
+      "landing_page_url": "http://arxiv.org/abs/2112.03028",
+      "pdf_url": "https://arxiv.org/pdf/2112.03028",
+      "source": {
+        "id": "https://openalex.org/S4306400194",
+        "display_name": "arXiv (Cornell University)",
+        "issn_l": null,
+        "issn": null,
+        "is_oa": true,
+        "is_in_doaj": false,
+        "is_core": false,
+        "host_organization": "https://openalex.org/I205783295",
+        "host_organization_name": "Cornell University",
+        "host_organization_lineage": [
+          "https://openalex.org/I205783295"
+        ],
+        "host_organization_lineage_names": [],
+        "type": "repository"
+      },
+      "license": null,
+      "license_id": null,
+      "version": "submittedVersion",
+      "is_accepted": false,
+      "is_published": false,
+      "raw_source_name": "",
+      "raw_type": "text"
+    },
+    "sustainable_development_goals": [],
+    "awards": [
+      {
+        "id": "https://openalex.org/G5028822069",
+        "display_name": "OPTINT: Optimization-based Design of Interactive Technologies",
+        "funder_award_id": "717054",
+        "funder_id": "https://openalex.org/F4320320300",
+        "funder_display_name": "European Commission"
+      },
+      {
+        "id": "https://openalex.org/G7842005466",
+        "display_name": null,
+        "funder_award_id": "Horizon 2020",
+        "funder_id": "https://openalex.org/F4320320300",
+        "funder_display_name": "European Commission"
+      }
+    ],
+    "funders": [
+      {
+        "id": "https://openalex.org/F4320320300",
+        "display_name": "European Commission",
+        "ror": "https://ror.org/00k4n6c32"
+      }
+    ],
+    "has_content": {
+      "grobid_xml": false,
+      "pdf": false
+    },
+    "content_urls": null,
+    "referenced_works_count": 0,
+    "referenced_works": [],
+    "related_works": [
+      "https://openalex.org/W2163296013",
+      "https://openalex.org/W2743859443",
+      "https://openalex.org/W2326995835",
+      "https://openalex.org/W165915117",
+      "https://openalex.org/W2059402478",
+      "https://openalex.org/W2123347777",
+      "https://openalex.org/W4387804363",
+      "https://openalex.org/W2477150073",
+      "https://openalex.org/W2019547100",
+      "https://openalex.org/W2515493494"
+    ],
+    "abstract_inverted_index": {
+      "We": [
+        0,
+        57,
+        121
+      ],
+      "introduce": [
+        1
+      ],
+      "the": [
+        2,
+        27,
+        42,
+        46,
+        50,
+        55,
+        67,
+        89
+      ],
+      "dynamic": [
+        3,
+        83,
+        149
+      ],
+      "grasp": [
+        4,
+        17
+      ],
+      "synthesis": [
+        5
+      ],
+      "task:": [
+        6
+      ],
+      "given": [
+        7
+      ],
+      "an": [
+        8,
+        112
+      ],
+      "object": [
+        9,
+        28,
+        113
+      ],
+      "with": [
+        10,
+        54
+      ],
+      "a": [
+        11,
+        16,
+        30,
+        59,
+        73,
+        115,
+        132
+      ],
+      "known": [
+        12
+      ],
+      "6D": [
+        13,
+        32
+      ],
+      "pose": [
+        14
+      ],
+      "and": [
+        15,
+        49,
+        71,
+        79,
+        94,
+        110,
+        130
+      ],
+      "reference,": [
+        18
+      ],
+      "our": [
+        19,
+        124,
+        145
+      ],
+      "goal": [
+        20
+      ],
+      "is": [
+        21,
+        35
+      ],
+      "to": [
+        22,
+        29,
+        77,
+        80,
+        102,
+        114,
+        127,
+        147
+      ],
+      "generate": [
+        23,
+        103,
+        148
+      ],
+      "motions": [
+        24
+      ],
+      "that": [
+        25,
+        62,
+        107,
+        123
+      ],
+      "move": [
+        26,
+        111
+      ],
+      "target": [
+        31
+      ],
+      "pose.": [
+        33
+      ],
+      "This": [
+        34
+      ],
+      "challenging,": [
+        36
+      ],
+      "because": [
+        37
+      ],
+      "it": [
+        38
+      ],
+      "requires": [
+        39
+      ],
+      "reasoning": [
+        40
+      ],
+      "about": [
+        41
+      ],
+      "complex": [
+        43
+      ],
+      "articulation": [
+        44
+      ],
+      "of": [
+        45,
+        135
+      ],
+      "human": [
+        47
+      ],
+      "hand": [
+        48,
+        105
+      ],
+      "intricate": [
+        51
+      ],
+      "physical": [
+        52
+      ],
+      "interaction": [
+        53,
+        150
+      ],
+      "object.": [
+        56
+      ],
+      "propose": [
+        58
+      ],
+      "novel": [
+        60,
+        104
+      ],
+      "method": [
+        61,
+        146
+      ],
+      "frames": [
+        63
+      ],
+      "this": [
+        64
+      ],
+      "problem": [
+        65
+      ],
+      "in": [
+        66
+      ],
+      "reinforcement": [
+        68
+      ],
+      "learning": [
+        69
+      ],
+      "framework": [
+        70
+      ],
+      "leverages": [
+        72
+      ],
+      "physics": [
+        74
+      ],
+      "simulation,": [
+        75
+      ],
+      "both": [
+        76
+      ],
+      "learn": [
+        78
+      ],
+      "evaluate": [
+        81
+      ],
+      "such": [
+        82
+      ],
+      "interactions.": [
+        84
+      ],
+      "A": [
+        85
+      ],
+      "hierarchical": [
+        86
+      ],
+      "approach": [
+        87,
+        125
+      ],
+      "decomposes": [
+        88
+      ],
+      "task": [
+        90
+      ],
+      "into": [
+        91
+      ],
+      "low-level": [
+        92
+      ],
+      "grasping": [
+        93
+      ],
+      "high-level": [
+        95
+      ],
+      "motion": [
+        96
+      ],
+      "synthesis.": [
+        97
+      ],
+      "It": [
+        98
+      ],
+      "can": [
+        99,
+        141
+      ],
+      "be": [
+        100,
+        142
+      ],
+      "used": [
+        101
+      ],
+      "sequences": [
+        106
+      ],
+      "approach,": [
+        108
+      ],
+      "grasp,": [
+        109
+      ],
+      "desired": [
+        116
+      ],
+      "location,": [
+        117
+      ],
+      "while": [
+        118
+      ],
+      "retaining": [
+        119
+      ],
+      "human-likeness.": [
+        120
+      ],
+      "show": [
+        122
+      ],
+      "leads": [
+        126
+      ],
+      "stable": [
+        128
+      ],
+      "grasps": [
+        129
+      ],
+      "generates": [
+        131
+      ],
+      "wide": [
+        133
+      ],
+      "range": [
+        134
+      ],
+      "motions.": [
+        136
+      ],
+      "Furthermore,": [
+        137
+      ],
+      "even": [
+        138
+      ],
+      "imperfect": [
+        139
+      ],
+      "labels": [
+        140
+      ],
+      "corrected": [
+        143
+      ],
+      "by": [
+        144
+      ],
+      "sequences.": [
+        151
+      ]
+    },
+    "counts_by_year": [
+      {
+        "year": 2025,
+        "cited_by_count": 1
+      },
+      {
+        "year": 2024,
+        "cited_by_count": 1
+      },
+      {
+        "year": 2023,
+        "cited_by_count": 1
+      }
+    ],
+    "updated_date": "2026-05-02T08:42:23.175194",
+    "created_date": "2025-10-10T00:00:00"
+  }
+]

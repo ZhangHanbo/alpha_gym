@@ -1,0 +1,751 @@
+[
+  {
+    "id": "https://openalex.org/W4394642760",
+    "doi": "https://doi.org/10.48550/arxiv.1912.13470",
+    "title": "GraspNet: A Large-Scale Clustered and Densely Annotated Dataset for Object Grasping",
+    "display_name": "GraspNet: A Large-Scale Clustered and Densely Annotated Dataset for Object Grasping",
+    "publication_year": 2019,
+    "publication_date": "2019-12-31",
+    "ids": {
+      "openalex": "https://openalex.org/W4394642760",
+      "doi": "https://doi.org/10.48550/arxiv.1912.13470"
+    },
+    "language": "en",
+    "primary_location": {
+      "id": "pmh:oai:arXiv.org:1912.13470",
+      "is_oa": true,
+      "landing_page_url": "http://arxiv.org/abs/1912.13470",
+      "pdf_url": "https://arxiv.org/pdf/1912.13470",
+      "source": {
+        "id": "https://openalex.org/S4306400194",
+        "display_name": "arXiv (Cornell University)",
+        "issn_l": null,
+        "issn": null,
+        "is_oa": true,
+        "is_in_doaj": false,
+        "is_core": false,
+        "host_organization": "https://openalex.org/I205783295",
+        "host_organization_name": "Cornell University",
+        "host_organization_lineage": [
+          "https://openalex.org/I205783295"
+        ],
+        "host_organization_lineage_names": [],
+        "type": "repository"
+      },
+      "license": null,
+      "license_id": null,
+      "version": "submittedVersion",
+      "is_accepted": false,
+      "is_published": false,
+      "raw_source_name": "",
+      "raw_type": "text"
+    },
+    "type": "preprint",
+    "indexed_in": [
+      "arxiv",
+      "datacite"
+    ],
+    "open_access": {
+      "is_oa": true,
+      "oa_status": "green",
+      "oa_url": "https://arxiv.org/pdf/1912.13470",
+      "any_repository_has_fulltext": true
+    },
+    "authorships": [
+      {
+        "author_position": "first",
+        "author": {
+          "id": "https://openalex.org/A5061763793",
+          "display_name": "Hao-Shu Fang",
+          "orcid": "https://orcid.org/0000-0002-0758-0293"
+        },
+        "institutions": [],
+        "countries": [],
+        "is_corresponding": true,
+        "raw_author_name": "Fang, Hao-Shu",
+        "raw_affiliation_strings": [],
+        "affiliations": []
+      },
+      {
+        "author_position": "middle",
+        "author": {
+          "id": "https://openalex.org/A5074492217",
+          "display_name": "Chenxi Wang",
+          "orcid": null
+        },
+        "institutions": [],
+        "countries": [],
+        "is_corresponding": false,
+        "raw_author_name": "Wang, Chenxi",
+        "raw_affiliation_strings": [],
+        "affiliations": []
+      },
+      {
+        "author_position": "middle",
+        "author": {
+          "id": "https://openalex.org/A5080078305",
+          "display_name": "Minghao Gou",
+          "orcid": "https://orcid.org/0000-0003-1425-4231"
+        },
+        "institutions": [],
+        "countries": [],
+        "is_corresponding": false,
+        "raw_author_name": "Gou, Minghao",
+        "raw_affiliation_strings": [],
+        "affiliations": []
+      },
+      {
+        "author_position": "last",
+        "author": {
+          "id": "https://openalex.org/A5101470275",
+          "display_name": "Cewu Lu",
+          "orcid": null
+        },
+        "institutions": [],
+        "countries": [],
+        "is_corresponding": false,
+        "raw_author_name": "Lu, Cewu",
+        "raw_affiliation_strings": [],
+        "affiliations": []
+      }
+    ],
+    "institutions": [],
+    "countries_distinct_count": 0,
+    "institutions_distinct_count": 4,
+    "corresponding_author_ids": [
+      "https://openalex.org/A5061763793"
+    ],
+    "corresponding_institution_ids": [],
+    "apc_list": null,
+    "apc_paid": null,
+    "fwci": null,
+    "has_fulltext": false,
+    "cited_by_count": 5,
+    "citation_normalized_percentile": null,
+    "cited_by_percentile_year": null,
+    "biblio": {
+      "volume": null,
+      "issue": null,
+      "first_page": null,
+      "last_page": null
+    },
+    "is_retracted": false,
+    "is_paratext": false,
+    "is_xpac": false,
+    "primary_topic": {
+      "id": "https://openalex.org/T12874",
+      "display_name": "Digital Imaging for Blood Diseases",
+      "score": 0.9589999914169312,
+      "subfield": {
+        "id": "https://openalex.org/subfields/1707",
+        "display_name": "Computer Vision and Pattern Recognition"
+      },
+      "field": {
+        "id": "https://openalex.org/fields/17",
+        "display_name": "Computer Science"
+      },
+      "domain": {
+        "id": "https://openalex.org/domains/3",
+        "display_name": "Physical Sciences"
+      }
+    },
+    "topics": [
+      {
+        "id": "https://openalex.org/T12874",
+        "display_name": "Digital Imaging for Blood Diseases",
+        "score": 0.9589999914169312,
+        "subfield": {
+          "id": "https://openalex.org/subfields/1707",
+          "display_name": "Computer Vision and Pattern Recognition"
+        },
+        "field": {
+          "id": "https://openalex.org/fields/17",
+          "display_name": "Computer Science"
+        },
+        "domain": {
+          "id": "https://openalex.org/domains/3",
+          "display_name": "Physical Sciences"
+        }
+      },
+      {
+        "id": "https://openalex.org/T12535",
+        "display_name": "Machine Learning and Data Classification",
+        "score": 0.9296000003814697,
+        "subfield": {
+          "id": "https://openalex.org/subfields/1702",
+          "display_name": "Artificial Intelligence"
+        },
+        "field": {
+          "id": "https://openalex.org/fields/17",
+          "display_name": "Computer Science"
+        },
+        "domain": {
+          "id": "https://openalex.org/domains/3",
+          "display_name": "Physical Sciences"
+        }
+      },
+      {
+        "id": "https://openalex.org/T11512",
+        "display_name": "Anomaly Detection Techniques and Applications",
+        "score": 0.9135000109672546,
+        "subfield": {
+          "id": "https://openalex.org/subfields/1702",
+          "display_name": "Artificial Intelligence"
+        },
+        "field": {
+          "id": "https://openalex.org/fields/17",
+          "display_name": "Computer Science"
+        },
+        "domain": {
+          "id": "https://openalex.org/domains/3",
+          "display_name": "Physical Sciences"
+        }
+      }
+    ],
+    "keywords": [
+      {
+        "id": "https://openalex.org/keywords/scale",
+        "display_name": "Scale (ratio)",
+        "score": 0.6673786640167236
+      },
+      {
+        "id": "https://openalex.org/keywords/object",
+        "display_name": "Object (grammar)",
+        "score": 0.6370012760162354
+      },
+      {
+        "id": "https://openalex.org/keywords/computer-science",
+        "display_name": "Computer science",
+        "score": 0.5886187553405762
+      },
+      {
+        "id": "https://openalex.org/keywords/artificial-intelligence",
+        "display_name": "Artificial intelligence",
+        "score": 0.4944014549255371
+      },
+      {
+        "id": "https://openalex.org/keywords/object-based",
+        "display_name": "Object based",
+        "score": 0.4774244725704193
+      },
+      {
+        "id": "https://openalex.org/keywords/computer-vision",
+        "display_name": "Computer vision",
+        "score": 0.3891783058643341
+      },
+      {
+        "id": "https://openalex.org/keywords/geography",
+        "display_name": "Geography",
+        "score": 0.20928606390953064
+      },
+      {
+        "id": "https://openalex.org/keywords/cartography",
+        "display_name": "Cartography",
+        "score": 0.19660860300064087
+      }
+    ],
+    "concepts": [
+      {
+        "id": "https://openalex.org/C2778755073",
+        "wikidata": "https://www.wikidata.org/wiki/Q10858537",
+        "display_name": "Scale (ratio)",
+        "level": 2,
+        "score": 0.6673786640167236
+      },
+      {
+        "id": "https://openalex.org/C2781238097",
+        "wikidata": "https://www.wikidata.org/wiki/Q175026",
+        "display_name": "Object (grammar)",
+        "level": 2,
+        "score": 0.6370012760162354
+      },
+      {
+        "id": "https://openalex.org/C41008148",
+        "wikidata": "https://www.wikidata.org/wiki/Q21198",
+        "display_name": "Computer science",
+        "level": 0,
+        "score": 0.5886187553405762
+      },
+      {
+        "id": "https://openalex.org/C154945302",
+        "wikidata": "https://www.wikidata.org/wiki/Q11660",
+        "display_name": "Artificial intelligence",
+        "level": 1,
+        "score": 0.4944014549255371
+      },
+      {
+        "id": "https://openalex.org/C3019973339",
+        "wikidata": "https://www.wikidata.org/wiki/Q899523",
+        "display_name": "Object based",
+        "level": 3,
+        "score": 0.4774244725704193
+      },
+      {
+        "id": "https://openalex.org/C31972630",
+        "wikidata": "https://www.wikidata.org/wiki/Q844240",
+        "display_name": "Computer vision",
+        "level": 1,
+        "score": 0.3891783058643341
+      },
+      {
+        "id": "https://openalex.org/C205649164",
+        "wikidata": "https://www.wikidata.org/wiki/Q1071",
+        "display_name": "Geography",
+        "level": 0,
+        "score": 0.20928606390953064
+      },
+      {
+        "id": "https://openalex.org/C58640448",
+        "wikidata": "https://www.wikidata.org/wiki/Q42515",
+        "display_name": "Cartography",
+        "level": 1,
+        "score": 0.19660860300064087
+      }
+    ],
+    "mesh": [],
+    "locations_count": 2,
+    "locations": [
+      {
+        "id": "pmh:oai:arXiv.org:1912.13470",
+        "is_oa": true,
+        "landing_page_url": "http://arxiv.org/abs/1912.13470",
+        "pdf_url": "https://arxiv.org/pdf/1912.13470",
+        "source": {
+          "id": "https://openalex.org/S4306400194",
+          "display_name": "arXiv (Cornell University)",
+          "issn_l": null,
+          "issn": null,
+          "is_oa": true,
+          "is_in_doaj": false,
+          "is_core": false,
+          "host_organization": "https://openalex.org/I205783295",
+          "host_organization_name": "Cornell University",
+          "host_organization_lineage": [
+            "https://openalex.org/I205783295"
+          ],
+          "host_organization_lineage_names": [],
+          "type": "repository"
+        },
+        "license": null,
+        "license_id": null,
+        "version": "submittedVersion",
+        "is_accepted": false,
+        "is_published": false,
+        "raw_source_name": "",
+        "raw_type": "text"
+      },
+      {
+        "id": "doi:10.48550/arxiv.1912.13470",
+        "is_oa": true,
+        "landing_page_url": "https://doi.org/10.48550/arxiv.1912.13470",
+        "pdf_url": null,
+        "source": {
+          "id": "https://openalex.org/S4306400194",
+          "display_name": "arXiv (Cornell University)",
+          "issn_l": null,
+          "issn": null,
+          "is_oa": true,
+          "is_in_doaj": false,
+          "is_core": false,
+          "host_organization": "https://openalex.org/I205783295",
+          "host_organization_name": "Cornell University",
+          "host_organization_lineage": [
+            "https://openalex.org/I205783295"
+          ],
+          "host_organization_lineage_names": [],
+          "type": "repository"
+        },
+        "license": null,
+        "license_id": null,
+        "version": null,
+        "is_accepted": false,
+        "is_published": null,
+        "raw_source_name": null,
+        "raw_type": "article"
+      }
+    ],
+    "best_oa_location": {
+      "id": "pmh:oai:arXiv.org:1912.13470",
+      "is_oa": true,
+      "landing_page_url": "http://arxiv.org/abs/1912.13470",
+      "pdf_url": "https://arxiv.org/pdf/1912.13470",
+      "source": {
+        "id": "https://openalex.org/S4306400194",
+        "display_name": "arXiv (Cornell University)",
+        "issn_l": null,
+        "issn": null,
+        "is_oa": true,
+        "is_in_doaj": false,
+        "is_core": false,
+        "host_organization": "https://openalex.org/I205783295",
+        "host_organization_name": "Cornell University",
+        "host_organization_lineage": [
+          "https://openalex.org/I205783295"
+        ],
+        "host_organization_lineage_names": [],
+        "type": "repository"
+      },
+      "license": null,
+      "license_id": null,
+      "version": "submittedVersion",
+      "is_accepted": false,
+      "is_published": false,
+      "raw_source_name": "",
+      "raw_type": "text"
+    },
+    "sustainable_development_goals": [],
+    "awards": [],
+    "funders": [],
+    "has_content": {
+      "pdf": false,
+      "grobid_xml": false
+    },
+    "content_urls": null,
+    "referenced_works_count": 0,
+    "referenced_works": [],
+    "related_works": [
+      "https://openalex.org/W2058170566",
+      "https://openalex.org/W2755342338",
+      "https://openalex.org/W2772917594",
+      "https://openalex.org/W2775347418",
+      "https://openalex.org/W2166024367",
+      "https://openalex.org/W3116076068",
+      "https://openalex.org/W2229312674",
+      "https://openalex.org/W2951359407",
+      "https://openalex.org/W2079911747",
+      "https://openalex.org/W1969923398"
+    ],
+    "abstract_inverted_index": {
+      "Object": [
+        0
+      ],
+      "grasping": [
+        1,
+        72
+      ],
+      "is": [
+        2,
+        8,
+        73,
+        81
+      ],
+      "critical": [
+        3
+      ],
+      "for": [
+        4,
+        16
+      ],
+      "many": [
+        5
+      ],
+      "applications,": [
+        6
+      ],
+      "which": [
+        7,
+        80
+      ],
+      "also": [
+        9
+      ],
+      "a": [
+        10,
+        41,
+        48,
+        71
+      ],
+      "challenging": [
+        11
+      ],
+      "computer": [
+        12
+      ],
+      "vision": [
+        13
+      ],
+      "problem.": [
+        14
+      ],
+      "However,": [
+        15
+      ],
+      "the": [
+        17,
+        24,
+        31
+      ],
+      "clustered": [
+        18
+      ],
+      "scene,": [
+        19
+      ],
+      "current": [
+        20
+      ],
+      "researches": [
+        21
+      ],
+      "suffer": [
+        22
+      ],
+      "from": [
+        23
+      ],
+      "problems": [
+        25
+      ],
+      "of": [
+        26,
+        33,
+        87
+      ],
+      "insufficient": [
+        27
+      ],
+      "training": [
+        28
+      ],
+      "data": [
+        29
+      ],
+      "and": [
+        30,
+        104,
+        117
+      ],
+      "lacking": [
+        32
+      ],
+      "evaluation": [
+        34,
+        50,
+        66,
+        105
+      ],
+      "benchmarks.": [
+        35
+      ],
+      "In": [
+        36
+      ],
+      "this": [
+        37
+      ],
+      "work,": [
+        38
+      ],
+      "we": [
+        39
+      ],
+      "contribute": [
+        40
+      ],
+      "large-scale": [
+        42
+      ],
+      "grasp": [
+        43,
+        62,
+        88
+      ],
+      "pose": [
+        44,
+        93
+      ],
+      "detection": [
+        45
+      ],
+      "dataset": [
+        46,
+        53,
+        103
+      ],
+      "with": [
+        47,
+        58,
+        110
+      ],
+      "unified": [
+        49
+      ],
+      "system.": [
+        51
+      ],
+      "Our": [
+        52,
+        113
+      ],
+      "contains": [
+        54
+      ],
+      "87,040": [
+        55
+      ],
+      "RGBD": [
+        56
+      ],
+      "images": [
+        57
+      ],
+      "over": [
+        59
+      ],
+      "370": [
+        60
+      ],
+      "million": [
+        61
+      ],
+      "poses.": [
+        63
+      ],
+      "Meanwhile,": [
+        64
+      ],
+      "our": [
+        65,
+        102
+      ],
+      "system": [
+        67,
+        106
+      ],
+      "directly": [
+        68
+      ],
+      "reports": [
+        69
+      ],
+      "whether": [
+        70
+      ],
+      "successful": [
+        74
+      ],
+      "or": [
+        75
+      ],
+      "not": [
+        76
+      ],
+      "by": [
+        77
+      ],
+      "analytic": [
+        78
+      ],
+      "computation,": [
+        79
+      ],
+      "able": [
+        82
+      ],
+      "to": [
+        83,
+        99
+      ],
+      "evaluate": [
+        84
+      ],
+      "any": [
+        85
+      ],
+      "kind": [
+        86
+      ],
+      "poses": [
+        89
+      ],
+      "without": [
+        90
+      ],
+      "exhausted": [
+        91
+      ],
+      "labeling": [
+        92
+      ],
+      "ground-truth.": [
+        94
+      ],
+      "We": [
+        95
+      ],
+      "conduct": [
+        96
+      ],
+      "extensive": [
+        97
+      ],
+      "experiments": [
+        98
+      ],
+      "show": [
+        100
+      ],
+      "that": [
+        101
+      ],
+      "can": [
+        107
+      ],
+      "align": [
+        108
+      ],
+      "well": [
+        109
+      ],
+      "real-world": [
+        111
+      ],
+      "experiments.": [
+        112
+      ],
+      "dataset,": [
+        114
+      ],
+      "source": [
+        115
+      ],
+      "code": [
+        116
+      ],
+      "models": [
+        118
+      ],
+      "will": [
+        119
+      ],
+      "be": [
+        120
+      ],
+      "made": [
+        121
+      ],
+      "publicly": [
+        122
+      ],
+      "available.": [
+        123
+      ]
+    },
+    "counts_by_year": [
+      {
+        "year": 2025,
+        "cited_by_count": 1
+      },
+      {
+        "year": 2023,
+        "cited_by_count": 3
+      },
+      {
+        "year": 2022,
+        "cited_by_count": 1
+      }
+    ],
+    "updated_date": "2026-03-10T16:38:18.471706",
+    "created_date": "2024-04-10T00:00:00"
+  }
+]

@@ -1,0 +1,3305 @@
+[
+  {
+    "id": "https://openalex.org/W2808746463",
+    "doi": "https://doi.org/10.48550/arxiv.1806.07366",
+    "title": "Neural Ordinary Differential Equations",
+    "display_name": "Neural Ordinary Differential Equations",
+    "publication_year": 2018,
+    "publication_date": "2018-06-19",
+    "ids": {
+      "openalex": "https://openalex.org/W2808746463",
+      "doi": "https://doi.org/10.48550/arxiv.1806.07366",
+      "mag": "2808746463"
+    },
+    "language": "en",
+    "primary_location": {
+      "id": "pmh:oai:arXiv.org:1806.07366",
+      "is_oa": true,
+      "landing_page_url": "http://arxiv.org/abs/1806.07366",
+      "pdf_url": "https://arxiv.org/pdf/1806.07366",
+      "source": {
+        "id": "https://openalex.org/S4306400194",
+        "display_name": "arXiv (Cornell University)",
+        "issn_l": null,
+        "issn": null,
+        "is_oa": true,
+        "is_in_doaj": false,
+        "is_core": false,
+        "host_organization": "https://openalex.org/I205783295",
+        "host_organization_name": "Cornell University",
+        "host_organization_lineage": [
+          "https://openalex.org/I205783295"
+        ],
+        "host_organization_lineage_names": [],
+        "type": "repository"
+      },
+      "license": null,
+      "license_id": null,
+      "version": "submittedVersion",
+      "is_accepted": false,
+      "is_published": false,
+      "raw_source_name": "",
+      "raw_type": null
+    },
+    "type": "preprint",
+    "indexed_in": [
+      "arxiv",
+      "datacite"
+    ],
+    "open_access": {
+      "is_oa": true,
+      "oa_status": "green",
+      "oa_url": "https://arxiv.org/pdf/1806.07366",
+      "any_repository_has_fulltext": true
+    },
+    "authorships": [
+      {
+        "author_position": "first",
+        "author": {
+          "id": "https://openalex.org/A5029262768",
+          "display_name": "Ricky T. Q. Chen",
+          "orcid": null
+        },
+        "institutions": [
+          {
+            "id": "https://openalex.org/I185261750",
+            "display_name": "University of Toronto",
+            "ror": "https://ror.org/03dbr7087",
+            "country_code": "CA",
+            "type": "education",
+            "lineage": [
+              "https://openalex.org/I185261750"
+            ]
+          },
+          {
+            "id": "https://openalex.org/I4210127509",
+            "display_name": "Vector Institute",
+            "ror": "https://ror.org/03kqdja62",
+            "country_code": "CA",
+            "type": "facility",
+            "lineage": [
+              "https://openalex.org/I4210127509"
+            ]
+          }
+        ],
+        "countries": [
+          "CA"
+        ],
+        "is_corresponding": true,
+        "raw_author_name": "Chen, Ricky T. Q.",
+        "raw_affiliation_strings": [
+          "University of Toronto, Vector Institute, Toronto, Canada#TAB#"
+        ],
+        "affiliations": [
+          {
+            "raw_affiliation_string": "University of Toronto, Vector Institute, Toronto, Canada#TAB#",
+            "institution_ids": [
+              "https://openalex.org/I4210127509",
+              "https://openalex.org/I185261750"
+            ]
+          }
+        ]
+      },
+      {
+        "author_position": "middle",
+        "author": {
+          "id": "https://openalex.org/A5039192820",
+          "display_name": "Yulia Rubanova",
+          "orcid": "https://orcid.org/0000-0001-8308-9730"
+        },
+        "institutions": [
+          {
+            "id": "https://openalex.org/I185261750",
+            "display_name": "University of Toronto",
+            "ror": "https://ror.org/03dbr7087",
+            "country_code": "CA",
+            "type": "education",
+            "lineage": [
+              "https://openalex.org/I185261750"
+            ]
+          },
+          {
+            "id": "https://openalex.org/I4210127509",
+            "display_name": "Vector Institute",
+            "ror": "https://ror.org/03kqdja62",
+            "country_code": "CA",
+            "type": "facility",
+            "lineage": [
+              "https://openalex.org/I4210127509"
+            ]
+          }
+        ],
+        "countries": [
+          "CA"
+        ],
+        "is_corresponding": false,
+        "raw_author_name": "Rubanova, Yulia",
+        "raw_affiliation_strings": [
+          "University of Toronto, Vector Institute, Toronto, Canada#TAB#"
+        ],
+        "affiliations": [
+          {
+            "raw_affiliation_string": "University of Toronto, Vector Institute, Toronto, Canada#TAB#",
+            "institution_ids": [
+              "https://openalex.org/I4210127509",
+              "https://openalex.org/I185261750"
+            ]
+          }
+        ]
+      },
+      {
+        "author_position": "middle",
+        "author": {
+          "id": "https://openalex.org/A5027925889",
+          "display_name": "Jesse Bettencourt",
+          "orcid": null
+        },
+        "institutions": [
+          {
+            "id": "https://openalex.org/I185261750",
+            "display_name": "University of Toronto",
+            "ror": "https://ror.org/03dbr7087",
+            "country_code": "CA",
+            "type": "education",
+            "lineage": [
+              "https://openalex.org/I185261750"
+            ]
+          },
+          {
+            "id": "https://openalex.org/I4210127509",
+            "display_name": "Vector Institute",
+            "ror": "https://ror.org/03kqdja62",
+            "country_code": "CA",
+            "type": "facility",
+            "lineage": [
+              "https://openalex.org/I4210127509"
+            ]
+          }
+        ],
+        "countries": [
+          "CA"
+        ],
+        "is_corresponding": false,
+        "raw_author_name": "Bettencourt, Jesse",
+        "raw_affiliation_strings": [
+          "University of Toronto, Vector Institute, Toronto, Canada#TAB#"
+        ],
+        "affiliations": [
+          {
+            "raw_affiliation_string": "University of Toronto, Vector Institute, Toronto, Canada#TAB#",
+            "institution_ids": [
+              "https://openalex.org/I4210127509",
+              "https://openalex.org/I185261750"
+            ]
+          }
+        ]
+      },
+      {
+        "author_position": "last",
+        "author": {
+          "id": "https://openalex.org/A5030409494",
+          "display_name": "David Duvenaud",
+          "orcid": null
+        },
+        "institutions": [
+          {
+            "id": "https://openalex.org/I185261750",
+            "display_name": "University of Toronto",
+            "ror": "https://ror.org/03dbr7087",
+            "country_code": "CA",
+            "type": "education",
+            "lineage": [
+              "https://openalex.org/I185261750"
+            ]
+          }
+        ],
+        "countries": [
+          "CA"
+        ],
+        "is_corresponding": false,
+        "raw_author_name": "Duvenaud, David",
+        "raw_affiliation_strings": [
+          "University of Toronto"
+        ],
+        "affiliations": [
+          {
+            "raw_affiliation_string": "University of Toronto",
+            "institution_ids": [
+              "https://openalex.org/I185261750"
+            ]
+          }
+        ]
+      }
+    ],
+    "institutions": [],
+    "countries_distinct_count": 1,
+    "institutions_distinct_count": 4,
+    "corresponding_author_ids": [
+      "https://openalex.org/A5029262768"
+    ],
+    "corresponding_institution_ids": [
+      "https://openalex.org/I185261750",
+      "https://openalex.org/I4210127509"
+    ],
+    "apc_list": null,
+    "apc_paid": null,
+    "fwci": null,
+    "has_fulltext": false,
+    "cited_by_count": 570,
+    "citation_normalized_percentile": null,
+    "cited_by_percentile_year": null,
+    "biblio": {
+      "volume": "31",
+      "issue": null,
+      "first_page": "6572",
+      "last_page": "6583"
+    },
+    "is_retracted": false,
+    "is_paratext": false,
+    "is_xpac": false,
+    "primary_topic": {
+      "id": "https://openalex.org/T11206",
+      "display_name": "Model Reduction and Neural Networks",
+      "score": 0.9997000098228455,
+      "subfield": {
+        "id": "https://openalex.org/subfields/3109",
+        "display_name": "Statistical and Nonlinear Physics"
+      },
+      "field": {
+        "id": "https://openalex.org/fields/31",
+        "display_name": "Physics and Astronomy"
+      },
+      "domain": {
+        "id": "https://openalex.org/domains/3",
+        "display_name": "Physical Sciences"
+      }
+    },
+    "topics": [
+      {
+        "id": "https://openalex.org/T11206",
+        "display_name": "Model Reduction and Neural Networks",
+        "score": 0.9997000098228455,
+        "subfield": {
+          "id": "https://openalex.org/subfields/3109",
+          "display_name": "Statistical and Nonlinear Physics"
+        },
+        "field": {
+          "id": "https://openalex.org/fields/31",
+          "display_name": "Physics and Astronomy"
+        },
+        "domain": {
+          "id": "https://openalex.org/domains/3",
+          "display_name": "Physical Sciences"
+        }
+      },
+      {
+        "id": "https://openalex.org/T10775",
+        "display_name": "Generative Adversarial Networks and Image Synthesis",
+        "score": 0.9846000075340271,
+        "subfield": {
+          "id": "https://openalex.org/subfields/1707",
+          "display_name": "Computer Vision and Pattern Recognition"
+        },
+        "field": {
+          "id": "https://openalex.org/fields/17",
+          "display_name": "Computer Science"
+        },
+        "domain": {
+          "id": "https://openalex.org/domains/3",
+          "display_name": "Physical Sciences"
+        }
+      },
+      {
+        "id": "https://openalex.org/T13650",
+        "display_name": "Computational Physics and Python Applications",
+        "score": 0.9397000074386597,
+        "subfield": {
+          "id": "https://openalex.org/subfields/1702",
+          "display_name": "Artificial Intelligence"
+        },
+        "field": {
+          "id": "https://openalex.org/fields/17",
+          "display_name": "Computer Science"
+        },
+        "domain": {
+          "id": "https://openalex.org/domains/3",
+          "display_name": "Physical Sciences"
+        }
+      }
+    ],
+    "keywords": [
+      {
+        "id": "https://openalex.org/keywords/ode",
+        "display_name": "Ode",
+        "score": 0.7664666175842285
+      },
+      {
+        "id": "https://openalex.org/keywords/solver",
+        "display_name": "Solver",
+        "score": 0.7036125063896179
+      },
+      {
+        "id": "https://openalex.org/keywords/artificial-neural-network",
+        "display_name": "Artificial neural network",
+        "score": 0.6645185947418213
+      },
+      {
+        "id": "https://openalex.org/keywords/ordinary-differential-equation",
+        "display_name": "Ordinary differential equation",
+        "score": 0.646030068397522
+      },
+      {
+        "id": "https://openalex.org/keywords/sequence",
+        "display_name": "Sequence (biology)",
+        "score": 0.622397243976593
+      },
+      {
+        "id": "https://openalex.org/keywords/computer-science",
+        "display_name": "Computer science",
+        "score": 0.5953893661499023
+      },
+      {
+        "id": "https://openalex.org/keywords/black-box",
+        "display_name": "Black box",
+        "score": 0.5507767796516418
+      },
+      {
+        "id": "https://openalex.org/keywords/continuous-modelling",
+        "display_name": "Continuous modelling",
+        "score": 0.5361677408218384
+      },
+      {
+        "id": "https://openalex.org/keywords/residual",
+        "display_name": "Residual",
+        "score": 0.5241444706916809
+      },
+      {
+        "id": "https://openalex.org/keywords/algorithm",
+        "display_name": "Algorithm",
+        "score": 0.48646971583366394
+      },
+      {
+        "id": "https://openalex.org/keywords/constant",
+        "display_name": "Constant (computer programming)",
+        "score": 0.4848819673061371
+      },
+      {
+        "id": "https://openalex.org/keywords/variable",
+        "display_name": "Variable (mathematics)",
+        "score": 0.47716039419174194
+      },
+      {
+        "id": "https://openalex.org/keywords/construct",
+        "display_name": "Construct (python library)",
+        "score": 0.4573923349380493
+      },
+      {
+        "id": "https://openalex.org/keywords/differential",
+        "display_name": "Differential (mechanical device)",
+        "score": 0.44321560859680176
+      },
+      {
+        "id": "https://openalex.org/keywords/differential-equation",
+        "display_name": "Differential equation",
+        "score": 0.43883758783340454
+      },
+      {
+        "id": "https://openalex.org/keywords/latent-variable",
+        "display_name": "Latent variable",
+        "score": 0.437549352645874
+      },
+      {
+        "id": "https://openalex.org/keywords/applied-mathematics",
+        "display_name": "Applied mathematics",
+        "score": 0.43138206005096436
+      },
+      {
+        "id": "https://openalex.org/keywords/mathematical-optimization",
+        "display_name": "Mathematical optimization",
+        "score": 0.31866174936294556
+      },
+      {
+        "id": "https://openalex.org/keywords/mathematics",
+        "display_name": "Mathematics",
+        "score": 0.31450146436691284
+      },
+      {
+        "id": "https://openalex.org/keywords/artificial-intelligence",
+        "display_name": "Artificial intelligence",
+        "score": 0.29005956649780273
+      },
+      {
+        "id": "https://openalex.org/keywords/mathematical-analysis",
+        "display_name": "Mathematical analysis",
+        "score": 0.11594310402870178
+      }
+    ],
+    "concepts": [
+      {
+        "id": "https://openalex.org/C34862557",
+        "wikidata": "https://www.wikidata.org/wiki/Q178985",
+        "display_name": "Ode",
+        "level": 2,
+        "score": 0.7664666175842285
+      },
+      {
+        "id": "https://openalex.org/C2778770139",
+        "wikidata": "https://www.wikidata.org/wiki/Q1966904",
+        "display_name": "Solver",
+        "level": 2,
+        "score": 0.7036125063896179
+      },
+      {
+        "id": "https://openalex.org/C50644808",
+        "wikidata": "https://www.wikidata.org/wiki/Q192776",
+        "display_name": "Artificial neural network",
+        "level": 2,
+        "score": 0.6645185947418213
+      },
+      {
+        "id": "https://openalex.org/C51544822",
+        "wikidata": "https://www.wikidata.org/wiki/Q465274",
+        "display_name": "Ordinary differential equation",
+        "level": 3,
+        "score": 0.646030068397522
+      },
+      {
+        "id": "https://openalex.org/C2778112365",
+        "wikidata": "https://www.wikidata.org/wiki/Q3511065",
+        "display_name": "Sequence (biology)",
+        "level": 2,
+        "score": 0.622397243976593
+      },
+      {
+        "id": "https://openalex.org/C41008148",
+        "wikidata": "https://www.wikidata.org/wiki/Q21198",
+        "display_name": "Computer science",
+        "level": 0,
+        "score": 0.5953893661499023
+      },
+      {
+        "id": "https://openalex.org/C94966114",
+        "wikidata": "https://www.wikidata.org/wiki/Q29256",
+        "display_name": "Black box",
+        "level": 2,
+        "score": 0.5507767796516418
+      },
+      {
+        "id": "https://openalex.org/C10184394",
+        "wikidata": "https://www.wikidata.org/wiki/Q5165491",
+        "display_name": "Continuous modelling",
+        "level": 2,
+        "score": 0.5361677408218384
+      },
+      {
+        "id": "https://openalex.org/C155512373",
+        "wikidata": "https://www.wikidata.org/wiki/Q287450",
+        "display_name": "Residual",
+        "level": 2,
+        "score": 0.5241444706916809
+      },
+      {
+        "id": "https://openalex.org/C11413529",
+        "wikidata": "https://www.wikidata.org/wiki/Q8366",
+        "display_name": "Algorithm",
+        "level": 1,
+        "score": 0.48646971583366394
+      },
+      {
+        "id": "https://openalex.org/C2777027219",
+        "wikidata": "https://www.wikidata.org/wiki/Q1284190",
+        "display_name": "Constant (computer programming)",
+        "level": 2,
+        "score": 0.4848819673061371
+      },
+      {
+        "id": "https://openalex.org/C182365436",
+        "wikidata": "https://www.wikidata.org/wiki/Q50701",
+        "display_name": "Variable (mathematics)",
+        "level": 2,
+        "score": 0.47716039419174194
+      },
+      {
+        "id": "https://openalex.org/C2780801425",
+        "wikidata": "https://www.wikidata.org/wiki/Q5164392",
+        "display_name": "Construct (python library)",
+        "level": 2,
+        "score": 0.4573923349380493
+      },
+      {
+        "id": "https://openalex.org/C93226319",
+        "wikidata": "https://www.wikidata.org/wiki/Q193137",
+        "display_name": "Differential (mechanical device)",
+        "level": 2,
+        "score": 0.44321560859680176
+      },
+      {
+        "id": "https://openalex.org/C78045399",
+        "wikidata": "https://www.wikidata.org/wiki/Q11214",
+        "display_name": "Differential equation",
+        "level": 2,
+        "score": 0.43883758783340454
+      },
+      {
+        "id": "https://openalex.org/C51167844",
+        "wikidata": "https://www.wikidata.org/wiki/Q4422623",
+        "display_name": "Latent variable",
+        "level": 2,
+        "score": 0.437549352645874
+      },
+      {
+        "id": "https://openalex.org/C28826006",
+        "wikidata": "https://www.wikidata.org/wiki/Q33521",
+        "display_name": "Applied mathematics",
+        "level": 1,
+        "score": 0.43138206005096436
+      },
+      {
+        "id": "https://openalex.org/C126255220",
+        "wikidata": "https://www.wikidata.org/wiki/Q141495",
+        "display_name": "Mathematical optimization",
+        "level": 1,
+        "score": 0.31866174936294556
+      },
+      {
+        "id": "https://openalex.org/C33923547",
+        "wikidata": "https://www.wikidata.org/wiki/Q395",
+        "display_name": "Mathematics",
+        "level": 0,
+        "score": 0.31450146436691284
+      },
+      {
+        "id": "https://openalex.org/C154945302",
+        "wikidata": "https://www.wikidata.org/wiki/Q11660",
+        "display_name": "Artificial intelligence",
+        "level": 1,
+        "score": 0.29005956649780273
+      },
+      {
+        "id": "https://openalex.org/C134306372",
+        "wikidata": "https://www.wikidata.org/wiki/Q7754",
+        "display_name": "Mathematical analysis",
+        "level": 1,
+        "score": 0.11594310402870178
+      },
+      {
+        "id": "https://openalex.org/C146978453",
+        "wikidata": "https://www.wikidata.org/wiki/Q3798668",
+        "display_name": "Aerospace engineering",
+        "level": 1,
+        "score": 0.0
+      },
+      {
+        "id": "https://openalex.org/C54355233",
+        "wikidata": "https://www.wikidata.org/wiki/Q7162",
+        "display_name": "Genetics",
+        "level": 1,
+        "score": 0.0
+      },
+      {
+        "id": "https://openalex.org/C127413603",
+        "wikidata": "https://www.wikidata.org/wiki/Q11023",
+        "display_name": "Engineering",
+        "level": 0,
+        "score": 0.0
+      },
+      {
+        "id": "https://openalex.org/C199360897",
+        "wikidata": "https://www.wikidata.org/wiki/Q9143",
+        "display_name": "Programming language",
+        "level": 1,
+        "score": 0.0
+      },
+      {
+        "id": "https://openalex.org/C86803240",
+        "wikidata": "https://www.wikidata.org/wiki/Q420",
+        "display_name": "Biology",
+        "level": 0,
+        "score": 0.0
+      }
+    ],
+    "mesh": [],
+    "locations_count": 4,
+    "locations": [
+      {
+        "id": "pmh:oai:arXiv.org:1806.07366",
+        "is_oa": true,
+        "landing_page_url": "http://arxiv.org/abs/1806.07366",
+        "pdf_url": "https://arxiv.org/pdf/1806.07366",
+        "source": {
+          "id": "https://openalex.org/S4306400194",
+          "display_name": "arXiv (Cornell University)",
+          "issn_l": null,
+          "issn": null,
+          "is_oa": true,
+          "is_in_doaj": false,
+          "is_core": false,
+          "host_organization": "https://openalex.org/I205783295",
+          "host_organization_name": "Cornell University",
+          "host_organization_lineage": [
+            "https://openalex.org/I205783295"
+          ],
+          "host_organization_lineage_names": [],
+          "type": "repository"
+        },
+        "license": null,
+        "license_id": null,
+        "version": "submittedVersion",
+        "is_accepted": false,
+        "is_published": false,
+        "raw_source_name": "",
+        "raw_type": null
+      },
+      {
+        "id": "mag:2808746463",
+        "is_oa": true,
+        "landing_page_url": "http://export.arxiv.org/pdf/1806.07366",
+        "pdf_url": null,
+        "source": {
+          "id": "https://openalex.org/S4306400194",
+          "display_name": "arXiv (Cornell University)",
+          "issn_l": null,
+          "issn": null,
+          "is_oa": true,
+          "is_in_doaj": false,
+          "is_core": false,
+          "host_organization": "https://openalex.org/I205783295",
+          "host_organization_name": "Cornell University",
+          "host_organization_lineage": [
+            "https://openalex.org/I205783295"
+          ],
+          "host_organization_lineage_names": [],
+          "type": "repository"
+        },
+        "license": null,
+        "license_id": null,
+        "version": "submittedVersion",
+        "is_accepted": false,
+        "is_published": false,
+        "raw_source_name": "arXiv (Cornell University)",
+        "raw_type": null
+      },
+      {
+        "id": "doi:10.48550/arxiv.1806.07366",
+        "is_oa": true,
+        "landing_page_url": "https://doi.org/10.48550/arxiv.1806.07366",
+        "pdf_url": null,
+        "source": {
+          "id": "https://openalex.org/S4306400194",
+          "display_name": "arXiv (Cornell University)",
+          "issn_l": null,
+          "issn": null,
+          "is_oa": true,
+          "is_in_doaj": false,
+          "is_core": false,
+          "host_organization": "https://openalex.org/I205783295",
+          "host_organization_name": "Cornell University",
+          "host_organization_lineage": [
+            "https://openalex.org/I205783295"
+          ],
+          "host_organization_lineage_names": [],
+          "type": "repository"
+        },
+        "license": null,
+        "license_id": null,
+        "version": null,
+        "is_accepted": false,
+        "is_published": null,
+        "raw_source_name": null,
+        "raw_type": "article"
+      },
+      {
+        "id": "mag:2963755523",
+        "is_oa": true,
+        "landing_page_url": "https://arxiv.org/pdf/1806.07366.pdf",
+        "pdf_url": null,
+        "source": {
+          "id": "https://openalex.org/S4306400194",
+          "display_name": "arXiv (Cornell University)",
+          "issn_l": null,
+          "issn": null,
+          "is_oa": true,
+          "is_in_doaj": false,
+          "is_core": false,
+          "host_organization": "https://openalex.org/I205783295",
+          "host_organization_name": "Cornell University",
+          "host_organization_lineage": [
+            "https://openalex.org/I205783295"
+          ],
+          "host_organization_lineage_names": [],
+          "type": "repository"
+        },
+        "license": null,
+        "license_id": null,
+        "version": null,
+        "is_accepted": false,
+        "is_published": null,
+        "raw_source_name": "arXiv (Cornell University)",
+        "raw_type": null
+      }
+    ],
+    "best_oa_location": {
+      "id": "pmh:oai:arXiv.org:1806.07366",
+      "is_oa": true,
+      "landing_page_url": "http://arxiv.org/abs/1806.07366",
+      "pdf_url": "https://arxiv.org/pdf/1806.07366",
+      "source": {
+        "id": "https://openalex.org/S4306400194",
+        "display_name": "arXiv (Cornell University)",
+        "issn_l": null,
+        "issn": null,
+        "is_oa": true,
+        "is_in_doaj": false,
+        "is_core": false,
+        "host_organization": "https://openalex.org/I205783295",
+        "host_organization_name": "Cornell University",
+        "host_organization_lineage": [
+          "https://openalex.org/I205783295"
+        ],
+        "host_organization_lineage_names": [],
+        "type": "repository"
+      },
+      "license": null,
+      "license_id": null,
+      "version": "submittedVersion",
+      "is_accepted": false,
+      "is_published": false,
+      "raw_source_name": "",
+      "raw_type": null
+    },
+    "sustainable_development_goals": [
+      {
+        "id": "https://metadata.un.org/sdg/17",
+        "score": 0.41999998688697815,
+        "display_name": "Partnerships for the goals"
+      }
+    ],
+    "awards": [],
+    "funders": [],
+    "has_content": {
+      "grobid_xml": false,
+      "pdf": false
+    },
+    "content_urls": null,
+    "referenced_works_count": 55,
+    "referenced_works": [
+      "https://openalex.org/W299440670",
+      "https://openalex.org/W1522301498",
+      "https://openalex.org/W1583912456",
+      "https://openalex.org/W1597009674",
+      "https://openalex.org/W1959608418",
+      "https://openalex.org/W1998583908",
+      "https://openalex.org/W2030276156",
+      "https://openalex.org/W2042388195",
+      "https://openalex.org/W2067265108",
+      "https://openalex.org/W2110506975",
+      "https://openalex.org/W2112796928",
+      "https://openalex.org/W2154890045",
+      "https://openalex.org/W2167503371",
+      "https://openalex.org/W2194775991",
+      "https://openalex.org/W2195098255",
+      "https://openalex.org/W2302255633",
+      "https://openalex.org/W2325237720",
+      "https://openalex.org/W2435809071",
+      "https://openalex.org/W2509830164",
+      "https://openalex.org/W2550341318",
+      "https://openalex.org/W2559626456",
+      "https://openalex.org/W2562731582",
+      "https://openalex.org/W2587284713",
+      "https://openalex.org/W2605147767",
+      "https://openalex.org/W2605331588",
+      "https://openalex.org/W2606494374",
+      "https://openalex.org/W2625178737",
+      "https://openalex.org/W2745110207",
+      "https://openalex.org/W2756433771",
+      "https://openalex.org/W2782210340",
+      "https://openalex.org/W2786384882",
+      "https://openalex.org/W2788823228",
+      "https://openalex.org/W2791004381",
+      "https://openalex.org/W2795344262",
+      "https://openalex.org/W2842089854",
+      "https://openalex.org/W2899771611",
+      "https://openalex.org/W2949457065",
+      "https://openalex.org/W2950452665",
+      "https://openalex.org/W2962727772",
+      "https://openalex.org/W2962769218",
+      "https://openalex.org/W2962817261",
+      "https://openalex.org/W2962897886",
+      "https://openalex.org/W2963021886",
+      "https://openalex.org/W2963302407",
+      "https://openalex.org/W2963469134",
+      "https://openalex.org/W2963684275",
+      "https://openalex.org/W2963970238",
+      "https://openalex.org/W2964010366",
+      "https://openalex.org/W2964088127",
+      "https://openalex.org/W2974916071",
+      "https://openalex.org/W2985962305",
+      "https://openalex.org/W3047743574",
+      "https://openalex.org/W3098011980",
+      "https://openalex.org/W3099270997",
+      "https://openalex.org/W3206777520"
+    ],
+    "related_works": [
+      "https://openalex.org/W2963302407",
+      "https://openalex.org/W2899283552",
+      "https://openalex.org/W2194775991",
+      "https://openalex.org/W1522301498",
+      "https://openalex.org/W3098011980",
+      "https://openalex.org/W2064675550",
+      "https://openalex.org/W2600297185",
+      "https://openalex.org/W2999026783",
+      "https://openalex.org/W2926003515",
+      "https://openalex.org/W2970971581",
+      "https://openalex.org/W2409550820",
+      "https://openalex.org/W2919115771",
+      "https://openalex.org/W2239232218",
+      "https://openalex.org/W2772097715",
+      "https://openalex.org/W2974916071",
+      "https://openalex.org/W2749028154",
+      "https://openalex.org/W3101260193",
+      "https://openalex.org/W2745110207",
+      "https://openalex.org/W2963021886",
+      "https://openalex.org/W2163605009"
+    ],
+    "abstract_inverted_index": {
+      "We": [
+        0,
+        66,
+        79
+      ],
+      "introduce": [
+        1
+      ],
+      "a": [
+        2,
+        13,
+        28,
+        39,
+        85
+      ],
+      "new": [
+        3
+      ],
+      "family": [
+        4
+      ],
+      "of": [
+        5,
+        11,
+        16,
+        23,
+        33,
+        123
+      ],
+      "deep": [
+        6
+      ],
+      "neural": [
+        7,
+        29
+      ],
+      "network": [
+        8,
+        35
+      ],
+      "models.": [
+        9,
+        78,
+        127
+      ],
+      "Instead": [
+        10
+      ],
+      "specifying": [
+        12
+      ],
+      "discrete": [
+        14
+      ],
+      "sequence": [
+        15
+      ],
+      "hidden": [
+        17,
+        25
+      ],
+      "layers,": [
+        18
+      ],
+      "we": [
+        19,
+        103
+      ],
+      "parameterize": [
+        20
+      ],
+      "the": [
+        21,
+        24,
+        34,
+        98
+      ],
+      "derivative": [
+        22
+      ],
+      "state": [
+        26
+      ],
+      "using": [
+        27,
+        38
+      ],
+      "network.": [
+        30
+      ],
+      "The": [
+        31
+      ],
+      "output": [
+        32
+      ],
+      "is": [
+        36
+      ],
+      "computed": [
+        37
+      ],
+      "black-box": [
+        40
+      ],
+      "differential": [
+        41
+      ],
+      "equation": [
+        42
+      ],
+      "solver.": [
+        43
+      ],
+      "These": [
+        44
+      ],
+      "continuous-depth": [
+        45,
+        71
+      ],
+      "models": [
+        46
+      ],
+      "have": [
+        47
+      ],
+      "constant": [
+        48
+      ],
+      "memory": [
+        49
+      ],
+      "cost,": [
+        50
+      ],
+      "adapt": [
+        51
+      ],
+      "their": [
+        52
+      ],
+      "evaluation": [
+        53
+      ],
+      "strategy": [
+        54
+      ],
+      "to": [
+        55,
+        106,
+        115
+      ],
+      "each": [
+        56
+      ],
+      "input,": [
+        57
+      ],
+      "and": [
+        58,
+        74
+      ],
+      "can": [
+        59,
+        89
+      ],
+      "explicitly": [
+        60
+      ],
+      "trade": [
+        61
+      ],
+      "numerical": [
+        62
+      ],
+      "precision": [
+        63
+      ],
+      "for": [
+        64
+      ],
+      "speed.": [
+        65
+      ],
+      "demonstrate": [
+        67
+      ],
+      "these": [
+        68
+      ],
+      "properties": [
+        69
+      ],
+      "in": [
+        70
+      ],
+      "residual": [
+        72
+      ],
+      "networks": [
+        73
+      ],
+      "continuous-time": [
+        75
+      ],
+      "latent": [
+        76
+      ],
+      "variable": [
+        77
+      ],
+      "also": [
+        80
+      ],
+      "construct": [
+        81
+      ],
+      "continuous": [
+        82
+      ],
+      "normalizing": [
+        83
+      ],
+      "flows,": [
+        84
+      ],
+      "generative": [
+        86
+      ],
+      "model": [
+        87
+      ],
+      "that": [
+        88
+      ],
+      "train": [
+        90
+      ],
+      "by": [
+        91
+      ],
+      "maximum": [
+        92
+      ],
+      "likelihood,": [
+        93
+      ],
+      "without": [
+        94,
+        113
+      ],
+      "partitioning": [
+        95
+      ],
+      "or": [
+        96
+      ],
+      "ordering": [
+        97
+      ],
+      "data": [
+        99
+      ],
+      "dimensions.": [
+        100
+      ],
+      "For": [
+        101
+      ],
+      "training,": [
+        102
+      ],
+      "show": [
+        104
+      ],
+      "how": [
+        105
+      ],
+      "scalably": [
+        107
+      ],
+      "backpropagate": [
+        108
+      ],
+      "through": [
+        109
+      ],
+      "any": [
+        110
+      ],
+      "ODE": [
+        111
+      ],
+      "solver,": [
+        112
+      ],
+      "access": [
+        114
+      ],
+      "its": [
+        116
+      ],
+      "internal": [
+        117
+      ],
+      "operations.": [
+        118
+      ],
+      "This": [
+        119
+      ],
+      "allows": [
+        120
+      ],
+      "end-to-end": [
+        121
+      ],
+      "training": [
+        122
+      ],
+      "ODEs": [
+        124
+      ],
+      "within": [
+        125
+      ],
+      "larger": [
+        126
+      ]
+    },
+    "counts_by_year": [
+      {
+        "year": 2025,
+        "cited_by_count": 51
+      },
+      {
+        "year": 2024,
+        "cited_by_count": 54
+      },
+      {
+        "year": 2023,
+        "cited_by_count": 51
+      },
+      {
+        "year": 2022,
+        "cited_by_count": 53
+      },
+      {
+        "year": 2021,
+        "cited_by_count": 179
+      },
+      {
+        "year": 2020,
+        "cited_by_count": 110
+      },
+      {
+        "year": 2019,
+        "cited_by_count": 60
+      },
+      {
+        "year": 2018,
+        "cited_by_count": 11
+      },
+      {
+        "year": 2016,
+        "cited_by_count": 1
+      }
+    ],
+    "updated_date": "2026-04-05T17:49:38.594831",
+    "created_date": "2025-10-10T00:00:00"
+  },
+  {
+    "id": "https://openalex.org/W2904185039",
+    "doi": "https://doi.org/10.1186/s13662-018-1927-x",
+    "title": "A novel improved extreme learning machine algorithm in solving ordinary differential equations by Legendre neural network methods",
+    "display_name": "A novel improved extreme learning machine algorithm in solving ordinary differential equations by Legendre neural network methods",
+    "publication_year": 2018,
+    "publication_date": "2018-12-01",
+    "ids": {
+      "openalex": "https://openalex.org/W2904185039",
+      "doi": "https://doi.org/10.1186/s13662-018-1927-x",
+      "mag": "2904185039"
+    },
+    "language": "en",
+    "primary_location": {
+      "id": "doi:10.1186/s13662-018-1927-x",
+      "is_oa": true,
+      "landing_page_url": "https://doi.org/10.1186/s13662-018-1927-x",
+      "pdf_url": "https://advancesindifferenceequations.springeropen.com/track/pdf/10.1186/s13662-018-1927-x",
+      "source": {
+        "id": "https://openalex.org/S169017477",
+        "display_name": "Advances in Difference Equations",
+        "issn_l": "1687-1839",
+        "issn": [
+          "1687-1839",
+          "1687-1847"
+        ],
+        "is_oa": true,
+        "is_in_doaj": true,
+        "is_core": true,
+        "host_organization": "https://openalex.org/P4310319965",
+        "host_organization_name": "Springer Nature",
+        "host_organization_lineage": [
+          "https://openalex.org/P4310319965"
+        ],
+        "host_organization_lineage_names": [
+          "Springer Nature"
+        ],
+        "type": "journal"
+      },
+      "license": "cc-by",
+      "license_id": "https://openalex.org/licenses/cc-by",
+      "version": "publishedVersion",
+      "is_accepted": true,
+      "is_published": true,
+      "raw_source_name": "Advances in Difference Equations",
+      "raw_type": "journal-article"
+    },
+    "type": "article",
+    "indexed_in": [
+      "crossref",
+      "doaj"
+    ],
+    "open_access": {
+      "is_oa": true,
+      "oa_status": "gold",
+      "oa_url": "https://advancesindifferenceequations.springeropen.com/track/pdf/10.1186/s13662-018-1927-x",
+      "any_repository_has_fulltext": true
+    },
+    "authorships": [
+      {
+        "author_position": "first",
+        "author": {
+          "id": "https://openalex.org/A5101047123",
+          "display_name": "Yunlei Yang",
+          "orcid": null
+        },
+        "institutions": [
+          {
+            "id": "https://openalex.org/I139660479",
+            "display_name": "Central South University",
+            "ror": "https://ror.org/00f1zfq44",
+            "country_code": "CN",
+            "type": "education",
+            "lineage": [
+              "https://openalex.org/I139660479"
+            ]
+          }
+        ],
+        "countries": [
+          "CN"
+        ],
+        "is_corresponding": true,
+        "raw_author_name": "Yunlei Yang",
+        "raw_affiliation_strings": [
+          "School of Mathematics and Statistics, Central South University, Changsha, China"
+        ],
+        "raw_orcid": null,
+        "affiliations": [
+          {
+            "raw_affiliation_string": "School of Mathematics and Statistics, Central South University, Changsha, China",
+            "institution_ids": [
+              "https://openalex.org/I139660479"
+            ]
+          }
+        ]
+      },
+      {
+        "author_position": "middle",
+        "author": {
+          "id": "https://openalex.org/A5047660471",
+          "display_name": "Muzhou Hou",
+          "orcid": "https://orcid.org/0000-0001-6658-2187"
+        },
+        "institutions": [
+          {
+            "id": "https://openalex.org/I139660479",
+            "display_name": "Central South University",
+            "ror": "https://ror.org/00f1zfq44",
+            "country_code": "CN",
+            "type": "education",
+            "lineage": [
+              "https://openalex.org/I139660479"
+            ]
+          }
+        ],
+        "countries": [
+          "CN"
+        ],
+        "is_corresponding": false,
+        "raw_author_name": "Muzhou Hou",
+        "raw_affiliation_strings": [
+          "School of Mathematics and Statistics, Central South University, Changsha, China"
+        ],
+        "raw_orcid": "https://orcid.org/0000-0001-6658-2187",
+        "affiliations": [
+          {
+            "raw_affiliation_string": "School of Mathematics and Statistics, Central South University, Changsha, China",
+            "institution_ids": [
+              "https://openalex.org/I139660479"
+            ]
+          }
+        ]
+      },
+      {
+        "author_position": "last",
+        "author": {
+          "id": "https://openalex.org/A5101514216",
+          "display_name": "Jianshu Luo",
+          "orcid": "https://orcid.org/0000-0002-1988-6986"
+        },
+        "institutions": [
+          {
+            "id": "https://openalex.org/I170215575",
+            "display_name": "National University of Defense Technology",
+            "ror": "https://ror.org/05d2yfz11",
+            "country_code": "CN",
+            "type": "education",
+            "lineage": [
+              "https://openalex.org/I170215575"
+            ]
+          }
+        ],
+        "countries": [
+          "CN"
+        ],
+        "is_corresponding": false,
+        "raw_author_name": "Jianshu Luo",
+        "raw_affiliation_strings": [
+          "College of Arts and Science, National University of Defense Technology, Changsha, China"
+        ],
+        "raw_orcid": null,
+        "affiliations": [
+          {
+            "raw_affiliation_string": "College of Arts and Science, National University of Defense Technology, Changsha, China",
+            "institution_ids": [
+              "https://openalex.org/I170215575"
+            ]
+          }
+        ]
+      }
+    ],
+    "institutions": [],
+    "countries_distinct_count": 1,
+    "institutions_distinct_count": 3,
+    "corresponding_author_ids": [
+      "https://openalex.org/A5101047123"
+    ],
+    "corresponding_institution_ids": [
+      "https://openalex.org/I139660479"
+    ],
+    "apc_list": {
+      "value": 1060,
+      "currency": "GBP",
+      "value_usd": 1300
+    },
+    "apc_paid": {
+      "value": 1060,
+      "currency": "GBP",
+      "value_usd": 1300
+    },
+    "fwci": 4.7383,
+    "has_fulltext": true,
+    "cited_by_count": 89,
+    "citation_normalized_percentile": {
+      "value": 0.95937907,
+      "is_in_top_1_percent": false,
+      "is_in_top_10_percent": true
+    },
+    "cited_by_percentile_year": {
+      "min": 96,
+      "max": 100
+    },
+    "biblio": {
+      "volume": "2018",
+      "issue": "1",
+      "first_page": null,
+      "last_page": null
+    },
+    "is_retracted": false,
+    "is_paratext": false,
+    "is_xpac": false,
+    "primary_topic": {
+      "id": "https://openalex.org/T12676",
+      "display_name": "Machine Learning and ELM",
+      "score": 0.9997000098228455,
+      "subfield": {
+        "id": "https://openalex.org/subfields/1702",
+        "display_name": "Artificial Intelligence"
+      },
+      "field": {
+        "id": "https://openalex.org/fields/17",
+        "display_name": "Computer Science"
+      },
+      "domain": {
+        "id": "https://openalex.org/domains/3",
+        "display_name": "Physical Sciences"
+      }
+    },
+    "topics": [
+      {
+        "id": "https://openalex.org/T12676",
+        "display_name": "Machine Learning and ELM",
+        "score": 0.9997000098228455,
+        "subfield": {
+          "id": "https://openalex.org/subfields/1702",
+          "display_name": "Artificial Intelligence"
+        },
+        "field": {
+          "id": "https://openalex.org/fields/17",
+          "display_name": "Computer Science"
+        },
+        "domain": {
+          "id": "https://openalex.org/domains/3",
+          "display_name": "Physical Sciences"
+        }
+      },
+      {
+        "id": "https://openalex.org/T10320",
+        "display_name": "Neural Networks and Applications",
+        "score": 0.9961000084877014,
+        "subfield": {
+          "id": "https://openalex.org/subfields/1702",
+          "display_name": "Artificial Intelligence"
+        },
+        "field": {
+          "id": "https://openalex.org/fields/17",
+          "display_name": "Computer Science"
+        },
+        "domain": {
+          "id": "https://openalex.org/domains/3",
+          "display_name": "Physical Sciences"
+        }
+      },
+      {
+        "id": "https://openalex.org/T11206",
+        "display_name": "Model Reduction and Neural Networks",
+        "score": 0.9959999918937683,
+        "subfield": {
+          "id": "https://openalex.org/subfields/3109",
+          "display_name": "Statistical and Nonlinear Physics"
+        },
+        "field": {
+          "id": "https://openalex.org/fields/31",
+          "display_name": "Physics and Astronomy"
+        },
+        "domain": {
+          "id": "https://openalex.org/domains/3",
+          "display_name": "Physical Sciences"
+        }
+      }
+    ],
+    "keywords": [
+      {
+        "id": "https://openalex.org/keywords/legendre-polynomials",
+        "display_name": "Legendre polynomials",
+        "score": 0.8479619026184082
+      },
+      {
+        "id": "https://openalex.org/keywords/legendre-wavelet",
+        "display_name": "Legendre wavelet",
+        "score": 0.7021911144256592
+      },
+      {
+        "id": "https://openalex.org/keywords/ordinary-differential-equation",
+        "display_name": "Ordinary differential equation",
+        "score": 0.6658021807670593
+      },
+      {
+        "id": "https://openalex.org/keywords/artificial-neural-network",
+        "display_name": "Artificial neural network",
+        "score": 0.5879939198493958
+      },
+      {
+        "id": "https://openalex.org/keywords/mathematics",
+        "display_name": "Mathematics",
+        "score": 0.5867478847503662
+      },
+      {
+        "id": "https://openalex.org/keywords/algorithm",
+        "display_name": "Algorithm",
+        "score": 0.5362180471420288
+      },
+      {
+        "id": "https://openalex.org/keywords/legendres-equation",
+        "display_name": "Legendre's equation",
+        "score": 0.5035337805747986
+      },
+      {
+        "id": "https://openalex.org/keywords/associated-legendre-polynomials",
+        "display_name": "Associated Legendre polynomials",
+        "score": 0.47968387603759766
+      },
+      {
+        "id": "https://openalex.org/keywords/algebraic-equation",
+        "display_name": "Algebraic equation",
+        "score": 0.45137208700180054
+      },
+      {
+        "id": "https://openalex.org/keywords/differential-equation",
+        "display_name": "Differential equation",
+        "score": 0.4395192265510559
+      },
+      {
+        "id": "https://openalex.org/keywords/applied-mathematics",
+        "display_name": "Applied mathematics",
+        "score": 0.4294520318508148
+      },
+      {
+        "id": "https://openalex.org/keywords/computer-science",
+        "display_name": "Computer science",
+        "score": 0.40375763177871704
+      },
+      {
+        "id": "https://openalex.org/keywords/nonlinear-system",
+        "display_name": "Nonlinear system",
+        "score": 0.3712332248687744
+      },
+      {
+        "id": "https://openalex.org/keywords/orthogonal-polynomials",
+        "display_name": "Orthogonal polynomials",
+        "score": 0.2322518229484558
+      },
+      {
+        "id": "https://openalex.org/keywords/artificial-intelligence",
+        "display_name": "Artificial intelligence",
+        "score": 0.2219080626964569
+      },
+      {
+        "id": "https://openalex.org/keywords/mathematical-analysis",
+        "display_name": "Mathematical analysis",
+        "score": 0.18864953517913818
+      },
+      {
+        "id": "https://openalex.org/keywords/classical-orthogonal-polynomials",
+        "display_name": "Classical orthogonal polynomials",
+        "score": 0.1181415319442749
+      }
+    ],
+    "concepts": [
+      {
+        "id": "https://openalex.org/C111458787",
+        "wikidata": "https://www.wikidata.org/wiki/Q215405",
+        "display_name": "Legendre polynomials",
+        "level": 2,
+        "score": 0.8479619026184082
+      },
+      {
+        "id": "https://openalex.org/C123769847",
+        "wikidata": "https://www.wikidata.org/wiki/Q6517888",
+        "display_name": "Legendre wavelet",
+        "level": 5,
+        "score": 0.7021911144256592
+      },
+      {
+        "id": "https://openalex.org/C51544822",
+        "wikidata": "https://www.wikidata.org/wiki/Q465274",
+        "display_name": "Ordinary differential equation",
+        "level": 3,
+        "score": 0.6658021807670593
+      },
+      {
+        "id": "https://openalex.org/C50644808",
+        "wikidata": "https://www.wikidata.org/wiki/Q192776",
+        "display_name": "Artificial neural network",
+        "level": 2,
+        "score": 0.5879939198493958
+      },
+      {
+        "id": "https://openalex.org/C33923547",
+        "wikidata": "https://www.wikidata.org/wiki/Q395",
+        "display_name": "Mathematics",
+        "level": 0,
+        "score": 0.5867478847503662
+      },
+      {
+        "id": "https://openalex.org/C11413529",
+        "wikidata": "https://www.wikidata.org/wiki/Q8366",
+        "display_name": "Algorithm",
+        "level": 1,
+        "score": 0.5362180471420288
+      },
+      {
+        "id": "https://openalex.org/C86287605",
+        "wikidata": "https://www.wikidata.org/wiki/Q4454970",
+        "display_name": "Legendre's equation",
+        "level": 3,
+        "score": 0.5035337805747986
+      },
+      {
+        "id": "https://openalex.org/C36956377",
+        "wikidata": "https://www.wikidata.org/wiki/Q228376",
+        "display_name": "Associated Legendre polynomials",
+        "level": 5,
+        "score": 0.47968387603759766
+      },
+      {
+        "id": "https://openalex.org/C23917780",
+        "wikidata": "https://www.wikidata.org/wiki/Q50698",
+        "display_name": "Algebraic equation",
+        "level": 3,
+        "score": 0.45137208700180054
+      },
+      {
+        "id": "https://openalex.org/C78045399",
+        "wikidata": "https://www.wikidata.org/wiki/Q11214",
+        "display_name": "Differential equation",
+        "level": 2,
+        "score": 0.4395192265510559
+      },
+      {
+        "id": "https://openalex.org/C28826006",
+        "wikidata": "https://www.wikidata.org/wiki/Q33521",
+        "display_name": "Applied mathematics",
+        "level": 1,
+        "score": 0.4294520318508148
+      },
+      {
+        "id": "https://openalex.org/C41008148",
+        "wikidata": "https://www.wikidata.org/wiki/Q21198",
+        "display_name": "Computer science",
+        "level": 0,
+        "score": 0.40375763177871704
+      },
+      {
+        "id": "https://openalex.org/C158622935",
+        "wikidata": "https://www.wikidata.org/wiki/Q660848",
+        "display_name": "Nonlinear system",
+        "level": 2,
+        "score": 0.3712332248687744
+      },
+      {
+        "id": "https://openalex.org/C10628310",
+        "wikidata": "https://www.wikidata.org/wiki/Q619458",
+        "display_name": "Orthogonal polynomials",
+        "level": 2,
+        "score": 0.2322518229484558
+      },
+      {
+        "id": "https://openalex.org/C154945302",
+        "wikidata": "https://www.wikidata.org/wiki/Q11660",
+        "display_name": "Artificial intelligence",
+        "level": 1,
+        "score": 0.2219080626964569
+      },
+      {
+        "id": "https://openalex.org/C134306372",
+        "wikidata": "https://www.wikidata.org/wiki/Q7754",
+        "display_name": "Mathematical analysis",
+        "level": 1,
+        "score": 0.18864953517913818
+      },
+      {
+        "id": "https://openalex.org/C21736991",
+        "wikidata": "https://www.wikidata.org/wiki/Q17006917",
+        "display_name": "Classical orthogonal polynomials",
+        "level": 3,
+        "score": 0.1181415319442749
+      },
+      {
+        "id": "https://openalex.org/C47432892",
+        "wikidata": "https://www.wikidata.org/wiki/Q831390",
+        "display_name": "Wavelet",
+        "level": 2,
+        "score": 0.0
+      },
+      {
+        "id": "https://openalex.org/C196216189",
+        "wikidata": "https://www.wikidata.org/wiki/Q2867",
+        "display_name": "Wavelet transform",
+        "level": 3,
+        "score": 0.0
+      },
+      {
+        "id": "https://openalex.org/C121332964",
+        "wikidata": "https://www.wikidata.org/wiki/Q413",
+        "display_name": "Physics",
+        "level": 0,
+        "score": 0.0
+      },
+      {
+        "id": "https://openalex.org/C78540521",
+        "wikidata": "https://www.wikidata.org/wiki/Q1498246",
+        "display_name": "Gegenbauer polynomials",
+        "level": 4,
+        "score": 0.0
+      },
+      {
+        "id": "https://openalex.org/C62520636",
+        "wikidata": "https://www.wikidata.org/wiki/Q944",
+        "display_name": "Quantum mechanics",
+        "level": 1,
+        "score": 0.0
+      },
+      {
+        "id": "https://openalex.org/C46286280",
+        "wikidata": "https://www.wikidata.org/wiki/Q2414958",
+        "display_name": "Discrete wavelet transform",
+        "level": 4,
+        "score": 0.0
+      }
+    ],
+    "mesh": [],
+    "locations_count": 2,
+    "locations": [
+      {
+        "id": "doi:10.1186/s13662-018-1927-x",
+        "is_oa": true,
+        "landing_page_url": "https://doi.org/10.1186/s13662-018-1927-x",
+        "pdf_url": "https://advancesindifferenceequations.springeropen.com/track/pdf/10.1186/s13662-018-1927-x",
+        "source": {
+          "id": "https://openalex.org/S169017477",
+          "display_name": "Advances in Difference Equations",
+          "issn_l": "1687-1839",
+          "issn": [
+            "1687-1839",
+            "1687-1847"
+          ],
+          "is_oa": true,
+          "is_in_doaj": true,
+          "is_core": true,
+          "host_organization": "https://openalex.org/P4310319965",
+          "host_organization_name": "Springer Nature",
+          "host_organization_lineage": [
+            "https://openalex.org/P4310319965"
+          ],
+          "host_organization_lineage_names": [
+            "Springer Nature"
+          ],
+          "type": "journal"
+        },
+        "license": "cc-by",
+        "license_id": "https://openalex.org/licenses/cc-by",
+        "version": "publishedVersion",
+        "is_accepted": true,
+        "is_published": true,
+        "raw_source_name": "Advances in Difference Equations",
+        "raw_type": "journal-article"
+      },
+      {
+        "id": "pmh:oai:doaj.org/article:d370bdaed4954929a429b9e0c0680f30",
+        "is_oa": true,
+        "landing_page_url": "https://doaj.org/article/d370bdaed4954929a429b9e0c0680f30",
+        "pdf_url": null,
+        "source": {
+          "id": "https://openalex.org/S112646816",
+          "display_name": "SHILAP Revista de lepidopterolog\u00eda",
+          "issn_l": "0300-5267",
+          "issn": [
+            "0300-5267",
+            "2340-4078"
+          ],
+          "is_oa": true,
+          "is_in_doaj": true,
+          "is_core": false,
+          "host_organization": null,
+          "host_organization_name": null,
+          "host_organization_lineage": [],
+          "host_organization_lineage_names": [],
+          "type": "journal"
+        },
+        "license": "cc-by-sa",
+        "license_id": "https://openalex.org/licenses/cc-by-sa",
+        "version": "submittedVersion",
+        "is_accepted": false,
+        "is_published": false,
+        "raw_source_name": "Advances in Difference Equations, Vol 2018, Iss 1, Pp 1-24 (2018)",
+        "raw_type": "article"
+      }
+    ],
+    "best_oa_location": {
+      "id": "doi:10.1186/s13662-018-1927-x",
+      "is_oa": true,
+      "landing_page_url": "https://doi.org/10.1186/s13662-018-1927-x",
+      "pdf_url": "https://advancesindifferenceequations.springeropen.com/track/pdf/10.1186/s13662-018-1927-x",
+      "source": {
+        "id": "https://openalex.org/S169017477",
+        "display_name": "Advances in Difference Equations",
+        "issn_l": "1687-1839",
+        "issn": [
+          "1687-1839",
+          "1687-1847"
+        ],
+        "is_oa": true,
+        "is_in_doaj": true,
+        "is_core": true,
+        "host_organization": "https://openalex.org/P4310319965",
+        "host_organization_name": "Springer Nature",
+        "host_organization_lineage": [
+          "https://openalex.org/P4310319965"
+        ],
+        "host_organization_lineage_names": [
+          "Springer Nature"
+        ],
+        "type": "journal"
+      },
+      "license": "cc-by",
+      "license_id": "https://openalex.org/licenses/cc-by",
+      "version": "publishedVersion",
+      "is_accepted": true,
+      "is_published": true,
+      "raw_source_name": "Advances in Difference Equations",
+      "raw_type": "journal-article"
+    },
+    "sustainable_development_goals": [],
+    "awards": [
+      {
+        "id": "https://openalex.org/G1425214219",
+        "display_name": null,
+        "funder_award_id": "11301549",
+        "funder_id": "https://openalex.org/F4320321001",
+        "funder_display_name": "National Natural Science Foundation of China"
+      },
+      {
+        "id": "https://openalex.org/G1530216100",
+        "display_name": null,
+        "funder_award_id": "61375063",
+        "funder_id": "https://openalex.org/F4320321001",
+        "funder_display_name": "National Natural Science Foundation of China"
+      },
+      {
+        "id": "https://openalex.org/G4857027710",
+        "display_name": null,
+        "funder_award_id": "61271355",
+        "funder_id": "https://openalex.org/F4320321001",
+        "funder_display_name": "National Natural Science Foundation of China"
+      },
+      {
+        "id": "https://openalex.org/G4954962329",
+        "display_name": null,
+        "funder_award_id": "11271378",
+        "funder_id": "https://openalex.org/F4320321001",
+        "funder_display_name": "National Natural Science Foundation of China"
+      }
+    ],
+    "funders": [
+      {
+        "id": "https://openalex.org/F4320321001",
+        "display_name": "National Natural Science Foundation of China",
+        "ror": "https://ror.org/01h0zpd94"
+      }
+    ],
+    "has_content": {
+      "grobid_xml": true,
+      "pdf": true
+    },
+    "content_urls": {
+      "pdf": "https://content.openalex.org/works/W2904185039.pdf",
+      "grobid_xml": "https://content.openalex.org/works/W2904185039.grobid-xml"
+    },
+    "referenced_works_count": 61,
+    "referenced_works": [
+      "https://openalex.org/W597024874",
+      "https://openalex.org/W1512069430",
+      "https://openalex.org/W1915329794",
+      "https://openalex.org/W1966820249",
+      "https://openalex.org/W1968064923",
+      "https://openalex.org/W1970346034",
+      "https://openalex.org/W1976203183",
+      "https://openalex.org/W1986738478",
+      "https://openalex.org/W2002011878",
+      "https://openalex.org/W2003733968",
+      "https://openalex.org/W2006610075",
+      "https://openalex.org/W2007008305",
+      "https://openalex.org/W2014436019",
+      "https://openalex.org/W2015788898",
+      "https://openalex.org/W2023475317",
+      "https://openalex.org/W2026656818",
+      "https://openalex.org/W2028882710",
+      "https://openalex.org/W2034650523",
+      "https://openalex.org/W2036130869",
+      "https://openalex.org/W2047161049",
+      "https://openalex.org/W2049106450",
+      "https://openalex.org/W2057098763",
+      "https://openalex.org/W2057377888",
+      "https://openalex.org/W2059548105",
+      "https://openalex.org/W2062228129",
+      "https://openalex.org/W2073267518",
+      "https://openalex.org/W2073365653",
+      "https://openalex.org/W2074797641",
+      "https://openalex.org/W2077215637",
+      "https://openalex.org/W2080793911",
+      "https://openalex.org/W2082609151",
+      "https://openalex.org/W2085496778",
+      "https://openalex.org/W2092950528",
+      "https://openalex.org/W2102871258",
+      "https://openalex.org/W2111072639",
+      "https://openalex.org/W2113062149",
+      "https://openalex.org/W2124776405",
+      "https://openalex.org/W2132473313",
+      "https://openalex.org/W2143908786",
+      "https://openalex.org/W2158985775",
+      "https://openalex.org/W2160121923",
+      "https://openalex.org/W2171277043",
+      "https://openalex.org/W2275233666",
+      "https://openalex.org/W2517020197",
+      "https://openalex.org/W2519188502",
+      "https://openalex.org/W2542993152",
+      "https://openalex.org/W2544492256",
+      "https://openalex.org/W2552309921",
+      "https://openalex.org/W2554616561",
+      "https://openalex.org/W2580977989",
+      "https://openalex.org/W2586812532",
+      "https://openalex.org/W2587375978",
+      "https://openalex.org/W2595025956",
+      "https://openalex.org/W2732497708",
+      "https://openalex.org/W2789517319",
+      "https://openalex.org/W2792564469",
+      "https://openalex.org/W2800070384",
+      "https://openalex.org/W2890443329",
+      "https://openalex.org/W2898916015",
+      "https://openalex.org/W3101260193",
+      "https://openalex.org/W3108418035"
+    ],
+    "related_works": [
+      "https://openalex.org/W1607269076",
+      "https://openalex.org/W2545227774",
+      "https://openalex.org/W2953361964",
+      "https://openalex.org/W3200178185",
+      "https://openalex.org/W4296546724",
+      "https://openalex.org/W2323274059",
+      "https://openalex.org/W2288349649",
+      "https://openalex.org/W2357310454",
+      "https://openalex.org/W2789913125",
+      "https://openalex.org/W2089945891"
+    ],
+    "abstract_inverted_index": {
+      "This": [
+        0
+      ],
+      "paper": [
+        1
+      ],
+      "develops": [
+        2
+      ],
+      "a": [
+        3,
+        36
+      ],
+      "Legendre": [
+        4,
+        31,
+        46,
+        62,
+        151
+      ],
+      "neural": [
+        5,
+        47
+      ],
+      "network": [
+        6,
+        48,
+        74,
+        152
+      ],
+      "method": [
+        7
+      ],
+      "(LNN)": [
+        8
+      ],
+      "for": [
+        9,
+        73
+      ],
+      "solving": [
+        10,
+        78
+      ],
+      "linear": [
+        11
+      ],
+      "and": [
+        12,
+        82,
+        126,
+        172
+      ],
+      "nonlinear": [
+        13
+      ],
+      "ordinary": [
+        14,
+        20
+      ],
+      "differential": [
+        15,
+        21
+      ],
+      "equations": [
+        16,
+        22
+      ],
+      "(ODEs),": [
+        17
+      ],
+      "system": [
+        18
+      ],
+      "of": [
+        19,
+        39,
+        104,
+        142,
+        170
+      ],
+      "(SODEs),": [
+        23
+      ],
+      "as": [
+        24,
+        26,
+        35,
+        123
+      ],
+      "well": [
+        25
+      ],
+      "classic": [
+        27
+      ],
+      "Emden\u2013Fowler": [
+        28
+      ],
+      "equations.": [
+        29
+      ],
+      "The": [
+        30,
+        64
+      ],
+      "polynomial": [
+        32
+      ],
+      "is": [
+        33,
+        49,
+        71
+      ],
+      "chosen": [
+        34
+      ],
+      "basis": [
+        37
+      ],
+      "function": [
+        38
+      ],
+      "hidden": [
+        40,
+        44,
+        54
+      ],
+      "neurons.": [
+        41
+      ],
+      "A": [
+        42,
+        116
+      ],
+      "single": [
+        43
+      ],
+      "layer": [
+        45,
+        55
+      ],
+      "used": [
+        50,
+        72
+      ],
+      "to": [
+        51,
+        93,
+        100,
+        138,
+        159
+      ],
+      "eliminate": [
+        52
+      ],
+      "the": [
+        53,
+        58,
+        95,
+        102,
+        105,
+        113,
+        132,
+        140,
+        143,
+        149,
+        161,
+        165
+      ],
+      "by": [
+        56,
+        112
+      ],
+      "expanding": [
+        57
+      ],
+      "input": [
+        59
+      ],
+      "pattern": [
+        60
+      ],
+      "using": [
+        61
+      ],
+      "polynomials.": [
+        63
+      ],
+      "improved": [
+        65
+      ],
+      "extreme": [
+        66
+      ],
+      "learning": [
+        67
+      ],
+      "machine": [
+        68
+      ],
+      "(IELM)": [
+        69
+      ],
+      "algorithm": [
+        70,
+        84,
+        155,
+        163
+      ],
+      "weights": [
+        75
+      ],
+      "training": [
+        76
+      ],
+      "when": [
+        77
+      ],
+      "algebraic": [
+        79
+      ],
+      "equation": [
+        80
+      ],
+      "systems,": [
+        81
+      ],
+      "several": [
+        83
+      ],
+      "steps": [
+        85
+      ],
+      "are": [
+        86,
+        110,
+        134
+      ],
+      "summed": [
+        87
+      ],
+      "up.": [
+        88
+      ],
+      "Convergence": [
+        89
+      ],
+      "was": [
+        90
+      ],
+      "analyzed": [
+        91
+      ],
+      "theoretically": [
+        92
+      ],
+      "support": [
+        94
+      ],
+      "proposed": [
+        96,
+        114,
+        150
+      ],
+      "method.": [
+        97,
+        144
+      ],
+      "In": [
+        98
+      ],
+      "order": [
+        99
+      ],
+      "demonstrate": [
+        101
+      ],
+      "performance": [
+        103
+      ],
+      "method,": [
+        106
+      ],
+      "various": [
+        107
+      ],
+      "testing": [
+        108
+      ],
+      "problems": [
+        109
+      ],
+      "solved": [
+        111
+      ],
+      "approach.": [
+        115
+      ],
+      "comparative": [
+        117
+      ],
+      "study": [
+        118
+      ],
+      "with": [
+        119,
+        153
+      ],
+      "other": [
+        120
+      ],
+      "approaches": [
+        121
+      ],
+      "such": [
+        122
+      ],
+      "conventional": [
+        124
+      ],
+      "methods": [
+        125
+      ],
+      "latest": [
+        127,
+        166
+      ],
+      "research": [
+        128
+      ],
+      "work": [
+        129
+      ],
+      "reported": [
+        130
+      ],
+      "in": [
+        131,
+        136,
+        164,
+        168
+      ],
+      "literature": [
+        133,
+        167
+      ],
+      "described": [
+        135
+      ],
+      "detail": [
+        137
+      ],
+      "validate": [
+        139
+      ],
+      "superiority": [
+        141
+      ],
+      "Experimental": [
+        145
+      ],
+      "results": [
+        146
+      ],
+      "show": [
+        147
+      ],
+      "that": [
+        148
+      ],
+      "IELM": [
+        154
+      ],
+      "requires": [
+        156
+      ],
+      "fewer": [
+        157
+      ],
+      "neurons": [
+        158
+      ],
+      "outperform": [
+        160
+      ],
+      "numerical": [
+        162
+      ],
+      "terms": [
+        169
+      ],
+      "accuracy": [
+        171
+      ],
+      "execution": [
+        173
+      ],
+      "time.": [
+        174
+      ]
+    },
+    "counts_by_year": [
+      {
+        "year": 2026,
+        "cited_by_count": 9
+      },
+      {
+        "year": 2025,
+        "cited_by_count": 17
+      },
+      {
+        "year": 2024,
+        "cited_by_count": 12
+      },
+      {
+        "year": 2023,
+        "cited_by_count": 11
+      },
+      {
+        "year": 2022,
+        "cited_by_count": 12
+      },
+      {
+        "year": 2021,
+        "cited_by_count": 12
+      },
+      {
+        "year": 2020,
+        "cited_by_count": 13
+      },
+      {
+        "year": 2019,
+        "cited_by_count": 3
+      }
+    ],
+    "updated_date": "2025-11-06T03:46:38.306776",
+    "created_date": "2025-10-10T00:00:00"
+  },
+  {
+    "id": "https://openalex.org/W2810270255",
+    "doi": "https://doi.org/10.1063/1.5041601",
+    "title": "Solving ordinary differential equations using neural networks",
+    "display_name": "Solving ordinary differential equations using neural networks",
+    "publication_year": 2018,
+    "publication_date": "2018-01-01",
+    "ids": {
+      "openalex": "https://openalex.org/W2810270255",
+      "doi": "https://doi.org/10.1063/1.5041601",
+      "mag": "2810270255"
+    },
+    "language": "en",
+    "primary_location": {
+      "id": "doi:10.1063/1.5041601",
+      "is_oa": false,
+      "landing_page_url": "https://doi.org/10.1063/1.5041601",
+      "pdf_url": null,
+      "source": {
+        "id": "https://openalex.org/S2764696622",
+        "display_name": "AIP conference proceedings",
+        "issn_l": "0094-243X",
+        "issn": [
+          "0094-243X",
+          "1551-7616",
+          "1935-0465"
+        ],
+        "is_oa": false,
+        "is_in_doaj": false,
+        "is_core": true,
+        "host_organization": "https://openalex.org/P4310320257",
+        "host_organization_name": "American Institute of Physics",
+        "host_organization_lineage": [
+          "https://openalex.org/P4310320257"
+        ],
+        "host_organization_lineage_names": [
+          "American Institute of Physics"
+        ],
+        "type": "journal"
+      },
+      "license": null,
+      "license_id": null,
+      "version": "publishedVersion",
+      "is_accepted": true,
+      "is_published": true,
+      "raw_source_name": "AIP Conference Proceedings",
+      "raw_type": "proceedings-article"
+    },
+    "type": "article",
+    "indexed_in": [
+      "crossref"
+    ],
+    "open_access": {
+      "is_oa": false,
+      "oa_status": "closed",
+      "oa_url": null,
+      "any_repository_has_fulltext": false
+    },
+    "authorships": [
+      {
+        "author_position": "first",
+        "author": {
+          "id": "https://openalex.org/A5088098971",
+          "display_name": "Lee Sen Tan",
+          "orcid": null
+        },
+        "institutions": [
+          {
+            "id": "https://openalex.org/I139322472",
+            "display_name": "Universiti Sains Malaysia",
+            "ror": "https://ror.org/02rgb2k63",
+            "country_code": "MY",
+            "type": "education",
+            "lineage": [
+              "https://openalex.org/I139322472"
+            ]
+          }
+        ],
+        "countries": [
+          "MY"
+        ],
+        "is_corresponding": true,
+        "raw_author_name": "Lee Sen Tan",
+        "raw_affiliation_strings": [
+          ",2School of Mathematical Sciences Universiti Sains Malaysia, 11800 USM, Penang, Malaysia"
+        ],
+        "affiliations": [
+          {
+            "raw_affiliation_string": ",2School of Mathematical Sciences Universiti Sains Malaysia, 11800 USM, Penang, Malaysia",
+            "institution_ids": [
+              "https://openalex.org/I139322472"
+            ]
+          }
+        ]
+      },
+      {
+        "author_position": "middle",
+        "author": {
+          "id": "https://openalex.org/A5068420615",
+          "display_name": "Zarita Zainuddin",
+          "orcid": "https://orcid.org/0000-0002-7486-6734"
+        },
+        "institutions": [
+          {
+            "id": "https://openalex.org/I139322472",
+            "display_name": "Universiti Sains Malaysia",
+            "ror": "https://ror.org/02rgb2k63",
+            "country_code": "MY",
+            "type": "education",
+            "lineage": [
+              "https://openalex.org/I139322472"
+            ]
+          },
+          {
+            "id": "https://openalex.org/I930072361",
+            "display_name": "Tun Hussein Onn University of Malaysia",
+            "ror": "https://ror.org/01c5wha71",
+            "country_code": "MY",
+            "type": "education",
+            "lineage": [
+              "https://openalex.org/I930072361"
+            ]
+          }
+        ],
+        "countries": [
+          "MY"
+        ],
+        "is_corresponding": false,
+        "raw_author_name": "Zarita Zainuddin",
+        "raw_affiliation_strings": [
+          "1,2School of Mathematical Sciences Universiti Sains Malaysia, 11800 USM, Penang, Malaysia",
+          "3Faculty of Mechanical and Manufacturing Engineering Universiti Tun Hussein Onn Malaysia, 86400 Parit Raja, Batu Pahat, Johor, Malaysia"
+        ],
+        "affiliations": [
+          {
+            "raw_affiliation_string": "1,2School of Mathematical Sciences Universiti Sains Malaysia, 11800 USM, Penang, Malaysia",
+            "institution_ids": [
+              "https://openalex.org/I139322472"
+            ]
+          },
+          {
+            "raw_affiliation_string": "3Faculty of Mechanical and Manufacturing Engineering Universiti Tun Hussein Onn Malaysia, 86400 Parit Raja, Batu Pahat, Johor, Malaysia",
+            "institution_ids": [
+              "https://openalex.org/I930072361"
+            ]
+          }
+        ]
+      },
+      {
+        "author_position": "last",
+        "author": {
+          "id": "https://openalex.org/A5082925944",
+          "display_name": "Pauline Ong",
+          "orcid": "https://orcid.org/0000-0003-3136-7254"
+        },
+        "institutions": [
+          {
+            "id": "https://openalex.org/I930072361",
+            "display_name": "Tun Hussein Onn University of Malaysia",
+            "ror": "https://ror.org/01c5wha71",
+            "country_code": "MY",
+            "type": "education",
+            "lineage": [
+              "https://openalex.org/I930072361"
+            ]
+          }
+        ],
+        "countries": [
+          "MY"
+        ],
+        "is_corresponding": false,
+        "raw_author_name": "Pauline Ong",
+        "raw_affiliation_strings": [
+          "Faculty of Mechanical and Manufacturing Engineering Universiti Tun Hussein Onn Malaysia, 86400 Parit Raja, Batu Pahat, Johor, Malaysia"
+        ],
+        "affiliations": [
+          {
+            "raw_affiliation_string": "Faculty of Mechanical and Manufacturing Engineering Universiti Tun Hussein Onn Malaysia, 86400 Parit Raja, Batu Pahat, Johor, Malaysia",
+            "institution_ids": [
+              "https://openalex.org/I930072361"
+            ]
+          }
+        ]
+      }
+    ],
+    "institutions": [],
+    "countries_distinct_count": 1,
+    "institutions_distinct_count": 3,
+    "corresponding_author_ids": [
+      "https://openalex.org/A5088098971"
+    ],
+    "corresponding_institution_ids": [
+      "https://openalex.org/I139322472"
+    ],
+    "apc_list": null,
+    "apc_paid": null,
+    "fwci": 0.6033,
+    "has_fulltext": false,
+    "cited_by_count": 13,
+    "citation_normalized_percentile": {
+      "value": 0.66881811,
+      "is_in_top_1_percent": false,
+      "is_in_top_10_percent": false
+    },
+    "cited_by_percentile_year": {
+      "min": 90,
+      "max": 99
+    },
+    "biblio": {
+      "volume": "1974",
+      "issue": null,
+      "first_page": "020070",
+      "last_page": "020070"
+    },
+    "is_retracted": false,
+    "is_paratext": false,
+    "is_xpac": false,
+    "primary_topic": {
+      "id": "https://openalex.org/T11206",
+      "display_name": "Model Reduction and Neural Networks",
+      "score": 0.9991999864578247,
+      "subfield": {
+        "id": "https://openalex.org/subfields/3109",
+        "display_name": "Statistical and Nonlinear Physics"
+      },
+      "field": {
+        "id": "https://openalex.org/fields/31",
+        "display_name": "Physics and Astronomy"
+      },
+      "domain": {
+        "id": "https://openalex.org/domains/3",
+        "display_name": "Physical Sciences"
+      }
+    },
+    "topics": [
+      {
+        "id": "https://openalex.org/T11206",
+        "display_name": "Model Reduction and Neural Networks",
+        "score": 0.9991999864578247,
+        "subfield": {
+          "id": "https://openalex.org/subfields/3109",
+          "display_name": "Statistical and Nonlinear Physics"
+        },
+        "field": {
+          "id": "https://openalex.org/fields/31",
+          "display_name": "Physics and Astronomy"
+        },
+        "domain": {
+          "id": "https://openalex.org/domains/3",
+          "display_name": "Physical Sciences"
+        }
+      },
+      {
+        "id": "https://openalex.org/T10320",
+        "display_name": "Neural Networks and Applications",
+        "score": 0.9847999811172485,
+        "subfield": {
+          "id": "https://openalex.org/subfields/1702",
+          "display_name": "Artificial Intelligence"
+        },
+        "field": {
+          "id": "https://openalex.org/fields/17",
+          "display_name": "Computer Science"
+        },
+        "domain": {
+          "id": "https://openalex.org/domains/3",
+          "display_name": "Physical Sciences"
+        }
+      },
+      {
+        "id": "https://openalex.org/T10288",
+        "display_name": "Fractional Differential Equations Solutions",
+        "score": 0.9697999954223633,
+        "subfield": {
+          "id": "https://openalex.org/subfields/2611",
+          "display_name": "Modeling and Simulation"
+        },
+        "field": {
+          "id": "https://openalex.org/fields/26",
+          "display_name": "Mathematics"
+        },
+        "domain": {
+          "id": "https://openalex.org/domains/3",
+          "display_name": "Physical Sciences"
+        }
+      }
+    ],
+    "keywords": [
+      {
+        "id": "https://openalex.org/keywords/ode",
+        "display_name": "Ode",
+        "score": 0.8509153127670288
+      },
+      {
+        "id": "https://openalex.org/keywords/ordinary-differential-equation",
+        "display_name": "Ordinary differential equation",
+        "score": 0.818544864654541
+      },
+      {
+        "id": "https://openalex.org/keywords/artificial-neural-network",
+        "display_name": "Artificial neural network",
+        "score": 0.7945928573608398
+      },
+      {
+        "id": "https://openalex.org/keywords/convergence",
+        "display_name": "Convergence (economics)",
+        "score": 0.6187824606895447
+      },
+      {
+        "id": "https://openalex.org/keywords/computer-science",
+        "display_name": "Computer science",
+        "score": 0.5534340739250183
+      },
+      {
+        "id": "https://openalex.org/keywords/differential-equation",
+        "display_name": "Differential equation",
+        "score": 0.5277974009513855
+      },
+      {
+        "id": "https://openalex.org/keywords/initial-value-problem",
+        "display_name": "Initial value problem",
+        "score": 0.5215056538581848
+      },
+      {
+        "id": "https://openalex.org/keywords/multilayer-perceptron",
+        "display_name": "Multilayer perceptron",
+        "score": 0.5045763254165649
+      },
+      {
+        "id": "https://openalex.org/keywords/boundary-value-problem",
+        "display_name": "Boundary value problem",
+        "score": 0.4880765676498413
+      },
+      {
+        "id": "https://openalex.org/keywords/applied-mathematics",
+        "display_name": "Applied mathematics",
+        "score": 0.4561457335948944
+      },
+      {
+        "id": "https://openalex.org/keywords/momentum",
+        "display_name": "Momentum (technical analysis)",
+        "score": 0.45479634404182434
+      },
+      {
+        "id": "https://openalex.org/keywords/backpropagation",
+        "display_name": "Backpropagation",
+        "score": 0.4259083569049835
+      },
+      {
+        "id": "https://openalex.org/keywords/mathematical-optimization",
+        "display_name": "Mathematical optimization",
+        "score": 0.3737255930900574
+      },
+      {
+        "id": "https://openalex.org/keywords/mathematics",
+        "display_name": "Mathematics",
+        "score": 0.3391011953353882
+      },
+      {
+        "id": "https://openalex.org/keywords/artificial-intelligence",
+        "display_name": "Artificial intelligence",
+        "score": 0.30084002017974854
+      },
+      {
+        "id": "https://openalex.org/keywords/mathematical-analysis",
+        "display_name": "Mathematical analysis",
+        "score": 0.14811155200004578
+      }
+    ],
+    "concepts": [
+      {
+        "id": "https://openalex.org/C34862557",
+        "wikidata": "https://www.wikidata.org/wiki/Q178985",
+        "display_name": "Ode",
+        "level": 2,
+        "score": 0.8509153127670288
+      },
+      {
+        "id": "https://openalex.org/C51544822",
+        "wikidata": "https://www.wikidata.org/wiki/Q465274",
+        "display_name": "Ordinary differential equation",
+        "level": 3,
+        "score": 0.818544864654541
+      },
+      {
+        "id": "https://openalex.org/C50644808",
+        "wikidata": "https://www.wikidata.org/wiki/Q192776",
+        "display_name": "Artificial neural network",
+        "level": 2,
+        "score": 0.7945928573608398
+      },
+      {
+        "id": "https://openalex.org/C2777303404",
+        "wikidata": "https://www.wikidata.org/wiki/Q759757",
+        "display_name": "Convergence (economics)",
+        "level": 2,
+        "score": 0.6187824606895447
+      },
+      {
+        "id": "https://openalex.org/C41008148",
+        "wikidata": "https://www.wikidata.org/wiki/Q21198",
+        "display_name": "Computer science",
+        "level": 0,
+        "score": 0.5534340739250183
+      },
+      {
+        "id": "https://openalex.org/C78045399",
+        "wikidata": "https://www.wikidata.org/wiki/Q11214",
+        "display_name": "Differential equation",
+        "level": 2,
+        "score": 0.5277974009513855
+      },
+      {
+        "id": "https://openalex.org/C26955809",
+        "wikidata": "https://www.wikidata.org/wiki/Q10167591",
+        "display_name": "Initial value problem",
+        "level": 2,
+        "score": 0.5215056538581848
+      },
+      {
+        "id": "https://openalex.org/C179717631",
+        "wikidata": "https://www.wikidata.org/wiki/Q2991667",
+        "display_name": "Multilayer perceptron",
+        "level": 3,
+        "score": 0.5045763254165649
+      },
+      {
+        "id": "https://openalex.org/C182310444",
+        "wikidata": "https://www.wikidata.org/wiki/Q1332643",
+        "display_name": "Boundary value problem",
+        "level": 2,
+        "score": 0.4880765676498413
+      },
+      {
+        "id": "https://openalex.org/C28826006",
+        "wikidata": "https://www.wikidata.org/wiki/Q33521",
+        "display_name": "Applied mathematics",
+        "level": 1,
+        "score": 0.4561457335948944
+      },
+      {
+        "id": "https://openalex.org/C60718061",
+        "wikidata": "https://www.wikidata.org/wiki/Q1414747",
+        "display_name": "Momentum (technical analysis)",
+        "level": 2,
+        "score": 0.45479634404182434
+      },
+      {
+        "id": "https://openalex.org/C155032097",
+        "wikidata": "https://www.wikidata.org/wiki/Q798503",
+        "display_name": "Backpropagation",
+        "level": 3,
+        "score": 0.4259083569049835
+      },
+      {
+        "id": "https://openalex.org/C126255220",
+        "wikidata": "https://www.wikidata.org/wiki/Q141495",
+        "display_name": "Mathematical optimization",
+        "level": 1,
+        "score": 0.3737255930900574
+      },
+      {
+        "id": "https://openalex.org/C33923547",
+        "wikidata": "https://www.wikidata.org/wiki/Q395",
+        "display_name": "Mathematics",
+        "level": 0,
+        "score": 0.3391011953353882
+      },
+      {
+        "id": "https://openalex.org/C154945302",
+        "wikidata": "https://www.wikidata.org/wiki/Q11660",
+        "display_name": "Artificial intelligence",
+        "level": 1,
+        "score": 0.30084002017974854
+      },
+      {
+        "id": "https://openalex.org/C134306372",
+        "wikidata": "https://www.wikidata.org/wiki/Q7754",
+        "display_name": "Mathematical analysis",
+        "level": 1,
+        "score": 0.14811155200004578
+      },
+      {
+        "id": "https://openalex.org/C162324750",
+        "wikidata": "https://www.wikidata.org/wiki/Q8134",
+        "display_name": "Economics",
+        "level": 0,
+        "score": 0.0
+      },
+      {
+        "id": "https://openalex.org/C10138342",
+        "wikidata": "https://www.wikidata.org/wiki/Q43015",
+        "display_name": "Finance",
+        "level": 1,
+        "score": 0.0
+      },
+      {
+        "id": "https://openalex.org/C50522688",
+        "wikidata": "https://www.wikidata.org/wiki/Q189833",
+        "display_name": "Economic growth",
+        "level": 1,
+        "score": 0.0
+      }
+    ],
+    "mesh": [],
+    "locations_count": 1,
+    "locations": [
+      {
+        "id": "doi:10.1063/1.5041601",
+        "is_oa": false,
+        "landing_page_url": "https://doi.org/10.1063/1.5041601",
+        "pdf_url": null,
+        "source": {
+          "id": "https://openalex.org/S2764696622",
+          "display_name": "AIP conference proceedings",
+          "issn_l": "0094-243X",
+          "issn": [
+            "0094-243X",
+            "1551-7616",
+            "1935-0465"
+          ],
+          "is_oa": false,
+          "is_in_doaj": false,
+          "is_core": true,
+          "host_organization": "https://openalex.org/P4310320257",
+          "host_organization_name": "American Institute of Physics",
+          "host_organization_lineage": [
+            "https://openalex.org/P4310320257"
+          ],
+          "host_organization_lineage_names": [
+            "American Institute of Physics"
+          ],
+          "type": "journal"
+        },
+        "license": null,
+        "license_id": null,
+        "version": "publishedVersion",
+        "is_accepted": true,
+        "is_published": true,
+        "raw_source_name": "AIP Conference Proceedings",
+        "raw_type": "proceedings-article"
+      }
+    ],
+    "best_oa_location": null,
+    "sustainable_development_goals": [],
+    "awards": [],
+    "funders": [],
+    "has_content": {
+      "grobid_xml": false,
+      "pdf": false
+    },
+    "content_urls": null,
+    "referenced_works_count": 11,
+    "referenced_works": [
+      "https://openalex.org/W2026656818",
+      "https://openalex.org/W2034650523",
+      "https://openalex.org/W2038253045",
+      "https://openalex.org/W2048763981",
+      "https://openalex.org/W2065127391",
+      "https://openalex.org/W2071416310",
+      "https://openalex.org/W2080793911",
+      "https://openalex.org/W2132473313",
+      "https://openalex.org/W2158985775",
+      "https://openalex.org/W2275233666",
+      "https://openalex.org/W3101260193"
+    ],
+    "related_works": [
+      "https://openalex.org/W3082668976",
+      "https://openalex.org/W2517973022",
+      "https://openalex.org/W1543121148",
+      "https://openalex.org/W1580703421",
+      "https://openalex.org/W2618518959",
+      "https://openalex.org/W2231364979",
+      "https://openalex.org/W4295745414",
+      "https://openalex.org/W4382202915",
+      "https://openalex.org/W4288093367",
+      "https://openalex.org/W2059261580"
+    ],
+    "abstract_inverted_index": {
+      "This": [
+        0,
+        40
+      ],
+      "paper": [
+        1
+      ],
+      "presents": [
+        2
+      ],
+      "artificial": [
+        3
+      ],
+      "neural": [
+        4,
+        21
+      ],
+      "networks": [
+        5,
+        22
+      ],
+      "(ANNs)": [
+        6
+      ],
+      "for": [
+        7
+      ],
+      "solving": [
+        8,
+        38
+      ],
+      "ordinary": [
+        9
+      ],
+      "differential": [
+        10
+      ],
+      "equations": [
+        11
+      ],
+      "(ODEs)": [
+        12
+      ],
+      "with": [
+        13,
+        85,
+        94
+      ],
+      "modified": [
+        14
+      ],
+      "back": [
+        15
+      ],
+      "propagation": [
+        16
+      ],
+      "(mBP).": [
+        17
+      ],
+      "The": [
+        18,
+        61
+      ],
+      "multilayer": [
+        19
+      ],
+      "perceptron": [
+        20
+      ],
+      "(MPNNs)": [
+        23
+      ],
+      "are": [
+        24,
+        83,
+        102
+      ],
+      "chosen": [
+        25
+      ],
+      "as": [
+        26
+      ],
+      "ANNs": [
+        27
+      ],
+      "model": [
+        28
+      ],
+      "which": [
+        29,
+        44
+      ],
+      "have": [
+        30
+      ],
+      "universal": [
+        31
+      ],
+      "approximation": [
+        32,
+        98
+      ],
+      "power": [
+        33
+      ],
+      "that": [
+        34,
+        90
+      ],
+      "is": [
+        35,
+        48,
+        64
+      ],
+      "beneficial": [
+        36
+      ],
+      "in": [
+        37,
+        55
+      ],
+      "ODEs.": [
+        39,
+        78
+      ],
+      "mBP": [
+        41
+      ],
+      "training": [
+        42
+      ],
+      "algorithm": [
+        43
+      ],
+      "has": [
+        45
+      ],
+      "additional": [
+        46
+      ],
+      "momentum": [
+        47
+      ],
+      "employed": [
+        49
+      ],
+      "to": [
+        50,
+        66,
+        88
+      ],
+      "update": [
+        51
+      ],
+      "the": [
+        52,
+        56
+      ],
+      "network": [
+        53
+      ],
+      "parameters": [
+        54
+      ],
+      "way": [
+        57
+      ],
+      "of": [
+        58,
+        77,
+        81,
+        92,
+        97,
+        106
+      ],
+      "unsupervised": [
+        59
+      ],
+      "training.": [
+        60
+      ],
+      "developed": [
+        62
+      ],
+      "method": [
+        63
+      ],
+      "applied": [
+        65
+      ],
+      "solve": [
+        67
+      ],
+      "initial": [
+        68
+      ],
+      "value": [
+        69,
+        74
+      ],
+      "problems": [
+        70,
+        75
+      ],
+      "(IVPs)": [
+        71
+      ],
+      "and": [
+        72,
+        99
+      ],
+      "boundary": [
+        73
+      ],
+      "(BVPs)": [
+        76
+      ],
+      "Simulation": [
+        79
+      ],
+      "results": [
+        80
+      ],
+      "MPNNs": [
+        82
+      ],
+      "compared": [
+        84
+      ],
+      "analytic": [
+        86
+      ],
+      "solutions": [
+        87,
+        91
+      ],
+      "show": [
+        89
+      ],
+      "ODEs": [
+        93
+      ],
+      "high": [
+        95
+      ],
+      "accuracy": [
+        96
+      ],
+      "fast": [
+        100
+      ],
+      "convergence": [
+        101
+      ],
+      "obtained": [
+        103
+      ],
+      "by": [
+        104
+      ],
+      "means": [
+        105
+      ],
+      "ANNs.": [
+        107
+      ]
+    },
+    "counts_by_year": [
+      {
+        "year": 2026,
+        "cited_by_count": 1
+      },
+      {
+        "year": 2024,
+        "cited_by_count": 4
+      },
+      {
+        "year": 2022,
+        "cited_by_count": 4
+      },
+      {
+        "year": 2021,
+        "cited_by_count": 3
+      },
+      {
+        "year": 2019,
+        "cited_by_count": 1
+      }
+    ],
+    "updated_date": "2025-11-06T03:46:38.306776",
+    "created_date": "2025-10-10T00:00:00"
+  }
+]

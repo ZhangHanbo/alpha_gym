@@ -1,0 +1,206 @@
+[
+  {
+    "paperId": "f2abed2c4021c04f5f34ba612b097f02c3b97036",
+    "externalIds": {
+      "DBLP": "conf/corl/Chen0YL24",
+      "ArXiv": "2411.04005",
+      "DOI": "10.48550/arXiv.2411.04005",
+      "CorpusId": 273850263
+    },
+    "url": "https://www.semanticscholar.org/paper/f2abed2c4021c04f5f34ba612b097f02c3b97036",
+    "title": "Object-Centric Dexterous Manipulation from Human Motion Data",
+    "venue": "Conference on Robot Learning",
+    "year": 2024,
+    "citationCount": 58,
+    "openAccessPdf": {
+      "url": "",
+      "status": null,
+      "license": null,
+      "disclaimer": "Notice: Paper or abstract available at https://arxiv.org/abs/2411.04005, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+    },
+    "publicationDate": "2024-11-06",
+    "authors": [
+      {
+        "authorId": "2261728034",
+        "name": "Yuanpei Chen"
+      },
+      {
+        "authorId": "2261162246",
+        "name": "Chen Wang"
+      },
+      {
+        "authorId": "2239164053",
+        "name": "Yaodong Yang"
+      },
+      {
+        "authorId": "2237820315",
+        "name": "C. K. Liu"
+      }
+    ],
+    "abstract": "Manipulating objects to achieve desired goal states is a basic but important skill for dexterous manipulation. Human hand motions demonstrate proficient manipulation capability, providing valuable data for training robots with multi-finger hands. Despite this potential, substantial challenges arise due to the embodiment gap between human and robot hands. In this work, we introduce a hierarchical policy learning framework that uses human hand motion data for training object-centric dexterous robot manipulation. At the core of our method is a high-level trajectory generative model, learned with a large-scale human hand motion capture dataset, to synthesize human-like wrist motions conditioned on the desired object goal states. Guided by the generated wrist motions, deep reinforcement learning is further used to train a low-level finger controller that is grounded in the robot's embodiment to physically interact with the object to achieve the goal. Through extensive evaluation across 10 household objects, our approach not only demonstrates superior performance but also showcases generalization capability to novel object geometries and goal states. Furthermore, we transfer the learned policies from simulation to a real-world bimanual dexterous robot system, further demonstrating its applicability in real-world scenarios. Project website: https://cypypccpy.github.io/obj-dex.github.io/."
+  },
+  {
+    "paperId": "018af0c0e3200aabc5f06c8206ec46ac7d656d9e",
+    "externalIds": {
+      "DBLP": "conf/eilm/LvY25",
+      "DOI": "10.1145/3788731.3788736",
+      "CorpusId": 285551291
+    },
+    "url": "https://www.semanticscholar.org/paper/018af0c0e3200aabc5f06c8206ec46ac7d656d9e",
+    "title": "Vi-RoIL: Video-to-Robot Imitation Learning for Bimanual Dexterous Manipulation from Human Video",
+    "venue": "EILM",
+    "year": 2025,
+    "citationCount": 0,
+    "openAccessPdf": {
+      "url": "",
+      "status": null,
+      "license": null,
+      "disclaimer": "Notice: Paper or abstract available at https://api.unpaywall.org/v2/10.1145/3788731.3788736?email=<INSERT_YOUR_EMAIL> or https://doi.org/10.1145/3788731.3788736, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+    },
+    "publicationDate": "2025-12-19",
+    "authors": [
+      {
+        "authorId": "2410502763",
+        "name": "Runze Lv"
+      },
+      {
+        "authorId": "2410719121",
+        "name": "Gengke Yang"
+      }
+    ],
+    "abstract": "Bimanual dexterous manipulation is essential for household service, workstation assembly and fine-grained manipulation. Conventional teaching interfaces, such as force/position teleoperation devices, motion capture systems and data gloves, provide high-quality joint trajectories but are costly to deploy and difficult to reuse across scenes. In contrast, human demonstrations recorded by monocular videos are cheap to obtain, but mapping them to executable bimanual robot policies is challenging: (i) hand\u2013object geometric relations are unstable under occlusions and viewpoint changes; (ii) camera, world and object coordinate systems are inconsistent; and (iii) observations are hard to align with the robot control space. We propose Vi-RoIL, a video-to-robot imitation learning framework that emphasizes robust hand\u2013object perception and object-centric representation. From monocular human demonstration videos, we first perform hand and object perception, anchor the hand pose with a wrist-mounted ArUco-marker cube, and refine 3D hand keypoints in the camera frame via a two-stage geometric calibration scheme. Based on the calibrated results, we construct an object-centric representation that expresses wrist trajectories and key-frame hand poses in the object coordinate frame. This representation can be consumed by different downstream controllers; in this paper, we instantiate it with a simple behavior cloning module that predicts low-frequency action chunks for a bimanual end-effector controller in simulation. Qualitative results on grasp-and-place, knob turning and opening/closing mechanisms in a dual-arm simulation environment indicate that our hand\u2013object calibration and object-centric representation improve geometric consistency and contact stability compared to directly using raw perception outputs. These results suggest that the proposed pipeline is a feasible and practical front-end for low-cost video-based teaching; more advanced policy learning and extensive real-world evaluation are left as future work."
+  },
+  {
+    "paperId": "caec0fca21ebe7b5ce73e94c556286fe6b9a2bcc",
+    "externalIds": {
+      "ArXiv": "2412.16212",
+      "DBLP": "journals/corr/abs-2412-16212",
+      "DOI": "10.1109/CVPR52734.2025.01140",
+      "CorpusId": 274981649
+    },
+    "url": "https://www.semanticscholar.org/paper/caec0fca21ebe7b5ce73e94c556286fe6b9a2bcc",
+    "title": "ManiVideo: Generating Hand-Object Manipulation Video with Dexterous and Generalizable Grasping",
+    "venue": "Computer Vision and Pattern Recognition",
+    "year": 2024,
+    "citationCount": 14,
+    "openAccessPdf": {
+      "url": "",
+      "status": null,
+      "license": null,
+      "disclaimer": "Notice: Paper or abstract available at https://arxiv.org/abs/2412.16212, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+    },
+    "publicationDate": "2024-12-18",
+    "authors": [
+      {
+        "authorId": "2303398655",
+        "name": "Youxin Pang"
+      },
+      {
+        "authorId": "2069518360",
+        "name": "Ruizhi Shao"
+      },
+      {
+        "authorId": "2274201378",
+        "name": "Jiajun Zhang"
+      },
+      {
+        "authorId": "2191610340",
+        "name": "Hanzhang Tu"
+      },
+      {
+        "authorId": "2279787165",
+        "name": "Yun Liu"
+      },
+      {
+        "authorId": "2269761314",
+        "name": "Boyao Zhou"
+      },
+      {
+        "authorId": "49724467",
+        "name": "Hongwen Zhang"
+      },
+      {
+        "authorId": "2268716372",
+        "name": "Yebin Liu"
+      }
+    ],
+    "abstract": "In this paper, we introduce ManiVideo, a novel method for generating consistent and temporally coherent bimanual hand-object manipulation videos from given motion sequences of hands and objects. The core idea of ManiVideo is the construction of a multi-layer occlusion (MLO) representation that learns 3D occlusion relationships from occlusion-free normal maps and occlusion confidence maps. By embedding the MLO structure into the UNet in two forms, the model enhances the 3D consistency of dexterous hand-object manipulation. To further achieve the generalizable grasping of objects, we integrate Objaverse, a large-scale 3D object dataset, to address the scarcity of video data, thereby facilitating the learning of extensive object consistency. Additionally, we propose an innovative training strategy that effectively integrates multiple datasets, supporting downstream tasks such as human-centric hand-object manipulation video generation. Through extensive experiments, we demonstrate that our approach not only achieves video generation with plausible hand-object interaction and generalizable objects, but also outperforms existing SOTA methods. Project: https://carlyx.github.io/manivideo/"
+  },
+  {
+    "paperId": "194a8007c9f322dd3f8e1d759346591842bf30f0",
+    "externalIds": {
+      "MAG": "3081826740",
+      "DBLP": "conf/embc/HongD20",
+      "DOI": "10.1109/EMBC44109.2020.9176422",
+      "CorpusId": 221387128,
+      "PubMed": "33018882"
+    },
+    "url": "https://www.semanticscholar.org/paper/194a8007c9f322dd3f8e1d759346591842bf30f0",
+    "title": "Towards Understanding Complex Human Dexterous Manipulation Strategies: Kinematics of Gaiting-based Object Rotations",
+    "venue": "Annual International Conference of the IEEE Engineering in Medicine and Biology Society",
+    "year": 2020,
+    "citationCount": 1,
+    "openAccessPdf": {
+      "url": "",
+      "status": "CLOSED",
+      "license": null,
+      "disclaimer": "Notice: Paper or abstract available at https://api.unpaywall.org/v2/10.1109/EMBC44109.2020.9176422?email=<INSERT_YOUR_EMAIL> or https://doi.org/10.1109/EMBC44109.2020.9176422, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+    },
+    "publicationDate": "2020-07-01",
+    "authors": [
+      {
+        "authorId": "2152094569",
+        "name": "Jimin Hong"
+      },
+      {
+        "authorId": "1797110",
+        "name": "A. Dollar"
+      }
+    ],
+    "abstract": "This paper presents a novel method for tracking gaiting-based (changing contacts, reciprocal, cyclical) withinhand manipulation strategies of a human hand. We present a kinematic model that relies on data collected from 6-DOF magnetic sensors attached to 7 external sites on the hand. The sensors are calibrated by three procedures\u2014sensor-to-fingertip, constrained fingertip workspace limits, and flat hand configuration. Subjects rotated two cubes of different sizes around the 3 object-centric axes, while a synchronized camera recorded the object motion. Hand motions were segmented and then averaged using dynamic time warping (DTW) to yield a representative time-series motion primitive for the given task. The hand movements of two subjects during cube rotation tasks were reconstructed using a 22-degree of freedom (DOF) hand kinematic model. Based on a qualitative evaluation of the joint movements, intrasubject correlations of joint angles were found."
+  },
+  {
+    "paperId": "156dcc0a20da91fd9f0874bceaf195b5f9345fe7",
+    "externalIds": {
+      "ArXiv": "2103.10534",
+      "DBLP": "journals/corr/abs-2103-10534",
+      "DOI": "10.1109/IROS47612.2022.9981779",
+      "CorpusId": 232290807
+    },
+    "url": "https://www.semanticscholar.org/paper/156dcc0a20da91fd9f0874bceaf195b5f9345fe7",
+    "title": "Articulated Object Interaction in Unknown Scenes with Whole-Body Mobile Manipulation",
+    "venue": "IEEE/RJS International Conference on Intelligent RObots and Systems",
+    "year": 2021,
+    "citationCount": 107,
+    "openAccessPdf": {
+      "url": "https://arxiv.org/pdf/2103.10534",
+      "status": "GREEN",
+      "license": null,
+      "disclaimer": "Notice: Paper or abstract available at https://arxiv.org/abs/2103.10534, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+    },
+    "publicationDate": "2021-03-18",
+    "authors": [
+      {
+        "authorId": "46880492",
+        "name": "Mayank K. Mittal"
+      },
+      {
+        "authorId": "71054073",
+        "name": "David Hoeller"
+      },
+      {
+        "authorId": "2583867",
+        "name": "Farbod Farshidian"
+      },
+      {
+        "authorId": "14349870",
+        "name": "Marco Hutter"
+      },
+      {
+        "authorId": "1873736",
+        "name": "Animesh Garg"
+      }
+    ],
+    "abstract": "A kitchen assistant needs to operate human-scale objects, such as cabinets and ovens, in unmapped environments with dynamic obstacles. Autonomous interactions in such environments require integrating dexterous manipulation and fluid mobility. While mobile manipulators in different form factors provide an extended workspace, their real-world adoption has been limited. Executing a high-level task for general objects requires a perceptual understanding of the object as well as adaptive whole-body control among dynamic obstacles. In this paper, we propose a two-stage architecture for autonomous interaction with large articulated objects in unknown environments. The first stage, object-centric planner, only focuses on the object to provide an action-conditional sequence of states for manipulation using RGB-D data. The second stage, agent-centric planner, formulates the whole-body motion control as an optimal control problem that ensures safe tracking of the generated plan, even in scenes with moving obstacles. We show that the proposed pipeline can handle complex static and dynamic kitchen settings for both wheel-based and legged mobile manipulators. Compared to other agent-centric planners, our proposed planner achieves a higher success rate and a lower execution time. We also perform hardware tests on a legged mobile manipulator to interact with various articulated objects in a kitchen. For additional material, please check: www.pair.toronto.edularticulated-mm/."
+  }
+]

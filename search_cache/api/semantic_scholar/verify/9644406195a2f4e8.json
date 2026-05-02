@@ -1,0 +1,34 @@
+[
+  {
+    "paperId": "a7258462f93e2e5c9c98d75501461cbc561bcc88",
+    "externalIds": {
+      "ArXiv": "2311.02576",
+      "DBLP": "conf/icra/ChoiF24",
+      "DOI": "10.1109/ICRA57147.2024.10611601",
+      "CorpusId": 265033405
+    },
+    "url": "https://www.semanticscholar.org/paper/a7258462f93e2e5c9c98d75501461cbc561bcc88",
+    "title": "Towards Feasible Dynamic Grasping: Leveraging Gaussian Process Distance Field, SE(3) Equivariance, and Riemannian Mixture Models",
+    "venue": "IEEE International Conference on Robotics and Automation",
+    "year": 2023,
+    "citationCount": 8,
+    "openAccessPdf": {
+      "url": "",
+      "status": null,
+      "license": null,
+      "disclaimer": "Notice: Paper or abstract available at https://arxiv.org/abs/2311.02576, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+    },
+    "publicationDate": "2023-11-05",
+    "authors": [
+      {
+        "authorId": "2258533091",
+        "name": "Ho Jin Choi"
+      },
+      {
+        "authorId": "2258358574",
+        "name": "Nadia Figueroa"
+      }
+    ],
+    "abstract": "This paper introduces a novel approach to improve robotic grasping in dynamic environments by integrating Gaussian Process Distance Fields (GPDF), SE(3) equivariant networks, and Riemannian Mixture Models. The aim is to enable robots to grasp moving objects effectively. Our approach comprises three main components: object shape reconstruction, grasp sampling, and implicit grasp pose selection. GPDF accurately models the shape of objects, which is essential for precise grasp planning. SE(3) equivariance ensures that the sampled grasp poses are equivariant to the object\u2019s pose changes, enhancing robustness in dynamic scenarios. Riemannian Gaussian Mixture Models are employed to assess reachability, providing a feasible and adaptable grasping strategies. Feasible grasp poses are targeted by novel task or joint space reactive controllers formulated using Gaussian Mixture Models and Gaussian Processes. This method resolves the challenge of discrete grasp pose selection, enabling smoother grasping execution. Experimental validation confirms the effectiveness of our approach in generating feasible grasp poses and achieving successful grasps in dynamic environments. By integrating these advanced techniques, we present a promising solution for enhancing robotic grasping capabilities in real-world scenarios."
+  }
+]

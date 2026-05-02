@@ -1,0 +1,954 @@
+[
+  {
+    "id": "https://openalex.org/W4402954341",
+    "doi": "https://doi.org/10.48550/arxiv.2409.01083",
+    "title": "Affordance-based Robot Manipulation with Flow Matching",
+    "display_name": "Affordance-based Robot Manipulation with Flow Matching",
+    "publication_year": 2024,
+    "publication_date": "2024-09-02",
+    "ids": {
+      "openalex": "https://openalex.org/W4402954341",
+      "doi": "https://doi.org/10.48550/arxiv.2409.01083"
+    },
+    "language": "en",
+    "primary_location": {
+      "id": "pmh:oai:arXiv.org:2409.01083",
+      "is_oa": true,
+      "landing_page_url": "http://arxiv.org/abs/2409.01083",
+      "pdf_url": "https://arxiv.org/pdf/2409.01083",
+      "source": {
+        "id": "https://openalex.org/S4306400194",
+        "display_name": "arXiv (Cornell University)",
+        "issn_l": null,
+        "issn": null,
+        "is_oa": true,
+        "is_in_doaj": false,
+        "is_core": false,
+        "host_organization": "https://openalex.org/I205783295",
+        "host_organization_name": "Cornell University",
+        "host_organization_lineage": [
+          "https://openalex.org/I205783295"
+        ],
+        "host_organization_lineage_names": [],
+        "type": "repository"
+      },
+      "license": null,
+      "license_id": null,
+      "version": "submittedVersion",
+      "is_accepted": false,
+      "is_published": false,
+      "raw_source_name": null,
+      "raw_type": "text"
+    },
+    "type": "preprint",
+    "indexed_in": [
+      "arxiv",
+      "datacite"
+    ],
+    "open_access": {
+      "is_oa": true,
+      "oa_status": "green",
+      "oa_url": "https://arxiv.org/pdf/2409.01083",
+      "any_repository_has_fulltext": true
+    },
+    "authorships": [
+      {
+        "author_position": "first",
+        "author": {
+          "id": "https://openalex.org/A5111349145",
+          "display_name": "Fan Zhang",
+          "orcid": "https://orcid.org/0009-0002-7980-1232"
+        },
+        "institutions": [],
+        "countries": [],
+        "is_corresponding": true,
+        "raw_author_name": "Zhang, Fan",
+        "raw_affiliation_strings": [],
+        "affiliations": []
+      },
+      {
+        "author_position": "last",
+        "author": {
+          "id": "https://openalex.org/A5025560073",
+          "display_name": "Michael Gienger",
+          "orcid": "https://orcid.org/0000-0001-8036-2519"
+        },
+        "institutions": [],
+        "countries": [],
+        "is_corresponding": false,
+        "raw_author_name": "Gienger, Michael",
+        "raw_affiliation_strings": [],
+        "affiliations": []
+      }
+    ],
+    "institutions": [],
+    "countries_distinct_count": 0,
+    "institutions_distinct_count": 2,
+    "corresponding_author_ids": [
+      "https://openalex.org/A5111349145"
+    ],
+    "corresponding_institution_ids": [],
+    "apc_list": null,
+    "apc_paid": null,
+    "fwci": null,
+    "has_fulltext": true,
+    "cited_by_count": 1,
+    "citation_normalized_percentile": null,
+    "cited_by_percentile_year": null,
+    "biblio": {
+      "volume": null,
+      "issue": null,
+      "first_page": null,
+      "last_page": null
+    },
+    "is_retracted": false,
+    "is_paratext": false,
+    "is_xpac": false,
+    "primary_topic": {
+      "id": "https://openalex.org/T10462",
+      "display_name": "Reinforcement Learning in Robotics",
+      "score": 0.9814000129699707,
+      "subfield": {
+        "id": "https://openalex.org/subfields/1702",
+        "display_name": "Artificial Intelligence"
+      },
+      "field": {
+        "id": "https://openalex.org/fields/17",
+        "display_name": "Computer Science"
+      },
+      "domain": {
+        "id": "https://openalex.org/domains/3",
+        "display_name": "Physical Sciences"
+      }
+    },
+    "topics": [
+      {
+        "id": "https://openalex.org/T10462",
+        "display_name": "Reinforcement Learning in Robotics",
+        "score": 0.9814000129699707,
+        "subfield": {
+          "id": "https://openalex.org/subfields/1702",
+          "display_name": "Artificial Intelligence"
+        },
+        "field": {
+          "id": "https://openalex.org/fields/17",
+          "display_name": "Computer Science"
+        },
+        "domain": {
+          "id": "https://openalex.org/domains/3",
+          "display_name": "Physical Sciences"
+        }
+      },
+      {
+        "id": "https://openalex.org/T10653",
+        "display_name": "Robot Manipulation and Learning",
+        "score": 0.9689000248908997,
+        "subfield": {
+          "id": "https://openalex.org/subfields/2207",
+          "display_name": "Control and Systems Engineering"
+        },
+        "field": {
+          "id": "https://openalex.org/fields/22",
+          "display_name": "Engineering"
+        },
+        "domain": {
+          "id": "https://openalex.org/domains/3",
+          "display_name": "Physical Sciences"
+        }
+      }
+    ],
+    "keywords": [
+      {
+        "id": "https://openalex.org/keywords/affordance",
+        "display_name": "Affordance",
+        "score": 0.9638079404830933
+      },
+      {
+        "id": "https://openalex.org/keywords/matching",
+        "display_name": "Matching (statistics)",
+        "score": 0.7288093566894531
+      },
+      {
+        "id": "https://openalex.org/keywords/human\u2013computer-interaction",
+        "display_name": "Human\u2013computer interaction",
+        "score": 0.5485547184944153
+      },
+      {
+        "id": "https://openalex.org/keywords/computer-science",
+        "display_name": "Computer science",
+        "score": 0.5351579785346985
+      },
+      {
+        "id": "https://openalex.org/keywords/flow",
+        "display_name": "Flow (mathematics)",
+        "score": 0.49256759881973267
+      },
+      {
+        "id": "https://openalex.org/keywords/robot",
+        "display_name": "Robot",
+        "score": 0.4502503275871277
+      },
+      {
+        "id": "https://openalex.org/keywords/artificial-intelligence",
+        "display_name": "Artificial intelligence",
+        "score": 0.43176528811454773
+      },
+      {
+        "id": "https://openalex.org/keywords/mathematics",
+        "display_name": "Mathematics",
+        "score": 0.1433604657649994
+      }
+    ],
+    "concepts": [
+      {
+        "id": "https://openalex.org/C194995250",
+        "wikidata": "https://www.wikidata.org/wiki/Q531136",
+        "display_name": "Affordance",
+        "level": 2,
+        "score": 0.9638079404830933
+      },
+      {
+        "id": "https://openalex.org/C165064840",
+        "wikidata": "https://www.wikidata.org/wiki/Q1321061",
+        "display_name": "Matching (statistics)",
+        "level": 2,
+        "score": 0.7288093566894531
+      },
+      {
+        "id": "https://openalex.org/C107457646",
+        "wikidata": "https://www.wikidata.org/wiki/Q207434",
+        "display_name": "Human\u2013computer interaction",
+        "level": 1,
+        "score": 0.5485547184944153
+      },
+      {
+        "id": "https://openalex.org/C41008148",
+        "wikidata": "https://www.wikidata.org/wiki/Q21198",
+        "display_name": "Computer science",
+        "level": 0,
+        "score": 0.5351579785346985
+      },
+      {
+        "id": "https://openalex.org/C38349280",
+        "wikidata": "https://www.wikidata.org/wiki/Q1434290",
+        "display_name": "Flow (mathematics)",
+        "level": 2,
+        "score": 0.49256759881973267
+      },
+      {
+        "id": "https://openalex.org/C90509273",
+        "wikidata": "https://www.wikidata.org/wiki/Q11012",
+        "display_name": "Robot",
+        "level": 2,
+        "score": 0.4502503275871277
+      },
+      {
+        "id": "https://openalex.org/C154945302",
+        "wikidata": "https://www.wikidata.org/wiki/Q11660",
+        "display_name": "Artificial intelligence",
+        "level": 1,
+        "score": 0.43176528811454773
+      },
+      {
+        "id": "https://openalex.org/C33923547",
+        "wikidata": "https://www.wikidata.org/wiki/Q395",
+        "display_name": "Mathematics",
+        "level": 0,
+        "score": 0.1433604657649994
+      },
+      {
+        "id": "https://openalex.org/C105795698",
+        "wikidata": "https://www.wikidata.org/wiki/Q12483",
+        "display_name": "Statistics",
+        "level": 1,
+        "score": 0.0
+      },
+      {
+        "id": "https://openalex.org/C2524010",
+        "wikidata": "https://www.wikidata.org/wiki/Q8087",
+        "display_name": "Geometry",
+        "level": 1,
+        "score": 0.0
+      }
+    ],
+    "mesh": [],
+    "locations_count": 2,
+    "locations": [
+      {
+        "id": "pmh:oai:arXiv.org:2409.01083",
+        "is_oa": true,
+        "landing_page_url": "http://arxiv.org/abs/2409.01083",
+        "pdf_url": "https://arxiv.org/pdf/2409.01083",
+        "source": {
+          "id": "https://openalex.org/S4306400194",
+          "display_name": "arXiv (Cornell University)",
+          "issn_l": null,
+          "issn": null,
+          "is_oa": true,
+          "is_in_doaj": false,
+          "is_core": false,
+          "host_organization": "https://openalex.org/I205783295",
+          "host_organization_name": "Cornell University",
+          "host_organization_lineage": [
+            "https://openalex.org/I205783295"
+          ],
+          "host_organization_lineage_names": [],
+          "type": "repository"
+        },
+        "license": null,
+        "license_id": null,
+        "version": "submittedVersion",
+        "is_accepted": false,
+        "is_published": false,
+        "raw_source_name": null,
+        "raw_type": "text"
+      },
+      {
+        "id": "doi:10.48550/arxiv.2409.01083",
+        "is_oa": true,
+        "landing_page_url": "https://doi.org/10.48550/arxiv.2409.01083",
+        "pdf_url": null,
+        "source": {
+          "id": "https://openalex.org/S4306400194",
+          "display_name": "arXiv (Cornell University)",
+          "issn_l": null,
+          "issn": null,
+          "is_oa": true,
+          "is_in_doaj": false,
+          "is_core": false,
+          "host_organization": "https://openalex.org/I205783295",
+          "host_organization_name": "Cornell University",
+          "host_organization_lineage": [
+            "https://openalex.org/I205783295"
+          ],
+          "host_organization_lineage_names": [],
+          "type": "repository"
+        },
+        "license": null,
+        "license_id": null,
+        "version": null,
+        "is_accepted": false,
+        "is_published": null,
+        "raw_source_name": null,
+        "raw_type": "article"
+      }
+    ],
+    "best_oa_location": {
+      "id": "pmh:oai:arXiv.org:2409.01083",
+      "is_oa": true,
+      "landing_page_url": "http://arxiv.org/abs/2409.01083",
+      "pdf_url": "https://arxiv.org/pdf/2409.01083",
+      "source": {
+        "id": "https://openalex.org/S4306400194",
+        "display_name": "arXiv (Cornell University)",
+        "issn_l": null,
+        "issn": null,
+        "is_oa": true,
+        "is_in_doaj": false,
+        "is_core": false,
+        "host_organization": "https://openalex.org/I205783295",
+        "host_organization_name": "Cornell University",
+        "host_organization_lineage": [
+          "https://openalex.org/I205783295"
+        ],
+        "host_organization_lineage_names": [],
+        "type": "repository"
+      },
+      "license": null,
+      "license_id": null,
+      "version": "submittedVersion",
+      "is_accepted": false,
+      "is_published": false,
+      "raw_source_name": null,
+      "raw_type": "text"
+    },
+    "sustainable_development_goals": [],
+    "awards": [],
+    "funders": [],
+    "has_content": {
+      "grobid_xml": true,
+      "pdf": true
+    },
+    "content_urls": {
+      "pdf": "https://content.openalex.org/works/W4402954341.pdf",
+      "grobid_xml": "https://content.openalex.org/works/W4402954341.grobid-xml"
+    },
+    "referenced_works_count": 0,
+    "referenced_works": [],
+    "related_works": [
+      "https://openalex.org/W1972718289",
+      "https://openalex.org/W1791514435",
+      "https://openalex.org/W2346831895",
+      "https://openalex.org/W2248634132",
+      "https://openalex.org/W3049116993",
+      "https://openalex.org/W1541884709",
+      "https://openalex.org/W2589081601",
+      "https://openalex.org/W2226037301",
+      "https://openalex.org/W1559800691",
+      "https://openalex.org/W2417026147"
+    ],
+    "abstract_inverted_index": {
+      "We": [
+        0,
+        51
+      ],
+      "present": [
+        1
+      ],
+      "a": [
+        2,
+        58,
+        92,
+        100,
+        105,
+        120
+      ],
+      "framework": [
+        3,
+        219
+      ],
+      "for": [
+        4,
+        145,
+        230
+      ],
+      "assistive": [
+        5
+      ],
+      "robot": [
+        6,
+        42,
+        85,
+        101,
+        114,
+        168,
+        181,
+        231
+      ],
+      "manipulation,": [
+        7
+      ],
+      "which": [
+        8
+      ],
+      "focuses": [
+        9
+      ],
+      "on": [
+        10
+      ],
+      "two": [
+        11
+      ],
+      "fundamental": [
+        12
+      ],
+      "challenges:": [
+        13
+      ],
+      "first,": [
+        14
+      ],
+      "efficiently": [
+        15
+      ],
+      "adapting": [
+        16
+      ],
+      "large-scale": [
+        17
+      ],
+      "models": [
+        18
+      ],
+      "to": [
+        19,
+        68,
+        73,
+        83,
+        112,
+        131,
+        175,
+        206
+      ],
+      "downstream": [
+        20
+      ],
+      "scene": [
+        21
+      ],
+      "affordance": [
+        22,
+        49,
+        148,
+        222
+      ],
+      "understanding": [
+        23
+      ],
+      "tasks,": [
+        24
+      ],
+      "especially": [
+        25
+      ],
+      "in": [
+        26,
+        77,
+        91,
+        179,
+        215
+      ],
+      "daily": [
+        27
+      ],
+      "living": [
+        28
+      ],
+      "scenarios": [
+        29
+      ],
+      "where": [
+        30,
+        209
+      ],
+      "gathering": [
+        31
+      ],
+      "multi-task": [
+        32,
+        78,
+        167
+      ],
+      "data": [
+        33,
+        160
+      ],
+      "involving": [
+        34
+      ],
+      "humans": [
+        35
+      ],
+      "requires": [
+        36
+      ],
+      "strenuous": [
+        37
+      ],
+      "effort;": [
+        38
+      ],
+      "second,": [
+        39
+      ],
+      "effectively": [
+        40
+      ],
+      "learning": [
+        41,
+        146,
+        223
+      ],
+      "action": [
+        43,
+        86,
+        115,
+        169,
+        225
+      ],
+      "trajectories": [
+        44,
+        87,
+        170
+      ],
+      "by": [
+        45,
+        56,
+        89
+      ],
+      "grounding": [
+        46
+      ],
+      "the": [
+        47,
+        53,
+        69,
+        140
+      ],
+      "visual": [
+        48
+      ],
+      "model.": [
+        50
+      ],
+      "tackle": [
+        52
+      ],
+      "first": [
+        54
+      ],
+      "challenge": [
+        55
+      ],
+      "employing": [
+        57
+      ],
+      "parameter-efficient": [
+        59
+      ],
+      "prompt": [
+        60,
+        142
+      ],
+      "tuning": [
+        61,
+        143
+      ],
+      "method": [
+        62,
+        144
+      ],
+      "that": [
+        63,
+        139
+      ],
+      "prepends": [
+        64
+      ],
+      "learnable": [
+        65
+      ],
+      "text": [
+        66
+      ],
+      "prompts": [
+        67
+      ],
+      "frozen": [
+        70
+      ],
+      "vision": [
+        71
+      ],
+      "model": [
+        72
+      ],
+      "predict": [
+        74
+      ],
+      "manipulation": [
+        75,
+        147,
+        182
+      ],
+      "affordances": [
+        76,
+        90
+      ],
+      "scenarios.": [
+        79
+      ],
+      "Then": [
+        80
+      ],
+      "we": [
+        81,
+        118
+      ],
+      "propose": [
+        82
+      ],
+      "learn": [
+        84
+      ],
+      "guided": [
+        88
+      ],
+      "supervised": [
+        93
+      ],
+      "flow": [
+        94,
+        172,
+        210,
+        228
+      ],
+      "matching": [
+        95,
+        98,
+        173,
+        211,
+        229
+      ],
+      "method.": [
+        96
+      ],
+      "Flow": [
+        97
+      ],
+      "represents": [
+        99
+      ],
+      "visuomotor": [
+        102
+      ],
+      "policy": [
+        103
+      ],
+      "as": [
+        104
+      ],
+      "conditional": [
+        106
+      ],
+      "process": [
+        107
+      ],
+      "of": [
+        108,
+        128
+      ],
+      "flowing": [
+        109
+      ],
+      "random": [
+        110
+      ],
+      "waypoints": [
+        111
+      ],
+      "desired": [
+        113
+      ],
+      "trajectories.": [
+        116
+      ],
+      "Finally,": [
+        117
+      ],
+      "introduce": [
+        119
+      ],
+      "real-world": [
+        121
+      ],
+      "dataset": [
+        122
+      ],
+      "with": [
+        123,
+        171,
+        227
+      ],
+      "10": [
+        124
+      ],
+      "tasks": [
+        125
+      ],
+      "across": [
+        126,
+        159
+      ],
+      "Activities": [
+        127
+      ],
+      "Daily": [
+        129
+      ],
+      "Living": [
+        130
+      ],
+      "test": [
+        132
+      ],
+      "our": [
+        133
+      ],
+      "framework.": [
+        134
+      ],
+      "Our": [
+        135,
+        218
+      ],
+      "extensive": [
+        136
+      ],
+      "evaluation": [
+        137
+      ],
+      "highlights": [
+        138
+      ],
+      "proposed": [
+        141
+      ],
+      "achieves": [
+        149
+      ],
+      "competitive": [
+        150
+      ],
+      "performance": [
+        151,
+        205
+      ],
+      "and": [
+        152,
+        195,
+        197,
+        224
+      ],
+      "even": [
+        153
+      ],
+      "outperforms": [
+        154
+      ],
+      "some": [
+        155,
+        185
+      ],
+      "other": [
+        156
+      ],
+      "finetuning": [
+        157
+      ],
+      "protocols": [
+        158
+      ],
+      "scales,": [
+        161
+      ],
+      "while": [
+        162,
+        201
+      ],
+      "satisfying": [
+        163
+      ],
+      "parameter": [
+        164
+      ],
+      "efficiency.": [
+        165
+      ],
+      "Learning": [
+        166
+      ],
+      "leads": [
+        174
+      ],
+      "consistently": [
+        176
+      ],
+      "favorable": [
+        177
+      ],
+      "results": [
+        178
+      ],
+      "several": [
+        180
+      ],
+      "benchmarks": [
+        183
+      ],
+      "than": [
+        184
+      ],
+      "alternative": [
+        186
+      ],
+      "behavior": [
+        187
+      ],
+      "cloning": [
+        188
+      ],
+      "methods.": [
+        189
+      ],
+      "This": [
+        190
+      ],
+      "includes": [
+        191
+      ],
+      "more": [
+        192
+      ],
+      "stable": [
+        193
+      ],
+      "training": [
+        194
+      ],
+      "evaluation,": [
+        196
+      ],
+      "noticeably": [
+        198
+      ],
+      "faster": [
+        199
+      ],
+      "inference,": [
+        200
+      ],
+      "maintaining": [
+        202
+      ],
+      "comparable": [
+        203
+      ],
+      "generalization": [
+        204
+      ],
+      "diffusion": [
+        207
+      ],
+      "policy,": [
+        208
+      ],
+      "performs": [
+        212
+      ],
+      "marginally": [
+        213
+      ],
+      "better": [
+        214
+      ],
+      "most": [
+        216
+      ],
+      "cases.": [
+        217
+      ],
+      "seamlessly": [
+        220
+      ],
+      "unifies": [
+        221
+      ],
+      "generation": [
+        226
+      ],
+      "manipulation.": [
+        232
+      ]
+    },
+    "counts_by_year": [
+      {
+        "year": 2025,
+        "cited_by_count": 1
+      }
+    ],
+    "updated_date": "2026-03-11T14:59:36.786465",
+    "created_date": "2025-10-10T00:00:00"
+  }
+]

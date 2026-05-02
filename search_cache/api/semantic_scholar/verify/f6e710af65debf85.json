@@ -1,0 +1,34 @@
+[
+  {
+    "paperId": "492dda863dab07bc1b0ffe28dbbd742ccbea6fa8",
+    "externalIds": {
+      "DBLP": "conf/icpram/RoggeS25",
+      "ArXiv": "2501.08174",
+      "DOI": "10.5220/0013305500003905",
+      "CorpusId": 275515949
+    },
+    "url": "https://www.semanticscholar.org/paper/492dda863dab07bc1b0ffe28dbbd742ccbea6fa8",
+    "title": "Object-Centric 2D Gaussian Splatting: Background Removal and Occlusion-Aware Pruning for Compact Object Models",
+    "venue": "International Conference on Pattern Recognition Applications and Methods",
+    "year": 2025,
+    "citationCount": 8,
+    "openAccessPdf": {
+      "url": "http://arxiv.org/pdf/2501.08174",
+      "status": "GREEN",
+      "license": null,
+      "disclaimer": "Notice: Paper or abstract available at https://arxiv.org/abs/2501.08174, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+    },
+    "publicationDate": "2025-01-14",
+    "authors": [
+      {
+        "authorId": "2171862225",
+        "name": "Marcel Rogge"
+      },
+      {
+        "authorId": "2258952954",
+        "name": "Didier Stricker"
+      }
+    ],
+    "abstract": "Current Gaussian Splatting approaches are effective for reconstructing entire scenes but lack the option to target specific objects, making them computationally expensive and unsuitable for object-specific applications. We propose a novel approach that leverages object masks to enable targeted reconstruction, resulting in object-centric models. Additionally, we introduce an occlusion-aware pruning strategy to minimize the number of Gaussians without compromising quality. Our method reconstructs compact object models, yielding object-centric Gaussian and mesh representations that are up to 96% smaller and up to 71% faster to train compared to the baseline while retaining competitive quality. These representations are immediately usable for downstream applications such as appearance editing and physics simulation without additional processing."
+  }
+]

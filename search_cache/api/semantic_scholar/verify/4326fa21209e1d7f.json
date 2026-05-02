@@ -1,0 +1,46 @@
+[
+  {
+    "paperId": "d020fbea1d99d48e5b9d1b00cf61f58626fba18d",
+    "externalIds": {
+      "ArXiv": "2403.11461",
+      "DBLP": "journals/corr/abs-2403-11461",
+      "DOI": "10.1109/IROS58592.2024.10802366",
+      "CorpusId": 268513074
+    },
+    "url": "https://www.semanticscholar.org/paper/d020fbea1d99d48e5b9d1b00cf61f58626fba18d",
+    "title": "VIHE: Virtual In-Hand Eye Transformer for 3D Robotic Manipulation",
+    "venue": "IEEE/RJS International Conference on Intelligent RObots and Systems",
+    "year": 2024,
+    "citationCount": 9,
+    "openAccessPdf": {
+      "url": "https://arxiv.org/pdf/2403.11461",
+      "status": "GREEN",
+      "license": null,
+      "disclaimer": "Notice: Paper or abstract available at https://arxiv.org/abs/2403.11461, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+    },
+    "publicationDate": "2024-03-18",
+    "authors": [
+      {
+        "authorId": "2292054545",
+        "name": "Weiyao Wang"
+      },
+      {
+        "authorId": "2284032009",
+        "name": "Yutian Lei"
+      },
+      {
+        "authorId": "2284031489",
+        "name": "Shiyu Jin"
+      },
+      {
+        "authorId": "2292090820",
+        "name": "Gregory D. Hager"
+      },
+      {
+        "authorId": "2211183718",
+        "name": "Liangjun Zhang"
+      }
+    ],
+    "abstract": "In this work, we introduce the Virtual In-Hand Eye Transformer (VIHE), a novel method designed to enhance 3D manipulation capabilities through action-aware view rendering. VIHE autoregressively refines actions in multiple stages by conditioning on rendered views posed from action predictions in the earlier stages. These virtual in-hand views provide a strong inductive bias for effectively recognizing the correct pose for the hand, especially for challenging high-precision tasks such as peg insertion. On 18 manipulation tasks in RLBench simulated environments, VIHE achieves a new state-of-the-art, with a 12% absolute improvement, increasing from 65% to 77% over the existing state-of-the-art model using 100 demonstrations per task. In real-world scenarios, VIHE can learn manipulation tasks with just a handful of demonstrations, highlighting its practical utility. Videos and code implementation can be found at our project site: https://vihe-3d.github.io."
+  }
+]

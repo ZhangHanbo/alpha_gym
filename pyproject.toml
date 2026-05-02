@@ -4,15 +4,48 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "risegym"
-version = "0.1.0"
-description = "Standalone robot environment interface for ManiSkill simulation."
-requires-python = ">=3.9"
+version = "0.6.0"
+description = "Multi-sim robotics research framework: dexterous grasping, object-centric manipulation + sim2real, articulated object modeling, long-horizon mobile manipulation."
+requires-python = ">=3.10"
 dependencies = [
     "numpy",
     "gymnasium",
     "mani_skill",
     "torch",
+    "pyyaml",
+]
+
+[project.optional-dependencies]
+isaaclab = []
+pybullet = ["pybullet>=3.2"]
+data = [
+    "pyarrow>=15",
+    "imageio>=2.31",
+    "imageio-ffmpeg>=0.4.9",
+    "h5py>=3.10",
+]
+lerobot = ["lerobot>=0.1"]
+teleop = ["pyspacemouse>=1.1"]
+dev = ["pytest>=8", "pytest-asyncio", "ruff", "mypy"]
+all = [
+    "pyarrow>=15", "imageio>=2.31", "imageio-ffmpeg>=0.4.9", "h5py>=3.10",
+    "pybullet>=3.2",
 ]
 
 [tool.setuptools.packages.find]
 include = ["risegym*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+    "slow: takes >30s",
+    "gpu: requires CUDA",
+    "requires_maniskill: skips if mani_skill missing",
+    "requires_lerobot: skips if lerobot missing",
+    "requires_isaaclab: skips if isaaclab missing",
+    "requires_pyarrow: skips if pyarrow missing",
+    "requires_libero: skips if LIBERO env not buildable",
+    "requires_h5py: skips if h5py missing",
+    "e2e: end-to-end test",
+    "regression: golden-trace / determinism",
+]

@@ -1,0 +1,822 @@
+[
+  {
+    "id": "https://openalex.org/W4410087667",
+    "doi": "https://doi.org/10.1109/icara64554.2025.10977572",
+    "title": "HILO: A Large-Scale Heterogeneous Object Dataset for Benchmarking Robotic Grasping Approaches",
+    "display_name": "HILO: A Large-Scale Heterogeneous Object Dataset for Benchmarking Robotic Grasping Approaches",
+    "publication_year": 2025,
+    "publication_date": "2025-02-12",
+    "ids": {
+      "openalex": "https://openalex.org/W4410087667",
+      "doi": "https://doi.org/10.1109/icara64554.2025.10977572"
+    },
+    "language": "en",
+    "primary_location": {
+      "id": "doi:10.1109/icara64554.2025.10977572",
+      "is_oa": false,
+      "landing_page_url": "https://doi.org/10.1109/icara64554.2025.10977572",
+      "pdf_url": null,
+      "source": null,
+      "license": null,
+      "license_id": null,
+      "version": "publishedVersion",
+      "is_accepted": true,
+      "is_published": true,
+      "raw_source_name": "2025 11th International Conference on Automation, Robotics, and Applications (ICARA)",
+      "raw_type": "proceedings-article"
+    },
+    "type": "article",
+    "indexed_in": [
+      "crossref"
+    ],
+    "open_access": {
+      "is_oa": false,
+      "oa_status": "closed",
+      "oa_url": null,
+      "any_repository_has_fulltext": false
+    },
+    "authorships": [
+      {
+        "author_position": "first",
+        "author": {
+          "id": "https://openalex.org/A5016228571",
+          "display_name": "Xinchao Song",
+          "orcid": "https://orcid.org/0000-0001-6151-3027"
+        },
+        "institutions": [
+          {
+            "id": "https://openalex.org/I16944753",
+            "display_name": "Clarkson University",
+            "ror": "https://ror.org/03rwgpn18",
+            "country_code": "US",
+            "type": "education",
+            "lineage": [
+              "https://openalex.org/I16944753"
+            ]
+          }
+        ],
+        "countries": [
+          "US"
+        ],
+        "is_corresponding": true,
+        "raw_author_name": "Xinchao Song",
+        "raw_affiliation_strings": [
+          "Clarkson University,Dept. of Computer Science,Potsdam,NY,USA"
+        ],
+        "affiliations": [
+          {
+            "raw_affiliation_string": "Clarkson University,Dept. of Computer Science,Potsdam,NY,USA",
+            "institution_ids": [
+              "https://openalex.org/I16944753"
+            ]
+          }
+        ]
+      },
+      {
+        "author_position": "middle",
+        "author": {
+          "id": "https://openalex.org/A5028143944",
+          "display_name": "Sean Banerjee",
+          "orcid": "https://orcid.org/0000-0003-3085-056X"
+        },
+        "institutions": [
+          {
+            "id": "https://openalex.org/I19648265",
+            "display_name": "Wright State University",
+            "ror": "https://ror.org/04qk6pt94",
+            "country_code": "US",
+            "type": "education",
+            "lineage": [
+              "https://openalex.org/I19648265"
+            ]
+          }
+        ],
+        "countries": [
+          "US"
+        ],
+        "is_corresponding": false,
+        "raw_author_name": "Sean Banerjee",
+        "raw_affiliation_strings": [
+          "Wright State University,Dept. of Computer Science &#x0026; Engineering,Dayton,OH,USA"
+        ],
+        "affiliations": [
+          {
+            "raw_affiliation_string": "Wright State University,Dept. of Computer Science &#x0026; Engineering,Dayton,OH,USA",
+            "institution_ids": [
+              "https://openalex.org/I19648265"
+            ]
+          }
+        ]
+      },
+      {
+        "author_position": "last",
+        "author": {
+          "id": "https://openalex.org/A5068814840",
+          "display_name": "Natasha Kholgade Banerjee",
+          "orcid": "https://orcid.org/0000-0001-7730-7754"
+        },
+        "institutions": [
+          {
+            "id": "https://openalex.org/I19648265",
+            "display_name": "Wright State University",
+            "ror": "https://ror.org/04qk6pt94",
+            "country_code": "US",
+            "type": "education",
+            "lineage": [
+              "https://openalex.org/I19648265"
+            ]
+          }
+        ],
+        "countries": [
+          "US"
+        ],
+        "is_corresponding": false,
+        "raw_author_name": "Natasha Kholgade Banerjee",
+        "raw_affiliation_strings": [
+          "Wright State University,Dept. of Computer Science &#x0026; Engineering,Dayton,OH,USA"
+        ],
+        "affiliations": [
+          {
+            "raw_affiliation_string": "Wright State University,Dept. of Computer Science &#x0026; Engineering,Dayton,OH,USA",
+            "institution_ids": [
+              "https://openalex.org/I19648265"
+            ]
+          }
+        ]
+      }
+    ],
+    "institutions": [],
+    "countries_distinct_count": 1,
+    "institutions_distinct_count": 3,
+    "corresponding_author_ids": [
+      "https://openalex.org/A5016228571"
+    ],
+    "corresponding_institution_ids": [
+      "https://openalex.org/I16944753"
+    ],
+    "apc_list": null,
+    "apc_paid": null,
+    "fwci": 0.0,
+    "has_fulltext": false,
+    "cited_by_count": 0,
+    "citation_normalized_percentile": {
+      "value": 0.12473109,
+      "is_in_top_1_percent": false,
+      "is_in_top_10_percent": false
+    },
+    "cited_by_percentile_year": null,
+    "biblio": {
+      "volume": null,
+      "issue": null,
+      "first_page": "178",
+      "last_page": "182"
+    },
+    "is_retracted": false,
+    "is_paratext": false,
+    "is_xpac": false,
+    "primary_topic": {
+      "id": "https://openalex.org/T10653",
+      "display_name": "Robot Manipulation and Learning",
+      "score": 0.9973000288009644,
+      "subfield": {
+        "id": "https://openalex.org/subfields/2207",
+        "display_name": "Control and Systems Engineering"
+      },
+      "field": {
+        "id": "https://openalex.org/fields/22",
+        "display_name": "Engineering"
+      },
+      "domain": {
+        "id": "https://openalex.org/domains/3",
+        "display_name": "Physical Sciences"
+      }
+    },
+    "topics": [
+      {
+        "id": "https://openalex.org/T10653",
+        "display_name": "Robot Manipulation and Learning",
+        "score": 0.9973000288009644,
+        "subfield": {
+          "id": "https://openalex.org/subfields/2207",
+          "display_name": "Control and Systems Engineering"
+        },
+        "field": {
+          "id": "https://openalex.org/fields/22",
+          "display_name": "Engineering"
+        },
+        "domain": {
+          "id": "https://openalex.org/domains/3",
+          "display_name": "Physical Sciences"
+        }
+      },
+      {
+        "id": "https://openalex.org/T10586",
+        "display_name": "Robotic Path Planning Algorithms",
+        "score": 0.967199981212616,
+        "subfield": {
+          "id": "https://openalex.org/subfields/1707",
+          "display_name": "Computer Vision and Pattern Recognition"
+        },
+        "field": {
+          "id": "https://openalex.org/fields/17",
+          "display_name": "Computer Science"
+        },
+        "domain": {
+          "id": "https://openalex.org/domains/3",
+          "display_name": "Physical Sciences"
+        }
+      },
+      {
+        "id": "https://openalex.org/T13382",
+        "display_name": "Robotics and Automated Systems",
+        "score": 0.9542999863624573,
+        "subfield": {
+          "id": "https://openalex.org/subfields/2207",
+          "display_name": "Control and Systems Engineering"
+        },
+        "field": {
+          "id": "https://openalex.org/fields/22",
+          "display_name": "Engineering"
+        },
+        "domain": {
+          "id": "https://openalex.org/domains/3",
+          "display_name": "Physical Sciences"
+        }
+      }
+    ],
+    "keywords": [
+      {
+        "id": "https://openalex.org/keywords/benchmarking",
+        "display_name": "Benchmarking",
+        "score": 0.9031171798706055
+      },
+      {
+        "id": "https://openalex.org/keywords/computer-science",
+        "display_name": "Computer science",
+        "score": 0.692517876625061
+      },
+      {
+        "id": "https://openalex.org/keywords/scale",
+        "display_name": "Scale (ratio)",
+        "score": 0.6054728627204895
+      },
+      {
+        "id": "https://openalex.org/keywords/object",
+        "display_name": "Object (grammar)",
+        "score": 0.5297644734382629
+      },
+      {
+        "id": "https://openalex.org/keywords/artificial-intelligence",
+        "display_name": "Artificial intelligence",
+        "score": 0.5110176801681519
+      },
+      {
+        "id": "https://openalex.org/keywords/computer-vision",
+        "display_name": "Computer vision",
+        "score": 0.45281097292900085
+      },
+      {
+        "id": "https://openalex.org/keywords/geography",
+        "display_name": "Geography",
+        "score": 0.12112212181091309
+      },
+      {
+        "id": "https://openalex.org/keywords/cartography",
+        "display_name": "Cartography",
+        "score": 0.1176096498966217
+      },
+      {
+        "id": "https://openalex.org/keywords/business",
+        "display_name": "Business",
+        "score": 0.057792335748672485
+      }
+    ],
+    "concepts": [
+      {
+        "id": "https://openalex.org/C86251818",
+        "wikidata": "https://www.wikidata.org/wiki/Q816754",
+        "display_name": "Benchmarking",
+        "level": 2,
+        "score": 0.9031171798706055
+      },
+      {
+        "id": "https://openalex.org/C41008148",
+        "wikidata": "https://www.wikidata.org/wiki/Q21198",
+        "display_name": "Computer science",
+        "level": 0,
+        "score": 0.692517876625061
+      },
+      {
+        "id": "https://openalex.org/C2778755073",
+        "wikidata": "https://www.wikidata.org/wiki/Q10858537",
+        "display_name": "Scale (ratio)",
+        "level": 2,
+        "score": 0.6054728627204895
+      },
+      {
+        "id": "https://openalex.org/C2781238097",
+        "wikidata": "https://www.wikidata.org/wiki/Q175026",
+        "display_name": "Object (grammar)",
+        "level": 2,
+        "score": 0.5297644734382629
+      },
+      {
+        "id": "https://openalex.org/C154945302",
+        "wikidata": "https://www.wikidata.org/wiki/Q11660",
+        "display_name": "Artificial intelligence",
+        "level": 1,
+        "score": 0.5110176801681519
+      },
+      {
+        "id": "https://openalex.org/C31972630",
+        "wikidata": "https://www.wikidata.org/wiki/Q844240",
+        "display_name": "Computer vision",
+        "level": 1,
+        "score": 0.45281097292900085
+      },
+      {
+        "id": "https://openalex.org/C205649164",
+        "wikidata": "https://www.wikidata.org/wiki/Q1071",
+        "display_name": "Geography",
+        "level": 0,
+        "score": 0.12112212181091309
+      },
+      {
+        "id": "https://openalex.org/C58640448",
+        "wikidata": "https://www.wikidata.org/wiki/Q42515",
+        "display_name": "Cartography",
+        "level": 1,
+        "score": 0.1176096498966217
+      },
+      {
+        "id": "https://openalex.org/C144133560",
+        "wikidata": "https://www.wikidata.org/wiki/Q4830453",
+        "display_name": "Business",
+        "level": 0,
+        "score": 0.057792335748672485
+      },
+      {
+        "id": "https://openalex.org/C162853370",
+        "wikidata": "https://www.wikidata.org/wiki/Q39809",
+        "display_name": "Marketing",
+        "level": 1,
+        "score": 0.0
+      }
+    ],
+    "mesh": [],
+    "locations_count": 1,
+    "locations": [
+      {
+        "id": "doi:10.1109/icara64554.2025.10977572",
+        "is_oa": false,
+        "landing_page_url": "https://doi.org/10.1109/icara64554.2025.10977572",
+        "pdf_url": null,
+        "source": null,
+        "license": null,
+        "license_id": null,
+        "version": "publishedVersion",
+        "is_accepted": true,
+        "is_published": true,
+        "raw_source_name": "2025 11th International Conference on Automation, Robotics, and Applications (ICARA)",
+        "raw_type": "proceedings-article"
+      }
+    ],
+    "best_oa_location": null,
+    "sustainable_development_goals": [],
+    "awards": [
+      {
+        "id": "https://openalex.org/G3928902495",
+        "display_name": null,
+        "funder_award_id": "2023998",
+        "funder_id": "https://openalex.org/F4320306076",
+        "funder_display_name": "National Science Foundation"
+      }
+    ],
+    "funders": [
+      {
+        "id": "https://openalex.org/F4320306076",
+        "display_name": "National Science Foundation",
+        "ror": "https://ror.org/021nxhr62"
+      }
+    ],
+    "has_content": {
+      "pdf": false,
+      "grobid_xml": false
+    },
+    "content_urls": null,
+    "referenced_works_count": 30,
+    "referenced_works": [
+      "https://openalex.org/W1505952289",
+      "https://openalex.org/W1510186039",
+      "https://openalex.org/W1920022804",
+      "https://openalex.org/W2021683594",
+      "https://openalex.org/W2036637075",
+      "https://openalex.org/W2563685048",
+      "https://openalex.org/W2594519801",
+      "https://openalex.org/W2804941773",
+      "https://openalex.org/W2903435684",
+      "https://openalex.org/W2910474428",
+      "https://openalex.org/W2953249127",
+      "https://openalex.org/W2962899390",
+      "https://openalex.org/W2963033241",
+      "https://openalex.org/W2963326767",
+      "https://openalex.org/W2981440248",
+      "https://openalex.org/W2986303149",
+      "https://openalex.org/W3037767967",
+      "https://openalex.org/W3120238879",
+      "https://openalex.org/W3206683563",
+      "https://openalex.org/W3207187156",
+      "https://openalex.org/W4200492212",
+      "https://openalex.org/W4380450805",
+      "https://openalex.org/W4383108845",
+      "https://openalex.org/W4383337613",
+      "https://openalex.org/W4386599745",
+      "https://openalex.org/W6687484953",
+      "https://openalex.org/W6691702411",
+      "https://openalex.org/W6757823273",
+      "https://openalex.org/W6779991956",
+      "https://openalex.org/W7020972396"
+    ],
+    "related_works": [
+      "https://openalex.org/W2772917594",
+      "https://openalex.org/W2036807459",
+      "https://openalex.org/W2058170566",
+      "https://openalex.org/W2755342338",
+      "https://openalex.org/W2166024367",
+      "https://openalex.org/W3116076068",
+      "https://openalex.org/W2229312674",
+      "https://openalex.org/W2951359407",
+      "https://openalex.org/W2079911747",
+      "https://openalex.org/W1969923398"
+    ],
+    "abstract_inverted_index": {
+      "Robust": [
+        0
+      ],
+      "object": [
+        1,
+        56,
+        120
+      ],
+      "manipulation": [
+        2,
+        45
+      ],
+      "is": [
+        3,
+        142
+      ],
+      "essential": [
+        4
+      ],
+      "for": [
+        5,
+        72,
+        128
+      ],
+      "robotics": [
+        6
+      ],
+      "applications": [
+        7
+      ],
+      "in": [
+        8,
+        43,
+        113
+      ],
+      "real-world": [
+        9,
+        31,
+        137
+      ],
+      "environments,": [
+        10
+      ],
+      "especially": [
+        11
+      ],
+      "when": [
+        12
+      ],
+      "handling": [
+        13
+      ],
+      "diverse": [
+        14,
+        36
+      ],
+      "and": [
+        15,
+        34,
+        50,
+        75,
+        99,
+        107,
+        122
+      ],
+      "complex": [
+        16
+      ],
+      "everyday": [
+        17,
+        32
+      ],
+      "objects.": [
+        18
+      ],
+      "To": [
+        19
+      ],
+      "facilitate": [
+        20
+      ],
+      "this": [
+        21
+      ],
+      "research,": [
+        22
+      ],
+      "we": [
+        23
+      ],
+      "present": [
+        24
+      ],
+      "HILO,": [
+        25
+      ],
+      "a": [
+        26,
+        40,
+        126
+      ],
+      "large-scale": [
+        27
+      ],
+      "dataset": [
+        28,
+        141
+      ],
+      "of": [
+        29,
+        61,
+        86,
+        92,
+        135
+      ],
+      "253": [
+        30
+      ],
+      "objects": [
+        33
+      ],
+      "288": [
+        35
+      ],
+      "scenes.": [
+        37,
+        63
+      ],
+      "HILO": [
+        38
+      ],
+      "bridges": [
+        39
+      ],
+      "crucial": [
+        41
+      ],
+      "gap": [
+        42
+      ],
+      "existing": [
+        44
+      ],
+      "datasets": [
+        46
+      ],
+      "through": [
+        47
+      ],
+      "its": [
+        48
+      ],
+      "heterogeneity": [
+        49
+      ],
+      "dual-resolution": [
+        51,
+        123
+      ],
+      "approach,": [
+        52
+      ],
+      "combining": [
+        53
+      ],
+      "high-resolution": [
+        54
+      ],
+      "individual": [
+        55
+      ],
+      "scans": [
+        57,
+        60
+      ],
+      "with": [
+        58
+      ],
+      "low-resolution": [
+        59
+      ],
+      "cluttered": [
+        62
+      ],
+      "This": [
+        64
+      ],
+      "provides": [
+        65
+      ],
+      "both": [
+        66
+      ],
+      "the": [
+        67,
+        110
+      ],
+      "precise": [
+        68
+      ],
+      "geometric": [
+        69
+      ],
+      "data": [
+        70
+      ],
+      "needed": [
+        71
+      ],
+      "grasp": [
+        73,
+        105
+      ],
+      "planning": [
+        74
+      ],
+      "realistic": [
+        76
+      ],
+      "environmental": [
+        77
+      ],
+      "context.": [
+        78
+      ],
+      "The": [
+        79
+      ],
+      "dataset's": [
+        80,
+        111
+      ],
+      "comprehensive": [
+        81
+      ],
+      "representations": [
+        82
+      ],
+      "enable": [
+        83
+      ],
+      "rigorous": [
+        84
+      ],
+      "benchmarking": [
+        85
+      ],
+      "robotic": [
+        87,
+        115,
+        132,
+        138
+      ],
+      "grasping": [
+        88,
+        95,
+        116
+      ],
+      "algorithms.": [
+        89
+      ],
+      "Our": [
+        90,
+        140
+      ],
+      "evaluation": [
+        91
+      ],
+      "three": [
+        93
+      ],
+      "leading": [
+        94
+      ],
+      "algorithms-Contact-GraspNet,": [
+        96
+      ],
+      "GraspNet": [
+        97
+      ],
+      "Baseline,": [
+        98
+      ],
+      "DexNet": [
+        100
+      ],
+      "4.0-reveals": [
+        101
+      ],
+      "critical": [
+        102
+      ],
+      "trade-offs": [
+        103
+      ],
+      "between": [
+        104
+      ],
+      "quantity": [
+        106
+      ],
+      "quality,": [
+        108
+      ],
+      "demonstrating": [
+        109
+      ],
+      "value": [
+        112
+      ],
+      "advancing": [
+        114
+      ],
+      "research.": [
+        117
+      ],
+      "HILO's": [
+        118
+      ],
+      "rich": [
+        119
+      ],
+      "diversity": [
+        121
+      ],
+      "methodology": [
+        124
+      ],
+      "provide": [
+        125
+      ],
+      "foundation": [
+        127
+      ],
+      "developing": [
+        129
+      ],
+      "more": [
+        130
+      ],
+      "versatile": [
+        131
+      ],
+      "systems": [
+        133
+      ],
+      "capable": [
+        134
+      ],
+      "reliable": [
+        136
+      ],
+      "manipulation.": [
+        139
+      ],
+      "available": [
+        143
+      ],
+      "at": [
+        144
+      ],
+      "https://terascale-all-sensing-research-studio.github.io/hilo_dataset/.": [
+        145
+      ]
+    },
+    "counts_by_year": [],
+    "updated_date": "2025-11-06T03:46:38.306776",
+    "created_date": "2025-10-10T00:00:00"
+  }
+]

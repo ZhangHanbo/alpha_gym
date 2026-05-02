@@ -1,0 +1,15 @@
+[submodule "third_party/stretch_mujoco"]
+	path = third_party/stretch_mujoco
+	url = https://github.com/hello-robot/stretch_mujoco
+[submodule "third_party/ManiSkill"]
+	path = third_party/ManiSkill
+	url = https://github.com/haosulab/ManiSkill
+[submodule "third_party/LEAP_Hand_Sim"]
+	path = third_party/LEAP_Hand_Sim
+	url = https://github.com/leap-hand/LEAP_Hand_Sim
+[submodule "third_party/LIBERO"]
+	path = third_party/LIBERO
+	url = https://github.com/Lifelong-Robot-Learning/LIBERO
+[submodule "third_party/RoboCasa"]
+	path = third_party/RoboCasa
+	url = https://github.com/robocasa/robocasa

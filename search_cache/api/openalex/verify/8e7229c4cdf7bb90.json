@@ -1,0 +1,1122 @@
+[
+  {
+    "id": "https://openalex.org/W2972997256",
+    "doi": "https://doi.org/10.1109/lra.2019.2956365",
+    "title": "Self-Supervised Correspondence in Visuomotor Policy Learning",
+    "display_name": "Self-Supervised Correspondence in Visuomotor Policy Learning",
+    "publication_year": 2019,
+    "publication_date": "2019-11-28",
+    "ids": {
+      "openalex": "https://openalex.org/W2972997256",
+      "doi": "https://doi.org/10.1109/lra.2019.2956365",
+      "mag": "2972997256"
+    },
+    "language": "en",
+    "primary_location": {
+      "id": "doi:10.1109/lra.2019.2956365",
+      "is_oa": false,
+      "landing_page_url": "https://doi.org/10.1109/lra.2019.2956365",
+      "pdf_url": null,
+      "source": {
+        "id": "https://openalex.org/S4210169774",
+        "display_name": "IEEE Robotics and Automation Letters",
+        "issn_l": "2377-3766",
+        "issn": [
+          "2377-3766"
+        ],
+        "is_oa": false,
+        "is_in_doaj": false,
+        "is_core": true,
+        "host_organization": "https://openalex.org/P4310319808",
+        "host_organization_name": "Institute of Electrical and Electronics Engineers",
+        "host_organization_lineage": [
+          "https://openalex.org/P4310319808"
+        ],
+        "host_organization_lineage_names": [
+          "Institute of Electrical and Electronics Engineers"
+        ],
+        "type": "journal"
+      },
+      "license": null,
+      "license_id": null,
+      "version": "publishedVersion",
+      "is_accepted": true,
+      "is_published": true,
+      "raw_source_name": "IEEE Robotics and Automation Letters",
+      "raw_type": "journal-article"
+    },
+    "type": "preprint",
+    "indexed_in": [
+      "arxiv",
+      "crossref",
+      "datacite"
+    ],
+    "open_access": {
+      "is_oa": true,
+      "oa_status": "green",
+      "oa_url": "https://arxiv.org/pdf/1909.06933",
+      "any_repository_has_fulltext": true
+    },
+    "authorships": [
+      {
+        "author_position": "first",
+        "author": {
+          "id": "https://openalex.org/A5021289514",
+          "display_name": "Pete Florence",
+          "orcid": "https://orcid.org/0000-0002-7148-5645"
+        },
+        "institutions": [
+          {
+            "id": "https://openalex.org/I63966007",
+            "display_name": "Massachusetts Institute of Technology",
+            "ror": "https://ror.org/042nb2s44",
+            "country_code": "US",
+            "type": "education",
+            "lineage": [
+              "https://openalex.org/I63966007"
+            ]
+          }
+        ],
+        "countries": [
+          "US"
+        ],
+        "is_corresponding": true,
+        "raw_author_name": "Peter Florence",
+        "raw_affiliation_strings": [
+          "Computer Science and Artificial Intelligence Laboratory, Massachusetts Institute of Technology, Cambridge, USA",
+          "Massachusetts Institute Of Technology#TAB#"
+        ],
+        "raw_orcid": "https://orcid.org/0000-0002-7148-5645",
+        "affiliations": [
+          {
+            "raw_affiliation_string": "Computer Science and Artificial Intelligence Laboratory, Massachusetts Institute of Technology, Cambridge, USA",
+            "institution_ids": [
+              "https://openalex.org/I63966007"
+            ]
+          },
+          {
+            "raw_affiliation_string": "Massachusetts Institute Of Technology#TAB#",
+            "institution_ids": [
+              "https://openalex.org/I63966007"
+            ]
+          }
+        ]
+      },
+      {
+        "author_position": "middle",
+        "author": {
+          "id": "https://openalex.org/A5018953170",
+          "display_name": "Lucas Manuelli",
+          "orcid": null
+        },
+        "institutions": [
+          {
+            "id": "https://openalex.org/I63966007",
+            "display_name": "Massachusetts Institute of Technology",
+            "ror": "https://ror.org/042nb2s44",
+            "country_code": "US",
+            "type": "education",
+            "lineage": [
+              "https://openalex.org/I63966007"
+            ]
+          }
+        ],
+        "countries": [
+          "US"
+        ],
+        "is_corresponding": false,
+        "raw_author_name": "Lucas Manuelli",
+        "raw_affiliation_strings": [
+          "Computer Science and Artificial Intelligence Laboratory, Massachusetts Institute of Technology, Cambridge, USA",
+          "Massachusetts Institute Of Technology#TAB#"
+        ],
+        "raw_orcid": null,
+        "affiliations": [
+          {
+            "raw_affiliation_string": "Computer Science and Artificial Intelligence Laboratory, Massachusetts Institute of Technology, Cambridge, USA",
+            "institution_ids": [
+              "https://openalex.org/I63966007"
+            ]
+          },
+          {
+            "raw_affiliation_string": "Massachusetts Institute Of Technology#TAB#",
+            "institution_ids": [
+              "https://openalex.org/I63966007"
+            ]
+          }
+        ]
+      },
+      {
+        "author_position": "last",
+        "author": {
+          "id": "https://openalex.org/A5074291890",
+          "display_name": "Russ Tedrake",
+          "orcid": null
+        },
+        "institutions": [
+          {
+            "id": "https://openalex.org/I63966007",
+            "display_name": "Massachusetts Institute of Technology",
+            "ror": "https://ror.org/042nb2s44",
+            "country_code": "US",
+            "type": "education",
+            "lineage": [
+              "https://openalex.org/I63966007"
+            ]
+          }
+        ],
+        "countries": [
+          "US"
+        ],
+        "is_corresponding": false,
+        "raw_author_name": "Russ Tedrake",
+        "raw_affiliation_strings": [
+          "Computer Science and Artificial Intelligence Laboratory, Massachusetts Institute of Technology, Cambridge, USA",
+          "Massachusetts Institute Of Technology#TAB#"
+        ],
+        "raw_orcid": "https://orcid.org/0000-0002-8712-7092",
+        "affiliations": [
+          {
+            "raw_affiliation_string": "Computer Science and Artificial Intelligence Laboratory, Massachusetts Institute of Technology, Cambridge, USA",
+            "institution_ids": [
+              "https://openalex.org/I63966007"
+            ]
+          },
+          {
+            "raw_affiliation_string": "Massachusetts Institute Of Technology#TAB#",
+            "institution_ids": [
+              "https://openalex.org/I63966007"
+            ]
+          }
+        ]
+      }
+    ],
+    "institutions": [],
+    "countries_distinct_count": 1,
+    "institutions_distinct_count": 3,
+    "corresponding_author_ids": [
+      "https://openalex.org/A5021289514"
+    ],
+    "corresponding_institution_ids": [
+      "https://openalex.org/I63966007"
+    ],
+    "apc_list": null,
+    "apc_paid": null,
+    "fwci": 0.3369,
+    "has_fulltext": false,
+    "cited_by_count": 4,
+    "citation_normalized_percentile": {
+      "value": 0.593814,
+      "is_in_top_1_percent": false,
+      "is_in_top_10_percent": false
+    },
+    "cited_by_percentile_year": {
+      "min": 94,
+      "max": 96
+    },
+    "biblio": {
+      "volume": "5",
+      "issue": "2",
+      "first_page": "492",
+      "last_page": "499"
+    },
+    "is_retracted": false,
+    "is_paratext": false,
+    "is_xpac": false,
+    "primary_topic": {
+      "id": "https://openalex.org/T10653",
+      "display_name": "Robot Manipulation and Learning",
+      "score": 0.9998000264167786,
+      "subfield": {
+        "id": "https://openalex.org/subfields/2207",
+        "display_name": "Control and Systems Engineering"
+      },
+      "field": {
+        "id": "https://openalex.org/fields/22",
+        "display_name": "Engineering"
+      },
+      "domain": {
+        "id": "https://openalex.org/domains/3",
+        "display_name": "Physical Sciences"
+      }
+    },
+    "topics": [
+      {
+        "id": "https://openalex.org/T10653",
+        "display_name": "Robot Manipulation and Learning",
+        "score": 0.9998000264167786,
+        "subfield": {
+          "id": "https://openalex.org/subfields/2207",
+          "display_name": "Control and Systems Engineering"
+        },
+        "field": {
+          "id": "https://openalex.org/fields/22",
+          "display_name": "Engineering"
+        },
+        "domain": {
+          "id": "https://openalex.org/domains/3",
+          "display_name": "Physical Sciences"
+        }
+      },
+      {
+        "id": "https://openalex.org/T10462",
+        "display_name": "Reinforcement Learning in Robotics",
+        "score": 0.9976999759674072,
+        "subfield": {
+          "id": "https://openalex.org/subfields/1702",
+          "display_name": "Artificial Intelligence"
+        },
+        "field": {
+          "id": "https://openalex.org/fields/17",
+          "display_name": "Computer Science"
+        },
+        "domain": {
+          "id": "https://openalex.org/domains/3",
+          "display_name": "Physical Sciences"
+        }
+      },
+      {
+        "id": "https://openalex.org/T11307",
+        "display_name": "Domain Adaptation and Few-Shot Learning",
+        "score": 0.996999979019165,
+        "subfield": {
+          "id": "https://openalex.org/subfields/1702",
+          "display_name": "Artificial Intelligence"
+        },
+        "field": {
+          "id": "https://openalex.org/fields/17",
+          "display_name": "Computer Science"
+        },
+        "domain": {
+          "id": "https://openalex.org/domains/3",
+          "display_name": "Physical Sciences"
+        }
+      }
+    ],
+    "keywords": [
+      {
+        "id": "https://openalex.org/keywords/generalization",
+        "display_name": "Generalization",
+        "score": 0.898011326789856
+      },
+      {
+        "id": "https://openalex.org/keywords/imitation",
+        "display_name": "Imitation",
+        "score": 0.7857992053031921
+      },
+      {
+        "id": "https://openalex.org/keywords/computer-science",
+        "display_name": "Computer science",
+        "score": 0.7273116707801819
+      },
+      {
+        "id": "https://openalex.org/keywords/artificial-intelligence",
+        "display_name": "Artificial intelligence",
+        "score": 0.6084575057029724
+      },
+      {
+        "id": "https://openalex.org/keywords/sample",
+        "display_name": "Sample (material)",
+        "score": 0.573168933391571
+      },
+      {
+        "id": "https://openalex.org/keywords/object",
+        "display_name": "Object (grammar)",
+        "score": 0.5592129230499268
+      },
+      {
+        "id": "https://openalex.org/keywords/machine-learning",
+        "display_name": "Machine learning",
+        "score": 0.5263417959213257
+      },
+      {
+        "id": "https://openalex.org/keywords/variety",
+        "display_name": "Variety (cybernetics)",
+        "score": 0.48941484093666077
+      },
+      {
+        "id": "https://openalex.org/keywords/policy-learning",
+        "display_name": "Policy learning",
+        "score": 0.44860389828681946
+      },
+      {
+        "id": "https://openalex.org/keywords/psychology",
+        "display_name": "Psychology",
+        "score": 0.16427019238471985
+      },
+      {
+        "id": "https://openalex.org/keywords/mathematics",
+        "display_name": "Mathematics",
+        "score": 0.1377573013305664
+      },
+      {
+        "id": "https://openalex.org/keywords/social-psychology",
+        "display_name": "Social psychology",
+        "score": 0.0677708089351654
+      }
+    ],
+    "concepts": [
+      {
+        "id": "https://openalex.org/C177148314",
+        "wikidata": "https://www.wikidata.org/wiki/Q170084",
+        "display_name": "Generalization",
+        "level": 2,
+        "score": 0.898011326789856
+      },
+      {
+        "id": "https://openalex.org/C126388530",
+        "wikidata": "https://www.wikidata.org/wiki/Q1131737",
+        "display_name": "Imitation",
+        "level": 2,
+        "score": 0.7857992053031921
+      },
+      {
+        "id": "https://openalex.org/C41008148",
+        "wikidata": "https://www.wikidata.org/wiki/Q21198",
+        "display_name": "Computer science",
+        "level": 0,
+        "score": 0.7273116707801819
+      },
+      {
+        "id": "https://openalex.org/C154945302",
+        "wikidata": "https://www.wikidata.org/wiki/Q11660",
+        "display_name": "Artificial intelligence",
+        "level": 1,
+        "score": 0.6084575057029724
+      },
+      {
+        "id": "https://openalex.org/C198531522",
+        "wikidata": "https://www.wikidata.org/wiki/Q485146",
+        "display_name": "Sample (material)",
+        "level": 2,
+        "score": 0.573168933391571
+      },
+      {
+        "id": "https://openalex.org/C2781238097",
+        "wikidata": "https://www.wikidata.org/wiki/Q175026",
+        "display_name": "Object (grammar)",
+        "level": 2,
+        "score": 0.5592129230499268
+      },
+      {
+        "id": "https://openalex.org/C119857082",
+        "wikidata": "https://www.wikidata.org/wiki/Q2539",
+        "display_name": "Machine learning",
+        "level": 1,
+        "score": 0.5263417959213257
+      },
+      {
+        "id": "https://openalex.org/C136197465",
+        "wikidata": "https://www.wikidata.org/wiki/Q1729295",
+        "display_name": "Variety (cybernetics)",
+        "level": 2,
+        "score": 0.48941484093666077
+      },
+      {
+        "id": "https://openalex.org/C2779436431",
+        "wikidata": "https://www.wikidata.org/wiki/Q30672407",
+        "display_name": "Policy learning",
+        "level": 2,
+        "score": 0.44860389828681946
+      },
+      {
+        "id": "https://openalex.org/C15744967",
+        "wikidata": "https://www.wikidata.org/wiki/Q9418",
+        "display_name": "Psychology",
+        "level": 0,
+        "score": 0.16427019238471985
+      },
+      {
+        "id": "https://openalex.org/C33923547",
+        "wikidata": "https://www.wikidata.org/wiki/Q395",
+        "display_name": "Mathematics",
+        "level": 0,
+        "score": 0.1377573013305664
+      },
+      {
+        "id": "https://openalex.org/C77805123",
+        "wikidata": "https://www.wikidata.org/wiki/Q161272",
+        "display_name": "Social psychology",
+        "level": 1,
+        "score": 0.0677708089351654
+      },
+      {
+        "id": "https://openalex.org/C134306372",
+        "wikidata": "https://www.wikidata.org/wiki/Q7754",
+        "display_name": "Mathematical analysis",
+        "level": 1,
+        "score": 0.0
+      },
+      {
+        "id": "https://openalex.org/C185592680",
+        "wikidata": "https://www.wikidata.org/wiki/Q2329",
+        "display_name": "Chemistry",
+        "level": 0,
+        "score": 0.0
+      },
+      {
+        "id": "https://openalex.org/C43617362",
+        "wikidata": "https://www.wikidata.org/wiki/Q170050",
+        "display_name": "Chromatography",
+        "level": 1,
+        "score": 0.0
+      }
+    ],
+    "mesh": [],
+    "locations_count": 5,
+    "locations": [
+      {
+        "id": "doi:10.1109/lra.2019.2956365",
+        "is_oa": false,
+        "landing_page_url": "https://doi.org/10.1109/lra.2019.2956365",
+        "pdf_url": null,
+        "source": {
+          "id": "https://openalex.org/S4210169774",
+          "display_name": "IEEE Robotics and Automation Letters",
+          "issn_l": "2377-3766",
+          "issn": [
+            "2377-3766"
+          ],
+          "is_oa": false,
+          "is_in_doaj": false,
+          "is_core": true,
+          "host_organization": "https://openalex.org/P4310319808",
+          "host_organization_name": "Institute of Electrical and Electronics Engineers",
+          "host_organization_lineage": [
+            "https://openalex.org/P4310319808"
+          ],
+          "host_organization_lineage_names": [
+            "Institute of Electrical and Electronics Engineers"
+          ],
+          "type": "journal"
+        },
+        "license": null,
+        "license_id": null,
+        "version": "publishedVersion",
+        "is_accepted": true,
+        "is_published": true,
+        "raw_source_name": "IEEE Robotics and Automation Letters",
+        "raw_type": "journal-article"
+      },
+      {
+        "id": "pmh:oai:arXiv.org:1909.06933",
+        "is_oa": true,
+        "landing_page_url": "http://arxiv.org/abs/1909.06933",
+        "pdf_url": "https://arxiv.org/pdf/1909.06933",
+        "source": {
+          "id": "https://openalex.org/S4306400194",
+          "display_name": "arXiv (Cornell University)",
+          "issn_l": null,
+          "issn": null,
+          "is_oa": true,
+          "is_in_doaj": false,
+          "is_core": false,
+          "host_organization": "https://openalex.org/I205783295",
+          "host_organization_name": "Cornell University",
+          "host_organization_lineage": [
+            "https://openalex.org/I205783295"
+          ],
+          "host_organization_lineage_names": [],
+          "type": "repository"
+        },
+        "license": null,
+        "license_id": null,
+        "version": "submittedVersion",
+        "is_accepted": false,
+        "is_published": false,
+        "raw_source_name": "",
+        "raw_type": null
+      },
+      {
+        "id": "mag:2972997256",
+        "is_oa": true,
+        "landing_page_url": "http://export.arxiv.org/pdf/1909.06933",
+        "pdf_url": null,
+        "source": {
+          "id": "https://openalex.org/S4306400194",
+          "display_name": "arXiv (Cornell University)",
+          "issn_l": null,
+          "issn": null,
+          "is_oa": true,
+          "is_in_doaj": false,
+          "is_core": false,
+          "host_organization": "https://openalex.org/I205783295",
+          "host_organization_name": "Cornell University",
+          "host_organization_lineage": [
+            "https://openalex.org/I205783295"
+          ],
+          "host_organization_lineage_names": [],
+          "type": "repository"
+        },
+        "license": null,
+        "license_id": null,
+        "version": "submittedVersion",
+        "is_accepted": false,
+        "is_published": false,
+        "raw_source_name": "arXiv (Cornell University)",
+        "raw_type": null
+      },
+      {
+        "id": "pmh:oai:dspace.mit.edu:1721.1/135421",
+        "is_oa": true,
+        "landing_page_url": "https://hdl.handle.net/1721.1/135421",
+        "pdf_url": null,
+        "source": {
+          "id": "https://openalex.org/S4306400425",
+          "display_name": "DSpace@MIT (Massachusetts Institute of Technology)",
+          "issn_l": null,
+          "issn": null,
+          "is_oa": false,
+          "is_in_doaj": false,
+          "is_core": false,
+          "host_organization": "https://openalex.org/I63966007",
+          "host_organization_name": "Massachusetts Institute of Technology",
+          "host_organization_lineage": [
+            "https://openalex.org/I63966007"
+          ],
+          "host_organization_lineage_names": [],
+          "type": "repository"
+        },
+        "license": "cc-by-nc-sa",
+        "license_id": "https://openalex.org/licenses/cc-by-nc-sa",
+        "version": "submittedVersion",
+        "is_accepted": false,
+        "is_published": false,
+        "raw_source_name": "MIT web domain",
+        "raw_type": "http://purl.org/eprint/type/JournalArticle"
+      },
+      {
+        "id": "doi:10.48550/arxiv.1909.06933",
+        "is_oa": true,
+        "landing_page_url": "https://doi.org/10.48550/arxiv.1909.06933",
+        "pdf_url": null,
+        "source": {
+          "id": "https://openalex.org/S4306400194",
+          "display_name": "arXiv (Cornell University)",
+          "issn_l": null,
+          "issn": null,
+          "is_oa": true,
+          "is_in_doaj": false,
+          "is_core": false,
+          "host_organization": "https://openalex.org/I205783295",
+          "host_organization_name": "Cornell University",
+          "host_organization_lineage": [
+            "https://openalex.org/I205783295"
+          ],
+          "host_organization_lineage_names": [],
+          "type": "repository"
+        },
+        "license": null,
+        "license_id": null,
+        "version": null,
+        "is_accepted": false,
+        "is_published": null,
+        "raw_source_name": null,
+        "raw_type": "article"
+      }
+    ],
+    "best_oa_location": {
+      "id": "pmh:oai:arXiv.org:1909.06933",
+      "is_oa": true,
+      "landing_page_url": "http://arxiv.org/abs/1909.06933",
+      "pdf_url": "https://arxiv.org/pdf/1909.06933",
+      "source": {
+        "id": "https://openalex.org/S4306400194",
+        "display_name": "arXiv (Cornell University)",
+        "issn_l": null,
+        "issn": null,
+        "is_oa": true,
+        "is_in_doaj": false,
+        "is_core": false,
+        "host_organization": "https://openalex.org/I205783295",
+        "host_organization_name": "Cornell University",
+        "host_organization_lineage": [
+          "https://openalex.org/I205783295"
+        ],
+        "host_organization_lineage_names": [],
+        "type": "repository"
+      },
+      "license": null,
+      "license_id": null,
+      "version": "submittedVersion",
+      "is_accepted": false,
+      "is_published": false,
+      "raw_source_name": "",
+      "raw_type": null
+    },
+    "sustainable_development_goals": [
+      {
+        "score": 0.4399999976158142,
+        "display_name": "Peace, Justice and strong institutions",
+        "id": "https://metadata.un.org/sdg/16"
+      }
+    ],
+    "awards": [
+      {
+        "id": "https://openalex.org/G5599431846",
+        "display_name": null,
+        "funder_award_id": "IIS-1427050",
+        "funder_id": "https://openalex.org/F4320306076",
+        "funder_display_name": "National Science Foundation"
+      }
+    ],
+    "funders": [
+      {
+        "id": "https://openalex.org/F4320306076",
+        "display_name": "National Science Foundation",
+        "ror": "https://ror.org/021nxhr62"
+      }
+    ],
+    "has_content": {
+      "pdf": false,
+      "grobid_xml": false
+    },
+    "content_urls": null,
+    "referenced_works_count": 59,
+    "referenced_works": [
+      "https://openalex.org/W1684361744",
+      "https://openalex.org/W1938204631",
+      "https://openalex.org/W1986014385",
+      "https://openalex.org/W2013467411",
+      "https://openalex.org/W2167224731",
+      "https://openalex.org/W2201912979",
+      "https://openalex.org/W2529601334",
+      "https://openalex.org/W2529658650",
+      "https://openalex.org/W2558355904",
+      "https://openalex.org/W2558625610",
+      "https://openalex.org/W2567455162",
+      "https://openalex.org/W2583137229",
+      "https://openalex.org/W2592538810",
+      "https://openalex.org/W2767050701",
+      "https://openalex.org/W2769112066",
+      "https://openalex.org/W2774527530",
+      "https://openalex.org/W2787053496",
+      "https://openalex.org/W2902125520",
+      "https://openalex.org/W2914584948",
+      "https://openalex.org/W2925241625",
+      "https://openalex.org/W2955035422",
+      "https://openalex.org/W2962732055",
+      "https://openalex.org/W2962957031",
+      "https://openalex.org/W2963504951",
+      "https://openalex.org/W2963590100",
+      "https://openalex.org/W2963634205",
+      "https://openalex.org/W2963649664",
+      "https://openalex.org/W2963669336",
+      "https://openalex.org/W2963703448",
+      "https://openalex.org/W2963713397",
+      "https://openalex.org/W2963906250",
+      "https://openalex.org/W2964000117",
+      "https://openalex.org/W2964097578",
+      "https://openalex.org/W2964112890",
+      "https://openalex.org/W2964157221",
+      "https://openalex.org/W2964161785",
+      "https://openalex.org/W2967550825",
+      "https://openalex.org/W2971202257",
+      "https://openalex.org/W2990747716",
+      "https://openalex.org/W3101442004",
+      "https://openalex.org/W3194006732",
+      "https://openalex.org/W4211008118",
+      "https://openalex.org/W6640174482",
+      "https://openalex.org/W6682849425",
+      "https://openalex.org/W6684338915",
+      "https://openalex.org/W6696380822",
+      "https://openalex.org/W6720501231",
+      "https://openalex.org/W6740023956",
+      "https://openalex.org/W6744181227",
+      "https://openalex.org/W6747311492",
+      "https://openalex.org/W6752818329",
+      "https://openalex.org/W6752823625",
+      "https://openalex.org/W6756908582",
+      "https://openalex.org/W6760546089",
+      "https://openalex.org/W6764969207",
+      "https://openalex.org/W6765399202",
+      "https://openalex.org/W6765456200",
+      "https://openalex.org/W6770858630",
+      "https://openalex.org/W6800436301"
+    ],
+    "related_works": [
+      "https://openalex.org/W2991276239",
+      "https://openalex.org/W2973387504",
+      "https://openalex.org/W3185189976",
+      "https://openalex.org/W2964161785",
+      "https://openalex.org/W3141758171",
+      "https://openalex.org/W2937521543",
+      "https://openalex.org/W3115080916",
+      "https://openalex.org/W1744884320",
+      "https://openalex.org/W3209493138",
+      "https://openalex.org/W2743553019",
+      "https://openalex.org/W2953129341",
+      "https://openalex.org/W2997956725",
+      "https://openalex.org/W3130027291",
+      "https://openalex.org/W2980016056",
+      "https://openalex.org/W2949121148",
+      "https://openalex.org/W3103763075",
+      "https://openalex.org/W3179307988",
+      "https://openalex.org/W3116228267",
+      "https://openalex.org/W3188523627",
+      "https://openalex.org/W2889878992"
+    ],
+    "abstract_inverted_index": {
+      "In": [
+        0
+      ],
+      "this": [
+        1,
+        59
+      ],
+      "letter,": [
+        2
+      ],
+      "we": [
+        3,
+        77
+      ],
+      "explore": [
+        4
+      ],
+      "using": [
+        5,
+        50
+      ],
+      "self-supervised": [
+        6,
+        51
+      ],
+      "correspondence": [
+        7,
+        54,
+        128
+      ],
+      "for": [
+        8
+      ],
+      "improving": [
+        9
+      ],
+      "the": [
+        10,
+        39
+      ],
+      "generalization": [
+        11,
+        67,
+        134
+      ],
+      "performance": [
+        12,
+        68
+      ],
+      "and": [
+        13,
+        31,
+        56,
+        106,
+        133,
+        139
+      ],
+      "sample": [
+        14,
+        131
+      ],
+      "efficiency": [
+        15
+      ],
+      "of": [
+        16,
+        42,
+        72,
+        99,
+        114
+      ],
+      "visuomotor": [
+        17,
+        43,
+        61
+      ],
+      "policy": [
+        18,
+        33,
+        62
+      ],
+      "learning.": [
+        19
+      ],
+      "Prior": [
+        20
+      ],
+      "work": [
+        21
+      ],
+      "has": [
+        22
+      ],
+      "primarily": [
+        23
+      ],
+      "used": [
+        24
+      ],
+      "approaches": [
+        25
+      ],
+      "such": [
+        26
+      ],
+      "as": [
+        27,
+        87,
+        89
+      ],
+      "autoencoding,": [
+        28
+      ],
+      "pose-based": [
+        29
+      ],
+      "losses,": [
+        30
+      ],
+      "end-to-end": [
+        32,
+        140
+      ],
+      "optimization": [
+        34
+      ],
+      "in": [
+        35,
+        111
+      ],
+      "order": [
+        36
+      ],
+      "to": [
+        37,
+        102,
+        137
+      ],
+      "train": [
+        38
+      ],
+      "visual": [
+        40,
+        53
+      ],
+      "portion": [
+        41
+      ],
+      "policies.": [
+        44,
+        121
+      ],
+      "We": [
+        45
+      ],
+      "instead": [
+        46
+      ],
+      "propose": [
+        47
+      ],
+      "an": [
+        48
+      ],
+      "approach": [
+        49
+      ],
+      "dense": [
+        52
+      ],
+      "training": [
+        55,
+        129
+      ],
+      "show": [
+        57
+      ],
+      "that": [
+        58,
+        127
+      ],
+      "enables": [
+        60
+      ],
+      "learning": [
+        63,
+        124
+      ],
+      "with": [
+        64,
+        69,
+        86,
+        117
+      ],
+      "surprisingly": [
+        65
+      ],
+      "high": [
+        66
+      ],
+      "modest": [
+        70
+      ],
+      "amounts": [
+        71
+      ],
+      "data.": [
+        73
+      ],
+      "Using": [
+        74
+      ],
+      "imitation": [
+        75,
+        123
+      ],
+      "learning,": [
+        76
+      ],
+      "demonstrate": [
+        78
+      ],
+      "extensive": [
+        79
+      ],
+      "hardware": [
+        80
+      ],
+      "validation": [
+        81
+      ],
+      "on": [
+        82
+      ],
+      "challenging": [
+        83
+      ],
+      "manipulation": [
+        84
+      ],
+      "tasks": [
+        85
+      ],
+      "few": [
+        88
+      ],
+      "50": [
+        90
+      ],
+      "demonstrations.": [
+        91
+      ],
+      "Our": [
+        92
+      ],
+      "learned": [
+        93
+      ],
+      "policies": [
+        94
+      ],
+      "can": [
+        95
+      ],
+      "generalize": [
+        96
+      ],
+      "across": [
+        97
+      ],
+      "classes": [
+        98
+      ],
+      "objects,": [
+        100
+      ],
+      "react": [
+        101
+      ],
+      "deformable": [
+        103
+      ],
+      "object": [
+        104
+      ],
+      "configurations,": [
+        105
+      ],
+      "manipulate": [
+        107
+      ],
+      "textureless": [
+        108
+      ],
+      "symmetrical": [
+        109
+      ],
+      "objects": [
+        110
+      ],
+      "a": [
+        112
+      ],
+      "variety": [
+        113
+      ],
+      "backgrounds,": [
+        115
+      ],
+      "all": [
+        116
+      ],
+      "closed-loop,": [
+        118
+      ],
+      "real-time": [
+        119
+      ],
+      "vision-based": [
+        120
+      ],
+      "Simulated": [
+        122
+      ],
+      "experiments": [
+        125
+      ],
+      "suggest": [
+        126
+      ],
+      "offers": [
+        130
+      ],
+      "complexity": [
+        132
+      ],
+      "benefits": [
+        135
+      ],
+      "compared": [
+        136
+      ],
+      "autoencoding": [
+        138
+      ],
+      "training.": [
+        141
+      ]
+    },
+    "counts_by_year": [
+      {
+        "year": 2023,
+        "cited_by_count": 2
+      },
+      {
+        "year": 2022,
+        "cited_by_count": 2
+      }
+    ],
+    "updated_date": "2025-11-06T03:46:38.306776",
+    "created_date": "2025-10-10T00:00:00"
+  }
+]

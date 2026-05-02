@@ -1,0 +1,64 @@
+[
+  {
+    "paperId": "05e6de1ee8402db3a9be657c29ffe65b3580d975",
+    "externalIds": {
+      "ArXiv": "1007.3780",
+      "MAG": "2111722886",
+      "DOI": "10.1007/s00031-012-9178-5",
+      "CorpusId": 12746268
+    },
+    "url": "https://www.semanticscholar.org/paper/05e6de1ee8402db3a9be657c29ffe65b3580d975",
+    "title": "Equivariant pretheories and invariants of torsors",
+    "venue": "",
+    "year": 2010,
+    "citationCount": 27,
+    "openAccessPdf": {
+      "url": "https://arxiv.org/pdf/1007.3780",
+      "status": "GREEN",
+      "license": null,
+      "disclaimer": "Notice: Paper or abstract available at https://arxiv.org/abs/1007.3780, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+    },
+    "publicationDate": "2010-07-22",
+    "authors": [
+      {
+        "authorId": "104347522",
+        "name": "Stefan Gille"
+      },
+      {
+        "authorId": "88738561",
+        "name": "K. Zainoulline"
+      }
+    ],
+    "abstract": "In the present paper we introduce and study the notion of an equivariant pretheory (basic examples are equivariant Chow groups of Edidin and Graham, Thomason\u2019s equivariant K-theory and equivariant algebraic cobordism). Using the language of equivariant pretheories we generalize the theorem of Karpenko and Merkurjev on G-torsors and rational cycles. As an application, to every G-torsor E and a G-equivariant pretheory we associate a ring which serves as an invariant of E. In the case of Chow groups this ring encodes the information about the motivic J-invariant of E, in the case of Grothendieck\u2019s K0 indexes of the respective Tits algebras and in the case of algebraic cobordism \u03a9 it gives a quotient of the cobordism ring of G."
+  },
+  {
+    "paperId": "afb6d503e4401f49011fd48addaba645f9b3ed00",
+    "externalIds": {
+      "DOI": "10.1007/s00031-012-9178-5",
+      "CorpusId": 253641314
+    },
+    "url": "https://www.semanticscholar.org/paper/afb6d503e4401f49011fd48addaba645f9b3ed00",
+    "title": "Equivariant pretheories and invariants of torsors",
+    "venue": "Transformation groups",
+    "year": 2012,
+    "citationCount": 0,
+    "openAccessPdf": {
+      "url": "https://arxiv.org/pdf/1007.3780",
+      "status": "GREEN",
+      "license": null,
+      "disclaimer": "Notice: The following paper fields have been elided by the publisher: {'abstract'}. Paper or abstract available at https://api.unpaywall.org/v2/10.1007/s00031-012-9178-5?email=<INSERT_YOUR_EMAIL> or https://doi.org/10.1007/s00031-012-9178-5, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+    },
+    "publicationDate": "2012-03-24",
+    "authors": [
+      {
+        "authorId": "104347522",
+        "name": "Stefan Gille"
+      },
+      {
+        "authorId": "88738561",
+        "name": "K. Zainoulline"
+      }
+    ],
+    "abstract": null
+  }
+]

@@ -1,0 +1,862 @@
+[
+  {
+    "id": "https://openalex.org/W4400433742",
+    "doi": "https://doi.org/10.48550/arxiv.2407.03531",
+    "title": "OrbitGrasp: $SE(3)$-Equivariant Grasp Learning",
+    "display_name": "OrbitGrasp: $SE(3)$-Equivariant Grasp Learning",
+    "publication_year": 2024,
+    "publication_date": "2024-07-03",
+    "ids": {
+      "openalex": "https://openalex.org/W4400433742",
+      "doi": "https://doi.org/10.48550/arxiv.2407.03531"
+    },
+    "language": "en",
+    "primary_location": {
+      "id": "pmh:oai:arXiv.org:2407.03531",
+      "is_oa": true,
+      "landing_page_url": "http://arxiv.org/abs/2407.03531",
+      "pdf_url": "https://arxiv.org/pdf/2407.03531",
+      "source": {
+        "id": "https://openalex.org/S4306400194",
+        "display_name": "arXiv (Cornell University)",
+        "issn_l": null,
+        "issn": null,
+        "is_oa": true,
+        "is_in_doaj": false,
+        "is_core": false,
+        "host_organization": "https://openalex.org/I205783295",
+        "host_organization_name": "Cornell University",
+        "host_organization_lineage": [
+          "https://openalex.org/I205783295"
+        ],
+        "host_organization_lineage_names": [],
+        "type": "repository"
+      },
+      "license": "cc-by-nc-sa",
+      "license_id": "https://openalex.org/licenses/cc-by-nc-sa",
+      "version": "submittedVersion",
+      "is_accepted": false,
+      "is_published": false,
+      "raw_source_name": "",
+      "raw_type": "text"
+    },
+    "type": "preprint",
+    "indexed_in": [
+      "arxiv",
+      "datacite"
+    ],
+    "open_access": {
+      "is_oa": true,
+      "oa_status": "green",
+      "oa_url": "https://arxiv.org/pdf/2407.03531",
+      "any_repository_has_fulltext": true
+    },
+    "authorships": [
+      {
+        "author_position": "first",
+        "author": {
+          "id": "https://openalex.org/A5102702841",
+          "display_name": "Boce Hu",
+          "orcid": null
+        },
+        "institutions": [],
+        "countries": [],
+        "is_corresponding": true,
+        "raw_author_name": "Hu, Boce",
+        "raw_affiliation_strings": [],
+        "affiliations": []
+      },
+      {
+        "author_position": "middle",
+        "author": {
+          "id": "https://openalex.org/A5035797556",
+          "display_name": "Xupeng Zhu",
+          "orcid": null
+        },
+        "institutions": [],
+        "countries": [],
+        "is_corresponding": false,
+        "raw_author_name": "Zhu, Xupeng",
+        "raw_affiliation_strings": [],
+        "affiliations": []
+      },
+      {
+        "author_position": "middle",
+        "author": {
+          "id": "https://openalex.org/A5100695038",
+          "display_name": "Dian Wang",
+          "orcid": "https://orcid.org/0009-0009-0015-0651"
+        },
+        "institutions": [],
+        "countries": [],
+        "is_corresponding": false,
+        "raw_author_name": "Wang, Dian",
+        "raw_affiliation_strings": [],
+        "affiliations": []
+      },
+      {
+        "author_position": "middle",
+        "author": {
+          "id": "https://openalex.org/A5041446903",
+          "display_name": "Zihao Dong",
+          "orcid": "https://orcid.org/0000-0002-5927-7974"
+        },
+        "institutions": [],
+        "countries": [],
+        "is_corresponding": false,
+        "raw_author_name": "Dong, Zihao",
+        "raw_affiliation_strings": [],
+        "affiliations": []
+      },
+      {
+        "author_position": "middle",
+        "author": {
+          "id": "https://openalex.org/A5101566735",
+          "display_name": "Haojie Huang",
+          "orcid": null
+        },
+        "institutions": [],
+        "countries": [],
+        "is_corresponding": false,
+        "raw_author_name": "Huang, Haojie",
+        "raw_affiliation_strings": [],
+        "affiliations": []
+      },
+      {
+        "author_position": "middle",
+        "author": {
+          "id": "https://openalex.org/A5100624785",
+          "display_name": "Chenghao Wang",
+          "orcid": "https://orcid.org/0000-0003-2359-5775"
+        },
+        "institutions": [],
+        "countries": [],
+        "is_corresponding": false,
+        "raw_author_name": "Wang, Chenghao",
+        "raw_affiliation_strings": [],
+        "affiliations": []
+      },
+      {
+        "author_position": "middle",
+        "author": {
+          "id": "https://openalex.org/A5063254454",
+          "display_name": "Robin Walters",
+          "orcid": "https://orcid.org/0000-0002-9179-0321"
+        },
+        "institutions": [],
+        "countries": [],
+        "is_corresponding": false,
+        "raw_author_name": "Walters, Robin",
+        "raw_affiliation_strings": [],
+        "affiliations": []
+      },
+      {
+        "author_position": "last",
+        "author": {
+          "id": "https://openalex.org/A5103163468",
+          "display_name": "Robert Platt",
+          "orcid": "https://orcid.org/0009-0001-2033-3473"
+        },
+        "institutions": [],
+        "countries": [],
+        "is_corresponding": false,
+        "raw_author_name": "Platt, Robert",
+        "raw_affiliation_strings": [],
+        "affiliations": []
+      }
+    ],
+    "institutions": [],
+    "countries_distinct_count": 0,
+    "institutions_distinct_count": 8,
+    "corresponding_author_ids": [
+      "https://openalex.org/A5102702841"
+    ],
+    "corresponding_institution_ids": [],
+    "apc_list": null,
+    "apc_paid": null,
+    "fwci": null,
+    "has_fulltext": false,
+    "cited_by_count": 1,
+    "citation_normalized_percentile": null,
+    "cited_by_percentile_year": null,
+    "biblio": {
+      "volume": null,
+      "issue": null,
+      "first_page": null,
+      "last_page": null
+    },
+    "is_retracted": false,
+    "is_paratext": false,
+    "is_xpac": false,
+    "primary_topic": {
+      "id": "https://openalex.org/T12072",
+      "display_name": "Machine Learning and Algorithms",
+      "score": 0.9962999820709229,
+      "subfield": {
+        "id": "https://openalex.org/subfields/1702",
+        "display_name": "Artificial Intelligence"
+      },
+      "field": {
+        "id": "https://openalex.org/fields/17",
+        "display_name": "Computer Science"
+      },
+      "domain": {
+        "id": "https://openalex.org/domains/3",
+        "display_name": "Physical Sciences"
+      }
+    },
+    "topics": [
+      {
+        "id": "https://openalex.org/T12072",
+        "display_name": "Machine Learning and Algorithms",
+        "score": 0.9962999820709229,
+        "subfield": {
+          "id": "https://openalex.org/subfields/1702",
+          "display_name": "Artificial Intelligence"
+        },
+        "field": {
+          "id": "https://openalex.org/fields/17",
+          "display_name": "Computer Science"
+        },
+        "domain": {
+          "id": "https://openalex.org/domains/3",
+          "display_name": "Physical Sciences"
+        }
+      },
+      {
+        "id": "https://openalex.org/T10906",
+        "display_name": "AI-based Problem Solving and Planning",
+        "score": 0.9799000024795532,
+        "subfield": {
+          "id": "https://openalex.org/subfields/1702",
+          "display_name": "Artificial Intelligence"
+        },
+        "field": {
+          "id": "https://openalex.org/fields/17",
+          "display_name": "Computer Science"
+        },
+        "domain": {
+          "id": "https://openalex.org/domains/3",
+          "display_name": "Physical Sciences"
+        }
+      },
+      {
+        "id": "https://openalex.org/T11307",
+        "display_name": "Domain Adaptation and Few-Shot Learning",
+        "score": 0.9650999903678894,
+        "subfield": {
+          "id": "https://openalex.org/subfields/1702",
+          "display_name": "Artificial Intelligence"
+        },
+        "field": {
+          "id": "https://openalex.org/fields/17",
+          "display_name": "Computer Science"
+        },
+        "domain": {
+          "id": "https://openalex.org/domains/3",
+          "display_name": "Physical Sciences"
+        }
+      }
+    ],
+    "keywords": [
+      {
+        "id": "https://openalex.org/keywords/grasp",
+        "display_name": "GRASP",
+        "score": 0.8534276485443115
+      },
+      {
+        "id": "https://openalex.org/keywords/equivariant-map",
+        "display_name": "Equivariant map",
+        "score": 0.7517545819282532
+      },
+      {
+        "id": "https://openalex.org/keywords/computer-science",
+        "display_name": "Computer science",
+        "score": 0.4696998596191406
+      },
+      {
+        "id": "https://openalex.org/keywords/mathematics",
+        "display_name": "Mathematics",
+        "score": 0.31000059843063354
+      },
+      {
+        "id": "https://openalex.org/keywords/pure-mathematics",
+        "display_name": "Pure mathematics",
+        "score": 0.13710755109786987
+      },
+      {
+        "id": "https://openalex.org/keywords/programming-language",
+        "display_name": "Programming language",
+        "score": 0.11650395393371582
+      }
+    ],
+    "concepts": [
+      {
+        "id": "https://openalex.org/C171268870",
+        "wikidata": "https://www.wikidata.org/wiki/Q1486676",
+        "display_name": "GRASP",
+        "level": 2,
+        "score": 0.8534276485443115
+      },
+      {
+        "id": "https://openalex.org/C171036898",
+        "wikidata": "https://www.wikidata.org/wiki/Q256355",
+        "display_name": "Equivariant map",
+        "level": 2,
+        "score": 0.7517545819282532
+      },
+      {
+        "id": "https://openalex.org/C41008148",
+        "wikidata": "https://www.wikidata.org/wiki/Q21198",
+        "display_name": "Computer science",
+        "level": 0,
+        "score": 0.4696998596191406
+      },
+      {
+        "id": "https://openalex.org/C33923547",
+        "wikidata": "https://www.wikidata.org/wiki/Q395",
+        "display_name": "Mathematics",
+        "level": 0,
+        "score": 0.31000059843063354
+      },
+      {
+        "id": "https://openalex.org/C202444582",
+        "wikidata": "https://www.wikidata.org/wiki/Q837863",
+        "display_name": "Pure mathematics",
+        "level": 1,
+        "score": 0.13710755109786987
+      },
+      {
+        "id": "https://openalex.org/C199360897",
+        "wikidata": "https://www.wikidata.org/wiki/Q9143",
+        "display_name": "Programming language",
+        "level": 1,
+        "score": 0.11650395393371582
+      }
+    ],
+    "mesh": [],
+    "locations_count": 2,
+    "locations": [
+      {
+        "id": "pmh:oai:arXiv.org:2407.03531",
+        "is_oa": true,
+        "landing_page_url": "http://arxiv.org/abs/2407.03531",
+        "pdf_url": "https://arxiv.org/pdf/2407.03531",
+        "source": {
+          "id": "https://openalex.org/S4306400194",
+          "display_name": "arXiv (Cornell University)",
+          "issn_l": null,
+          "issn": null,
+          "is_oa": true,
+          "is_in_doaj": false,
+          "is_core": false,
+          "host_organization": "https://openalex.org/I205783295",
+          "host_organization_name": "Cornell University",
+          "host_organization_lineage": [
+            "https://openalex.org/I205783295"
+          ],
+          "host_organization_lineage_names": [],
+          "type": "repository"
+        },
+        "license": "cc-by-nc-sa",
+        "license_id": "https://openalex.org/licenses/cc-by-nc-sa",
+        "version": "submittedVersion",
+        "is_accepted": false,
+        "is_published": false,
+        "raw_source_name": "",
+        "raw_type": "text"
+      },
+      {
+        "id": "doi:10.48550/arxiv.2407.03531",
+        "is_oa": true,
+        "landing_page_url": "https://doi.org/10.48550/arxiv.2407.03531",
+        "pdf_url": null,
+        "source": {
+          "id": "https://openalex.org/S4306400194",
+          "display_name": "arXiv (Cornell University)",
+          "issn_l": null,
+          "issn": null,
+          "is_oa": true,
+          "is_in_doaj": false,
+          "is_core": false,
+          "host_organization": "https://openalex.org/I205783295",
+          "host_organization_name": "Cornell University",
+          "host_organization_lineage": [
+            "https://openalex.org/I205783295"
+          ],
+          "host_organization_lineage_names": [],
+          "type": "repository"
+        },
+        "license": null,
+        "license_id": null,
+        "version": null,
+        "is_accepted": false,
+        "is_published": null,
+        "raw_source_name": null,
+        "raw_type": "article"
+      }
+    ],
+    "best_oa_location": {
+      "id": "pmh:oai:arXiv.org:2407.03531",
+      "is_oa": true,
+      "landing_page_url": "http://arxiv.org/abs/2407.03531",
+      "pdf_url": "https://arxiv.org/pdf/2407.03531",
+      "source": {
+        "id": "https://openalex.org/S4306400194",
+        "display_name": "arXiv (Cornell University)",
+        "issn_l": null,
+        "issn": null,
+        "is_oa": true,
+        "is_in_doaj": false,
+        "is_core": false,
+        "host_organization": "https://openalex.org/I205783295",
+        "host_organization_name": "Cornell University",
+        "host_organization_lineage": [
+          "https://openalex.org/I205783295"
+        ],
+        "host_organization_lineage_names": [],
+        "type": "repository"
+      },
+      "license": "cc-by-nc-sa",
+      "license_id": "https://openalex.org/licenses/cc-by-nc-sa",
+      "version": "submittedVersion",
+      "is_accepted": false,
+      "is_published": false,
+      "raw_source_name": "",
+      "raw_type": "text"
+    },
+    "sustainable_development_goals": [],
+    "awards": [],
+    "funders": [],
+    "has_content": {
+      "grobid_xml": false,
+      "pdf": false
+    },
+    "content_urls": null,
+    "referenced_works_count": 0,
+    "referenced_works": [],
+    "related_works": [
+      "https://openalex.org/W2748952813",
+      "https://openalex.org/W4391375266",
+      "https://openalex.org/W2163296013",
+      "https://openalex.org/W2743859443",
+      "https://openalex.org/W2326995835",
+      "https://openalex.org/W165915117",
+      "https://openalex.org/W2059402478",
+      "https://openalex.org/W2123347777",
+      "https://openalex.org/W4387804363",
+      "https://openalex.org/W2477150073"
+    ],
+    "abstract_inverted_index": {
+      "While": [
+        0
+      ],
+      "grasp": [
+        1,
+        15,
+        41,
+        52,
+        78
+      ],
+      "detection": [
+        2,
+        16
+      ],
+      "is": [
+        3,
+        62
+      ],
+      "an": [
+        4,
+        65
+      ],
+      "important": [
+        5
+      ],
+      "part": [
+        6
+      ],
+      "of": [
+        7,
+        97,
+        106,
+        113,
+        141
+      ],
+      "any": [
+        8
+      ],
+      "robotic": [
+        9
+      ],
+      "manipulation": [
+        10
+      ],
+      "pipeline,": [
+        11
+      ],
+      "reliable": [
+        12
+      ],
+      "and": [
+        13,
+        104,
+        160
+      ],
+      "accurate": [
+        14
+      ],
+      "in": [
+        17,
+        26,
+        72,
+        157
+      ],
+      "$SE(3)$": [
+        18,
+        51
+      ],
+      "remains": [
+        19
+      ],
+      "a": [
+        20,
+        37,
+        46,
+        76,
+        94,
+        110,
+        126,
+        133
+      ],
+      "research": [
+        21
+      ],
+      "challenge.": [
+        22
+      ],
+      "Many": [
+        23
+      ],
+      "robotics": [
+        24
+      ],
+      "applications": [
+        25
+      ],
+      "unstructured": [
+        27
+      ],
+      "environments": [
+        28
+      ],
+      "such": [
+        29
+      ],
+      "as": [
+        30
+      ],
+      "the": [
+        31,
+        73,
+        82,
+        102,
+        139,
+        143
+      ],
+      "home": [
+        32
+      ],
+      "or": [
+        33
+      ],
+      "warehouse": [
+        34
+      ],
+      "would": [
+        35,
+        115
+      ],
+      "benefit": [
+        36
+      ],
+      "lot": [
+        38
+      ],
+      "from": [
+        39
+      ],
+      "better": [
+        40
+      ],
+      "performance.": [
+        42
+      ],
+      "This": [
+        43
+      ],
+      "paper": [
+        44
+      ],
+      "proposes": [
+        45
+      ],
+      "novel": [
+        47,
+        127
+      ],
+      "framework": [
+        48
+      ],
+      "for": [
+        49
+      ],
+      "detecting": [
+        50
+      ],
+      "poses": [
+        53
+      ],
+      "based": [
+        54
+      ],
+      "on": [
+        55,
+        129
+      ],
+      "point": [
+        56,
+        71
+      ],
+      "cloud": [
+        57,
+        74
+      ],
+      "input.": [
+        58
+      ],
+      "Our": [
+        59,
+        147
+      ],
+      "main": [
+        60
+      ],
+      "contribution": [
+        61
+      ],
+      "to": [
+        63,
+        75,
+        121,
+        137
+      ],
+      "propose": [
+        64,
+        125
+      ],
+      "$SE(3)$-equivariant": [
+        66
+      ],
+      "model": [
+        67,
+        108,
+        144
+      ],
+      "that": [
+        68,
+        131
+      ],
+      "maps": [
+        69
+      ],
+      "each": [
+        70
+      ],
+      "continuous": [
+        77
+      ],
+      "quality": [
+        79
+      ],
+      "function": [
+        80
+      ],
+      "over": [
+        81
+      ],
+      "2-sphere": [
+        83
+      ],
+      "$S^2$": [
+        84
+      ],
+      "using": [
+        85
+      ],
+      "spherical": [
+        86
+      ],
+      "harmonic": [
+        87
+      ],
+      "basis": [
+        88
+      ],
+      "functions.": [
+        89
+      ],
+      "Compared": [
+        90
+      ],
+      "with": [
+        91
+      ],
+      "reasoning": [
+        92
+      ],
+      "about": [
+        93
+      ],
+      "finite": [
+        95
+      ],
+      "set": [
+        96
+      ],
+      "samples,": [
+        98
+      ],
+      "this": [
+        99
+      ],
+      "formulation": [
+        100
+      ],
+      "improves": [
+        101
+      ],
+      "accuracy": [
+        103
+      ],
+      "efficiency": [
+        105
+      ],
+      "our": [
+        107
+      ],
+      "when": [
+        109
+      ],
+      "large": [
+        111
+      ],
+      "number": [
+        112,
+        140
+      ],
+      "samples": [
+        114
+      ],
+      "otherwise": [
+        116
+      ],
+      "be": [
+        117
+      ],
+      "needed.": [
+        118
+      ],
+      "In": [
+        119
+      ],
+      "order": [
+        120
+      ],
+      "accomplish": [
+        122
+      ],
+      "this,": [
+        123
+      ],
+      "we": [
+        124,
+        151
+      ],
+      "variation": [
+        128
+      ],
+      "EquiFormerV2": [
+        130
+      ],
+      "leverages": [
+        132
+      ],
+      "UNet-style": [
+        134
+      ],
+      "encoder-decoder": [
+        135
+      ],
+      "architecture": [
+        136
+      ],
+      "enlarge": [
+        138
+      ],
+      "points": [
+        142
+      ],
+      "can": [
+        145
+      ],
+      "handle.": [
+        146
+      ],
+      "resulting": [
+        148
+      ],
+      "method,": [
+        149
+      ],
+      "which": [
+        150
+      ],
+      "name": [
+        152
+      ],
+      "$\\textit{OrbitGrasp}$,": [
+        153
+      ],
+      "significantly": [
+        154
+      ],
+      "outperforms": [
+        155
+      ],
+      "baselines": [
+        156
+      ],
+      "both": [
+        158
+      ],
+      "simulation": [
+        159
+      ],
+      "physical": [
+        161
+      ],
+      "experiments.": [
+        162
+      ]
+    },
+    "counts_by_year": [
+      {
+        "year": 2025,
+        "cited_by_count": 1
+      }
+    ],
+    "updated_date": "2026-03-10T16:38:18.471706",
+    "created_date": "2025-10-10T00:00:00"
+  }
+]

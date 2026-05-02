@@ -1,0 +1,1209 @@
+[
+  {
+    "id": "https://openalex.org/W4200492212",
+    "doi": "https://doi.org/10.1109/iros51168.2021.9636382",
+    "title": "DepthGrasp: Depth Completion of Transparent Objects Using Self-Attentive Adversarial Network with Spectral Residual for Grasping",
+    "display_name": "DepthGrasp: Depth Completion of Transparent Objects Using Self-Attentive Adversarial Network with Spectral Residual for Grasping",
+    "publication_year": 2021,
+    "publication_date": "2021-09-27",
+    "ids": {
+      "openalex": "https://openalex.org/W4200492212",
+      "doi": "https://doi.org/10.1109/iros51168.2021.9636382"
+    },
+    "language": "en",
+    "primary_location": {
+      "id": "doi:10.1109/iros51168.2021.9636382",
+      "is_oa": false,
+      "landing_page_url": "https://doi.org/10.1109/iros51168.2021.9636382",
+      "pdf_url": null,
+      "source": {
+        "id": "https://openalex.org/S4363607734",
+        "display_name": "2021 IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS)",
+        "issn_l": null,
+        "issn": null,
+        "is_oa": false,
+        "is_in_doaj": false,
+        "is_core": false,
+        "host_organization": null,
+        "host_organization_name": null,
+        "host_organization_lineage": [],
+        "host_organization_lineage_names": [],
+        "type": "conference"
+      },
+      "license": null,
+      "license_id": null,
+      "version": "publishedVersion",
+      "is_accepted": true,
+      "is_published": true,
+      "raw_source_name": "2021 IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS)",
+      "raw_type": "proceedings-article"
+    },
+    "type": "article",
+    "indexed_in": [
+      "crossref"
+    ],
+    "open_access": {
+      "is_oa": false,
+      "oa_status": "closed",
+      "oa_url": null,
+      "any_repository_has_fulltext": false
+    },
+    "authorships": [
+      {
+        "author_position": "first",
+        "author": {
+          "id": "https://openalex.org/A5101549981",
+          "display_name": "Yingjie Tang",
+          "orcid": "https://orcid.org/0000-0001-6621-1378"
+        },
+        "institutions": [
+          {
+            "id": "https://openalex.org/I139024713",
+            "display_name": "Guangdong University of Technology",
+            "ror": "https://ror.org/04azbjn80",
+            "country_code": "CN",
+            "type": "education",
+            "lineage": [
+              "https://openalex.org/I139024713"
+            ]
+          }
+        ],
+        "countries": [
+          "CN"
+        ],
+        "is_corresponding": true,
+        "raw_author_name": "Yingjie Tang",
+        "raw_affiliation_strings": [
+          "College of Computer Science and Technology, Guangdong University of Technology, Guangzhou, China"
+        ],
+        "affiliations": [
+          {
+            "raw_affiliation_string": "College of Computer Science and Technology, Guangdong University of Technology, Guangzhou, China",
+            "institution_ids": [
+              "https://openalex.org/I139024713"
+            ]
+          }
+        ]
+      },
+      {
+        "author_position": "middle",
+        "author": {
+          "id": "https://openalex.org/A5100749483",
+          "display_name": "Junhong Chen",
+          "orcid": "https://orcid.org/0000-0002-8313-8317"
+        },
+        "institutions": [
+          {
+            "id": "https://openalex.org/I139024713",
+            "display_name": "Guangdong University of Technology",
+            "ror": "https://ror.org/04azbjn80",
+            "country_code": "CN",
+            "type": "education",
+            "lineage": [
+              "https://openalex.org/I139024713"
+            ]
+          }
+        ],
+        "countries": [
+          "CN"
+        ],
+        "is_corresponding": false,
+        "raw_author_name": "Junhong Chen",
+        "raw_affiliation_strings": [
+          "College of Computer Science and Technology, Guangdong University of Technology, Guangzhou, China"
+        ],
+        "affiliations": [
+          {
+            "raw_affiliation_string": "College of Computer Science and Technology, Guangdong University of Technology, Guangzhou, China",
+            "institution_ids": [
+              "https://openalex.org/I139024713"
+            ]
+          }
+        ]
+      },
+      {
+        "author_position": "middle",
+        "author": {
+          "id": "https://openalex.org/A5008748675",
+          "display_name": "Zhenguo Yang",
+          "orcid": "https://orcid.org/0000-0001-9392-1375"
+        },
+        "institutions": [
+          {
+            "id": "https://openalex.org/I139024713",
+            "display_name": "Guangdong University of Technology",
+            "ror": "https://ror.org/04azbjn80",
+            "country_code": "CN",
+            "type": "education",
+            "lineage": [
+              "https://openalex.org/I139024713"
+            ]
+          }
+        ],
+        "countries": [
+          "CN"
+        ],
+        "is_corresponding": false,
+        "raw_author_name": "Zhenguo Yang",
+        "raw_affiliation_strings": [
+          "College of Computer Science and Technology, Guangdong University of Technology, Guangzhou, China"
+        ],
+        "affiliations": [
+          {
+            "raw_affiliation_string": "College of Computer Science and Technology, Guangdong University of Technology, Guangzhou, China",
+            "institution_ids": [
+              "https://openalex.org/I139024713"
+            ]
+          }
+        ]
+      },
+      {
+        "author_position": "middle",
+        "author": {
+          "id": "https://openalex.org/A5011491809",
+          "display_name": "Zehang Lin",
+          "orcid": "https://orcid.org/0000-0002-0919-6770"
+        },
+        "institutions": [
+          {
+            "id": "https://openalex.org/I14243506",
+            "display_name": "Hong Kong Polytechnic University",
+            "ror": "https://ror.org/0030zas98",
+            "country_code": "HK",
+            "type": "education",
+            "lineage": [
+              "https://openalex.org/I14243506"
+            ]
+          }
+        ],
+        "countries": [
+          "HK"
+        ],
+        "is_corresponding": false,
+        "raw_author_name": "Zehang Lin",
+        "raw_affiliation_strings": [
+          "HongKong Polytechnic University, Hong Kong, China"
+        ],
+        "affiliations": [
+          {
+            "raw_affiliation_string": "HongKong Polytechnic University, Hong Kong, China",
+            "institution_ids": [
+              "https://openalex.org/I14243506"
+            ]
+          }
+        ]
+      },
+      {
+        "author_position": "middle",
+        "author": {
+          "id": "https://openalex.org/A5100404176",
+          "display_name": "Qing Li",
+          "orcid": "https://orcid.org/0000-0003-3370-471X"
+        },
+        "institutions": [
+          {
+            "id": "https://openalex.org/I14243506",
+            "display_name": "Hong Kong Polytechnic University",
+            "ror": "https://ror.org/0030zas98",
+            "country_code": "HK",
+            "type": "education",
+            "lineage": [
+              "https://openalex.org/I14243506"
+            ]
+          }
+        ],
+        "countries": [
+          "HK"
+        ],
+        "is_corresponding": false,
+        "raw_author_name": "Qing Li",
+        "raw_affiliation_strings": [
+          "HongKong Polytechnic University, Hong Kong, China"
+        ],
+        "affiliations": [
+          {
+            "raw_affiliation_string": "HongKong Polytechnic University, Hong Kong, China",
+            "institution_ids": [
+              "https://openalex.org/I14243506"
+            ]
+          }
+        ]
+      },
+      {
+        "author_position": "last",
+        "author": {
+          "id": "https://openalex.org/A5073720799",
+          "display_name": "Wenyin Liu",
+          "orcid": "https://orcid.org/0000-0002-6237-6607"
+        },
+        "institutions": [
+          {
+            "id": "https://openalex.org/I139024713",
+            "display_name": "Guangdong University of Technology",
+            "ror": "https://ror.org/04azbjn80",
+            "country_code": "CN",
+            "type": "education",
+            "lineage": [
+              "https://openalex.org/I139024713"
+            ]
+          },
+          {
+            "id": "https://openalex.org/I4210136793",
+            "display_name": "Peng Cheng Laboratory",
+            "ror": "https://ror.org/03qdqbt06",
+            "country_code": "CN",
+            "type": "facility",
+            "lineage": [
+              "https://openalex.org/I4210136793"
+            ]
+          }
+        ],
+        "countries": [
+          "CN"
+        ],
+        "is_corresponding": false,
+        "raw_author_name": "Wenyin Liu",
+        "raw_affiliation_strings": [
+          "College of Computer Science and Technology, Guangdong University of Technology, Guangzhou, China",
+          "Cyberspace Security Research Center, Peng Cheng Laboratory, Shenzhen, China"
+        ],
+        "affiliations": [
+          {
+            "raw_affiliation_string": "College of Computer Science and Technology, Guangdong University of Technology, Guangzhou, China",
+            "institution_ids": [
+              "https://openalex.org/I139024713"
+            ]
+          },
+          {
+            "raw_affiliation_string": "Cyberspace Security Research Center, Peng Cheng Laboratory, Shenzhen, China",
+            "institution_ids": [
+              "https://openalex.org/I4210136793"
+            ]
+          }
+        ]
+      }
+    ],
+    "institutions": [],
+    "countries_distinct_count": 2,
+    "institutions_distinct_count": 6,
+    "corresponding_author_ids": [
+      "https://openalex.org/A5101549981"
+    ],
+    "corresponding_institution_ids": [
+      "https://openalex.org/I139024713"
+    ],
+    "apc_list": null,
+    "apc_paid": null,
+    "fwci": 1.5764,
+    "has_fulltext": false,
+    "cited_by_count": 38,
+    "citation_normalized_percentile": {
+      "value": 0.89503079,
+      "is_in_top_1_percent": false,
+      "is_in_top_10_percent": false
+    },
+    "cited_by_percentile_year": {
+      "min": 94,
+      "max": 100
+    },
+    "biblio": {
+      "volume": null,
+      "issue": null,
+      "first_page": "5710",
+      "last_page": "5716"
+    },
+    "is_retracted": false,
+    "is_paratext": false,
+    "is_xpac": false,
+    "primary_topic": {
+      "id": "https://openalex.org/T10531",
+      "display_name": "Advanced Vision and Imaging",
+      "score": 0.9991000294685364,
+      "subfield": {
+        "id": "https://openalex.org/subfields/1707",
+        "display_name": "Computer Vision and Pattern Recognition"
+      },
+      "field": {
+        "id": "https://openalex.org/fields/17",
+        "display_name": "Computer Science"
+      },
+      "domain": {
+        "id": "https://openalex.org/domains/3",
+        "display_name": "Physical Sciences"
+      }
+    },
+    "topics": [
+      {
+        "id": "https://openalex.org/T10531",
+        "display_name": "Advanced Vision and Imaging",
+        "score": 0.9991000294685364,
+        "subfield": {
+          "id": "https://openalex.org/subfields/1707",
+          "display_name": "Computer Vision and Pattern Recognition"
+        },
+        "field": {
+          "id": "https://openalex.org/fields/17",
+          "display_name": "Computer Science"
+        },
+        "domain": {
+          "id": "https://openalex.org/domains/3",
+          "display_name": "Physical Sciences"
+        }
+      },
+      {
+        "id": "https://openalex.org/T13114",
+        "display_name": "Image Processing Techniques and Applications",
+        "score": 0.9983999729156494,
+        "subfield": {
+          "id": "https://openalex.org/subfields/2214",
+          "display_name": "Media Technology"
+        },
+        "field": {
+          "id": "https://openalex.org/fields/22",
+          "display_name": "Engineering"
+        },
+        "domain": {
+          "id": "https://openalex.org/domains/3",
+          "display_name": "Physical Sciences"
+        }
+      },
+      {
+        "id": "https://openalex.org/T12549",
+        "display_name": "Image and Object Detection Techniques",
+        "score": 0.996999979019165,
+        "subfield": {
+          "id": "https://openalex.org/subfields/1707",
+          "display_name": "Computer Vision and Pattern Recognition"
+        },
+        "field": {
+          "id": "https://openalex.org/fields/17",
+          "display_name": "Computer Science"
+        },
+        "domain": {
+          "id": "https://openalex.org/domains/3",
+          "display_name": "Physical Sciences"
+        }
+      }
+    ],
+    "keywords": [
+      {
+        "id": "https://openalex.org/keywords/discriminator",
+        "display_name": "Discriminator",
+        "score": 0.8184939622879028
+      },
+      {
+        "id": "https://openalex.org/keywords/computer-science",
+        "display_name": "Computer science",
+        "score": 0.768844723701477
+      },
+      {
+        "id": "https://openalex.org/keywords/residual",
+        "display_name": "Residual",
+        "score": 0.7370871901512146
+      },
+      {
+        "id": "https://openalex.org/keywords/artificial-intelligence",
+        "display_name": "Artificial intelligence",
+        "score": 0.7328910231590271
+      },
+      {
+        "id": "https://openalex.org/keywords/computer-vision",
+        "display_name": "Computer vision",
+        "score": 0.6112555265426636
+      },
+      {
+        "id": "https://openalex.org/keywords/normalization",
+        "display_name": "Normalization (sociology)",
+        "score": 0.5302314758300781
+      },
+      {
+        "id": "https://openalex.org/keywords/rgb-color-model",
+        "display_name": "RGB color model",
+        "score": 0.5162463188171387
+      },
+      {
+        "id": "https://openalex.org/keywords/generator",
+        "display_name": "Generator (circuit theory)",
+        "score": 0.5041383504867554
+      },
+      {
+        "id": "https://openalex.org/keywords/block",
+        "display_name": "Block (permutation group theory)",
+        "score": 0.41668516397476196
+      },
+      {
+        "id": "https://openalex.org/keywords/pattern-recognition",
+        "display_name": "Pattern recognition (psychology)",
+        "score": 0.33860746026039124
+      },
+      {
+        "id": "https://openalex.org/keywords/algorithm",
+        "display_name": "Algorithm",
+        "score": 0.2180173695087433
+      },
+      {
+        "id": "https://openalex.org/keywords/mathematics",
+        "display_name": "Mathematics",
+        "score": 0.14294299483299255
+      },
+      {
+        "id": "https://openalex.org/keywords/detector",
+        "display_name": "Detector",
+        "score": 0.13135135173797607
+      }
+    ],
+    "concepts": [
+      {
+        "id": "https://openalex.org/C2779803651",
+        "wikidata": "https://www.wikidata.org/wiki/Q5282088",
+        "display_name": "Discriminator",
+        "level": 3,
+        "score": 0.8184939622879028
+      },
+      {
+        "id": "https://openalex.org/C41008148",
+        "wikidata": "https://www.wikidata.org/wiki/Q21198",
+        "display_name": "Computer science",
+        "level": 0,
+        "score": 0.768844723701477
+      },
+      {
+        "id": "https://openalex.org/C155512373",
+        "wikidata": "https://www.wikidata.org/wiki/Q287450",
+        "display_name": "Residual",
+        "level": 2,
+        "score": 0.7370871901512146
+      },
+      {
+        "id": "https://openalex.org/C154945302",
+        "wikidata": "https://www.wikidata.org/wiki/Q11660",
+        "display_name": "Artificial intelligence",
+        "level": 1,
+        "score": 0.7328910231590271
+      },
+      {
+        "id": "https://openalex.org/C31972630",
+        "wikidata": "https://www.wikidata.org/wiki/Q844240",
+        "display_name": "Computer vision",
+        "level": 1,
+        "score": 0.6112555265426636
+      },
+      {
+        "id": "https://openalex.org/C136886441",
+        "wikidata": "https://www.wikidata.org/wiki/Q926129",
+        "display_name": "Normalization (sociology)",
+        "level": 2,
+        "score": 0.5302314758300781
+      },
+      {
+        "id": "https://openalex.org/C82990744",
+        "wikidata": "https://www.wikidata.org/wiki/Q166194",
+        "display_name": "RGB color model",
+        "level": 2,
+        "score": 0.5162463188171387
+      },
+      {
+        "id": "https://openalex.org/C2780992000",
+        "wikidata": "https://www.wikidata.org/wiki/Q17016113",
+        "display_name": "Generator (circuit theory)",
+        "level": 3,
+        "score": 0.5041383504867554
+      },
+      {
+        "id": "https://openalex.org/C2777210771",
+        "wikidata": "https://www.wikidata.org/wiki/Q4927124",
+        "display_name": "Block (permutation group theory)",
+        "level": 2,
+        "score": 0.41668516397476196
+      },
+      {
+        "id": "https://openalex.org/C153180895",
+        "wikidata": "https://www.wikidata.org/wiki/Q7148389",
+        "display_name": "Pattern recognition (psychology)",
+        "level": 2,
+        "score": 0.33860746026039124
+      },
+      {
+        "id": "https://openalex.org/C11413529",
+        "wikidata": "https://www.wikidata.org/wiki/Q8366",
+        "display_name": "Algorithm",
+        "level": 1,
+        "score": 0.2180173695087433
+      },
+      {
+        "id": "https://openalex.org/C33923547",
+        "wikidata": "https://www.wikidata.org/wiki/Q395",
+        "display_name": "Mathematics",
+        "level": 0,
+        "score": 0.14294299483299255
+      },
+      {
+        "id": "https://openalex.org/C94915269",
+        "wikidata": "https://www.wikidata.org/wiki/Q1834857",
+        "display_name": "Detector",
+        "level": 2,
+        "score": 0.13135135173797607
+      },
+      {
+        "id": "https://openalex.org/C2524010",
+        "wikidata": "https://www.wikidata.org/wiki/Q8087",
+        "display_name": "Geometry",
+        "level": 1,
+        "score": 0.0
+      },
+      {
+        "id": "https://openalex.org/C62520636",
+        "wikidata": "https://www.wikidata.org/wiki/Q944",
+        "display_name": "Quantum mechanics",
+        "level": 1,
+        "score": 0.0
+      },
+      {
+        "id": "https://openalex.org/C19165224",
+        "wikidata": "https://www.wikidata.org/wiki/Q23404",
+        "display_name": "Anthropology",
+        "level": 1,
+        "score": 0.0
+      },
+      {
+        "id": "https://openalex.org/C76155785",
+        "wikidata": "https://www.wikidata.org/wiki/Q418",
+        "display_name": "Telecommunications",
+        "level": 1,
+        "score": 0.0
+      },
+      {
+        "id": "https://openalex.org/C163258240",
+        "wikidata": "https://www.wikidata.org/wiki/Q25342",
+        "display_name": "Power (physics)",
+        "level": 2,
+        "score": 0.0
+      },
+      {
+        "id": "https://openalex.org/C144024400",
+        "wikidata": "https://www.wikidata.org/wiki/Q21201",
+        "display_name": "Sociology",
+        "level": 0,
+        "score": 0.0
+      },
+      {
+        "id": "https://openalex.org/C121332964",
+        "wikidata": "https://www.wikidata.org/wiki/Q413",
+        "display_name": "Physics",
+        "level": 0,
+        "score": 0.0
+      }
+    ],
+    "mesh": [],
+    "locations_count": 1,
+    "locations": [
+      {
+        "id": "doi:10.1109/iros51168.2021.9636382",
+        "is_oa": false,
+        "landing_page_url": "https://doi.org/10.1109/iros51168.2021.9636382",
+        "pdf_url": null,
+        "source": {
+          "id": "https://openalex.org/S4363607734",
+          "display_name": "2021 IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS)",
+          "issn_l": null,
+          "issn": null,
+          "is_oa": false,
+          "is_in_doaj": false,
+          "is_core": false,
+          "host_organization": null,
+          "host_organization_name": null,
+          "host_organization_lineage": [],
+          "host_organization_lineage_names": [],
+          "type": "conference"
+        },
+        "license": null,
+        "license_id": null,
+        "version": "publishedVersion",
+        "is_accepted": true,
+        "is_published": true,
+        "raw_source_name": "2021 IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS)",
+        "raw_type": "proceedings-article"
+      }
+    ],
+    "best_oa_location": null,
+    "sustainable_development_goals": [
+      {
+        "id": "https://metadata.un.org/sdg/10",
+        "score": 0.6899999976158142,
+        "display_name": "Reduced inequalities"
+      }
+    ],
+    "awards": [],
+    "funders": [
+      {
+        "id": "https://openalex.org/F4320321001",
+        "display_name": "National Natural Science Foundation of China",
+        "ror": "https://ror.org/01h0zpd94"
+      },
+      {
+        "id": "https://openalex.org/F4320335795",
+        "display_name": "Science and Technology Planning Project of Guangdong Province",
+        "ror": null
+      },
+      {
+        "id": "https://openalex.org/F4320337504",
+        "display_name": "Research and Development",
+        "ror": "https://ror.org/027s68j25"
+      }
+    ],
+    "has_content": {
+      "pdf": false,
+      "grobid_xml": false
+    },
+    "content_urls": null,
+    "referenced_works_count": 44,
+    "referenced_works": [
+      "https://openalex.org/W15713842",
+      "https://openalex.org/W53941081",
+      "https://openalex.org/W62417841",
+      "https://openalex.org/W125693051",
+      "https://openalex.org/W1597254465",
+      "https://openalex.org/W2033687086",
+      "https://openalex.org/W2045682702",
+      "https://openalex.org/W2107027687",
+      "https://openalex.org/W2123435073",
+      "https://openalex.org/W2133665775",
+      "https://openalex.org/W2133812479",
+      "https://openalex.org/W2153388956",
+      "https://openalex.org/W2194775991",
+      "https://openalex.org/W2254462240",
+      "https://openalex.org/W2785678896",
+      "https://openalex.org/W2794739174",
+      "https://openalex.org/W2811089878",
+      "https://openalex.org/W2824754393",
+      "https://openalex.org/W2903988200",
+      "https://openalex.org/W2953669419",
+      "https://openalex.org/W2963033241",
+      "https://openalex.org/W2963073614",
+      "https://openalex.org/W2974456200",
+      "https://openalex.org/W2982763192",
+      "https://openalex.org/W2996690341",
+      "https://openalex.org/W2996849311",
+      "https://openalex.org/W2999428440",
+      "https://openalex.org/W3034233533",
+      "https://openalex.org/W3034726754",
+      "https://openalex.org/W3035510038",
+      "https://openalex.org/W3089874271",
+      "https://openalex.org/W3109128945",
+      "https://openalex.org/W3130885760",
+      "https://openalex.org/W4206731547",
+      "https://openalex.org/W4388139967",
+      "https://openalex.org/W6605121731",
+      "https://openalex.org/W6637568146",
+      "https://openalex.org/W6748582592",
+      "https://openalex.org/W6752670383",
+      "https://openalex.org/W6753117901",
+      "https://openalex.org/W6768852475",
+      "https://openalex.org/W6769201011",
+      "https://openalex.org/W6772766332",
+      "https://openalex.org/W6777730761"
+    ],
+    "related_works": [
+      "https://openalex.org/W4321441197",
+      "https://openalex.org/W2790951344",
+      "https://openalex.org/W3110074278",
+      "https://openalex.org/W2953246223",
+      "https://openalex.org/W4293320219",
+      "https://openalex.org/W4283584549",
+      "https://openalex.org/W2618858825",
+      "https://openalex.org/W2554314924",
+      "https://openalex.org/W2998859928",
+      "https://openalex.org/W3151498616"
+    ],
+    "abstract_inverted_index": {
+      "Transparent": [
+        0
+      ],
+      "objects": [
+        1,
+        25,
+        71
+      ],
+      "with": [
+        2,
+        123
+      ],
+      "unique": [
+        3
+      ],
+      "visual": [
+        4
+      ],
+      "properties": [
+        5
+      ],
+      "often": [
+        6
+      ],
+      "make": [
+        7
+      ],
+      "depth": [
+        8,
+        21,
+        67,
+        92,
+        100,
+        109,
+        169,
+        189
+      ],
+      "cameras": [
+        9
+      ],
+      "fail": [
+        10
+      ],
+      "to": [
+        11,
+        36,
+        44,
+        89,
+        105,
+        132,
+        139,
+        161,
+        172
+      ],
+      "scan": [
+        12
+      ],
+      "their": [
+        13
+      ],
+      "reflective": [
+        14
+      ],
+      "and": [
+        15,
+        51,
+        102,
+        129,
+        144,
+        183,
+        191
+      ],
+      "refractive": [
+        16
+      ],
+      "surfaces.": [
+        17
+      ],
+      "Recent": [
+        18
+      ],
+      "studies": [
+        19
+      ],
+      "on": [
+        20,
+        32,
+        177,
+        200,
+        205
+      ],
+      "completion": [
+        22,
+        68
+      ],
+      "of": [
+        23,
+        69,
+        149,
+        166,
+        185,
+        203
+      ],
+      "transparent": [
+        24,
+        70,
+        150,
+        206
+      ],
+      "have": [
+        26
+      ],
+      "leveraged": [
+        27
+      ],
+      "a": [
+        28,
+        62,
+        73,
+        81,
+        157
+      ],
+      "linear": [
+        29
+      ],
+      "system": [
+        30,
+        196
+      ],
+      "based": [
+        31
+      ],
+      "the": [
+        33,
+        38,
+        87,
+        91,
+        96,
+        107,
+        112,
+        115,
+        134,
+        141,
+        146,
+        153,
+        163,
+        167,
+        181,
+        186,
+        192,
+        201
+      ],
+      "geometric": [
+        34,
+        147
+      ],
+      "constraints": [
+        35
+      ],
+      "predict": [
+        37
+      ],
+      "missing": [
+        39,
+        97
+      ],
+      "depth,": [
+        40
+      ],
+      "which": [
+        41,
+        85
+      ],
+      "is": [
+        42
+      ],
+      "hard": [
+        43
+      ],
+      "be": [
+        45
+      ],
+      "employed": [
+        46
+      ],
+      "in": [
+        47,
+        137
+      ],
+      "an": [
+        48
+      ],
+      "end-to-end": [
+        49
+      ],
+      "framework": [
+        50
+      ],
+      "achieve": [
+        52
+      ],
+      "joint": [
+        53
+      ],
+      "optimization.": [
+        54
+      ],
+      "In": [
+        55,
+        114,
+        152
+      ],
+      "this": [
+        56
+      ],
+      "paper,": [
+        57
+      ],
+      "we": [
+        58,
+        79,
+        117,
+        155
+      ],
+      "propose": [
+        59
+      ],
+      "DepthGrasp": [
+        60,
+        187
+      ],
+      "-": [
+        61
+      ],
+      "deep": [
+        63
+      ],
+      "learning": [
+        64
+      ],
+      "approach": [
+        65
+      ],
+      "for": [
+        66,
+        126,
+        188
+      ],
+      "from": [
+        72
+      ],
+      "raw": [
+        74
+      ],
+      "RGB-D": [
+        75
+      ],
+      "image.": [
+        76
+      ],
+      "More": [
+        77
+      ],
+      "specifically,": [
+        78
+      ],
+      "use": [
+        80,
+        103,
+        156
+      ],
+      "generative": [
+        82
+      ],
+      "adversarial": [
+        83
+      ],
+      "network,": [
+        84
+      ],
+      "utilizes": [
+        86
+      ],
+      "generator": [
+        88
+      ],
+      "complete": [
+        90
+      ],
+      "maps": [
+        93,
+        110,
+        170
+      ],
+      "by": [
+        94
+      ],
+      "predicting": [
+        95
+      ],
+      "or": [
+        98
+      ],
+      "inaccurate": [
+        99
+      ],
+      "values,": [
+        101
+      ],
+      "discriminator": [
+        104
+      ],
+      "guide": [
+        106
+      ],
+      "completed": [
+        108
+      ],
+      "against": [
+        111
+      ],
+      "groundtruth.": [
+        113,
+        173
+      ],
+      "generator,": [
+        116
+      ],
+      "devise": [
+        118
+      ],
+      "spectral": [
+        119,
+        124
+      ],
+      "residual": [
+        120,
+        130
+      ],
+      "blocks": [
+        121
+      ],
+      "(SRB)": [
+        122
+      ],
+      "normalization": [
+        125
+      ],
+      "network": [
+        127,
+        160
+      ],
+      "stability,": [
+        128
+      ],
+      "block": [
+        131
+      ],
+      "pass": [
+        133
+      ],
+      "attention": [
+        135
+      ],
+      "map": [
+        136
+      ],
+      "order": [
+        138
+      ],
+      "capture": [
+        140
+      ],
+      "structure": [
+        142
+      ],
+      "information": [
+        143
+      ],
+      "distinguish": [
+        145
+      ],
+      "shape": [
+        148
+      ],
+      "objects.": [
+        151,
+        207
+      ],
+      "discriminator,": [
+        154
+      ],
+      "patch-based": [
+        158
+      ],
+      "convolutional": [
+        159
+      ],
+      "adapt": [
+        162
+      ],
+      "data": [
+        164
+      ],
+      "distributions": [
+        165
+      ],
+      "predicted": [
+        168
+      ],
+      "according": [
+        171
+      ],
+      "Extensive": [
+        174
+      ],
+      "experiments": [
+        175
+      ],
+      "conducted": [
+        176
+      ],
+      "ClearGrasp": [
+        178
+      ],
+      "dataset": [
+        179
+      ],
+      "show": [
+        180
+      ],
+      "effectiveness": [
+        182
+      ],
+      "generalization": [
+        184
+      ],
+      "completion,": [
+        190
+      ],
+      "deployed": [
+        193
+      ],
+      "robotic": [
+        194
+      ],
+      "picking": [
+        195
+      ],
+      "makes": [
+        197
+      ],
+      "significant": [
+        198
+      ],
+      "improvement": [
+        199
+      ],
+      "performance": [
+        202
+      ],
+      "grasping": [
+        204
+      ]
+    },
+    "counts_by_year": [
+      {
+        "year": 2026,
+        "cited_by_count": 1
+      },
+      {
+        "year": 2025,
+        "cited_by_count": 13
+      },
+      {
+        "year": 2024,
+        "cited_by_count": 12
+      },
+      {
+        "year": 2023,
+        "cited_by_count": 10
+      },
+      {
+        "year": 2022,
+        "cited_by_count": 2
+      }
+    ],
+    "updated_date": "2026-03-28T08:17:26.163206",
+    "created_date": "2025-10-10T00:00:00"
+  }
+]

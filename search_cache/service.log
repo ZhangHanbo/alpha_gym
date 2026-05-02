@@ -1,0 +1,50 @@
+<frozen runpy>:128: RuntimeWarning: 'alpha_review.embeddings.service' found in sys.modules after import of package 'alpha_review.embeddings', but prior to execution of 'alpha_review.embeddings.service'; this may result in unpredictable behaviour
+2026-05-02 20:47:54,177 __main__ INFO Pre-warming SPECTER2 ...
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/zhb/projects/alpha_review/alpha_review/embeddings/service.py", line 436, in <module>
+    main()
+  File "/home/zhb/projects/alpha_review/alpha_review/embeddings/service.py", line 422, in main
+    encoder._ensure_loaded()  # noqa: SLF001 — deliberate warm-up
+    ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/zhb/projects/alpha_review/alpha_review/embeddings/model.py", line 75, in _ensure_loaded
+    import torch
+  File "/home/zhb/anaconda3/envs/arobot/lib/python3.8/site-packages/torch/__init__.py", line 548, in <module>
+    raise ImportError(textwrap.dedent('''
+ImportError: Failed to load PyTorch C extensions:
+    It appears that PyTorch has loaded the `torch/_C` folder
+    of the PyTorch repository rather than the C extensions which
+    are expected in the `torch._C` namespace. This can occur when
+    using the `install` workflow. e.g.
+        $ python setup.py install && python -c "import torch"
+
+    This error can generally be solved using the `develop` workflow
+        $ python setup.py develop && python -c "import torch"  # This should succeed
+    or by running Python from a different directory.
+<frozen runpy>:128: RuntimeWarning: 'alpha_review.embeddings.service' found in sys.modules after import of package 'alpha_review.embeddings', but prior to execution of 'alpha_review.embeddings.service'; this may result in unpredictable behaviour
+<frozen runpy>:128: RuntimeWarning: 'alpha_review.embeddings.service' found in sys.modules after import of package 'alpha_review.embeddings', but prior to execution of 'alpha_review.embeddings.service'; this may result in unpredictable behaviour
+2026-05-02 20:52:00,340 __main__ INFO Pre-warming SPECTER2 ...
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/zhb/projects/alpha_review/alpha_review/embeddings/service.py", line 436, in <module>
+    main()
+  File "/home/zhb/projects/alpha_review/alpha_review/embeddings/service.py", line 422, in main
+    encoder._ensure_loaded()  # noqa: SLF001 — deliberate warm-up
+    ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/zhb/projects/alpha_review/alpha_review/embeddings/model.py", line 75, in _ensure_loaded
+    import torch
+ModuleNotFoundError: No module named 'torch'
+2026-05-02 20:52:00,348 __main__ INFO Pre-warming SPECTER2 ...
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/zhb/projects/alpha_review/alpha_review/embeddings/service.py", line 436, in <module>
+    main()
+  File "/home/zhb/projects/alpha_review/alpha_review/embeddings/service.py", line 422, in main
+    encoder._ensure_loaded()  # noqa: SLF001 — deliberate warm-up
+    ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/zhb/projects/alpha_review/alpha_review/embeddings/model.py", line 75, in _ensure_loaded
+    import torch
+ModuleNotFoundError: No module named 'torch'

@@ -1,0 +1,240 @@
+[
+  {
+    "paperId": "5e29f6367be071e361017b6ac9451dd5579dd810",
+    "externalIds": {
+      "DBLP": "conf/cvpr/ChristenKAH0H22",
+      "ArXiv": "2112.03028",
+      "DOI": "10.1109/CVPR52688.2022.01992",
+      "CorpusId": 244908887
+    },
+    "url": "https://www.semanticscholar.org/paper/5e29f6367be071e361017b6ac9451dd5579dd810",
+    "title": "D-Grasp: Physically Plausible Dynamic Grasp Synthesis for Hand-Object Interactions",
+    "venue": "Computer Vision and Pattern Recognition",
+    "year": 2021,
+    "citationCount": 140,
+    "openAccessPdf": {
+      "url": "https://www.research-collection.ethz.ch/bitstream/20.500.11850/588709/1/Christen_D-Grasp_Physically_Plausible_Dynamic_Grasp_Synthesis_for_Hand-Object_Interactions_CVPR_2022_paper.pdf",
+      "status": "GREEN",
+      "license": "other-oa",
+      "disclaimer": "Notice: Paper or abstract available at https://arxiv.org/abs/2112.03028, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+    },
+    "publicationDate": "2021-12-01",
+    "authors": [
+      {
+        "authorId": "152723527",
+        "name": "S. Christen"
+      },
+      {
+        "authorId": "51131930",
+        "name": "Muhammed Kocabas"
+      },
+      {
+        "authorId": "2773227",
+        "name": "Emre Aksan"
+      },
+      {
+        "authorId": "1707297",
+        "name": "Jemin Hwangbo"
+      },
+      {
+        "authorId": "2143424560",
+        "name": "Jie Song"
+      },
+      {
+        "authorId": "1466533438",
+        "name": "Otmar Hilliges"
+      }
+    ],
+    "abstract": "We introduce the dynamic grasp synthesis task: given an object with a known 6D pose and a grasp reference, our goal is to generate motions that move the object to a target 6D pose. This is challenging, because it requires reasoning about the complex articulation of the human hand and the intricate physical interaction with the object. We propose a novel method that frames this problem in the reinforcement learning framework and leverages a physics simulation, both to learn and to evaluate such dynamic interactions. A hierarchical approach decomposes the task into low-level grasping and high-level motion synthesis. It can be used to generate novel hand sequences that approach, grasp, and move an object to a desired location, while retaining human-likeness. We show that our approach leads to stable grasps and generates a wide range of motions. Furthermore, even imperfect labels can be corrected by our method to generate dynamic interaction sequences. Video and code are available at: https://eth-ait.github.io/d-grasp/."
+  },
+  {
+    "paperId": "8c3a7491500069e994dfb6a40e5381e6c75c7467",
+    "externalIds": {
+      "ArXiv": "2409.09300",
+      "DBLP": "journals/corr/abs-2409-09300",
+      "DOI": "10.48550/arXiv.2409.09300",
+      "CorpusId": 272689720,
+      "PubMed": "40644098"
+    },
+    "url": "https://www.semanticscholar.org/paper/8c3a7491500069e994dfb6a40e5381e6c75c7467",
+    "title": "ManiDext: Hand-Object Manipulation Synthesis via Continuous Correspondence Embeddings and Residual-Guided Diffusion",
+    "venue": "IEEE Transactions on Pattern Analysis and Machine Intelligence",
+    "year": 2024,
+    "citationCount": 19,
+    "openAccessPdf": {
+      "url": "",
+      "status": null,
+      "license": null,
+      "disclaimer": "Notice: Paper or abstract available at https://arxiv.org/abs/2409.09300, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+    },
+    "publicationDate": "2024-09-14",
+    "authors": [
+      {
+        "authorId": "2274201378",
+        "name": "Jiajun Zhang"
+      },
+      {
+        "authorId": "2269686518",
+        "name": "Yuxiang Zhang"
+      },
+      {
+        "authorId": "104405842",
+        "name": "Liang An"
+      },
+      {
+        "authorId": "2145672424",
+        "name": "Mengcheng Li"
+      },
+      {
+        "authorId": "49724467",
+        "name": "Hongwen Zhang"
+      },
+      {
+        "authorId": "2275024748",
+        "name": "Zonghai Hu"
+      },
+      {
+        "authorId": "2268716372",
+        "name": "Yebin Liu"
+      }
+    ],
+    "abstract": "Dynamic and dexterous manipulation of objects presents a complex challenge, requiring the synchronization of hand motions with the trajectories of objects to achieve seamless and physically plausible interactions. In this work, we introduce ManiDext, a unified hierarchical diffusion-based framework for generating hand manipulation and grasp poses based on 3D object trajectories. Our key insight is that accurately modeling the contact correspondences between objects and hands during interactions is crucial. Therefore, we propose a continuous correspondence embedding representation that specifies detailed hand correspondences at the vertex level between the object and the hand. This embedding is optimized directly on the hand mesh in a self-supervised manner, with the distance between embeddings reflecting the geodesic distance. Our framework first generates contact maps and correspondence embeddings on the object's surface. Based on these fine-grained correspondences, we introduce a novel approach that integrates the iterative refinement process into the diffusion process during the second stage of hand pose generation. At each step of the denoising process, we incorporate the current hand pose residual as a refinement target into the network, guiding the network to correct inaccurate hand poses. Introducing residuals into each denoising step inherently aligns with traditional optimization process, effectively merging generation and refinement into a single unified framework. Extensive experiments demonstrate that our approach can generate physically plausible and highly realistic motions for various tasks, including single and bimanual hand grasping as well as manipulating both rigid and articulated objects."
+  },
+  {
+    "paperId": "a89fc944b2438c639e7b757ab1cf7a9d1566697a",
+    "externalIds": {
+      "DBLP": "journals/corr/abs-2309-07907",
+      "ArXiv": "2309.07907",
+      "DOI": "10.1109/3DV62453.2024.00109",
+      "CorpusId": 261823135
+    },
+    "url": "https://www.semanticscholar.org/paper/a89fc944b2438c639e7b757ab1cf7a9d1566697a",
+    "title": "Physically Plausible Full-Body Hand-Object Interaction Synthesis",
+    "venue": "International Conference on 3D Vision",
+    "year": 2023,
+    "citationCount": 61,
+    "openAccessPdf": {
+      "url": "https://arxiv.org/pdf/2309.07907",
+      "status": "GREEN",
+      "license": null,
+      "disclaimer": "Notice: Paper or abstract available at https://arxiv.org/abs/2309.07907, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+    },
+    "publicationDate": "2023-09-14",
+    "authors": [
+      {
+        "authorId": "2240526726",
+        "name": "Jona Braun"
+      },
+      {
+        "authorId": "152723527",
+        "name": "S. Christen"
+      },
+      {
+        "authorId": "51131930",
+        "name": "Muhammed Kocabas"
+      },
+      {
+        "authorId": "2773227",
+        "name": "Emre Aksan"
+      },
+      {
+        "authorId": "1466533438",
+        "name": "Otmar Hilliges"
+      }
+    ],
+    "abstract": "We propose a physics-based method for synthesizing dexterous hand-object interactions in a full-body setting. While recent advancements have addressed specific facets of human-object interactions, a comprehensive physics-based approach remains a challenge. Existing methods often focus on isolated segments of the interaction process and rely on data-driven techniques that may result in artifacts. In contrast, our proposed method embraces reinforcement learning $(R L)$ and physics simulation to mitigate the limitations of data-driven approaches. Through a hierarchical framework, we first learn skill priors for both body and hand movements in a decoupled setting. The generic skill priors learn to decode a latent skill embedding into the motion of the underlying part. A high-level policy then controls hand-object interactions in these pretrained latent spaces, guided by task objectives of grasping and 3D target trajectory following. It is trained using a novel reward function that combines an adversarial style term with a task reward, encouraging natural motions while fulfilling the task incentives. Our method successfully accomplishes the complete interaction task, from approaching an object to grasping and subsequent manipulation. We compare our approach against kinematics-based baselines and show that it leads to more physically plausible motions. Video and code are available at https://eth-ait.github.io/phys-fullbody-grasp/."
+  },
+  {
+    "paperId": "b42dd37c7a4744cb62efa3715628e4cfcfa0305e",
+    "externalIds": {
+      "ArXiv": "2502.20805",
+      "CorpusId": 276725213
+    },
+    "url": "https://www.semanticscholar.org/paper/b42dd37c7a4744cb62efa3715628e4cfcfa0305e",
+    "title": "FunHOI: Annotation-Free 3D Hand-Object Interaction Generation via Functional Text Guidanc",
+    "venue": "",
+    "year": 2025,
+    "citationCount": 1,
+    "openAccessPdf": {
+      "url": "",
+      "status": null,
+      "license": null,
+      "disclaimer": "Notice: Paper or abstract available at https://arxiv.org/abs/2502.20805, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+    },
+    "publicationDate": "2025-02-27",
+    "authors": [
+      {
+        "authorId": "2348181202",
+        "name": "Yongqi Tian"
+      },
+      {
+        "authorId": "2348103096",
+        "name": "Xueyu Sun"
+      },
+      {
+        "authorId": "2348361525",
+        "name": "Haoyuan He"
+      },
+      {
+        "authorId": "2348311347",
+        "name": "Linji Hao"
+      },
+      {
+        "authorId": "2394998525",
+        "name": "Ning Ding"
+      },
+      {
+        "authorId": "2348189452",
+        "name": "Caigui Jiang"
+      }
+    ],
+    "abstract": "Hand-object interaction(HOI) is the fundamental link between human and environment, yet its dexterous and complex pose significantly challenges for gesture control. Despite significant advances in AI and robotics, enabling machines to understand and simulate hand-object interactions, capturing the semantics of functional grasping tasks remains a considerable challenge. While previous work can generate stable and correct 3D grasps, they are still far from achieving functional grasps due to unconsidered grasp semantics. To address this challenge, we propose an innovative two-stage framework, Functional Grasp Synthesis Net (FGS-Net), for generating 3D HOI driven by functional text. This framework consists of a text-guided 3D model generator, Functional Grasp Generator (FGG), and a pose optimization strategy, Functional Grasp Refiner (FGR). FGG generates 3D models of hands and objects based on text input, while FGR fine-tunes the poses using Object Pose Approximator and energy functions to ensure the relative position between the hand and object aligns with human intent and remains physically plausible. Extensive experiments demonstrate that our approach achieves precise and high-quality HOI generation without requiring additional 3D annotation data."
+  },
+  {
+    "paperId": "7feb94e43b686f1edc0e5e689e6e24b211eda637",
+    "externalIds": {
+      "DBLP": "journals/corr/abs-2502-20805",
+      "DOI": "10.48550/arXiv.2502.20805",
+      "CorpusId": 284592867
+    },
+    "url": "https://www.semanticscholar.org/paper/7feb94e43b686f1edc0e5e689e6e24b211eda637",
+    "title": "Towards Semantic 3D Hand-Object Interaction Generation via Functional Text Guidance",
+    "venue": "arXiv.org",
+    "year": 2025,
+    "citationCount": 1,
+    "openAccessPdf": {
+      "url": "",
+      "status": null,
+      "license": null,
+      "disclaimer": "Notice: The following paper fields have been elided by the publisher: {'abstract'}. Paper or abstract available at https://api.unpaywall.org/v2/10.48550/arXiv.2502.20805?email=<INSERT_YOUR_EMAIL> or https://doi.org/10.48550/arXiv.2502.20805, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+    },
+    "publicationDate": null,
+    "authors": [
+      {
+        "authorId": "2348181202",
+        "name": "Yongqi Tian"
+      },
+      {
+        "authorId": "2348103096",
+        "name": "Xueyu Sun"
+      },
+      {
+        "authorId": "2348361525",
+        "name": "Haoyuan He"
+      },
+      {
+        "authorId": "2348311347",
+        "name": "Linji Hao"
+      },
+      {
+        "authorId": "2394998525",
+        "name": "Ning Ding"
+      },
+      {
+        "authorId": "2348189452",
+        "name": "Caigui Jiang"
+      }
+    ],
+    "abstract": null
+  }
+]

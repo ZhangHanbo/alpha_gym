@@ -1,0 +1,2340 @@
+[
+  {
+    "id": "https://openalex.org/W4413371270",
+    "doi": "https://doi.org/10.1109/lra.2025.3601045",
+    "title": "GraspClutter6D: A Large-Scale Real-World Dataset for Robust Perception and Grasping in Cluttered Scenes",
+    "display_name": "GraspClutter6D: A Large-Scale Real-World Dataset for Robust Perception and Grasping in Cluttered Scenes",
+    "publication_year": 2025,
+    "publication_date": "2025-08-20",
+    "ids": {
+      "openalex": "https://openalex.org/W4413371270",
+      "doi": "https://doi.org/10.1109/lra.2025.3601045"
+    },
+    "language": "en",
+    "primary_location": {
+      "id": "doi:10.1109/lra.2025.3601045",
+      "is_oa": false,
+      "landing_page_url": "https://doi.org/10.1109/lra.2025.3601045",
+      "pdf_url": null,
+      "source": {
+        "id": "https://openalex.org/S4210169774",
+        "display_name": "IEEE Robotics and Automation Letters",
+        "issn_l": "2377-3766",
+        "issn": [
+          "2377-3766"
+        ],
+        "is_oa": false,
+        "is_in_doaj": false,
+        "is_core": true,
+        "host_organization": "https://openalex.org/P4310319808",
+        "host_organization_name": "Institute of Electrical and Electronics Engineers",
+        "host_organization_lineage": [
+          "https://openalex.org/P4310319808"
+        ],
+        "host_organization_lineage_names": [
+          "Institute of Electrical and Electronics Engineers"
+        ],
+        "type": "journal"
+      },
+      "license": null,
+      "license_id": null,
+      "version": "publishedVersion",
+      "is_accepted": true,
+      "is_published": true,
+      "raw_source_name": "IEEE Robotics and Automation Letters",
+      "raw_type": "journal-article"
+    },
+    "type": "article",
+    "indexed_in": [
+      "crossref"
+    ],
+    "open_access": {
+      "is_oa": false,
+      "oa_status": "closed",
+      "oa_url": null,
+      "any_repository_has_fulltext": false
+    },
+    "authorships": [
+      {
+        "author_position": "first",
+        "author": {
+          "id": "https://openalex.org/A5016705078",
+          "display_name": "Seunghyeok Back",
+          "orcid": "https://orcid.org/0000-0003-4334-9053"
+        },
+        "institutions": [
+          {
+            "id": "https://openalex.org/I39534123",
+            "display_name": "Gwangju Institute of Science and Technology",
+            "ror": "https://ror.org/024kbgz78",
+            "country_code": "KR",
+            "type": "education",
+            "lineage": [
+              "https://openalex.org/I39534123"
+            ]
+          },
+          {
+            "id": "https://openalex.org/I4210111434",
+            "display_name": "Korea Institute of Machinery & Materials",
+            "ror": "https://ror.org/01qcq9d74",
+            "country_code": "KR",
+            "type": "facility",
+            "lineage": [
+              "https://openalex.org/I2801339556",
+              "https://openalex.org/I2801339556",
+              "https://openalex.org/I4210111434",
+              "https://openalex.org/I4210144908",
+              "https://openalex.org/I4387152098",
+              "https://openalex.org/I4387152098"
+            ]
+          }
+        ],
+        "countries": [
+          "KR"
+        ],
+        "is_corresponding": true,
+        "raw_author_name": "Seunghyeok Back",
+        "raw_affiliation_strings": [
+          "GIST, Gwangju, South Korea",
+          "Department of AI Machinery, Korea Institute of Machinery&amp;Materials (KIMM), Daejeon, Korea"
+        ],
+        "raw_orcid": "https://orcid.org/0000-0003-4334-9053",
+        "affiliations": [
+          {
+            "raw_affiliation_string": "GIST, Gwangju, South Korea",
+            "institution_ids": [
+              "https://openalex.org/I39534123"
+            ]
+          },
+          {
+            "raw_affiliation_string": "Department of AI Machinery, Korea Institute of Machinery&amp;Materials (KIMM), Daejeon, Korea",
+            "institution_ids": [
+              "https://openalex.org/I4210111434"
+            ]
+          }
+        ]
+      },
+      {
+        "author_position": "middle",
+        "author": {
+          "id": "https://openalex.org/A5019250693",
+          "display_name": "Joosoon Lee",
+          "orcid": "https://orcid.org/0000-0001-6262-5303"
+        },
+        "institutions": [
+          {
+            "id": "https://openalex.org/I79056234",
+            "display_name": "Gwangju University",
+            "ror": "https://ror.org/01gcnxt20",
+            "country_code": "KR",
+            "type": "education",
+            "lineage": [
+              "https://openalex.org/I79056234"
+            ]
+          }
+        ],
+        "countries": [
+          "KR"
+        ],
+        "is_corresponding": false,
+        "raw_author_name": "Joosoon Lee",
+        "raw_affiliation_strings": [
+          "Department of AI Convergence, GIST, Gwangju, South Korea",
+          "Department of AI Convergence, GIST, Gwangju, Korea"
+        ],
+        "raw_orcid": "https://orcid.org/0000-0001-6262-5303",
+        "affiliations": [
+          {
+            "raw_affiliation_string": "Department of AI Convergence, GIST, Gwangju, South Korea",
+            "institution_ids": [
+              "https://openalex.org/I79056234"
+            ]
+          },
+          {
+            "raw_affiliation_string": "Department of AI Convergence, GIST, Gwangju, Korea",
+            "institution_ids": [
+              "https://openalex.org/I79056234"
+            ]
+          }
+        ]
+      },
+      {
+        "author_position": "middle",
+        "author": {
+          "id": "https://openalex.org/A5103569882",
+          "display_name": "Kangmin Kim",
+          "orcid": "https://orcid.org/0000-0001-9974-9430"
+        },
+        "institutions": [
+          {
+            "id": "https://openalex.org/I79056234",
+            "display_name": "Gwangju University",
+            "ror": "https://ror.org/01gcnxt20",
+            "country_code": "KR",
+            "type": "education",
+            "lineage": [
+              "https://openalex.org/I79056234"
+            ]
+          }
+        ],
+        "countries": [
+          "KR"
+        ],
+        "is_corresponding": false,
+        "raw_author_name": "Kangmin Kim",
+        "raw_affiliation_strings": [
+          "Department of AI Convergence, GIST, Gwangju, South Korea",
+          "Department of AI Convergence, GIST, Gwangju, Korea"
+        ],
+        "raw_orcid": "https://orcid.org/0000-0001-9974-9430",
+        "affiliations": [
+          {
+            "raw_affiliation_string": "Department of AI Convergence, GIST, Gwangju, South Korea",
+            "institution_ids": [
+              "https://openalex.org/I79056234"
+            ]
+          },
+          {
+            "raw_affiliation_string": "Department of AI Convergence, GIST, Gwangju, Korea",
+            "institution_ids": [
+              "https://openalex.org/I79056234"
+            ]
+          }
+        ]
+      },
+      {
+        "author_position": "middle",
+        "author": {
+          "id": "https://openalex.org/A5051969659",
+          "display_name": "Heeseon Rho",
+          "orcid": null
+        },
+        "institutions": [
+          {
+            "id": "https://openalex.org/I79056234",
+            "display_name": "Gwangju University",
+            "ror": "https://ror.org/01gcnxt20",
+            "country_code": "KR",
+            "type": "education",
+            "lineage": [
+              "https://openalex.org/I79056234"
+            ]
+          }
+        ],
+        "countries": [
+          "KR"
+        ],
+        "is_corresponding": false,
+        "raw_author_name": "Heeseon Rho",
+        "raw_affiliation_strings": [
+          "Department of AI Convergence, GIST, Gwangju, South Korea",
+          "Department of AI Convergence, GIST, Gwangju, Korea"
+        ],
+        "raw_orcid": null,
+        "affiliations": [
+          {
+            "raw_affiliation_string": "Department of AI Convergence, GIST, Gwangju, South Korea",
+            "institution_ids": [
+              "https://openalex.org/I79056234"
+            ]
+          },
+          {
+            "raw_affiliation_string": "Department of AI Convergence, GIST, Gwangju, Korea",
+            "institution_ids": [
+              "https://openalex.org/I79056234"
+            ]
+          }
+        ]
+      },
+      {
+        "author_position": "middle",
+        "author": {
+          "id": "https://openalex.org/A5043189618",
+          "display_name": "Geonhyup Lee",
+          "orcid": "https://orcid.org/0000-0002-5146-6738"
+        },
+        "institutions": [
+          {
+            "id": "https://openalex.org/I79056234",
+            "display_name": "Gwangju University",
+            "ror": "https://ror.org/01gcnxt20",
+            "country_code": "KR",
+            "type": "education",
+            "lineage": [
+              "https://openalex.org/I79056234"
+            ]
+          }
+        ],
+        "countries": [
+          "KR"
+        ],
+        "is_corresponding": false,
+        "raw_author_name": "Geonhyup Lee",
+        "raw_affiliation_strings": [
+          "Department of AI Convergence, GIST, Gwangju, South Korea",
+          "Department of AI Convergence, GIST, Gwangju, Korea"
+        ],
+        "raw_orcid": "https://orcid.org/0000-0002-5146-6738",
+        "affiliations": [
+          {
+            "raw_affiliation_string": "Department of AI Convergence, GIST, Gwangju, South Korea",
+            "institution_ids": [
+              "https://openalex.org/I79056234"
+            ]
+          },
+          {
+            "raw_affiliation_string": "Department of AI Convergence, GIST, Gwangju, Korea",
+            "institution_ids": [
+              "https://openalex.org/I79056234"
+            ]
+          }
+        ]
+      },
+      {
+        "author_position": "middle",
+        "author": {
+          "id": "https://openalex.org/A5008277676",
+          "display_name": "Raeyoung Kang",
+          "orcid": "https://orcid.org/0009-0000-8605-8884"
+        },
+        "institutions": [
+          {
+            "id": "https://openalex.org/I79056234",
+            "display_name": "Gwangju University",
+            "ror": "https://ror.org/01gcnxt20",
+            "country_code": "KR",
+            "type": "education",
+            "lineage": [
+              "https://openalex.org/I79056234"
+            ]
+          }
+        ],
+        "countries": [
+          "KR"
+        ],
+        "is_corresponding": false,
+        "raw_author_name": "Raeyoung Kang",
+        "raw_affiliation_strings": [
+          "Department of AI Convergence, GIST, Gwangju, South Korea",
+          "Department of AI Convergence, GIST, Gwangju, Korea"
+        ],
+        "raw_orcid": "https://orcid.org/0009-0000-8605-8884",
+        "affiliations": [
+          {
+            "raw_affiliation_string": "Department of AI Convergence, GIST, Gwangju, South Korea",
+            "institution_ids": [
+              "https://openalex.org/I79056234"
+            ]
+          },
+          {
+            "raw_affiliation_string": "Department of AI Convergence, GIST, Gwangju, Korea",
+            "institution_ids": [
+              "https://openalex.org/I79056234"
+            ]
+          }
+        ]
+      },
+      {
+        "author_position": "middle",
+        "author": {
+          "id": "https://openalex.org/A5027927437",
+          "display_name": "Sangbeom Lee",
+          "orcid": "https://orcid.org/0000-0003-2811-7035"
+        },
+        "institutions": [
+          {
+            "id": "https://openalex.org/I79056234",
+            "display_name": "Gwangju University",
+            "ror": "https://ror.org/01gcnxt20",
+            "country_code": "KR",
+            "type": "education",
+            "lineage": [
+              "https://openalex.org/I79056234"
+            ]
+          }
+        ],
+        "countries": [
+          "KR"
+        ],
+        "is_corresponding": false,
+        "raw_author_name": "Sangbeom Lee",
+        "raw_affiliation_strings": [
+          "Department of AI Convergence, GIST, Gwangju, South Korea",
+          "Department of AI Convergence, GIST, Gwangju, Korea"
+        ],
+        "raw_orcid": "https://orcid.org/0000-0003-2811-7035",
+        "affiliations": [
+          {
+            "raw_affiliation_string": "Department of AI Convergence, GIST, Gwangju, South Korea",
+            "institution_ids": [
+              "https://openalex.org/I79056234"
+            ]
+          },
+          {
+            "raw_affiliation_string": "Department of AI Convergence, GIST, Gwangju, Korea",
+            "institution_ids": [
+              "https://openalex.org/I79056234"
+            ]
+          }
+        ]
+      },
+      {
+        "author_position": "middle",
+        "author": {
+          "id": "https://openalex.org/A5103047713",
+          "display_name": "Sangjun Noh",
+          "orcid": "https://orcid.org/0000-0003-0577-7102"
+        },
+        "institutions": [
+          {
+            "id": "https://openalex.org/I79056234",
+            "display_name": "Gwangju University",
+            "ror": "https://ror.org/01gcnxt20",
+            "country_code": "KR",
+            "type": "education",
+            "lineage": [
+              "https://openalex.org/I79056234"
+            ]
+          }
+        ],
+        "countries": [
+          "KR"
+        ],
+        "is_corresponding": false,
+        "raw_author_name": "Sangjun Noh",
+        "raw_affiliation_strings": [
+          "Department of AI Convergence, GIST, Gwangju, South Korea",
+          "Department of AI Convergence, GIST, Gwangju, Korea"
+        ],
+        "raw_orcid": "https://orcid.org/0000-0003-0577-7102",
+        "affiliations": [
+          {
+            "raw_affiliation_string": "Department of AI Convergence, GIST, Gwangju, South Korea",
+            "institution_ids": [
+              "https://openalex.org/I79056234"
+            ]
+          },
+          {
+            "raw_affiliation_string": "Department of AI Convergence, GIST, Gwangju, Korea",
+            "institution_ids": [
+              "https://openalex.org/I79056234"
+            ]
+          }
+        ]
+      },
+      {
+        "author_position": "middle",
+        "author": {
+          "id": "https://openalex.org/A5100734028",
+          "display_name": "Youngjin Lee",
+          "orcid": "https://orcid.org/0000-0003-4197-0348"
+        },
+        "institutions": [
+          {
+            "id": "https://openalex.org/I79056234",
+            "display_name": "Gwangju University",
+            "ror": "https://ror.org/01gcnxt20",
+            "country_code": "KR",
+            "type": "education",
+            "lineage": [
+              "https://openalex.org/I79056234"
+            ]
+          }
+        ],
+        "countries": [
+          "KR"
+        ],
+        "is_corresponding": false,
+        "raw_author_name": "Youngjin Lee",
+        "raw_affiliation_strings": [
+          "Department of AI Convergence, GIST, Gwangju, South Korea",
+          "Department of AI Convergence, GIST, Gwangju, Korea"
+        ],
+        "raw_orcid": null,
+        "affiliations": [
+          {
+            "raw_affiliation_string": "Department of AI Convergence, GIST, Gwangju, South Korea",
+            "institution_ids": [
+              "https://openalex.org/I79056234"
+            ]
+          },
+          {
+            "raw_affiliation_string": "Department of AI Convergence, GIST, Gwangju, Korea",
+            "institution_ids": [
+              "https://openalex.org/I79056234"
+            ]
+          }
+        ]
+      },
+      {
+        "author_position": "middle",
+        "author": {
+          "id": "https://openalex.org/A5102841741",
+          "display_name": "Taeyeop Lee",
+          "orcid": "https://orcid.org/0000-0002-3574-9172"
+        },
+        "institutions": [
+          {
+            "id": "https://openalex.org/I157485424",
+            "display_name": "Korea Advanced Institute of Science and Technology",
+            "ror": "https://ror.org/05apxxy63",
+            "country_code": "KR",
+            "type": "education",
+            "lineage": [
+              "https://openalex.org/I157485424"
+            ]
+          }
+        ],
+        "countries": [
+          "KR"
+        ],
+        "is_corresponding": false,
+        "raw_author_name": "Taeyeop Lee",
+        "raw_affiliation_strings": [
+          "Mechanical Engineering Research Institute, KAIST, Daejeon, South Korea",
+          "Mechanical Engineering Research Institute, KAIST, Daejeon, Korea"
+        ],
+        "raw_orcid": "https://orcid.org/0000-0002-3574-9172",
+        "affiliations": [
+          {
+            "raw_affiliation_string": "Mechanical Engineering Research Institute, KAIST, Daejeon, South Korea",
+            "institution_ids": [
+              "https://openalex.org/I157485424"
+            ]
+          },
+          {
+            "raw_affiliation_string": "Mechanical Engineering Research Institute, KAIST, Daejeon, Korea",
+            "institution_ids": [
+              "https://openalex.org/I157485424"
+            ]
+          }
+        ]
+      },
+      {
+        "author_position": "last",
+        "author": {
+          "id": "https://openalex.org/A5031483606",
+          "display_name": "Kyoobin Lee",
+          "orcid": "https://orcid.org/0000-0003-4299-4923"
+        },
+        "institutions": [
+          {
+            "id": "https://openalex.org/I79056234",
+            "display_name": "Gwangju University",
+            "ror": "https://ror.org/01gcnxt20",
+            "country_code": "KR",
+            "type": "education",
+            "lineage": [
+              "https://openalex.org/I79056234"
+            ]
+          }
+        ],
+        "countries": [
+          "KR"
+        ],
+        "is_corresponding": false,
+        "raw_author_name": "Kyoobin Lee",
+        "raw_affiliation_strings": [
+          "Department of AI Convergence, GIST, Gwangju, South Korea",
+          "Department of AI Convergence, GIST, Gwangju, Korea"
+        ],
+        "raw_orcid": "https://orcid.org/0000-0003-4299-4923",
+        "affiliations": [
+          {
+            "raw_affiliation_string": "Department of AI Convergence, GIST, Gwangju, South Korea",
+            "institution_ids": [
+              "https://openalex.org/I79056234"
+            ]
+          },
+          {
+            "raw_affiliation_string": "Department of AI Convergence, GIST, Gwangju, Korea",
+            "institution_ids": [
+              "https://openalex.org/I79056234"
+            ]
+          }
+        ]
+      }
+    ],
+    "institutions": [],
+    "countries_distinct_count": 1,
+    "institutions_distinct_count": 11,
+    "corresponding_author_ids": [
+      "https://openalex.org/A5016705078"
+    ],
+    "corresponding_institution_ids": [
+      "https://openalex.org/I39534123",
+      "https://openalex.org/I4210111434"
+    ],
+    "apc_list": null,
+    "apc_paid": null,
+    "fwci": 4.3465,
+    "has_fulltext": false,
+    "cited_by_count": 2,
+    "citation_normalized_percentile": {
+      "value": 0.94551374,
+      "is_in_top_1_percent": false,
+      "is_in_top_10_percent": true
+    },
+    "cited_by_percentile_year": {
+      "min": 98,
+      "max": 99
+    },
+    "biblio": {
+      "volume": "10",
+      "issue": "10",
+      "first_page": "10498",
+      "last_page": "10505"
+    },
+    "is_retracted": false,
+    "is_paratext": false,
+    "is_xpac": false,
+    "primary_topic": {
+      "id": "https://openalex.org/T11512",
+      "display_name": "Anomaly Detection Techniques and Applications",
+      "score": 0.9175000190734863,
+      "subfield": {
+        "id": "https://openalex.org/subfields/1702",
+        "display_name": "Artificial Intelligence"
+      },
+      "field": {
+        "id": "https://openalex.org/fields/17",
+        "display_name": "Computer Science"
+      },
+      "domain": {
+        "id": "https://openalex.org/domains/3",
+        "display_name": "Physical Sciences"
+      }
+    },
+    "topics": [
+      {
+        "id": "https://openalex.org/T11512",
+        "display_name": "Anomaly Detection Techniques and Applications",
+        "score": 0.9175000190734863,
+        "subfield": {
+          "id": "https://openalex.org/subfields/1702",
+          "display_name": "Artificial Intelligence"
+        },
+        "field": {
+          "id": "https://openalex.org/fields/17",
+          "display_name": "Computer Science"
+        },
+        "domain": {
+          "id": "https://openalex.org/domains/3",
+          "display_name": "Physical Sciences"
+        }
+      }
+    ],
+    "keywords": [
+      {
+        "id": "https://openalex.org/keywords/scale",
+        "display_name": "Scale (ratio)",
+        "score": 0.6417622566223145
+      },
+      {
+        "id": "https://openalex.org/keywords/artificial-intelligence",
+        "display_name": "Artificial intelligence",
+        "score": 0.597267746925354
+      },
+      {
+        "id": "https://openalex.org/keywords/perception",
+        "display_name": "Perception",
+        "score": 0.595077395439148
+      },
+      {
+        "id": "https://openalex.org/keywords/computer-science",
+        "display_name": "Computer science",
+        "score": 0.5946588516235352
+      },
+      {
+        "id": "https://openalex.org/keywords/computer-vision",
+        "display_name": "Computer vision",
+        "score": 0.5659533739089966
+      },
+      {
+        "id": "https://openalex.org/keywords/psychology",
+        "display_name": "Psychology",
+        "score": 0.2662445604801178
+      },
+      {
+        "id": "https://openalex.org/keywords/cartography",
+        "display_name": "Cartography",
+        "score": 0.21961981058120728
+      },
+      {
+        "id": "https://openalex.org/keywords/geography",
+        "display_name": "Geography",
+        "score": 0.20538398623466492
+      },
+      {
+        "id": "https://openalex.org/keywords/neuroscience",
+        "display_name": "Neuroscience",
+        "score": 0.04851970076560974
+      }
+    ],
+    "concepts": [
+      {
+        "id": "https://openalex.org/C2778755073",
+        "wikidata": "https://www.wikidata.org/wiki/Q10858537",
+        "display_name": "Scale (ratio)",
+        "level": 2,
+        "score": 0.6417622566223145
+      },
+      {
+        "id": "https://openalex.org/C154945302",
+        "wikidata": "https://www.wikidata.org/wiki/Q11660",
+        "display_name": "Artificial intelligence",
+        "level": 1,
+        "score": 0.597267746925354
+      },
+      {
+        "id": "https://openalex.org/C26760741",
+        "wikidata": "https://www.wikidata.org/wiki/Q160402",
+        "display_name": "Perception",
+        "level": 2,
+        "score": 0.595077395439148
+      },
+      {
+        "id": "https://openalex.org/C41008148",
+        "wikidata": "https://www.wikidata.org/wiki/Q21198",
+        "display_name": "Computer science",
+        "level": 0,
+        "score": 0.5946588516235352
+      },
+      {
+        "id": "https://openalex.org/C31972630",
+        "wikidata": "https://www.wikidata.org/wiki/Q844240",
+        "display_name": "Computer vision",
+        "level": 1,
+        "score": 0.5659533739089966
+      },
+      {
+        "id": "https://openalex.org/C15744967",
+        "wikidata": "https://www.wikidata.org/wiki/Q9418",
+        "display_name": "Psychology",
+        "level": 0,
+        "score": 0.2662445604801178
+      },
+      {
+        "id": "https://openalex.org/C58640448",
+        "wikidata": "https://www.wikidata.org/wiki/Q42515",
+        "display_name": "Cartography",
+        "level": 1,
+        "score": 0.21961981058120728
+      },
+      {
+        "id": "https://openalex.org/C205649164",
+        "wikidata": "https://www.wikidata.org/wiki/Q1071",
+        "display_name": "Geography",
+        "level": 0,
+        "score": 0.20538398623466492
+      },
+      {
+        "id": "https://openalex.org/C169760540",
+        "wikidata": "https://www.wikidata.org/wiki/Q207011",
+        "display_name": "Neuroscience",
+        "level": 1,
+        "score": 0.04851970076560974
+      }
+    ],
+    "mesh": [],
+    "locations_count": 1,
+    "locations": [
+      {
+        "id": "doi:10.1109/lra.2025.3601045",
+        "is_oa": false,
+        "landing_page_url": "https://doi.org/10.1109/lra.2025.3601045",
+        "pdf_url": null,
+        "source": {
+          "id": "https://openalex.org/S4210169774",
+          "display_name": "IEEE Robotics and Automation Letters",
+          "issn_l": "2377-3766",
+          "issn": [
+            "2377-3766"
+          ],
+          "is_oa": false,
+          "is_in_doaj": false,
+          "is_core": true,
+          "host_organization": "https://openalex.org/P4310319808",
+          "host_organization_name": "Institute of Electrical and Electronics Engineers",
+          "host_organization_lineage": [
+            "https://openalex.org/P4310319808"
+          ],
+          "host_organization_lineage_names": [
+            "Institute of Electrical and Electronics Engineers"
+          ],
+          "type": "journal"
+        },
+        "license": null,
+        "license_id": null,
+        "version": "publishedVersion",
+        "is_accepted": true,
+        "is_published": true,
+        "raw_source_name": "IEEE Robotics and Automation Letters",
+        "raw_type": "journal-article"
+      }
+    ],
+    "best_oa_location": null,
+    "sustainable_development_goals": [],
+    "awards": [],
+    "funders": [],
+    "has_content": {
+      "pdf": false,
+      "grobid_xml": false
+    },
+    "content_urls": null,
+    "referenced_works_count": 51,
+    "referenced_works": [
+      "https://openalex.org/W1526868886",
+      "https://openalex.org/W1861492603",
+      "https://openalex.org/W1972630525",
+      "https://openalex.org/W1991544872",
+      "https://openalex.org/W1994349244",
+      "https://openalex.org/W1999156278",
+      "https://openalex.org/W2054329862",
+      "https://openalex.org/W2119851068",
+      "https://openalex.org/W2140173255",
+      "https://openalex.org/W2194775991",
+      "https://openalex.org/W2221752211",
+      "https://openalex.org/W2529170537",
+      "https://openalex.org/W2565639579",
+      "https://openalex.org/W2574567538",
+      "https://openalex.org/W2580726517",
+      "https://openalex.org/W2600030077",
+      "https://openalex.org/W2910474428",
+      "https://openalex.org/W2962737955",
+      "https://openalex.org/W2962875890",
+      "https://openalex.org/W2963150697",
+      "https://openalex.org/W2963188159",
+      "https://openalex.org/W2963678509",
+      "https://openalex.org/W2967153639",
+      "https://openalex.org/W2989676862",
+      "https://openalex.org/W3034275286",
+      "https://openalex.org/W3035198432",
+      "https://openalex.org/W3043075211",
+      "https://openalex.org/W3099587965",
+      "https://openalex.org/W3137905681",
+      "https://openalex.org/W3177069133",
+      "https://openalex.org/W3179923621",
+      "https://openalex.org/W3186077919",
+      "https://openalex.org/W3200139538",
+      "https://openalex.org/W3206683563",
+      "https://openalex.org/W3207187156",
+      "https://openalex.org/W4206631734",
+      "https://openalex.org/W4214519684",
+      "https://openalex.org/W4312815172",
+      "https://openalex.org/W4312876407",
+      "https://openalex.org/W4380450805",
+      "https://openalex.org/W4382366145",
+      "https://openalex.org/W4383108776",
+      "https://openalex.org/W4386001306",
+      "https://openalex.org/W4388407473",
+      "https://openalex.org/W4390874575",
+      "https://openalex.org/W4400975093",
+      "https://openalex.org/W4402716094",
+      "https://openalex.org/W4402754209",
+      "https://openalex.org/W4402915911",
+      "https://openalex.org/W4403841371",
+      "https://openalex.org/W4404004985"
+    ],
+    "related_works": [
+      "https://openalex.org/W2772917594",
+      "https://openalex.org/W2036807459",
+      "https://openalex.org/W2058170566",
+      "https://openalex.org/W2755342338",
+      "https://openalex.org/W2166024367",
+      "https://openalex.org/W3116076068",
+      "https://openalex.org/W2229312674",
+      "https://openalex.org/W2951359407",
+      "https://openalex.org/W2079911747",
+      "https://openalex.org/W1969923398"
+    ],
+    "abstract_inverted_index": {
+      "Robust": [
+        0
+      ],
+      "grasping": [
+        1,
+        44,
+        131
+      ],
+      "in": [
+        2,
+        9,
+        65,
+        116,
+        143
+      ],
+      "cluttered": [
+        3,
+        50,
+        117
+      ],
+      "environments": [
+        4
+      ],
+      "remains": [
+        5
+      ],
+      "an": [
+        6
+      ],
+      "open": [
+        7
+      ],
+      "challenge": [
+        8
+      ],
+      "robotics.": [
+        10
+      ],
+      "While": [
+        11
+      ],
+      "benchmark": [
+        12,
+        100
+      ],
+      "datasets": [
+        13,
+        142
+      ],
+      "have": [
+        14
+      ],
+      "significantly": [
+        15,
+        136
+      ],
+      "advanced": [
+        16
+      ],
+      "deep": [
+        17
+      ],
+      "learning": [
+        18
+      ],
+      "methods,": [
+        19
+      ],
+      "they": [
+        20
+      ],
+      "mainly": [
+        21
+      ],
+      "focus": [
+        22
+      ],
+      "on": [
+        23,
+        134,
+        140,
+        158
+      ],
+      "simplistic": [
+        24
+      ],
+      "scenes": [
+        25,
+        51
+      ],
+      "with": [
+        26,
+        52
+      ],
+      "light": [
+        27
+      ],
+      "occlusion": [
+        28
+      ],
+      "and": [
+        29,
+        71,
+        81,
+        90,
+        106,
+        146,
+        152
+      ],
+      "insufficient": [
+        30
+      ],
+      "diversity,": [
+        31
+      ],
+      "limiting": [
+        32
+      ],
+      "their": [
+        33
+      ],
+      "applicability": [
+        34
+      ],
+      "to": [
+        35,
+        110
+      ],
+      "practical": [
+        36
+      ],
+      "scenarios.": [
+        37
+      ],
+      "We": [
+        38,
+        99
+      ],
+      "present": [
+        39
+      ],
+      "GraspClutter6D,": [
+        40
+      ],
+      "a": [
+        41,
+        126
+      ],
+      "large-scale": [
+        42
+      ],
+      "real-world": [
+        43,
+        147
+      ],
+      "dataset": [
+        45
+      ],
+      "featuring:": [
+        46
+      ],
+      "(1)": [
+        47
+      ],
+      "1,000": [
+        48
+      ],
+      "highly": [
+        49
+      ],
+      "dense": [
+        53
+      ],
+      "arrangements": [
+        54
+      ],
+      "(14.1": [
+        55
+      ],
+      "objects/scene,": [
+        56
+      ],
+      "62.6%": [
+        57
+      ],
+      "occlusion),": [
+        58
+      ],
+      "(2)": [
+        59
+      ],
+      "comprehensive": [
+        60
+      ],
+      "coverage": [
+        61
+      ],
+      "across": [
+        62
+      ],
+      "200": [
+        63
+      ],
+      "objects": [
+        64
+      ],
+      "75": [
+        66
+      ],
+      "environment": [
+        67
+      ],
+      "configurations": [
+        68
+      ],
+      "(bins,": [
+        69
+      ],
+      "shelves,": [
+        70
+      ],
+      "tables)": [
+        72
+      ],
+      "captured": [
+        73
+      ],
+      "using": [
+        74
+      ],
+      "four": [
+        75
+      ],
+      "RGB-D": [
+        76,
+        97
+      ],
+      "cameras": [
+        77
+      ],
+      "from": [
+        78
+      ],
+      "multiple": [
+        79
+      ],
+      "viewpoints,": [
+        80
+      ],
+      "(3)": [
+        82
+      ],
+      "rich": [
+        83
+      ],
+      "annotations": [
+        84
+      ],
+      "including": [
+        85
+      ],
+      "736K": [
+        86
+      ],
+      "6D": [
+        87
+      ],
+      "object": [
+        88,
+        103
+      ],
+      "poses": [
+        89
+      ],
+      "9.3B": [
+        91
+      ],
+      "feasible": [
+        92
+      ],
+      "robotic": [
+        93
+      ],
+      "grasps": [
+        94
+      ],
+      "for": [
+        95
+      ],
+      "52K": [
+        96
+      ],
+      "images.": [
+        98
+      ],
+      "state-of-the-art": [
+        101
+      ],
+      "segmentation,": [
+        102
+      ],
+      "pose": [
+        104
+      ],
+      "estimation,": [
+        105
+      ],
+      "grasp": [
+        107
+      ],
+      "detection": [
+        108
+      ],
+      "methods": [
+        109
+      ],
+      "provide": [
+        111
+      ],
+      "key": [
+        112
+      ],
+      "insights": [
+        113
+      ],
+      "into": [
+        114
+      ],
+      "challenges": [
+        115
+      ],
+      "environments.": [
+        118
+      ],
+      "Additionally,": [
+        119
+      ],
+      "we": [
+        120
+      ],
+      "validate": [
+        121
+      ],
+      "the": [
+        122
+      ],
+      "dataset's": [
+        123
+      ],
+      "effectiveness": [
+        124
+      ],
+      "as": [
+        125
+      ],
+      "training": [
+        127
+      ],
+      "resource,": [
+        128
+      ],
+      "demonstrating": [
+        129
+      ],
+      "that": [
+        130
+      ],
+      "networks": [
+        132
+      ],
+      "trained": [
+        133,
+        139
+      ],
+      "GraspClutter6D": [
+        135
+      ],
+      "outperform": [
+        137
+      ],
+      "those": [
+        138
+      ],
+      "existing": [
+        141
+      ],
+      "both": [
+        144
+      ],
+      "simulation": [
+        145
+      ],
+      "experiments.": [
+        148
+      ],
+      "The": [
+        149
+      ],
+      "dataset,": [
+        150
+      ],
+      "toolkit,": [
+        151
+      ],
+      "annotation": [
+        153
+      ],
+      "tools": [
+        154
+      ],
+      "are": [
+        155
+      ],
+      "publicly": [
+        156
+      ],
+      "available": [
+        157
+      ],
+      "our": [
+        159
+      ],
+      "project": [
+        160
+      ],
+      "website:": [
+        161
+      ],
+      "<uri": [
+        162
+      ],
+      "xmlns:mml=\"http://www.w3.org/1998/Math/MathML\"": [
+        163
+      ],
+      "xmlns:xlink=\"http://www.w3.org/1999/xlink\">https://sites.google.com/view/graspclutter6d</uri>.": [
+        164
+      ]
+    },
+    "counts_by_year": [
+      {
+        "year": 2026,
+        "cited_by_count": 2
+      }
+    ],
+    "updated_date": "2025-11-06T03:46:38.306776",
+    "created_date": "2025-10-10T00:00:00"
+  },
+  {
+    "id": "https://openalex.org/W4417247909",
+    "doi": "https://doi.org/10.48550/arxiv.2504.06866",
+    "title": "GraspClutter6D: A Large-scale Real-world Dataset for Robust Perception and Grasping in Cluttered Scenes",
+    "display_name": "GraspClutter6D: A Large-scale Real-world Dataset for Robust Perception and Grasping in Cluttered Scenes",
+    "publication_year": 2025,
+    "publication_date": "2025-04-09",
+    "ids": {
+      "openalex": "https://openalex.org/W4417247909",
+      "doi": "https://doi.org/10.48550/arxiv.2504.06866"
+    },
+    "language": "en",
+    "primary_location": {
+      "id": "pmh:oai:arXiv.org:2504.06866",
+      "is_oa": true,
+      "landing_page_url": "http://arxiv.org/abs/2504.06866",
+      "pdf_url": "https://arxiv.org/pdf/2504.06866",
+      "source": {
+        "id": "https://openalex.org/S4393918464",
+        "display_name": "ArXiv.org",
+        "issn_l": "2331-8422",
+        "issn": [
+          "2331-8422"
+        ],
+        "is_oa": true,
+        "is_in_doaj": false,
+        "is_core": false,
+        "host_organization": null,
+        "host_organization_name": null,
+        "host_organization_lineage": [],
+        "host_organization_lineage_names": [],
+        "type": "repository"
+      },
+      "license": "cc-by-nc-sa",
+      "license_id": "https://openalex.org/licenses/cc-by-nc-sa",
+      "version": "submittedVersion",
+      "is_accepted": false,
+      "is_published": false,
+      "raw_source_name": null,
+      "raw_type": "text"
+    },
+    "type": "preprint",
+    "indexed_in": [
+      "arxiv",
+      "datacite"
+    ],
+    "open_access": {
+      "is_oa": true,
+      "oa_status": "green",
+      "oa_url": "https://arxiv.org/pdf/2504.06866",
+      "any_repository_has_fulltext": true
+    },
+    "authorships": [
+      {
+        "author_position": "first",
+        "author": {
+          "id": "https://openalex.org/A5016705078",
+          "display_name": "Seunghyeok Back",
+          "orcid": "https://orcid.org/0000-0003-4334-9053"
+        },
+        "institutions": [],
+        "countries": [],
+        "is_corresponding": true,
+        "raw_author_name": "Back, Seunghyeok",
+        "raw_affiliation_strings": [],
+        "affiliations": []
+      },
+      {
+        "author_position": "middle",
+        "author": {
+          "id": "https://openalex.org/A5019250693",
+          "display_name": "Joosoon Lee",
+          "orcid": "https://orcid.org/0000-0001-6262-5303"
+        },
+        "institutions": [],
+        "countries": [],
+        "is_corresponding": false,
+        "raw_author_name": "Lee, Joosoon",
+        "raw_affiliation_strings": [],
+        "affiliations": []
+      },
+      {
+        "author_position": "middle",
+        "author": {
+          "id": "https://openalex.org/A5103569882",
+          "display_name": "Kangmin Kim",
+          "orcid": "https://orcid.org/0000-0001-9974-9430"
+        },
+        "institutions": [],
+        "countries": [],
+        "is_corresponding": false,
+        "raw_author_name": "Kim, Kangmin",
+        "raw_affiliation_strings": [],
+        "affiliations": []
+      },
+      {
+        "author_position": "middle",
+        "author": {
+          "id": "https://openalex.org/A5051969659",
+          "display_name": "Heeseon Rho",
+          "orcid": null
+        },
+        "institutions": [],
+        "countries": [],
+        "is_corresponding": false,
+        "raw_author_name": "Rho, Heeseon",
+        "raw_affiliation_strings": [],
+        "affiliations": []
+      },
+      {
+        "author_position": "middle",
+        "author": {
+          "id": "https://openalex.org/A5043189618",
+          "display_name": "Geonhyup Lee",
+          "orcid": "https://orcid.org/0000-0002-5146-6738"
+        },
+        "institutions": [],
+        "countries": [],
+        "is_corresponding": false,
+        "raw_author_name": "Lee, Geonhyup",
+        "raw_affiliation_strings": [],
+        "affiliations": []
+      },
+      {
+        "author_position": "middle",
+        "author": {
+          "id": "https://openalex.org/A5008277676",
+          "display_name": "Raeyoung Kang",
+          "orcid": "https://orcid.org/0009-0000-8605-8884"
+        },
+        "institutions": [],
+        "countries": [],
+        "is_corresponding": false,
+        "raw_author_name": "Kang, Raeyoung",
+        "raw_affiliation_strings": [],
+        "affiliations": []
+      },
+      {
+        "author_position": "middle",
+        "author": {
+          "id": "https://openalex.org/A5027927437",
+          "display_name": "Sangbeom Lee",
+          "orcid": "https://orcid.org/0000-0003-2811-7035"
+        },
+        "institutions": [],
+        "countries": [],
+        "is_corresponding": false,
+        "raw_author_name": "Lee, Sangbeom",
+        "raw_affiliation_strings": [],
+        "affiliations": []
+      },
+      {
+        "author_position": "middle",
+        "author": {
+          "id": "https://openalex.org/A5103047713",
+          "display_name": "Sangjun Noh",
+          "orcid": "https://orcid.org/0000-0003-0577-7102"
+        },
+        "institutions": [],
+        "countries": [],
+        "is_corresponding": false,
+        "raw_author_name": "Noh, Sangjun",
+        "raw_affiliation_strings": [],
+        "affiliations": []
+      },
+      {
+        "author_position": "middle",
+        "author": {
+          "id": "https://openalex.org/A5100734028",
+          "display_name": "Youngjin Lee",
+          "orcid": "https://orcid.org/0000-0003-4197-0348"
+        },
+        "institutions": [],
+        "countries": [],
+        "is_corresponding": false,
+        "raw_author_name": "Lee, Youngjin",
+        "raw_affiliation_strings": [],
+        "affiliations": []
+      },
+      {
+        "author_position": "middle",
+        "author": {
+          "id": "https://openalex.org/A5102841741",
+          "display_name": "Taeyeop Lee",
+          "orcid": "https://orcid.org/0000-0002-3574-9172"
+        },
+        "institutions": [],
+        "countries": [],
+        "is_corresponding": false,
+        "raw_author_name": "Lee, Taeyeop",
+        "raw_affiliation_strings": [],
+        "affiliations": []
+      },
+      {
+        "author_position": "last",
+        "author": {
+          "id": "https://openalex.org/A5031483606",
+          "display_name": "Kyoobin Lee",
+          "orcid": "https://orcid.org/0000-0003-4299-4923"
+        },
+        "institutions": [],
+        "countries": [],
+        "is_corresponding": false,
+        "raw_author_name": "Lee, Kyoobin",
+        "raw_affiliation_strings": [],
+        "affiliations": []
+      }
+    ],
+    "institutions": [],
+    "countries_distinct_count": 0,
+    "institutions_distinct_count": 11,
+    "corresponding_author_ids": [
+      "https://openalex.org/A5016705078"
+    ],
+    "corresponding_institution_ids": [],
+    "apc_list": null,
+    "apc_paid": null,
+    "fwci": null,
+    "has_fulltext": true,
+    "cited_by_count": 0,
+    "citation_normalized_percentile": null,
+    "cited_by_percentile_year": null,
+    "biblio": {
+      "volume": null,
+      "issue": null,
+      "first_page": null,
+      "last_page": null
+    },
+    "is_retracted": false,
+    "is_paratext": false,
+    "is_xpac": false,
+    "primary_topic": {
+      "id": "https://openalex.org/T10653",
+      "display_name": "Robot Manipulation and Learning",
+      "score": 0.9699000120162964,
+      "subfield": {
+        "id": "https://openalex.org/subfields/2207",
+        "display_name": "Control and Systems Engineering"
+      },
+      "field": {
+        "id": "https://openalex.org/fields/22",
+        "display_name": "Engineering"
+      },
+      "domain": {
+        "id": "https://openalex.org/domains/3",
+        "display_name": "Physical Sciences"
+      }
+    },
+    "topics": [
+      {
+        "id": "https://openalex.org/T10653",
+        "display_name": "Robot Manipulation and Learning",
+        "score": 0.9699000120162964,
+        "subfield": {
+          "id": "https://openalex.org/subfields/2207",
+          "display_name": "Control and Systems Engineering"
+        },
+        "field": {
+          "id": "https://openalex.org/fields/22",
+          "display_name": "Engineering"
+        },
+        "domain": {
+          "id": "https://openalex.org/domains/3",
+          "display_name": "Physical Sciences"
+        }
+      },
+      {
+        "id": "https://openalex.org/T10982",
+        "display_name": "Motor Control and Adaptation",
+        "score": 0.00860000029206276,
+        "subfield": {
+          "id": "https://openalex.org/subfields/2805",
+          "display_name": "Cognitive Neuroscience"
+        },
+        "field": {
+          "id": "https://openalex.org/fields/28",
+          "display_name": "Neuroscience"
+        },
+        "domain": {
+          "id": "https://openalex.org/domains/1",
+          "display_name": "Life Sciences"
+        }
+      },
+      {
+        "id": "https://openalex.org/T10812",
+        "display_name": "Human Pose and Action Recognition",
+        "score": 0.005100000184029341,
+        "subfield": {
+          "id": "https://openalex.org/subfields/1707",
+          "display_name": "Computer Vision and Pattern Recognition"
+        },
+        "field": {
+          "id": "https://openalex.org/fields/17",
+          "display_name": "Computer Science"
+        },
+        "domain": {
+          "id": "https://openalex.org/domains/3",
+          "display_name": "Physical Sciences"
+        }
+      }
+    ],
+    "keywords": [
+      {
+        "id": "https://openalex.org/keywords/benchmark",
+        "display_name": "Benchmark (surveying)",
+        "score": 0.7318999767303467
+      },
+      {
+        "id": "https://openalex.org/keywords/grasp",
+        "display_name": "GRASP",
+        "score": 0.7157999873161316
+      },
+      {
+        "id": "https://openalex.org/keywords/focus",
+        "display_name": "Focus (optics)",
+        "score": 0.5965999960899353
+      },
+      {
+        "id": "https://openalex.org/keywords/object",
+        "display_name": "Object (grammar)",
+        "score": 0.5601999759674072
+      },
+      {
+        "id": "https://openalex.org/keywords/object-detection",
+        "display_name": "Object detection",
+        "score": 0.5228000283241272
+      },
+      {
+        "id": "https://openalex.org/keywords/limiting",
+        "display_name": "Limiting",
+        "score": 0.5217999815940857
+      },
+      {
+        "id": "https://openalex.org/keywords/key",
+        "display_name": "Key (lock)",
+        "score": 0.4781999886035919
+      },
+      {
+        "id": "https://openalex.org/keywords/deep-learning",
+        "display_name": "Deep learning",
+        "score": 0.4268999993801117
+      }
+    ],
+    "concepts": [
+      {
+        "id": "https://openalex.org/C154945302",
+        "wikidata": "https://www.wikidata.org/wiki/Q11660",
+        "display_name": "Artificial intelligence",
+        "level": 1,
+        "score": 0.8284000158309937
+      },
+      {
+        "id": "https://openalex.org/C41008148",
+        "wikidata": "https://www.wikidata.org/wiki/Q21198",
+        "display_name": "Computer science",
+        "level": 0,
+        "score": 0.7662000060081482
+      },
+      {
+        "id": "https://openalex.org/C185798385",
+        "wikidata": "https://www.wikidata.org/wiki/Q1161707",
+        "display_name": "Benchmark (surveying)",
+        "level": 2,
+        "score": 0.7318999767303467
+      },
+      {
+        "id": "https://openalex.org/C171268870",
+        "wikidata": "https://www.wikidata.org/wiki/Q1486676",
+        "display_name": "GRASP",
+        "level": 2,
+        "score": 0.7157999873161316
+      },
+      {
+        "id": "https://openalex.org/C31972630",
+        "wikidata": "https://www.wikidata.org/wiki/Q844240",
+        "display_name": "Computer vision",
+        "level": 1,
+        "score": 0.6571999788284302
+      },
+      {
+        "id": "https://openalex.org/C192209626",
+        "wikidata": "https://www.wikidata.org/wiki/Q190909",
+        "display_name": "Focus (optics)",
+        "level": 2,
+        "score": 0.5965999960899353
+      },
+      {
+        "id": "https://openalex.org/C2781238097",
+        "wikidata": "https://www.wikidata.org/wiki/Q175026",
+        "display_name": "Object (grammar)",
+        "level": 2,
+        "score": 0.5601999759674072
+      },
+      {
+        "id": "https://openalex.org/C2776151529",
+        "wikidata": "https://www.wikidata.org/wiki/Q3045304",
+        "display_name": "Object detection",
+        "level": 3,
+        "score": 0.5228000283241272
+      },
+      {
+        "id": "https://openalex.org/C188198153",
+        "wikidata": "https://www.wikidata.org/wiki/Q1613840",
+        "display_name": "Limiting",
+        "level": 2,
+        "score": 0.5217999815940857
+      },
+      {
+        "id": "https://openalex.org/C26517878",
+        "wikidata": "https://www.wikidata.org/wiki/Q228039",
+        "display_name": "Key (lock)",
+        "level": 2,
+        "score": 0.4781999886035919
+      },
+      {
+        "id": "https://openalex.org/C108583219",
+        "wikidata": "https://www.wikidata.org/wiki/Q197536",
+        "display_name": "Deep learning",
+        "level": 2,
+        "score": 0.4268999993801117
+      },
+      {
+        "id": "https://openalex.org/C26760741",
+        "wikidata": "https://www.wikidata.org/wiki/Q160402",
+        "display_name": "Perception",
+        "level": 2,
+        "score": 0.3813999891281128
+      },
+      {
+        "id": "https://openalex.org/C2776321320",
+        "wikidata": "https://www.wikidata.org/wiki/Q857525",
+        "display_name": "Annotation",
+        "level": 2,
+        "score": 0.3619999885559082
+      },
+      {
+        "id": "https://openalex.org/C64876066",
+        "wikidata": "https://www.wikidata.org/wiki/Q5141226",
+        "display_name": "Cognitive neuroscience of visual object recognition",
+        "level": 3,
+        "score": 0.3483999967575073
+      },
+      {
+        "id": "https://openalex.org/C52102323",
+        "wikidata": "https://www.wikidata.org/wiki/Q1671968",
+        "display_name": "Pose",
+        "level": 2,
+        "score": 0.3199000060558319
+      },
+      {
+        "id": "https://openalex.org/C63479239",
+        "wikidata": "https://www.wikidata.org/wiki/Q7353546",
+        "display_name": "Robustness (evolution)",
+        "level": 3,
+        "score": 0.3190999925136566
+      },
+      {
+        "id": "https://openalex.org/C51632099",
+        "wikidata": "https://www.wikidata.org/wiki/Q3985153",
+        "display_name": "Training set",
+        "level": 2,
+        "score": 0.2937000095844269
+      },
+      {
+        "id": "https://openalex.org/C119857082",
+        "wikidata": "https://www.wikidata.org/wiki/Q2539",
+        "display_name": "Machine learning",
+        "level": 1,
+        "score": 0.28690001368522644
+      },
+      {
+        "id": "https://openalex.org/C52622490",
+        "wikidata": "https://www.wikidata.org/wiki/Q1026626",
+        "display_name": "Feature extraction",
+        "level": 2,
+        "score": 0.26030001044273376
+      },
+      {
+        "id": "https://openalex.org/C90509273",
+        "wikidata": "https://www.wikidata.org/wiki/Q11012",
+        "display_name": "Robot",
+        "level": 2,
+        "score": 0.2572999894618988
+      }
+    ],
+    "mesh": [],
+    "locations_count": 2,
+    "locations": [
+      {
+        "id": "pmh:oai:arXiv.org:2504.06866",
+        "is_oa": true,
+        "landing_page_url": "http://arxiv.org/abs/2504.06866",
+        "pdf_url": "https://arxiv.org/pdf/2504.06866",
+        "source": {
+          "id": "https://openalex.org/S4393918464",
+          "display_name": "ArXiv.org",
+          "issn_l": "2331-8422",
+          "issn": [
+            "2331-8422"
+          ],
+          "is_oa": true,
+          "is_in_doaj": false,
+          "is_core": false,
+          "host_organization": null,
+          "host_organization_name": null,
+          "host_organization_lineage": [],
+          "host_organization_lineage_names": [],
+          "type": "repository"
+        },
+        "license": "cc-by-nc-sa",
+        "license_id": "https://openalex.org/licenses/cc-by-nc-sa",
+        "version": "submittedVersion",
+        "is_accepted": false,
+        "is_published": false,
+        "raw_source_name": null,
+        "raw_type": "text"
+      },
+      {
+        "id": "doi:10.48550/arxiv.2504.06866",
+        "is_oa": true,
+        "landing_page_url": "https://doi.org/10.48550/arxiv.2504.06866",
+        "pdf_url": null,
+        "source": {
+          "id": "https://openalex.org/S4306400194",
+          "display_name": "arXiv (Cornell University)",
+          "issn_l": null,
+          "issn": null,
+          "is_oa": true,
+          "is_in_doaj": false,
+          "is_core": false,
+          "host_organization": "https://openalex.org/I205783295",
+          "host_organization_name": "Cornell University",
+          "host_organization_lineage": [
+            "https://openalex.org/I205783295"
+          ],
+          "host_organization_lineage_names": [],
+          "type": "repository"
+        },
+        "license": null,
+        "license_id": null,
+        "version": null,
+        "is_accepted": false,
+        "is_published": null,
+        "raw_source_name": null,
+        "raw_type": "article"
+      }
+    ],
+    "best_oa_location": {
+      "id": "pmh:oai:arXiv.org:2504.06866",
+      "is_oa": true,
+      "landing_page_url": "http://arxiv.org/abs/2504.06866",
+      "pdf_url": "https://arxiv.org/pdf/2504.06866",
+      "source": {
+        "id": "https://openalex.org/S4393918464",
+        "display_name": "ArXiv.org",
+        "issn_l": "2331-8422",
+        "issn": [
+          "2331-8422"
+        ],
+        "is_oa": true,
+        "is_in_doaj": false,
+        "is_core": false,
+        "host_organization": null,
+        "host_organization_name": null,
+        "host_organization_lineage": [],
+        "host_organization_lineage_names": [],
+        "type": "repository"
+      },
+      "license": "cc-by-nc-sa",
+      "license_id": "https://openalex.org/licenses/cc-by-nc-sa",
+      "version": "submittedVersion",
+      "is_accepted": false,
+      "is_published": false,
+      "raw_source_name": null,
+      "raw_type": "text"
+    },
+    "sustainable_development_goals": [],
+    "awards": [
+      {
+        "id": "https://openalex.org/G8582691448",
+        "display_name": null,
+        "funder_award_id": "MOTIE, Korea",
+        "funder_id": "https://openalex.org/F4320321681",
+        "funder_display_name": "Ministry of Trade, Industry and Energy"
+      }
+    ],
+    "funders": [
+      {
+        "id": "https://openalex.org/F4320321681",
+        "display_name": "Ministry of Trade, Industry and Energy",
+        "ror": "https://ror.org/008nkqk13"
+      }
+    ],
+    "has_content": {
+      "pdf": true,
+      "grobid_xml": true
+    },
+    "content_urls": {
+      "pdf": "https://content.openalex.org/works/W4417247909.pdf",
+      "grobid_xml": "https://content.openalex.org/works/W4417247909.grobid-xml"
+    },
+    "referenced_works_count": 0,
+    "referenced_works": [],
+    "related_works": [],
+    "abstract_inverted_index": {
+      "Robust": [
+        0
+      ],
+      "grasping": [
+        1,
+        44,
+        131
+      ],
+      "in": [
+        2,
+        9,
+        65,
+        116,
+        143
+      ],
+      "cluttered": [
+        3,
+        50,
+        117
+      ],
+      "environments": [
+        4
+      ],
+      "remains": [
+        5
+      ],
+      "an": [
+        6
+      ],
+      "open": [
+        7
+      ],
+      "challenge": [
+        8
+      ],
+      "robotics.": [
+        10
+      ],
+      "While": [
+        11
+      ],
+      "benchmark": [
+        12,
+        100
+      ],
+      "datasets": [
+        13,
+        142
+      ],
+      "have": [
+        14
+      ],
+      "significantly": [
+        15,
+        136
+      ],
+      "advanced": [
+        16
+      ],
+      "deep": [
+        17
+      ],
+      "learning": [
+        18
+      ],
+      "methods,": [
+        19
+      ],
+      "they": [
+        20
+      ],
+      "mainly": [
+        21
+      ],
+      "focus": [
+        22
+      ],
+      "on": [
+        23,
+        134,
+        140,
+        158
+      ],
+      "simplistic": [
+        24
+      ],
+      "scenes": [
+        25,
+        51
+      ],
+      "with": [
+        26,
+        52
+      ],
+      "light": [
+        27
+      ],
+      "occlusion": [
+        28
+      ],
+      "and": [
+        29,
+        71,
+        81,
+        90,
+        106,
+        146,
+        152
+      ],
+      "insufficient": [
+        30
+      ],
+      "diversity,": [
+        31
+      ],
+      "limiting": [
+        32
+      ],
+      "their": [
+        33
+      ],
+      "applicability": [
+        34
+      ],
+      "to": [
+        35,
+        110
+      ],
+      "practical": [
+        36
+      ],
+      "scenarios.": [
+        37
+      ],
+      "We": [
+        38,
+        99
+      ],
+      "present": [
+        39
+      ],
+      "GraspClutter6D,": [
+        40
+      ],
+      "a": [
+        41,
+        126
+      ],
+      "large-scale": [
+        42
+      ],
+      "real-world": [
+        43,
+        147
+      ],
+      "dataset": [
+        45
+      ],
+      "featuring:": [
+        46
+      ],
+      "(1)": [
+        47
+      ],
+      "1,000": [
+        48
+      ],
+      "highly": [
+        49
+      ],
+      "dense": [
+        53
+      ],
+      "arrangements": [
+        54
+      ],
+      "(14.1": [
+        55
+      ],
+      "objects/scene,": [
+        56
+      ],
+      "62.6\\%": [
+        57
+      ],
+      "occlusion),": [
+        58
+      ],
+      "(2)": [
+        59
+      ],
+      "comprehensive": [
+        60
+      ],
+      "coverage": [
+        61
+      ],
+      "across": [
+        62
+      ],
+      "200": [
+        63
+      ],
+      "objects": [
+        64
+      ],
+      "75": [
+        66
+      ],
+      "environment": [
+        67
+      ],
+      "configurations": [
+        68
+      ],
+      "(bins,": [
+        69
+      ],
+      "shelves,": [
+        70
+      ],
+      "tables)": [
+        72
+      ],
+      "captured": [
+        73
+      ],
+      "using": [
+        74
+      ],
+      "four": [
+        75
+      ],
+      "RGB-D": [
+        76,
+        97
+      ],
+      "cameras": [
+        77
+      ],
+      "from": [
+        78
+      ],
+      "multiple": [
+        79
+      ],
+      "viewpoints,": [
+        80
+      ],
+      "(3)": [
+        82
+      ],
+      "rich": [
+        83
+      ],
+      "annotations": [
+        84
+      ],
+      "including": [
+        85
+      ],
+      "736K": [
+        86
+      ],
+      "6D": [
+        87
+      ],
+      "object": [
+        88,
+        103
+      ],
+      "poses": [
+        89
+      ],
+      "9.3B": [
+        91
+      ],
+      "feasible": [
+        92
+      ],
+      "robotic": [
+        93
+      ],
+      "grasps": [
+        94
+      ],
+      "for": [
+        95
+      ],
+      "52K": [
+        96
+      ],
+      "images.": [
+        98
+      ],
+      "state-of-the-art": [
+        101
+      ],
+      "segmentation,": [
+        102
+      ],
+      "pose": [
+        104
+      ],
+      "estimation,": [
+        105
+      ],
+      "grasp": [
+        107
+      ],
+      "detection": [
+        108
+      ],
+      "methods": [
+        109
+      ],
+      "provide": [
+        111
+      ],
+      "key": [
+        112
+      ],
+      "insights": [
+        113
+      ],
+      "into": [
+        114
+      ],
+      "challenges": [
+        115
+      ],
+      "environments.": [
+        118
+      ],
+      "Additionally,": [
+        119
+      ],
+      "we": [
+        120
+      ],
+      "validate": [
+        121
+      ],
+      "the": [
+        122
+      ],
+      "dataset's": [
+        123
+      ],
+      "effectiveness": [
+        124
+      ],
+      "as": [
+        125
+      ],
+      "training": [
+        127
+      ],
+      "resource,": [
+        128
+      ],
+      "demonstrating": [
+        129
+      ],
+      "that": [
+        130
+      ],
+      "networks": [
+        132
+      ],
+      "trained": [
+        133,
+        139
+      ],
+      "GraspClutter6D": [
+        135
+      ],
+      "outperform": [
+        137
+      ],
+      "those": [
+        138
+      ],
+      "existing": [
+        141
+      ],
+      "both": [
+        144
+      ],
+      "simulation": [
+        145
+      ],
+      "experiments.": [
+        148
+      ],
+      "The": [
+        149
+      ],
+      "dataset,": [
+        150
+      ],
+      "toolkit,": [
+        151
+      ],
+      "annotation": [
+        153
+      ],
+      "tools": [
+        154
+      ],
+      "are": [
+        155
+      ],
+      "publicly": [
+        156
+      ],
+      "available": [
+        157
+      ],
+      "our": [
+        159
+      ],
+      "project": [
+        160
+      ],
+      "website:": [
+        161
+      ],
+      "https://sites.google.com/view/graspclutter6d.": [
+        162
+      ]
+    },
+    "counts_by_year": [],
+    "updated_date": "2026-04-21T08:09:41.155169",
+    "created_date": "2025-10-10T00:00:00"
+  }
+]

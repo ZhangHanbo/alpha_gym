@@ -1,0 +1,927 @@
+[
+  {
+    "id": "https://openalex.org/W4415276858",
+    "doi": "https://doi.org/10.48550/arxiv.2510.13626",
+    "title": "LIBERO-Plus: In-depth Robustness Analysis of Vision-Language-Action Models",
+    "display_name": "LIBERO-Plus: In-depth Robustness Analysis of Vision-Language-Action Models",
+    "publication_year": 2025,
+    "publication_date": "2025-10-15",
+    "ids": {
+      "openalex": "https://openalex.org/W4415276858",
+      "doi": "https://doi.org/10.48550/arxiv.2510.13626"
+    },
+    "language": null,
+    "primary_location": {
+      "id": "pmh:oai:arXiv.org:2510.13626",
+      "is_oa": true,
+      "landing_page_url": "http://arxiv.org/abs/2510.13626",
+      "pdf_url": "https://arxiv.org/pdf/2510.13626",
+      "source": {
+        "id": "https://openalex.org/S4393918464",
+        "display_name": "ArXiv.org",
+        "issn_l": "2331-8422",
+        "issn": [
+          "2331-8422"
+        ],
+        "is_oa": true,
+        "is_in_doaj": false,
+        "is_core": false,
+        "host_organization": null,
+        "host_organization_name": null,
+        "host_organization_lineage": [],
+        "host_organization_lineage_names": [],
+        "type": "repository"
+      },
+      "license": null,
+      "license_id": null,
+      "version": "submittedVersion",
+      "is_accepted": false,
+      "is_published": false,
+      "raw_source_name": null,
+      "raw_type": "text"
+    },
+    "type": "preprint",
+    "indexed_in": [
+      "arxiv",
+      "datacite"
+    ],
+    "open_access": {
+      "is_oa": true,
+      "oa_status": "green",
+      "oa_url": "https://arxiv.org/pdf/2510.13626",
+      "any_repository_has_fulltext": true
+    },
+    "authorships": [
+      {
+        "author_position": "first",
+        "author": {
+          "id": null,
+          "display_name": "Fei, Senyu",
+          "orcid": null
+        },
+        "institutions": [],
+        "countries": [],
+        "is_corresponding": true,
+        "raw_author_name": "Fei, Senyu",
+        "raw_affiliation_strings": [],
+        "affiliations": []
+      },
+      {
+        "author_position": "middle",
+        "author": {
+          "id": "https://openalex.org/A5017974335",
+          "display_name": "Siyin Wang",
+          "orcid": "https://orcid.org/0009-0008-7992-2476"
+        },
+        "institutions": [],
+        "countries": [],
+        "is_corresponding": false,
+        "raw_author_name": "Wang, Siyin",
+        "raw_affiliation_strings": [],
+        "affiliations": []
+      },
+      {
+        "author_position": "middle",
+        "author": {
+          "id": "https://openalex.org/A5004464759",
+          "display_name": "Junhao Shi",
+          "orcid": "https://orcid.org/0009-0007-5119-7551"
+        },
+        "institutions": [],
+        "countries": [],
+        "is_corresponding": false,
+        "raw_author_name": "Shi, Junhao",
+        "raw_affiliation_strings": [],
+        "affiliations": []
+      },
+      {
+        "author_position": "middle",
+        "author": {
+          "id": "https://openalex.org/A5020771115",
+          "display_name": "Zihao Dai",
+          "orcid": "https://orcid.org/0000-0002-8921-2389"
+        },
+        "institutions": [],
+        "countries": [],
+        "is_corresponding": false,
+        "raw_author_name": "Dai, Zihao",
+        "raw_affiliation_strings": [],
+        "affiliations": []
+      },
+      {
+        "author_position": "middle",
+        "author": {
+          "id": null,
+          "display_name": "Cai, Jikun",
+          "orcid": null
+        },
+        "institutions": [],
+        "countries": [],
+        "is_corresponding": false,
+        "raw_author_name": "Cai, Jikun",
+        "raw_affiliation_strings": [],
+        "affiliations": []
+      },
+      {
+        "author_position": "middle",
+        "author": {
+          "id": "https://openalex.org/A5046216363",
+          "display_name": "Pengfang Qian",
+          "orcid": "https://orcid.org/0000-0003-3086-4697"
+        },
+        "institutions": [],
+        "countries": [],
+        "is_corresponding": false,
+        "raw_author_name": "Qian, Pengfang",
+        "raw_affiliation_strings": [],
+        "affiliations": []
+      },
+      {
+        "author_position": "middle",
+        "author": {
+          "id": "https://openalex.org/A5010299601",
+          "display_name": "Ji Li",
+          "orcid": "https://orcid.org/0000-0001-6684-9937"
+        },
+        "institutions": [],
+        "countries": [],
+        "is_corresponding": false,
+        "raw_author_name": "Ji, Li",
+        "raw_affiliation_strings": [],
+        "affiliations": []
+      },
+      {
+        "author_position": "middle",
+        "author": {
+          "id": "https://openalex.org/A5066834288",
+          "display_name": "Xingyu He",
+          "orcid": "https://orcid.org/0000-0002-6098-9004"
+        },
+        "institutions": [],
+        "countries": [],
+        "is_corresponding": false,
+        "raw_author_name": "He, Xinzhe",
+        "raw_affiliation_strings": [],
+        "affiliations": []
+      },
+      {
+        "author_position": "middle",
+        "author": {
+          "id": "https://openalex.org/A5108933637",
+          "display_name": "Shiduo Zhang",
+          "orcid": null
+        },
+        "institutions": [],
+        "countries": [],
+        "is_corresponding": false,
+        "raw_author_name": "Zhang, Shiduo",
+        "raw_affiliation_strings": [],
+        "affiliations": []
+      },
+      {
+        "author_position": "middle",
+        "author": {
+          "id": "https://openalex.org/A5052255999",
+          "display_name": "Zhaoye Fei",
+          "orcid": null
+        },
+        "institutions": [],
+        "countries": [],
+        "is_corresponding": false,
+        "raw_author_name": "Fei, Zhaoye",
+        "raw_affiliation_strings": [],
+        "affiliations": []
+      },
+      {
+        "author_position": "middle",
+        "author": {
+          "id": "https://openalex.org/A5101308835",
+          "display_name": "Jinlan Fu",
+          "orcid": null
+        },
+        "institutions": [],
+        "countries": [],
+        "is_corresponding": false,
+        "raw_author_name": "Fu, Jinlan",
+        "raw_affiliation_strings": [],
+        "affiliations": []
+      },
+      {
+        "author_position": "middle",
+        "author": {
+          "id": "https://openalex.org/A5060511465",
+          "display_name": "Jingjing Gong",
+          "orcid": "https://orcid.org/0000-0002-1756-2638"
+        },
+        "institutions": [],
+        "countries": [],
+        "is_corresponding": false,
+        "raw_author_name": "Gong, Jingjing",
+        "raw_affiliation_strings": [],
+        "affiliations": []
+      },
+      {
+        "author_position": "last",
+        "author": {
+          "id": "https://openalex.org/A5044665993",
+          "display_name": "Xipeng Qiu",
+          "orcid": "https://orcid.org/0000-0001-7163-5247"
+        },
+        "institutions": [],
+        "countries": [],
+        "is_corresponding": false,
+        "raw_author_name": "Qiu, Xipeng",
+        "raw_affiliation_strings": [],
+        "affiliations": []
+      }
+    ],
+    "institutions": [],
+    "countries_distinct_count": 0,
+    "institutions_distinct_count": 13,
+    "corresponding_author_ids": [],
+    "corresponding_institution_ids": [],
+    "apc_list": null,
+    "apc_paid": null,
+    "fwci": null,
+    "has_fulltext": true,
+    "cited_by_count": 0,
+    "citation_normalized_percentile": null,
+    "cited_by_percentile_year": null,
+    "biblio": {
+      "volume": null,
+      "issue": null,
+      "first_page": null,
+      "last_page": null
+    },
+    "is_retracted": false,
+    "is_paratext": false,
+    "is_xpac": false,
+    "primary_topic": {
+      "id": "https://openalex.org/T11714",
+      "display_name": "Multimodal Machine Learning Applications",
+      "score": 0.9562000036239624,
+      "subfield": {
+        "id": "https://openalex.org/subfields/1707",
+        "display_name": "Computer Vision and Pattern Recognition"
+      },
+      "field": {
+        "id": "https://openalex.org/fields/17",
+        "display_name": "Computer Science"
+      },
+      "domain": {
+        "id": "https://openalex.org/domains/3",
+        "display_name": "Physical Sciences"
+      }
+    },
+    "topics": [
+      {
+        "id": "https://openalex.org/T11714",
+        "display_name": "Multimodal Machine Learning Applications",
+        "score": 0.9562000036239624,
+        "subfield": {
+          "id": "https://openalex.org/subfields/1707",
+          "display_name": "Computer Vision and Pattern Recognition"
+        },
+        "field": {
+          "id": "https://openalex.org/fields/17",
+          "display_name": "Computer Science"
+        },
+        "domain": {
+          "id": "https://openalex.org/domains/3",
+          "display_name": "Physical Sciences"
+        }
+      }
+    ],
+    "keywords": [
+      {
+        "id": "https://openalex.org/keywords/robustness",
+        "display_name": "Robustness (evolution)",
+        "score": 0.6306999921798706
+      },
+      {
+        "id": "https://openalex.org/keywords/robot",
+        "display_name": "Robot",
+        "score": 0.5627999901771545
+      },
+      {
+        "id": "https://openalex.org/keywords/viewpoints",
+        "display_name": "Viewpoints",
+        "score": 0.4397999942302704
+      },
+      {
+        "id": "https://openalex.org/keywords/reliability",
+        "display_name": "Reliability (semiconductor)",
+        "score": 0.4104999899864197
+      },
+      {
+        "id": "https://openalex.org/keywords/language-understanding",
+        "display_name": "Language understanding",
+        "score": 0.33970001339912415
+      },
+      {
+        "id": "https://openalex.org/keywords/pairwise-comparison",
+        "display_name": "Pairwise comparison",
+        "score": 0.31220000982284546
+      },
+      {
+        "id": "https://openalex.org/keywords/vulnerability",
+        "display_name": "Vulnerability (computing)",
+        "score": 0.2973000109195709
+      }
+    ],
+    "concepts": [
+      {
+        "id": "https://openalex.org/C41008148",
+        "wikidata": "https://www.wikidata.org/wiki/Q21198",
+        "display_name": "Computer science",
+        "level": 0,
+        "score": 0.6344000101089478
+      },
+      {
+        "id": "https://openalex.org/C63479239",
+        "wikidata": "https://www.wikidata.org/wiki/Q7353546",
+        "display_name": "Robustness (evolution)",
+        "level": 3,
+        "score": 0.6306999921798706
+      },
+      {
+        "id": "https://openalex.org/C90509273",
+        "wikidata": "https://www.wikidata.org/wiki/Q11012",
+        "display_name": "Robot",
+        "level": 2,
+        "score": 0.5627999901771545
+      },
+      {
+        "id": "https://openalex.org/C154945302",
+        "wikidata": "https://www.wikidata.org/wiki/Q11660",
+        "display_name": "Artificial intelligence",
+        "level": 1,
+        "score": 0.5055999755859375
+      },
+      {
+        "id": "https://openalex.org/C2776035091",
+        "wikidata": "https://www.wikidata.org/wiki/Q7928819",
+        "display_name": "Viewpoints",
+        "level": 2,
+        "score": 0.4397999942302704
+      },
+      {
+        "id": "https://openalex.org/C43214815",
+        "wikidata": "https://www.wikidata.org/wiki/Q7310987",
+        "display_name": "Reliability (semiconductor)",
+        "level": 3,
+        "score": 0.4104999899864197
+      },
+      {
+        "id": "https://openalex.org/C119857082",
+        "wikidata": "https://www.wikidata.org/wiki/Q2539",
+        "display_name": "Machine learning",
+        "level": 1,
+        "score": 0.35109999775886536
+      },
+      {
+        "id": "https://openalex.org/C2983448237",
+        "wikidata": "https://www.wikidata.org/wiki/Q1078276",
+        "display_name": "Language understanding",
+        "level": 2,
+        "score": 0.33970001339912415
+      },
+      {
+        "id": "https://openalex.org/C184898388",
+        "wikidata": "https://www.wikidata.org/wiki/Q1435712",
+        "display_name": "Pairwise comparison",
+        "level": 2,
+        "score": 0.31220000982284546
+      },
+      {
+        "id": "https://openalex.org/C95713431",
+        "wikidata": "https://www.wikidata.org/wiki/Q631425",
+        "display_name": "Vulnerability (computing)",
+        "level": 2,
+        "score": 0.2973000109195709
+      },
+      {
+        "id": "https://openalex.org/C185798385",
+        "wikidata": "https://www.wikidata.org/wiki/Q1161707",
+        "display_name": "Benchmark (surveying)",
+        "level": 2,
+        "score": 0.2888000011444092
+      },
+      {
+        "id": "https://openalex.org/C177918212",
+        "wikidata": "https://www.wikidata.org/wiki/Q803623",
+        "display_name": "Perturbation (astronomy)",
+        "level": 2,
+        "score": 0.28279998898506165
+      },
+      {
+        "id": "https://openalex.org/C63882131",
+        "wikidata": "https://www.wikidata.org/wiki/Q17122954",
+        "display_name": "Strengths and weaknesses",
+        "level": 2,
+        "score": 0.2782000005245209
+      },
+      {
+        "id": "https://openalex.org/C21200559",
+        "wikidata": "https://www.wikidata.org/wiki/Q7451068",
+        "display_name": "Sensitivity (control systems)",
+        "level": 2,
+        "score": 0.2671999931335449
+      },
+      {
+        "id": "https://openalex.org/C137293760",
+        "wikidata": "https://www.wikidata.org/wiki/Q3621696",
+        "display_name": "Language model",
+        "level": 2,
+        "score": 0.2644999921321869
+      },
+      {
+        "id": "https://openalex.org/C31972630",
+        "wikidata": "https://www.wikidata.org/wiki/Q844240",
+        "display_name": "Computer vision",
+        "level": 1,
+        "score": 0.260699987411499
+      },
+      {
+        "id": "https://openalex.org/C107673813",
+        "wikidata": "https://www.wikidata.org/wiki/Q812534",
+        "display_name": "Bayesian probability",
+        "level": 2,
+        "score": 0.2549000084400177
+      }
+    ],
+    "mesh": [],
+    "locations_count": 2,
+    "locations": [
+      {
+        "id": "pmh:oai:arXiv.org:2510.13626",
+        "is_oa": true,
+        "landing_page_url": "http://arxiv.org/abs/2510.13626",
+        "pdf_url": "https://arxiv.org/pdf/2510.13626",
+        "source": {
+          "id": "https://openalex.org/S4393918464",
+          "display_name": "ArXiv.org",
+          "issn_l": "2331-8422",
+          "issn": [
+            "2331-8422"
+          ],
+          "is_oa": true,
+          "is_in_doaj": false,
+          "is_core": false,
+          "host_organization": null,
+          "host_organization_name": null,
+          "host_organization_lineage": [],
+          "host_organization_lineage_names": [],
+          "type": "repository"
+        },
+        "license": null,
+        "license_id": null,
+        "version": "submittedVersion",
+        "is_accepted": false,
+        "is_published": false,
+        "raw_source_name": null,
+        "raw_type": "text"
+      },
+      {
+        "id": "doi:10.48550/arxiv.2510.13626",
+        "is_oa": true,
+        "landing_page_url": "https://doi.org/10.48550/arxiv.2510.13626",
+        "pdf_url": null,
+        "source": {
+          "id": "https://openalex.org/S4306400194",
+          "display_name": "arXiv (Cornell University)",
+          "issn_l": null,
+          "issn": null,
+          "is_oa": true,
+          "is_in_doaj": false,
+          "is_core": false,
+          "host_organization": "https://openalex.org/I205783295",
+          "host_organization_name": "Cornell University",
+          "host_organization_lineage": [
+            "https://openalex.org/I205783295"
+          ],
+          "host_organization_lineage_names": [],
+          "type": "repository"
+        },
+        "license": null,
+        "license_id": null,
+        "version": null,
+        "is_accepted": false,
+        "is_published": null,
+        "raw_source_name": null,
+        "raw_type": "article"
+      }
+    ],
+    "best_oa_location": {
+      "id": "pmh:oai:arXiv.org:2510.13626",
+      "is_oa": true,
+      "landing_page_url": "http://arxiv.org/abs/2510.13626",
+      "pdf_url": "https://arxiv.org/pdf/2510.13626",
+      "source": {
+        "id": "https://openalex.org/S4393918464",
+        "display_name": "ArXiv.org",
+        "issn_l": "2331-8422",
+        "issn": [
+          "2331-8422"
+        ],
+        "is_oa": true,
+        "is_in_doaj": false,
+        "is_core": false,
+        "host_organization": null,
+        "host_organization_name": null,
+        "host_organization_lineage": [],
+        "host_organization_lineage_names": [],
+        "type": "repository"
+      },
+      "license": null,
+      "license_id": null,
+      "version": "submittedVersion",
+      "is_accepted": false,
+      "is_published": false,
+      "raw_source_name": null,
+      "raw_type": "text"
+    },
+    "sustainable_development_goals": [],
+    "awards": [],
+    "funders": [],
+    "has_content": {
+      "grobid_xml": false,
+      "pdf": true
+    },
+    "content_urls": {
+      "pdf": "https://content.openalex.org/works/W4415276858.pdf"
+    },
+    "referenced_works_count": 0,
+    "referenced_works": [],
+    "related_works": [],
+    "abstract_inverted_index": {
+      "Visual-Language-Action": [
+        0
+      ],
+      "(VLA)": [
+        1
+      ],
+      "models": [
+        2,
+        54,
+        67,
+        93,
+        105
+      ],
+      "report": [
+        3
+      ],
+      "impressive": [
+        4
+      ],
+      "success": [
+        5
+      ],
+      "rates": [
+        6
+      ],
+      "on": [
+        7
+      ],
+      "robotic": [
+        8
+      ],
+      "manipulation": [
+        9
+      ],
+      "benchmarks,": [
+        10
+      ],
+      "yet": [
+        11
+      ],
+      "these": [
+        12
+      ],
+      "results": [
+        13
+      ],
+      "may": [
+        14
+      ],
+      "mask": [
+        15
+      ],
+      "fundamental": [
+        16
+      ],
+      "weaknesses": [
+        17
+      ],
+      "in": [
+        18
+      ],
+      "robustness.": [
+        19
+      ],
+      "We": [
+        20,
+        49
+      ],
+      "perform": [
+        21
+      ],
+      "a": [
+        22
+      ],
+      "systematic": [
+        23
+      ],
+      "vulnerability": [
+        24
+      ],
+      "analysis": [
+        25,
+        63
+      ],
+      "by": [
+        26
+      ],
+      "introducing": [
+        27
+      ],
+      "controlled": [
+        28
+      ],
+      "perturbations": [
+        29
+      ],
+      "across": [
+        30
+      ],
+      "seven": [
+        31
+      ],
+      "dimensions:": [
+        32
+      ],
+      "objects": [
+        33
+      ],
+      "layout,": [
+        34
+      ],
+      "camera": [
+        35,
+        75
+      ],
+      "viewpoints,": [
+        36
+      ],
+      "robot": [
+        37,
+        78
+      ],
+      "initial": [
+        38,
+        79
+      ],
+      "states,": [
+        39,
+        80
+      ],
+      "language": [
+        40,
+        98,
+        109
+      ],
+      "instructions,": [
+        41
+      ],
+      "light": [
+        42
+      ],
+      "conditions,": [
+        43
+      ],
+      "background": [
+        44
+      ],
+      "textures": [
+        45
+      ],
+      "and": [
+        46,
+        55,
+        77,
+        125
+      ],
+      "sensor": [
+        47
+      ],
+      "noise.": [
+        48
+      ],
+      "comprehensively": [
+        50
+      ],
+      "analyzed": [
+        51
+      ],
+      "multiple": [
+        52
+      ],
+      "state-of-the-art": [
+        53
+      ],
+      "revealed": [
+        56
+      ],
+      "consistent": [
+        57
+      ],
+      "brittleness": [
+        58
+      ],
+      "beneath": [
+        59
+      ],
+      "apparent": [
+        60
+      ],
+      "competence.": [
+        61
+      ],
+      "Our": [
+        62,
+        112
+      ],
+      "exposes": [
+        64
+      ],
+      "critical": [
+        65
+      ],
+      "weaknesses:": [
+        66
+      ],
+      "exhibit": [
+        68
+      ],
+      "extreme": [
+        69
+      ],
+      "sensitivity": [
+        70
+      ],
+      "to": [
+        71,
+        86,
+        97,
+        107,
+        122
+      ],
+      "perturbation": [
+        72
+      ],
+      "factors,": [
+        73
+      ],
+      "including": [
+        74
+      ],
+      "viewpoints": [
+        76
+      ],
+      "with": [
+        81,
+        100
+      ],
+      "performance": [
+        82
+      ],
+      "dropping": [
+        83
+      ],
+      "from": [
+        84
+      ],
+      "95%": [
+        85
+      ],
+      "below": [
+        87
+      ],
+      "30%": [
+        88
+      ],
+      "under": [
+        89,
+        135
+      ],
+      "modest": [
+        90
+      ],
+      "perturbations.": [
+        91
+      ],
+      "Surprisingly,": [
+        92
+      ],
+      "are": [
+        94
+      ],
+      "largely": [
+        95
+      ],
+      "insensitive": [
+        96
+      ],
+      "variations,": [
+        99
+      ],
+      "further": [
+        101
+      ],
+      "experiments": [
+        102
+      ],
+      "revealing": [
+        103
+      ],
+      "that": [
+        104,
+        117,
+        132
+      ],
+      "tend": [
+        106
+      ],
+      "ignore": [
+        108
+      ],
+      "instructions": [
+        110
+      ],
+      "completely.": [
+        111
+      ],
+      "findings": [
+        113
+      ],
+      "challenge": [
+        114
+      ],
+      "the": [
+        115,
+        127
+      ],
+      "assumption": [
+        116
+      ],
+      "high": [
+        118
+      ],
+      "benchmark": [
+        119
+      ],
+      "scores": [
+        120
+      ],
+      "equate": [
+        121
+      ],
+      "true": [
+        123
+      ],
+      "competency": [
+        124
+      ],
+      "highlight": [
+        126
+      ],
+      "need": [
+        128
+      ],
+      "for": [
+        129
+      ],
+      "evaluation": [
+        130
+      ],
+      "practices": [
+        131
+      ],
+      "assess": [
+        133
+      ],
+      "reliability": [
+        134
+      ],
+      "realistic": [
+        136
+      ],
+      "variation.": [
+        137
+      ]
+    },
+    "counts_by_year": [],
+    "updated_date": "2026-04-21T08:09:41.155169",
+    "created_date": "2025-10-17T00:00:00"
+  }
+]

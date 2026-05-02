@@ -1,0 +1,46 @@
+[
+  {
+    "paperId": "ac049d2482cc43bb44bb50bcd0ecca6c919c2556",
+    "externalIds": {
+      "ArXiv": "2505.21351",
+      "DBLP": "journals/corr/abs-2505-21351",
+      "DOI": "10.48550/arXiv.2505.21351",
+      "CorpusId": 278912191
+    },
+    "url": "https://www.semanticscholar.org/paper/ac049d2482cc43bb44bb50bcd0ecca6c919c2556",
+    "title": "EquAct: An SE(3)-Equivariant Multi-Task Transformer for Open-Loop Robotic Manipulation",
+    "venue": "arXiv.org",
+    "year": 2025,
+    "citationCount": 9,
+    "openAccessPdf": {
+      "url": "",
+      "status": null,
+      "license": null,
+      "disclaimer": "Notice: Paper or abstract available at https://arxiv.org/abs/2505.21351, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+    },
+    "publicationDate": "2025-05-27",
+    "authors": [
+      {
+        "authorId": "2145238065",
+        "name": "Xu Zhu"
+      },
+      {
+        "authorId": "2311499051",
+        "name": "Yu Qi"
+      },
+      {
+        "authorId": "2344960634",
+        "name": "Yizhe Zhu"
+      },
+      {
+        "authorId": "2287354248",
+        "name": "Robin Walters"
+      },
+      {
+        "authorId": "2280136750",
+        "name": "Robert Platt"
+      }
+    ],
+    "abstract": "Transformer architectures can effectively learn language-conditioned, multi-task 3D open-loop manipulation policies from demonstrations by jointly processing natural language instructions and 3D observations. However, although both the robot policy and language instructions inherently encode rich 3D geometric structures, standard transformers lack built-in guarantees of geometric consistency, often resulting in unpredictable behavior under SE(3) transformations of the scene. In this paper, we leverage SE(3) equivariance as a key structural property shared by both policy and language, and propose EquAct-a novel SE(3)-equivariant multi-task transformer. EquAct is theoretically guaranteed to be SE(3) equivariant and consists of two key components: (1) an efficient SE(3)-equivariant point cloud-based U-net with spherical Fourier features for policy reasoning, and (2) SE(3)-invariant Feature-wise Linear Modulation (iFiLM) layers for language conditioning. To evaluate its spatial generalization ability, we benchmark EquAct on 18 RLBench simulation tasks with both SE(3) and SE(2) scene perturbations, and on 4 physical tasks. EquAct performs state-of-the-art across these simulation and physical tasks."
+  }
+]

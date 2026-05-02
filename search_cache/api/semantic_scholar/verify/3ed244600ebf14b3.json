@@ -1,0 +1,42 @@
+[
+  {
+    "paperId": "9bdcf270bce9f680bad5385bc7920536d4fa0c53",
+    "externalIds": {
+      "ArXiv": "2305.05706",
+      "DBLP": "journals/corr/abs-2305-05706",
+      "DOI": "10.1109/CVPR52729.2023.02030",
+      "CorpusId": 258588439
+    },
+    "url": "https://www.semanticscholar.org/paper/9bdcf270bce9f680bad5385bc7920536d4fa0c53",
+    "title": "DexArt: Benchmarking Generalizable Dexterous Manipulation with Articulated Objects",
+    "venue": "Computer Vision and Pattern Recognition",
+    "year": 2023,
+    "citationCount": 71,
+    "openAccessPdf": {
+      "url": "https://arxiv.org/pdf/2305.05706",
+      "status": "GREEN",
+      "license": null,
+      "disclaimer": "Notice: Paper or abstract available at https://arxiv.org/abs/2305.05706, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+    },
+    "publicationDate": "2023-05-09",
+    "authors": [
+      {
+        "authorId": "2211116939",
+        "name": "Chen Bao"
+      },
+      {
+        "authorId": "49507476",
+        "name": "Helin Xu"
+      },
+      {
+        "authorId": "12701031",
+        "name": "Yuzhe Qin"
+      },
+      {
+        "authorId": "2145748143",
+        "name": "Xiaolong Wang"
+      }
+    ],
+    "abstract": "To enable general-purpose robots, we will require the robot to operate daily articulated objects as humans do. Current robot manipulation has heavily relied on using a parallel gripper, which restricts the robot to a limited set of objects. On the other hand, operating with a multi-finger robot hand will allow better approximation to human behavior and enable the robot to operate on diverse articulated objects. To this end, we propose a new benchmark called DexArt, which involves Dexterous manipulation with Articulated objects in a physical simulator. In our benchmark, we define multiple complex manipulation tasks, and the robot hand will need to manipulate diverse articulated objects within each task. Our main focus is to evaluate the generalizability of the learned policy on unseen articulated objects. This is very challenging given the high degrees of freedom of both hands and objects. We use Reinforcement Learning with 3D representation learning to achieve generalization. Through extensive studies, we provide new insights into how 3D representation learning affects decision making in RL with 3D point cloud inputs. More details can be found at https://www.chenbao.tech/dexart/."
+  }
+]

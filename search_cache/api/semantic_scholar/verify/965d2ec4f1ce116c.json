@@ -1,0 +1,59 @@
+[
+  {
+    "paperId": "e9c18d7bdef59db8f0e5b4256f331b957a1c6c88",
+    "externalIds": {
+      "ArXiv": "2312.13534",
+      "DBLP": "journals/tmi/BillotDMHTGGG24",
+      "DOI": "10.1109/TMI.2024.3411989",
+      "CorpusId": 266435323,
+      "PubMed": "38857148"
+    },
+    "url": "https://www.semanticscholar.org/paper/e9c18d7bdef59db8f0e5b4256f331b957a1c6c88",
+    "title": "SE(3)-Equivariant and Noise-Invariant 3D Rigid Motion Tracking in Brain MRI",
+    "venue": "IEEE Transactions on Medical Imaging",
+    "year": 2023,
+    "citationCount": 11,
+    "openAccessPdf": {
+      "url": "https://arxiv.org/pdf/2312.13534",
+      "status": "GREEN",
+      "license": null,
+      "disclaimer": "Notice: Paper or abstract available at https://arxiv.org/abs/2312.13534, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+    },
+    "publicationDate": "2023-12-21",
+    "authors": [
+      {
+        "authorId": "90622954",
+        "name": "Benjamin Billot"
+      },
+      {
+        "authorId": "2126287258",
+        "name": "Daniel Moyer"
+      },
+      {
+        "authorId": "90235377",
+        "name": "Neel Dey"
+      },
+      {
+        "authorId": "2308021709",
+        "name": "M. Hoffmann"
+      },
+      {
+        "authorId": "37495844",
+        "name": "E. Turk"
+      },
+      {
+        "authorId": "2153357",
+        "name": "B. Gagoski"
+      },
+      {
+        "authorId": "2269486758",
+        "name": "Ellen Grant"
+      },
+      {
+        "authorId": "2265653127",
+        "name": "Polina Golland"
+      }
+    ],
+    "abstract": "Rigid motion tracking is paramount in many medical imaging applications where movements need to be detected, corrected, or accounted for. Modern strategies rely on convolutional neural networks (CNN) and pose this problem as rigid registration. Yet, CNNs do not exploit natural symmetries in this task, as they are equivariant to translations (their outputs shift with their inputs) but not to rotations. Here we propose EquiTrack, the first method that uses recent steerable SE(3)-equivariant CNNs (E-CNN) for motion tracking. While steerable E-CNNs can extract corresponding features across different poses, testing them on noisy medical images reveals that they do not have enough learning capacity to learn noise invariance. Thus, we introduce a hybrid architecture that pairs a denoiser with an E-CNN to decouple the processing of anatomically irrelevant intensity features from the extraction of equivariant spatial features. Rigid transforms are then estimated in closed-form. EquiTrack outperforms state-of-the-art learning and optimisation methods for motion tracking in adult brain MRI and fetal MRI time series. Our code is available at https://github.com/BBillot/EquiTrack."
+  }
+]

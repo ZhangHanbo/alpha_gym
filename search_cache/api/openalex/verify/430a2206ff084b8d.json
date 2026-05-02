@@ -1,0 +1,933 @@
+[
+  {
+    "id": "https://openalex.org/W4415309317",
+    "doi": "https://doi.org/10.48550/arxiv.2507.12504",
+    "title": "Transforming Football Data into Object-centric Event Logs with Spatial Context Information",
+    "display_name": "Transforming Football Data into Object-centric Event Logs with Spatial Context Information",
+    "publication_year": 2025,
+    "publication_date": "2025-07-16",
+    "ids": {
+      "openalex": "https://openalex.org/W4415309317",
+      "doi": "https://doi.org/10.48550/arxiv.2507.12504"
+    },
+    "language": "en",
+    "primary_location": {
+      "id": "pmh:oai:arXiv.org:2507.12504",
+      "is_oa": true,
+      "landing_page_url": "http://arxiv.org/abs/2507.12504",
+      "pdf_url": "https://arxiv.org/pdf/2507.12504",
+      "source": {
+        "id": "https://openalex.org/S4393918464",
+        "display_name": "ArXiv.org",
+        "issn_l": "2331-8422",
+        "issn": [
+          "2331-8422"
+        ],
+        "is_oa": true,
+        "is_in_doaj": false,
+        "is_core": false,
+        "host_organization": null,
+        "host_organization_name": null,
+        "host_organization_lineage": [],
+        "host_organization_lineage_names": [],
+        "type": "repository"
+      },
+      "license": null,
+      "license_id": null,
+      "version": "submittedVersion",
+      "is_accepted": false,
+      "is_published": false,
+      "raw_source_name": null,
+      "raw_type": "text"
+    },
+    "type": "preprint",
+    "indexed_in": [
+      "arxiv",
+      "datacite"
+    ],
+    "open_access": {
+      "is_oa": true,
+      "oa_status": "green",
+      "oa_url": "https://arxiv.org/pdf/2507.12504",
+      "any_repository_has_fulltext": true
+    },
+    "authorships": [
+      {
+        "author_position": "first",
+        "author": {
+          "id": null,
+          "display_name": "Chan, Vito",
+          "orcid": null
+        },
+        "institutions": [],
+        "countries": [],
+        "is_corresponding": true,
+        "raw_author_name": "Chan, Vito",
+        "raw_affiliation_strings": [],
+        "affiliations": []
+      },
+      {
+        "author_position": "middle",
+        "author": {
+          "id": "https://openalex.org/A5120047360",
+          "display_name": "Lennart Ebert",
+          "orcid": null
+        },
+        "institutions": [],
+        "countries": [],
+        "is_corresponding": false,
+        "raw_author_name": "Ebert, Lennart",
+        "raw_affiliation_strings": [],
+        "affiliations": []
+      },
+      {
+        "author_position": "middle",
+        "author": {
+          "id": "https://openalex.org/A5116275489",
+          "display_name": "Paul-Julius Hillmann",
+          "orcid": null
+        },
+        "institutions": [],
+        "countries": [],
+        "is_corresponding": false,
+        "raw_author_name": "Hillmann, Paul-Julius",
+        "raw_affiliation_strings": [],
+        "affiliations": []
+      },
+      {
+        "author_position": "middle",
+        "author": {
+          "id": "https://openalex.org/A5093678999",
+          "display_name": "Christoffer Rubensson",
+          "orcid": "https://orcid.org/0009-0004-4940-5866"
+        },
+        "institutions": [],
+        "countries": [],
+        "is_corresponding": false,
+        "raw_author_name": "Rubensson, Christoffer",
+        "raw_affiliation_strings": [],
+        "affiliations": []
+      },
+      {
+        "author_position": "middle",
+        "author": {
+          "id": "https://openalex.org/A5061175797",
+          "display_name": "Stephan A. Fahrenkrog-Petersen",
+          "orcid": "https://orcid.org/0000-0002-1863-8390"
+        },
+        "institutions": [],
+        "countries": [],
+        "is_corresponding": false,
+        "raw_author_name": "Fahrenkrog-Petersen, Stephan A.",
+        "raw_affiliation_strings": [],
+        "affiliations": []
+      },
+      {
+        "author_position": "last",
+        "author": {
+          "id": "https://openalex.org/A5107418417",
+          "display_name": "Jan Mendling",
+          "orcid": null
+        },
+        "institutions": [],
+        "countries": [],
+        "is_corresponding": false,
+        "raw_author_name": "Mendling, Jan",
+        "raw_affiliation_strings": [],
+        "affiliations": []
+      }
+    ],
+    "institutions": [],
+    "countries_distinct_count": 0,
+    "institutions_distinct_count": 6,
+    "corresponding_author_ids": [],
+    "corresponding_institution_ids": [],
+    "apc_list": null,
+    "apc_paid": null,
+    "fwci": null,
+    "has_fulltext": true,
+    "cited_by_count": 0,
+    "citation_normalized_percentile": null,
+    "cited_by_percentile_year": null,
+    "biblio": {
+      "volume": null,
+      "issue": null,
+      "first_page": null,
+      "last_page": null
+    },
+    "is_retracted": false,
+    "is_paratext": false,
+    "is_xpac": false,
+    "primary_topic": {
+      "id": "https://openalex.org/T12205",
+      "display_name": "Time Series Analysis and Forecasting",
+      "score": 0.9952999949455261,
+      "subfield": {
+        "id": "https://openalex.org/subfields/1711",
+        "display_name": "Signal Processing"
+      },
+      "field": {
+        "id": "https://openalex.org/fields/17",
+        "display_name": "Computer Science"
+      },
+      "domain": {
+        "id": "https://openalex.org/domains/3",
+        "display_name": "Physical Sciences"
+      }
+    },
+    "topics": [
+      {
+        "id": "https://openalex.org/T12205",
+        "display_name": "Time Series Analysis and Forecasting",
+        "score": 0.9952999949455261,
+        "subfield": {
+          "id": "https://openalex.org/subfields/1711",
+          "display_name": "Signal Processing"
+        },
+        "field": {
+          "id": "https://openalex.org/fields/17",
+          "display_name": "Computer Science"
+        },
+        "domain": {
+          "id": "https://openalex.org/domains/3",
+          "display_name": "Physical Sciences"
+        }
+      },
+      {
+        "id": "https://openalex.org/T11344",
+        "display_name": "Traffic Prediction and Management Techniques",
+        "score": 0.9890000224113464,
+        "subfield": {
+          "id": "https://openalex.org/subfields/2215",
+          "display_name": "Building and Construction"
+        },
+        "field": {
+          "id": "https://openalex.org/fields/22",
+          "display_name": "Engineering"
+        },
+        "domain": {
+          "id": "https://openalex.org/domains/3",
+          "display_name": "Physical Sciences"
+        }
+      },
+      {
+        "id": "https://openalex.org/T11106",
+        "display_name": "Data Management and Algorithms",
+        "score": 0.9876000285148621,
+        "subfield": {
+          "id": "https://openalex.org/subfields/1711",
+          "display_name": "Signal Processing"
+        },
+        "field": {
+          "id": "https://openalex.org/fields/17",
+          "display_name": "Computer Science"
+        },
+        "domain": {
+          "id": "https://openalex.org/domains/3",
+          "display_name": "Physical Sciences"
+        }
+      }
+    ],
+    "keywords": [
+      {
+        "id": "https://openalex.org/keywords/football",
+        "display_name": "Football",
+        "score": 0.7836999893188477
+      },
+      {
+        "id": "https://openalex.org/keywords/event",
+        "display_name": "Event (particle physics)",
+        "score": 0.7664999961853027
+      },
+      {
+        "id": "https://openalex.org/keywords/context",
+        "display_name": "Context (archaeology)",
+        "score": 0.6344000101089478
+      },
+      {
+        "id": "https://openalex.org/keywords/process",
+        "display_name": "Process (computing)",
+        "score": 0.6093999743461609
+      },
+      {
+        "id": "https://openalex.org/keywords/event-data",
+        "display_name": "Event data",
+        "score": 0.525600016117096
+      },
+      {
+        "id": "https://openalex.org/keywords/process-mining",
+        "display_name": "Process mining",
+        "score": 0.41200000047683716
+      }
+    ],
+    "concepts": [
+      {
+        "id": "https://openalex.org/C2778444522",
+        "wikidata": "https://www.wikidata.org/wiki/Q1081491",
+        "display_name": "Football",
+        "level": 2,
+        "score": 0.7836999893188477
+      },
+      {
+        "id": "https://openalex.org/C2779662365",
+        "wikidata": "https://www.wikidata.org/wiki/Q5416694",
+        "display_name": "Event (particle physics)",
+        "level": 2,
+        "score": 0.7664999961853027
+      },
+      {
+        "id": "https://openalex.org/C41008148",
+        "wikidata": "https://www.wikidata.org/wiki/Q21198",
+        "display_name": "Computer science",
+        "level": 0,
+        "score": 0.6966999769210815
+      },
+      {
+        "id": "https://openalex.org/C2779343474",
+        "wikidata": "https://www.wikidata.org/wiki/Q3109175",
+        "display_name": "Context (archaeology)",
+        "level": 2,
+        "score": 0.6344000101089478
+      },
+      {
+        "id": "https://openalex.org/C98045186",
+        "wikidata": "https://www.wikidata.org/wiki/Q205663",
+        "display_name": "Process (computing)",
+        "level": 2,
+        "score": 0.6093999743461609
+      },
+      {
+        "id": "https://openalex.org/C2987896495",
+        "wikidata": "https://www.wikidata.org/wiki/Q5416716",
+        "display_name": "Event data",
+        "level": 3,
+        "score": 0.525600016117096
+      },
+      {
+        "id": "https://openalex.org/C2522767166",
+        "wikidata": "https://www.wikidata.org/wiki/Q2374463",
+        "display_name": "Data science",
+        "level": 1,
+        "score": 0.4713999927043915
+      },
+      {
+        "id": "https://openalex.org/C124101348",
+        "wikidata": "https://www.wikidata.org/wiki/Q172491",
+        "display_name": "Data mining",
+        "level": 1,
+        "score": 0.4514999985694885
+      },
+      {
+        "id": "https://openalex.org/C124670913",
+        "wikidata": "https://www.wikidata.org/wiki/Q2608526",
+        "display_name": "Process mining",
+        "level": 5,
+        "score": 0.41200000047683716
+      },
+      {
+        "id": "https://openalex.org/C9652623",
+        "wikidata": "https://www.wikidata.org/wiki/Q190109",
+        "display_name": "Field (mathematics)",
+        "level": 2,
+        "score": 0.32100000977516174
+      },
+      {
+        "id": "https://openalex.org/C67186912",
+        "wikidata": "https://www.wikidata.org/wiki/Q367664",
+        "display_name": "Data modeling",
+        "level": 2,
+        "score": 0.31619998812675476
+      },
+      {
+        "id": "https://openalex.org/C123606473",
+        "wikidata": "https://www.wikidata.org/wiki/Q907918",
+        "display_name": "Complex event processing",
+        "level": 3,
+        "score": 0.311599999666214
+      },
+      {
+        "id": "https://openalex.org/C18762648",
+        "wikidata": "https://www.wikidata.org/wiki/Q42213",
+        "display_name": "Work (physics)",
+        "level": 2,
+        "score": 0.2953999936580658
+      },
+      {
+        "id": "https://openalex.org/C2777267654",
+        "wikidata": "https://www.wikidata.org/wiki/Q3519023",
+        "display_name": "Test (biology)",
+        "level": 2,
+        "score": 0.27000001072883606
+      },
+      {
+        "id": "https://openalex.org/C159620131",
+        "wikidata": "https://www.wikidata.org/wiki/Q1938983",
+        "display_name": "Spatial analysis",
+        "level": 2,
+        "score": 0.25600001215934753
+      },
+      {
+        "id": "https://openalex.org/C23123220",
+        "wikidata": "https://www.wikidata.org/wiki/Q816826",
+        "display_name": "Information retrieval",
+        "level": 1,
+        "score": 0.2535000145435333
+      }
+    ],
+    "mesh": [],
+    "locations_count": 4,
+    "locations": [
+      {
+        "id": "pmh:oai:arXiv.org:2507.12504",
+        "is_oa": true,
+        "landing_page_url": "http://arxiv.org/abs/2507.12504",
+        "pdf_url": "https://arxiv.org/pdf/2507.12504",
+        "source": {
+          "id": "https://openalex.org/S4393918464",
+          "display_name": "ArXiv.org",
+          "issn_l": "2331-8422",
+          "issn": [
+            "2331-8422"
+          ],
+          "is_oa": true,
+          "is_in_doaj": false,
+          "is_core": false,
+          "host_organization": null,
+          "host_organization_name": null,
+          "host_organization_lineage": [],
+          "host_organization_lineage_names": [],
+          "type": "repository"
+        },
+        "license": null,
+        "license_id": null,
+        "version": "submittedVersion",
+        "is_accepted": false,
+        "is_published": false,
+        "raw_source_name": null,
+        "raw_type": "text"
+      },
+      {
+        "id": "pmh:oai:research.wu.ac.at:publications/909ccc2a-ad02-4730-9dcd-37319c90e386",
+        "is_oa": false,
+        "landing_page_url": "https://arxiv.org/abs/2507.12504",
+        "pdf_url": null,
+        "source": {
+          "id": "https://openalex.org/S7407055123",
+          "display_name": "WU Research",
+          "issn_l": null,
+          "issn": null,
+          "is_oa": false,
+          "is_in_doaj": false,
+          "is_core": false,
+          "host_organization": null,
+          "host_organization_name": null,
+          "host_organization_lineage": [],
+          "host_organization_lineage_names": [],
+          "type": "repository"
+        },
+        "license": null,
+        "license_id": null,
+        "version": "submittedVersion",
+        "is_accepted": false,
+        "is_published": false,
+        "raw_source_name": "Chan, V, Ebert, L, Hillmann, P-J, Rubensson, C, Fahrenkrog-Petersen, S A & Mendling, J 2025, 'Transforming Football Data into Object-centric Event Logs with Spatial Context Information'.",
+        "raw_type": "info:eu-repo/semantics/conferenceObject"
+      },
+      {
+        "id": "pmh:oai:research.wu.ac.at:openaire_cris_publications/909ccc2a-ad02-4730-9dcd-37319c90e386",
+        "is_oa": false,
+        "landing_page_url": "https://research.wu.ac.at/de/publications/909ccc2a-ad02-4730-9dcd-37319c90e386",
+        "pdf_url": null,
+        "source": {
+          "id": "https://openalex.org/S7407055123",
+          "display_name": "WU Research",
+          "issn_l": null,
+          "issn": null,
+          "is_oa": false,
+          "is_in_doaj": false,
+          "is_core": false,
+          "host_organization": null,
+          "host_organization_name": null,
+          "host_organization_lineage": [],
+          "host_organization_lineage_names": [],
+          "type": "repository"
+        },
+        "license": null,
+        "license_id": null,
+        "version": "submittedVersion",
+        "is_accepted": false,
+        "is_published": false,
+        "raw_source_name": "Chan, V, Ebert, L, Hillmann, P-J, Rubensson, C, Fahrenkrog-Petersen, S A & Mendling, J 2025, 'Transforming Football Data into Object-centric Event Logs with Spatial Context Information'.",
+        "raw_type": "info:eu-repo/semantics/conferenceObject"
+      },
+      {
+        "id": "doi:10.48550/arxiv.2507.12504",
+        "is_oa": true,
+        "landing_page_url": "https://doi.org/10.48550/arxiv.2507.12504",
+        "pdf_url": null,
+        "source": {
+          "id": "https://openalex.org/S4306400194",
+          "display_name": "arXiv (Cornell University)",
+          "issn_l": null,
+          "issn": null,
+          "is_oa": true,
+          "is_in_doaj": false,
+          "is_core": false,
+          "host_organization": "https://openalex.org/I205783295",
+          "host_organization_name": "Cornell University",
+          "host_organization_lineage": [
+            "https://openalex.org/I205783295"
+          ],
+          "host_organization_lineage_names": [],
+          "type": "repository"
+        },
+        "license": null,
+        "license_id": null,
+        "version": null,
+        "is_accepted": false,
+        "is_published": null,
+        "raw_source_name": null,
+        "raw_type": "article"
+      }
+    ],
+    "best_oa_location": {
+      "id": "pmh:oai:arXiv.org:2507.12504",
+      "is_oa": true,
+      "landing_page_url": "http://arxiv.org/abs/2507.12504",
+      "pdf_url": "https://arxiv.org/pdf/2507.12504",
+      "source": {
+        "id": "https://openalex.org/S4393918464",
+        "display_name": "ArXiv.org",
+        "issn_l": "2331-8422",
+        "issn": [
+          "2331-8422"
+        ],
+        "is_oa": true,
+        "is_in_doaj": false,
+        "is_core": false,
+        "host_organization": null,
+        "host_organization_name": null,
+        "host_organization_lineage": [],
+        "host_organization_lineage_names": [],
+        "type": "repository"
+      },
+      "license": null,
+      "license_id": null,
+      "version": "submittedVersion",
+      "is_accepted": false,
+      "is_published": false,
+      "raw_source_name": null,
+      "raw_type": "text"
+    },
+    "sustainable_development_goals": [],
+    "awards": [
+      {
+        "id": "https://openalex.org/G2577988311",
+        "display_name": null,
+        "funder_award_id": "41498402",
+        "funder_id": "https://openalex.org/F4320320879",
+        "funder_display_name": "Deutsche Forschungsgemeinschaft"
+      },
+      {
+        "id": "https://openalex.org/G3591100483",
+        "display_name": null,
+        "funder_award_id": "414984028",
+        "funder_id": "https://openalex.org/F4320320879",
+        "funder_display_name": "Deutsche Forschungsgemeinschaft"
+      },
+      {
+        "id": "https://openalex.org/G5004535368",
+        "display_name": null,
+        "funder_award_id": "496119880",
+        "funder_id": "https://openalex.org/F4320320879",
+        "funder_display_name": "Deutsche Forschungsgemeinschaft"
+      },
+      {
+        "id": "https://openalex.org/G5676578405",
+        "display_name": null,
+        "funder_award_id": "531115272",
+        "funder_id": "https://openalex.org/F4320320879",
+        "funder_display_name": "Deutsche Forschungsgemeinschaft"
+      },
+      {
+        "id": "https://openalex.org/G7497895051",
+        "display_name": null,
+        "funder_award_id": "14984028",
+        "funder_id": "https://openalex.org/F4320320879",
+        "funder_display_name": "Deutsche Forschungsgemeinschaft"
+      },
+      {
+        "id": "https://openalex.org/G7957620270",
+        "display_name": "Raumladungsverteilung in konjugierten Polymeren",
+        "funder_award_id": "5311152",
+        "funder_id": "https://openalex.org/F4320320879",
+        "funder_display_name": "Deutsche Forschungsgemeinschaft"
+      },
+      {
+        "id": "https://openalex.org/G8786520676",
+        "display_name": null,
+        "funder_award_id": "EPP-2019-524",
+        "funder_id": "https://openalex.org/F4320323688",
+        "funder_display_name": "Einstein Stiftung Berlin"
+      }
+    ],
+    "funders": [
+      {
+        "id": "https://openalex.org/F4320320879",
+        "display_name": "Deutsche Forschungsgemeinschaft",
+        "ror": "https://ror.org/018mejw64"
+      },
+      {
+        "id": "https://openalex.org/F4320323688",
+        "display_name": "Einstein Stiftung Berlin",
+        "ror": "https://ror.org/03s0fv852"
+      }
+    ],
+    "has_content": {
+      "pdf": false,
+      "grobid_xml": false
+    },
+    "content_urls": null,
+    "referenced_works_count": 0,
+    "referenced_works": [],
+    "related_works": [],
+    "abstract_inverted_index": {
+      "Object-centric": [
+        0
+      ],
+      "event": [
+        1,
+        8,
+        31,
+        80,
+        98,
+        123
+      ],
+      "logs": [
+        2,
+        32,
+        99,
+        124
+      ],
+      "expand": [
+        3
+      ],
+      "the": [
+        4,
+        16,
+        26,
+        90,
+        107,
+        118
+      ],
+      "conventional": [
+        5
+      ],
+      "single-case": [
+        6
+      ],
+      "notion": [
+        7
+      ],
+      "log": [
+        9
+      ],
+      "by": [
+        10,
+        95
+      ],
+      "considering": [
+        11
+      ],
+      "multiple": [
+        12
+      ],
+      "objects,": [
+        13
+      ],
+      "allowing": [
+        14
+      ],
+      "for": [
+        15,
+        72,
+        109,
+        121
+      ],
+      "analysis": [
+        17,
+        133
+      ],
+      "of": [
+        18,
+        28,
+        47,
+        92
+      ],
+      "more": [
+        19
+      ],
+      "complex": [
+        20
+      ],
+      "and": [
+        21,
+        35,
+        61,
+        105,
+        134
+      ],
+      "realistic": [
+        22
+      ],
+      "process": [
+        23,
+        55,
+        111
+      ],
+      "behavior.": [
+        24
+      ],
+      "However,": [
+        25
+      ],
+      "number": [
+        27
+      ],
+      "real-world": [
+        29,
+        59,
+        102
+      ],
+      "object-centric": [
+        30,
+        54,
+        79,
+        97,
+        122
+      ],
+      "remains": [
+        33
+      ],
+      "limited,": [
+        34
+      ],
+      "further": [
+        36,
+        82
+      ],
+      "studies": [
+        37
+      ],
+      "are": [
+        38
+      ],
+      "needed": [
+        39
+      ],
+      "to": [
+        40,
+        137
+      ],
+      "test": [
+        41
+      ],
+      "their": [
+        42
+      ],
+      "usefulness.": [
+        43
+      ],
+      "The": [
+        44
+      ],
+      "increasing": [
+        45
+      ],
+      "availability": [
+        46
+      ],
+      "data": [
+        48,
+        60,
+        76,
+        104
+      ],
+      "from": [
+        49
+      ],
+      "team": [
+        50
+      ],
+      "sports": [
+        51
+      ],
+      "can": [
+        52
+      ],
+      "facilitate": [
+        53
+      ],
+      "mining,": [
+        56
+      ],
+      "leveraging": [
+        57
+      ],
+      "both": [
+        58
+      ],
+      "suitable": [
+        62
+      ],
+      "use": [
+        63
+      ],
+      "cases.": [
+        64
+      ],
+      "In": [
+        65
+      ],
+      "this": [
+        66
+      ],
+      "paper,": [
+        67,
+        115
+      ],
+      "we": [
+        68,
+        116
+      ],
+      "present": [
+        69
+      ],
+      "a": [
+        70,
+        85
+      ],
+      "framework": [
+        71,
+        94
+      ],
+      "transforming": [
+        73
+      ],
+      "football": [
+        74,
+        103,
+        126
+      ],
+      "(soccer)": [
+        75
+      ],
+      "into": [
+        77
+      ],
+      "an": [
+        78
+      ],
+      "log,": [
+        81
+      ],
+      "enhanced": [
+        83
+      ],
+      "with": [
+        84
+      ],
+      "spatial": [
+        86
+      ],
+      "dimension.": [
+        87
+      ],
+      "We": [
+        88
+      ],
+      "demonstrate": [
+        89
+      ],
+      "effectiveness": [
+        91
+      ],
+      "our": [
+        93,
+        114
+      ],
+      "generating": [
+        96
+      ],
+      "based": [
+        100
+      ],
+      "on": [
+        101
+      ],
+      "discuss": [
+        106
+      ],
+      "results": [
+        108
+      ],
+      "varying": [
+        110
+      ],
+      "representations.": [
+        112
+      ],
+      "With": [
+        113
+      ],
+      "provide": [
+        117
+      ],
+      "first": [
+        119
+      ],
+      "example": [
+        120
+      ],
+      "in": [
+        125
+      ],
+      "analytics.": [
+        127
+      ],
+      "Future": [
+        128
+      ],
+      "work": [
+        129
+      ],
+      "should": [
+        130
+      ],
+      "consider": [
+        131
+      ],
+      "variant": [
+        132
+      ],
+      "filtering": [
+        135
+      ],
+      "techniques": [
+        136
+      ],
+      "better": [
+        138
+      ],
+      "handle": [
+        139
+      ],
+      "variability": [
+        140
+      ]
+    },
+    "counts_by_year": [],
+    "updated_date": "2026-04-21T08:09:41.155169",
+    "created_date": "2025-10-18T00:00:00"
+  }
+]

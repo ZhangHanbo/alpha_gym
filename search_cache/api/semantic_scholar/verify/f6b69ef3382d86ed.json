@@ -1,0 +1,211 @@
+[
+  {
+    "paperId": "dfb8cf117dc2ccf1f326bb17b489547007fce85d",
+    "externalIds": {
+      "ArXiv": "2308.10364",
+      "DBLP": "conf/nips/MidgleySAMSH23",
+      "DOI": "10.48550/arXiv.2308.10364",
+      "CorpusId": 261049436
+    },
+    "url": "https://www.semanticscholar.org/paper/dfb8cf117dc2ccf1f326bb17b489547007fce85d",
+    "title": "SE(3) Equivariant Augmented Coupling Flows",
+    "venue": "Neural Information Processing Systems",
+    "year": 2023,
+    "citationCount": 41,
+    "openAccessPdf": {
+      "url": "https://arxiv.org/pdf/2308.10364",
+      "status": "CLOSED",
+      "license": null,
+      "disclaimer": "Notice: Paper or abstract available at https://arxiv.org/abs/2308.10364, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+    },
+    "publicationDate": "2023-08-20",
+    "authors": [
+      {
+        "authorId": "1972589385",
+        "name": "L. Midgley"
+      },
+      {
+        "authorId": "2104927688",
+        "name": "Vincent Stimper"
+      },
+      {
+        "authorId": "66128761",
+        "name": "Javier Antor'an"
+      },
+      {
+        "authorId": "51051483",
+        "name": "Emile Mathieu"
+      },
+      {
+        "authorId": "1707625",
+        "name": "B. Scholkopf"
+      },
+      {
+        "authorId": "1388574431",
+        "name": "Jos\u00e9 Miguel Hern\u00e1ndez-Lobato"
+      }
+    ],
+    "abstract": "Coupling normalizing flows allow for fast sampling and density evaluation, making them the tool of choice for probabilistic modeling of physical systems. However, the standard coupling architecture precludes endowing flows that operate on the Cartesian coordinates of atoms with the SE(3) and permutation invariances of physical systems. This work proposes a coupling flow that preserves SE(3) and permutation equivariance by performing coordinate splits along additional augmented dimensions. At each layer, the flow maps atoms' positions into learned SE(3) invariant bases, where we apply standard flow transformations, such as monotonic rational-quadratic splines, before returning to the original basis. Crucially, our flow preserves fast sampling and density evaluation, and may be used to produce unbiased estimates of expectations with respect to the target distribution via importance sampling. When trained on the DW4, LJ13, and QM9-positional datasets, our flow is competitive with equivariant continuous normalizing flows, while allowing sampling more than an order of magnitude faster. Moreover, to the best of our knowledge, we are the first to learn the full Boltzmann distribution of alanine dipeptide by only modeling the Cartesian positions of its atoms. Lastly, we demonstrate that our flow can be trained to approximately sample from the Boltzmann distribution of the DW4 and LJ13 particle systems using only their energy functions."
+  },
+  {
+    "paperId": "319dea50234bcdca012b0dfefddc2f82205af34d",
+    "externalIds": {
+      "ArXiv": "2509.22695",
+      "DBLP": "journals/corr/abs-2509-22695",
+      "DOI": "10.48550/arXiv.2509.22695",
+      "CorpusId": 281676455
+    },
+    "url": "https://www.semanticscholar.org/paper/319dea50234bcdca012b0dfefddc2f82205af34d",
+    "title": "ReSeFlow: Rectifying SE(3)-Equivariant Policy Learning Flows",
+    "venue": "arXiv.org",
+    "year": 2025,
+    "citationCount": 0,
+    "openAccessPdf": {
+      "url": "",
+      "status": null,
+      "license": null,
+      "disclaimer": "Notice: Paper or abstract available at https://arxiv.org/abs/2509.22695, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+    },
+    "publicationDate": "2025-09-20",
+    "authors": [
+      {
+        "authorId": "2349942675",
+        "name": "Zhitao Wang"
+      },
+      {
+        "authorId": "2378606555",
+        "name": "Yanke Wang"
+      },
+      {
+        "authorId": "2151721090",
+        "name": "Jiangtao Wen"
+      },
+      {
+        "authorId": "2378704165",
+        "name": "Roberto Horowitz"
+      },
+      {
+        "authorId": "144575110",
+        "name": "Yuxing Han"
+      }
+    ],
+    "abstract": "Robotic manipulation in unstructured environments requires the generation of robust and long-horizon trajectory-level policy with conditions of perceptual observations and benefits from the advantages of SE(3)-equivariant diffusion models that are data-efficient. However, these models suffer from the inference time costs. Inspired by the inference efficiency of rectified flows, we introduce the rectification to the SE(3)-diffusion models and propose the ReSeFlow, i.e., Rectifying SE(3)-Equivariant Policy Learning Flows, providing fast, geodesic-consistent, least-computational policy generation. Crucially, both components employ SE(3)-equivariant networks to preserve rotational and translational symmetry, enabling robust generalization under rigid-body motions. With the verification on the simulated benchmarks, we find that the proposed ReSeFlow with only one inference step can achieve better performance with lower geodesic distance than the baseline methods, achieving up to a 48.5% error reduction on the painting task and a 21.9% reduction on the rotating triangle task compared to the baseline's 100-step inference. This method takes advantages of both SE(3) equivariance and rectified flow and puts it forward for the real-world application of generative policy learning models with the data and inference efficiency."
+  },
+  {
+    "paperId": "d4a23777bdc488c6f26c726f55248f6e53cfad26",
+    "externalIds": {
+      "DBLP": "conf/corl/LimKKL024",
+      "CorpusId": 276992292
+    },
+    "url": "https://www.semanticscholar.org/paper/d4a23777bdc488c6f26c726f55248f6e53cfad26",
+    "title": "EquiGraspFlow: SE(3)-Equivariant 6-DoF Grasp Pose Generative Flows",
+    "venue": "Conference on Robot Learning",
+    "year": 2024,
+    "citationCount": 20,
+    "openAccessPdf": {
+      "url": "",
+      "status": null,
+      "license": null,
+      "disclaimer": "Notice: The following paper fields have been elided by the publisher: {'abstract'}. Paper or abstract available at https://proceedings.mlr.press/v270/lim25a.html, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+    },
+    "publicationDate": null,
+    "authors": [
+      {
+        "authorId": "2193188398",
+        "name": "Byeongdo Lim"
+      },
+      {
+        "authorId": "2145451763",
+        "name": "Jong-myung Kim"
+      },
+      {
+        "authorId": "2319400979",
+        "name": "Jihwan Kim"
+      },
+      {
+        "authorId": "3426462",
+        "name": "Yonghyeon Lee"
+      },
+      {
+        "authorId": "2280629190",
+        "name": "F. C. Park"
+      }
+    ],
+    "abstract": null
+  },
+  {
+    "paperId": "3f2124704975405aa34d67ba63f7cc54afa94227",
+    "externalIds": {
+      "DBLP": "journals/access/ChaurasiaAP26",
+      "DOI": "10.1109/ACCESS.2026.3651795",
+      "CorpusId": 284802903
+    },
+    "url": "https://www.semanticscholar.org/paper/3f2124704975405aa34d67ba63f7cc54afa94227",
+    "title": "SGSPose: Neuromorphic-Geometric 6D Pose Estimation Through Spiking Graph Neural Networks and SE(3)-Equivariant Learning",
+    "venue": "IEEE Access",
+    "year": 2026,
+    "citationCount": 0,
+    "openAccessPdf": {
+      "url": "",
+      "status": null,
+      "license": null,
+      "disclaimer": "Notice: Paper or abstract available at https://api.unpaywall.org/v2/10.1109/ACCESS.2026.3651795?email=<INSERT_YOUR_EMAIL> or https://doi.org/10.1109/ACCESS.2026.3651795, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+    },
+    "publicationDate": null,
+    "authors": [
+      {
+        "authorId": "2372785314",
+        "name": "Janhavi Chaurasia"
+      },
+      {
+        "authorId": "2405014996",
+        "name": "Eshaan Rithesh Adyanthaya"
+      },
+      {
+        "authorId": "2136797277",
+        "name": "Manas Ranjan Prusty"
+      }
+    ],
+    "abstract": "Accurate estimation of 6D poses, including both the spatial position and orientation of objects or cameras, is a significant challenge in robotics, augmented reality, and autonomous systems. This study introduces SGSPose, a novel architecture that integrates spiking neural network (SNN) feature encoding, graph neural network (GNN) relational reasoning, and SE(3)-equivariant Lie algebra optimization. By leveraging both the event-driven efficiency of SNNs and geometric consistency of SE(3)-equivariant GNNs, SGSPose achieves robust and energy-efficient pose estimation in complex real-world environments. Extensive evaluation of the challenging 7Scenes dataset demonstrates that the SGSPose method achieves state-of-the-art translation accuracy on the 7Scenes benchmark, reducing mean translation errors by over 70% compared to existing techniques and attaining mean rotation errors within 8\u201321\u00b0, which is within 10-30% of the leading methods across scenes, demonstrating its robustness and effectiveness for precise 6-DoF camera relocalization in complex indoor environments. These results highlight the potential of brain-inspired geometry-aware deep learning frameworks for advancing the next generation of 6D pose estimation technologies."
+  },
+  {
+    "paperId": "391488394770f211a7c6790a741286a1e777ed83",
+    "externalIds": {
+      "DBLP": "conf/iclr/ChatzipantazisP23",
+      "ArXiv": "2204.02394",
+      "DOI": "10.48550/arXiv.2204.02394",
+      "CorpusId": 247958146
+    },
+    "url": "https://www.semanticscholar.org/paper/391488394770f211a7c6790a741286a1e777ed83",
+    "title": "SE(3)-Equivariant Attention Networks for Shape Reconstruction in Function Space",
+    "venue": "International Conference on Learning Representations",
+    "year": 2022,
+    "citationCount": 40,
+    "openAccessPdf": {
+      "url": "http://arxiv.org/pdf/2204.02394",
+      "status": "GREEN",
+      "license": null,
+      "disclaimer": "Notice: Paper or abstract available at https://arxiv.org/abs/2204.02394, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+    },
+    "publicationDate": "2022-04-05",
+    "authors": [
+      {
+        "authorId": "2140577912",
+        "name": "Evangelos Chatzipantazis"
+      },
+      {
+        "authorId": "2066122652",
+        "name": "Stefanos Pertigkiozoglou"
+      },
+      {
+        "authorId": "2694895",
+        "name": "Edgar Dobriban"
+      },
+      {
+        "authorId": "1751586",
+        "name": "Kostas Daniilidis"
+      }
+    ],
+    "abstract": "We propose a method for 3D shape reconstruction from unoriented point clouds. Our method consists of a novel SE(3)-equivariant coordinate-based network (TF-ONet), that parametrizes the occupancy field of the shape and respects the inherent symmetries of the problem. In contrast to previous shape reconstruction methods that align the input to a regular grid, we operate directly on the irregular point cloud. Our architecture leverages equivariant attention layers that operate on local tokens. This mechanism enables local shape modelling, a crucial property for scalability to large scenes. Given an unoriented, sparse, noisy point cloud as input, we produce equivariant features for each point. These serve as keys and values for the subsequent equivariant cross-attention blocks that parametrize the occupancy field. By querying an arbitrary point in space, we predict its occupancy score. We show that our method outperforms previous SO(3)-equivariant methods, as well as non-equivariant methods trained on SO(3)-augmented datasets. More importantly, local modelling together with SE(3)-equivariance create an ideal setting for SE(3) scene reconstruction. We show that by training only on single, aligned objects and without any pre-segmentation, we can reconstruct novel scenes containing arbitrarily many objects in random poses without any performance loss."
+  }
+]

@@ -1,0 +1,57 @@
+\BOOKMARK [1][-]{section.1}{Introduction}{}% 1
+\BOOKMARK [1][-]{section.2}{Background and Definitions}{}% 2
+\BOOKMARK [2][-]{subsection.2.1}{Notation}{section.2}% 3
+\BOOKMARK [2][-]{subsection.2.2}{Problem Setting}{section.2}% 4
+\BOOKMARK [2][-]{subsection.2.3}{Evaluation Protocols}{section.2}% 5
+\BOOKMARK [1][-]{section.3}{Object-Centric State Representations}{}% 6
+\BOOKMARK [2][-]{subsection.3.1}{From Pixels to Objects: The Core Motivation}{section.3}% 7
+\BOOKMARK [2][-]{subsection.3.2}{Spatial Attention and Keypoint Methods}{section.3}% 8
+\BOOKMARK [2][-]{subsection.3.3}{3D Point Clouds and Neural Descriptor Fields}{section.3}% 9
+\BOOKMARK [2][-]{subsection.3.4}{Foundation Models and Object Slots}{section.3}% 10
+\BOOKMARK [1][-]{section.4}{Geometric Equivariance and SE\(3\)-Invariant Architectures}{}% 11
+\BOOKMARK [2][-]{subsection.4.1}{The Symmetry Argument for Manipulation}{section.4}% 12
+\BOOKMARK [2][-]{subsection.4.2}{Foundational Equivariant Architectures}{section.4}% 13
+\BOOKMARK [2][-]{subsection.4.3}{Equivariant Representations for Grasping}{section.4}% 14
+\BOOKMARK [2][-]{subsection.4.4}{Equivariance in Policy Learning}{section.4}% 15
+\BOOKMARK [2][-]{subsection.4.5}{Synthesis}{section.4}% 16
+\BOOKMARK [1][-]{section.5}{Generative Action Heads: Diffusion and Flow Matching}{}% 17
+\BOOKMARK [2][-]{subsection.5.1}{The Multi-Modality Problem in Imitation Learning}{section.5}% 18
+\BOOKMARK [2][-]{subsection.5.2}{Diffusion Policy and Its Variants}{section.5}% 19
+\BOOKMARK [2][-]{subsection.5.3}{Flow Matching as a Faster Alternative}{section.5}% 20
+\BOOKMARK [2][-]{subsection.5.4}{3D Generative Policies}{section.5}% 21
+\BOOKMARK [2][-]{subsection.5.5}{Synthesis}{section.5}% 22
+\BOOKMARK [1][-]{section.6}{Vision-Language-Action Foundation Models}{}% 23
+\BOOKMARK [2][-]{subsection.6.1}{The Scale Hypothesis for Robot Control}{section.6}% 24
+\BOOKMARK [2][-]{subsection.6.2}{Early Language-Grounding Approaches}{section.6}% 25
+\BOOKMARK [2][-]{subsection.6.3}{Open-Source VLA Ecosystem}{section.6}% 26
+\BOOKMARK [2][-]{subsection.6.4}{Action Tokenisation and Architecture Choices}{section.6}% 27
+\BOOKMARK [2][-]{subsection.6.5}{Synthesis}{section.6}% 28
+\BOOKMARK [1][-]{section.7}{Sim-to-Real Transfer and Domain Randomization}{}% 29
+\BOOKMARK [2][-]{subsection.7.1}{The Sim-to-Real Gap: Sources and Severity}{section.7}% 30
+\BOOKMARK [2][-]{subsection.7.2}{Visual Domain Randomization}{section.7}% 31
+\BOOKMARK [2][-]{subsection.7.3}{Dynamics Randomization and System Identification}{section.7}% 32
+\BOOKMARK [2][-]{subsection.7.4}{Privileged Information and Teacher\205Student Distillation}{section.7}% 33
+\BOOKMARK [2][-]{subsection.7.5}{Feature-Level and Representation-Level Transfer}{section.7}% 34
+\BOOKMARK [1][-]{section.8}{Benchmarks, Simulation Platforms, and Evaluation Protocols}{}% 35
+\BOOKMARK [2][-]{subsection.8.1}{Why Benchmarks Matter and Where They Fall Short}{section.8}% 36
+\BOOKMARK [2][-]{subsection.8.2}{RLBench and MetaWorld: First-Generation Standards}{section.8}% 37
+\BOOKMARK [2][-]{subsection.8.3}{robosuite and MimicGen: Data Infrastructure}{section.8}% 38
+\BOOKMARK [2][-]{subsection.8.4}{LIBERO: Lifelong and Knowledge-Transfer Evaluation}{section.8}% 39
+\BOOKMARK [2][-]{subsection.8.5}{ManiSkill2 and ManiSkill3: GPU-Parallelised Diversity}{section.8}% 40
+\BOOKMARK [2][-]{subsection.8.6}{RoboCasa: Household-Scale Generalisation}{section.8}% 41
+\BOOKMARK [2][-]{subsection.8.7}{FurnitureBench and Long-Horizon Challenges}{section.8}% 42
+\BOOKMARK [2][-]{subsection.8.8}{Lightwheel/Isaac Lab-Arena: Industry-Scale Platforms}{section.8}% 43
+\BOOKMARK [2][-]{subsection.8.9}{Cross-Benchmark Evaluation Gaps}{section.8}% 44
+\BOOKMARK [1][-]{section.9}{Cross-Cutting Analysis}{}% 45
+\BOOKMARK [2][-]{subsection.9.1}{The Convergence on 3D + Generative Pipelines}{section.9}% 46
+\BOOKMARK [2][-]{subsection.9.2}{The Equivariance\205Scale Trade-off}{section.9}% 47
+\BOOKMARK [2][-]{subsection.9.3}{Simulation Realism and Benchmark Validity}{section.9}% 48
+\BOOKMARK [2][-]{subsection.9.4}{Demonstration Data as the Binding Constraint}{section.9}% 49
+\BOOKMARK [2][-]{subsection.9.5}{VLA Fine-Tuning vs. Specialist Policies}{section.9}% 50
+\BOOKMARK [1][-]{section.10}{Open Problems and Future Directions}{}% 51
+\BOOKMARK [2][-]{subsection.10.1}{Closing the Benchmark\205Reality Correlation Gap \(Evidence Gap\)}{section.10}% 52
+\BOOKMARK [2][-]{subsection.10.2}{Real-Time Equivariant Inference \(Methodological Gap\)}{section.10}% 53
+\BOOKMARK [2][-]{subsection.10.3}{Foundation Model Spatial Grounding \(Theoretical Gap\)}{section.10}% 54
+\BOOKMARK [2][-]{subsection.10.4}{Contact-Rich Dynamics Transfer \(Methodological Gap\)}{section.10}% 55
+\BOOKMARK [2][-]{subsection.10.5}{Long-Horizon Compositional Generalisation \(Contextual Gap\)}{section.10}% 56
+\BOOKMARK [1][-]{section.11}{Conclusion}{}% 57

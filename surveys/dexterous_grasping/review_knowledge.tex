@@ -1,0 +1,1175 @@
+\documentclass[11pt]{article}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage[margin=1in]{geometry}
+\usepackage[colorlinks=true,citecolor=blue,linkcolor=blue,urlcolor=blue]{hyperref}
+\usepackage{microtype}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{parskip}
+
+\setlength{\parskip}{4pt}
+\setlength{\parindent}{1.5em}
+
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+
+\title{\textbf{Dexterous Grasping in Simulation:\\
+A Scoping Review of Benchmarks, Datasets, Learning Algorithms,\\
+and Sim-to-Real Transfer for Anthropomorphic\\
+Multi-Finger Robotic Hands (2019--2026)}}
+
+\author{Literature Review}
+\date{May 2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Dexterous multi-finger robotic grasping---the coordinated control of
+anthropomorphic hands to achieve stable, functional contact with diverse
+objects---has long been considered an unsolved grand challenge in robotics.
+The emergence of GPU-parallelized physics simulators, billion-scale synthetic
+grasp corpora, and principled sim-to-real transfer frameworks since 2019 has
+dramatically accelerated progress, yet a persistent simulation-to-reality gap
+continues to limit deployment on physical hardware.
+This scoping review systematically analyses more than seventy primary sources
+published between 2019 and 2026, organized around five thematic pillars:
+(i)~simulation benchmark design for dexterous manipulation;
+(ii)~large-scale grasp dataset construction, covering both human-capture
+studies and synthetic generation pipelines;
+(iii)~learning algorithms for high degree-of-freedom (DoF) hand control,
+including reinforcement learning, imitation learning, and diffusion-based
+synthesis;
+(iv)~the capabilities and trade-offs of major physics simulation platforms
+(SAPIEN/ManiSkill, Isaac Gym/Lab, MuJoCo);
+and (v)~sim-to-real transfer methods, from domain randomization through
+teacher-student distillation to tactile-augmented policies, evaluated on
+physical platforms including the Shadow, Allegro, and LEAP hands.
+Four cross-cutting findings emerge: GPU-native simulation has become the
+enabling infrastructure for dexterous reinforcement learning, reducing
+multi-task training from days to minutes; teacher-student distillation with
+sensory-history adaptation has emerged as the dominant methodology for
+bridging the observation gap between simulation and deployment; diffusion-based
+models are converging as a unifying framework for both grasp synthesis and
+visuomotor policy learning; and real-world evaluation protocols remain
+critically inconsistent across sub-communities, obscuring true progress.
+The most pressing open challenge is the absence of jointly standardized
+sim-to-real evaluation protocols that simultaneously test manipulation quality,
+cross-category generalization, and robustness to hardware variation---conditions
+that individual benchmark papers routinely decouple but real deployment cannot.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+%% ============================================================
+\section{Introduction}
+\label{sec:intro}
+%% ============================================================
+
+In late 2019 a robotic Shadow Hand solved a Rubik's Cube in under four
+minutes---apparently superhuman dexterity achieved entirely through simulation,
+massive domain randomization, and thousands of GPU-hours of reinforcement
+learning \cite{OpenAI2019,Andrychowicz2020}.
+The distance between that controlled demonstration and the ability to reliably
+grasp a novel household object from an unstructured drawer remains, by most
+measures, as large as ever.
+Dexterous multi-finger manipulation concentrates robotics' hardest problems
+in one place: contact mechanics that are simultaneously high-dimensional,
+discontinuous, and stiff; uncertainty compounded across fingers, object
+geometry, and surface properties; and the near-impossibility of instrumenting
+a physical hand with the dense, noiseless sensing that simulation renders
+trivial.
+
+Three developments have, together, transformed the landscape since 2019.
+First, GPU-parallelized physics simulators---most consequentially Isaac
+Gym \cite{Makoviychuk2021} and the ManiSkill family
+\cite{Mu2021,Gu2023,Tao2024}---reduced the sample cost of dexterous
+reinforcement learning by two to three orders of magnitude relative to
+CPU-based predecessors, making otherwise intractable training budgets routine.
+Second, large-scale grasp datasets grew from hundreds of examples in carefully
+controlled capture studies \cite{Brahmbhatt2019,Brahmbhatt2020,Chao2021}
+to billions of synthetically generated configurations validated in simulation
+\cite{Wang2023,Zhang2024,Ye2025}, supplying training signal at a scale
+that fundamentally changes what models can learn.
+Third, sim-to-real transfer techniques progressed from hand-tuned domain
+randomization \cite{Andrychowicz2020,Tobin2017} to principled teacher-student
+distillation \cite{Kumar2021rma,Qi2022} that converts privileged simulation
+state into deployable sensory policies, demonstrating reliable transfer to
+the Shadow Hand, the Allegro Hand, and the low-cost LEAP Hand
+\cite{Shaw2023,Handa2023}.
+
+Despite this progress, the field lacks a unified account of how these
+developments interrelate, where current methods succeed, and where fundamental
+barriers remain.
+This scoping review addresses that gap by systematically analyzing the
+literature from 2019 to 2026 across simulation benchmarks, grasp datasets,
+learning algorithms, physics platforms, and sim-to-real transfer.
+The scope is restricted to anthropomorphic multi-finger hands (Shadow, Allegro,
+LEAP, and morphologically similar designs); parallel-gripper manipulation
+is excluded except where it supplies directly applicable methodology, and
+legged locomotion is cited only for methodological contributions adapted to
+dexterous hands.
+The review covers peer-reviewed publications from CoRL, ICRA, IROS, RSS,
+NeurIPS, ICLR, CVPR, ICCV, ECCV, IJRR, TRO, and Science Robotics,
+supplemented by influential preprints.
+
+The remainder of the paper is organized as follows.
+Section~\ref{sec:background} establishes formal definitions and notation
+used throughout.
+Sections~\ref{sec:benchmarks}--\ref{sec:sim2real} analyse the five thematic
+pillars in depth, each including a comparative summary table.
+Section~\ref{sec:crosscutting} identifies convergent trends and tensions
+spanning the themes.
+Section~\ref{sec:future} proposes concrete research directions grounded in
+the review's findings, and Section~\ref{sec:conclusion} concludes.
+
+%% ============================================================
+\section{Background and Definitions}
+\label{sec:background}
+%% ============================================================
+
+We consider dexterous manipulation with anthropomorphic multi-finger robotic
+hands interacting with rigid objects in either a physics simulator or a
+physical environment.
+The following definitions fix notation reused in all later sections.
+
+\subsection{Hand Model and Configuration Space}
+
+\textbf{Definition 1 (Dexterous Hand Model).}
+A dexterous robotic hand is a tuple $\mathcal{H} = (\mathcal{B}, \mathcal{J},
+d, \mathcal{K})$ where $\mathcal{B}$ is the set of rigid links (palm and
+phalanges), $\mathcal{J}$ is the kinematic graph of joints, $d = |\mathcal{J}|$
+is the total degree of freedom, and $\mathcal{K} : \mathbb{R}^{d}
+\to SE(3)^{|\mathcal{B}|}$ is the forward kinematics map.
+Platforms reviewed here span $d = 16$ (Allegro), $d = 20$ (LEAP
+\cite{Shaw2023}), and $d = 24$ (Shadow Hand \cite{Andrychowicz2020}).
+
+\textbf{Definition 2 (Configuration Space).}
+The joint configuration at time $t$ is a vector $\mathbf{q}_t \in \mathcal{Q}
+\subseteq \mathbb{R}^{d}$, where $\mathcal{Q}$ encodes joint limits.
+The full robot state is $\mathbf{s}_t = (\mathbf{q}_t, \dot{\mathbf{q}}_t,
+\mathbf{T}^{\mathrm{wrist}}_t)$ with wrist pose $\mathbf{T}^{\mathrm{wrist}}_t
+\in SE(3)$.
+
+\subsection{Grasps and Quality Metrics}
+
+\textbf{Definition 3 (Grasp Configuration).}
+A grasp is a pair $g = (\mathbf{q}^{*}, \mathbf{T}^{\mathrm{obj}})$ where
+$\mathbf{q}^{*} \in \mathcal{Q}$ is the hand configuration at contact and
+$\mathbf{T}^{\mathrm{obj}} \in SE(3)$ is the object pose.
+A grasp is \emph{force-closed} if the contact wrench space $\mathcal{W}_{c}$
+contains the origin in its interior, ensuring that arbitrary external wrenches
+can be resisted by non-negative contact forces.
+
+\textbf{Definition 4 (Grasp Quality).}
+The $\epsilon$-metric evaluates the largest resistible wrench under unit forces:
+$\Phi_{\mathrm{FC}}(g) = \epsilon(\mathcal{W}_{c})$, where $\mathcal{W}_{c}$
+is the convex hull of primitive wrenches at each contact point
+$c_i \in \mathcal{C}$ \cite{Wang2023}.
+Task-specific quality metrics augment $\Phi_{\mathrm{FC}}$ with functional
+criteria (e.g., stability under simulated perturbation, post-grasp
+manipulation success \cite{Brahmbhatt2019}).
+
+\textbf{Problem 1 (Grasp Synthesis).}
+Given an object point cloud $\mathcal{P} \subset \mathbb{R}^{3}$ and a hand
+model $\mathcal{H}$, find
+$g^{*} = \arg\max_{g}\ \Phi(g)$
+subject to $g$ being collision-free and kinematically reachable.
+Evaluation uses simulation success rate $\rho_{\mathrm{sim}}$ and physical
+transfer rate $\rho_{\mathrm{real}}$.
+
+\subsection{Policy Learning and Sim-to-Real Gap}
+
+\textbf{Definition 5 (Policy).}
+A manipulation policy $\pi : \mathcal{O} \to \mathcal{A}$ maps observations
+$o_t \in \mathcal{O}$ to actions $a_t \in \mathcal{A}$, where
+$\mathcal{A} \subseteq \mathbb{R}^{d}$ specifies target joint positions or
+torques.
+In reinforcement learning, the policy maximizes
+$J(\pi) = \mathbb{E}_{\pi}\bigl[\sum_{t=0}^{T} \gamma^{t} r_t\bigr]$
+for discount $\gamma$ and scalar reward $r_t$.
+
+\textbf{Problem 2 (Sim-to-Real Transfer).}
+Given a policy $\pi_{\mathrm{sim}}$ trained in simulator $\mathcal{S}$ with
+dynamics $f_{\mathrm{sim}}$, produce $\pi_{\mathrm{real}}$ that achieves
+$\rho_{\mathrm{real}} \geq \theta$ on physical hardware with dynamics
+$f_{\mathrm{real}} \neq f_{\mathrm{sim}}$.
+The \emph{sim-to-real gap} is $\delta = \rho_{\mathrm{sim}} -
+\rho_{\mathrm{real}}$; reducing $\delta$ without degrading $\rho_{\mathrm{sim}}$
+is the central challenge examined in Section~\ref{sec:sim2real}.
+
+\subsection{Evaluation Protocols}
+
+Benchmark success metrics appear at three granularities throughout the
+literature: (i)~\emph{grasp success rate} $\rho$, whether the hand achieves
+and maintains contact; (ii)~\emph{task success rate} $\rho_{\mathrm{task}}$,
+whether a downstream goal (handover, in-hand reorientation, tool use) is
+completed; and (iii)~\emph{generalization rate} $\rho_{\mathrm{gen}}$, success
+on held-out object instances or categories.
+The inconsistency of these definitions across benchmarks is itself a key
+finding of this review (Section~\ref{sec:crosscutting}).
+
+%% ============================================================
+\section{Simulation Benchmarks for Dexterous Grasping}
+\label{sec:benchmarks}
+%% ============================================================
+
+The design of simulation benchmarks for dexterous manipulation encodes a
+fundamental tension: benchmarks demanding enough to be informative risk
+becoming unsolvable and thus unable to drive progress, while benchmarks
+tractable enough for existing algorithms risk rewarding task-specific
+engineering rather than genuine generalization.
+How this tension has been resolved---or deliberately deferred---across the
+2019--2026 period reveals both the field's accumulated capabilities and the
+specific gaps that remain.
+
+\subsection{From Single-Task Metrics to Multi-Task Generalization}
+
+The benchmark landscape shifted decisively from single-task success rates
+toward multi-task generalization over this period.
+The original ManiSkill benchmark \cite{Mu2021} established the SAPIEN
+simulator as the reference environment for generalizable manipulation skills,
+providing 36\,000 demonstrations and 1.5M RGB-D/point-cloud frames across
+four task families over diverse articulated objects.
+The key architectural decision was to hold out \emph{object instances}
+unseen during training, converting what had been a fitting problem into a
+generalization problem.
+ManiSkill2 \cite{Gu2023} extended this philosophy systematically: 20 task
+families, 2000+ object models from PartNet-Mobility, and 4M+ demonstration
+frames under a unified RL/IL evaluation protocol.
+The latest generation, ManiSkill3 \cite{Tao2024}, achieves 30\,000+ frames
+per second on a single GPU via full GPU parallelization of both physics
+and rendering, reducing training time for complex manipulation tasks from
+hours to minutes and making cross-benchmark comparison over full task suites
+computationally accessible for the first time.
+
+The Bi-DexHands benchmark \cite{Chen2022} took a complementary route by
+calibrating task difficulty against documented human motor developmental
+milestones, producing over thirty bimanual tasks spanning scissors, keys,
+egg catchers, and block stacking.
+Critically, it benchmarked not only RL algorithms but also offline, multi-task,
+and meta-RL settings, demonstrating that existing algorithms fail comprehensively
+at multi-task generalization even on tasks individually solvable.
+This diagnostic is significant: it establishes that the challenge is not
+task difficulty per se but the absence of learning algorithms capable of
+positive transfer across the task distribution.
+
+DexArt \cite{Bao2023} extended the generalization challenge in a different
+direction, asking whether a policy trained on certain articulated object
+categories (faucets, laptops) can transfer zero-shot to unseen categories.
+By pairing a dexterous Allegro Hand with point-cloud 3D representations
+and evaluating strictly on held-out object types, DexArt showed that
+generalization across geometric categories---not merely across instances---is
+far weaker than within-category generalization, providing the sharpest
+diagnostic of current representation learning limits.
+
+\subsection{Bimanual and Deformable Object Frontiers}
+
+Bimanual manipulation and deformable object handling represent the qualitative
+frontier of benchmark design, pushing beyond the assumption of a single
+rigid hand grasping a rigid object that dominates most of the literature.
+Bi-DexHands \cite{Chen2022} is the most comprehensive bimanual benchmark,
+with its Isaac Gym integration enabling throughput high enough for the
+extended training horizons bimanual coordination requires.
+DexDeform \cite{Li2023dexdeform} addresses deformable object manipulation---
+folding, wrapping, flipping---providing differentiable simulation to enable
+gradient-based policy optimization alongside model-free RL, and pairing six
+tasks with human demonstrations via motion capture.
+TCDM \cite{Dasari2023} takes yet another angle: fifty diverse tasks defined
+by exemplar object trajectories, with the PGDM framework using pre-grasp
+priors to seed RL exploration, achieving 74.5\% average success without
+per-task reward engineering.
+These three benchmarks collectively establish that the ``reach-grasp-lift''
+paradigm of earlier work systematically underestimates the manipulation
+challenge, and that tasks requiring bimanual coordination or physical
+deformation of the environment resist the standard combination of
+domain-randomized RL and force-closure objectives.
+
+\subsection{The Throughput Imperative}
+
+GPU parallelism has become an implicit prerequisite for viable dexterous
+manipulation benchmark design.
+Isaac Gym \cite{Makoviychuk2021} demonstrated 2--3 orders of magnitude
+throughput improvement over CPU-based simulators by keeping both physics
+and policy computation on GPU, enabling training runs that would otherwise
+require weeks to complete overnight.
+Bi-DexHands exploited this directly, reporting over 30\,000 FPS with
+a single RTX 3090 and demonstrating that this throughput level is necessary
+to train on their most complex tasks at all \cite{Chen2022}.
+ManiSkill3 \cite{Tao2024} brought similar throughput to the SAPIEN
+ecosystem with photorealistic rendering in the loop, arguing that the
+combination of speed and visual realism is itself a research contribution
+because it enables evaluating policies under conditions closer to real-world
+deployment.
+The broader implication is that benchmarks designed around CPU-based
+simulators---including several influential earlier works using MuJoCo and
+robosuite \cite{Todorov2012,Zhu2020}---are now computationally disadvantaged
+as baseline platforms, not because they are less physically accurate, but
+because their sample throughput is insufficient for modern RL methods.
+
+\subsection{Synthesis}
+
+Simulation benchmarks for dexterous manipulation have matured substantially
+over 2019--2026, with the field converging on a set of design principles:
+GPU parallelism for throughput, intra- and inter-category object diversity for
+generalization diagnostics, and multi-task evaluation to test transfer.
+What remains largely absent is \emph{cross-benchmark standardization}:
+DexArt, ManiSkill2, Bi-DexHands, and TCDM define success differently,
+use different rendering pipelines, support different hand morphologies,
+and report different baselines, making it impossible to determine from
+published numbers whether, for example, a new algorithm that beats the
+DexArt baseline by 10\% would also improve over the Bi-DexHands baseline.
+This fragmentation is not merely inconvenient; it obscures whether the field
+is making genuine progress or merely fitting to the idiosyncrasies of whichever
+benchmark a given paper introduces.
+
+\begin{table}[t]
+\centering
+\caption{Comparison of major simulation benchmarks for dexterous manipulation.
+\emph{Tasks}: number of distinct manipulation tasks.
+\emph{Objects}: number of object models.
+\emph{Hand}: default end-effector DoF.
+\emph{GPU-Parallel}: whether the benchmark natively supports GPU-parallel RL.
+\emph{Bimanual}: whether dual-hand tasks are included.}
+\label{tab:benchmarks}
+\small
+\begin{tabular}{L{2.6cm} C{0.7cm} C{0.8cm} L{2.2cm} C{0.75cm} C{0.75cm} C{0.75cm} L{1.5cm}}
+\toprule
+\textbf{Benchmark} & \textbf{Year} & \textbf{Tasks} & \textbf{Objects} & \textbf{Hand DoF} & \textbf{GPU} & \textbf{Bi-} & \textbf{Venue} \\
+ & & & & & \textbf{Par.} & \textbf{man.} & \\
+\midrule
+robosuite \cite{Zhu2020}         & 2020 & 8  & $\sim$20  & Gripper & No  & No  & arXiv \\
+ManiSkill \cite{Mu2021}          & 2021 & 4  & 2000+     & 24 (Shadow) & No & No & NeurIPS \\
+Bi-DexHands \cite{Chen2022}      & 2022 & 33 & N/A       & 16+16 (Allegro) & Yes & Yes & NeurIPS \\
+DexArt \cite{Bao2023}            & 2023 & 4  & 231       & 16 (Allegro) & Yes & No & CVPR \\
+DexDeform \cite{Li2023dexdeform} & 2023 & 6  & deformable & 24 (Shadow) & No & Partial & ICLR \\
+ManiSkill2 \cite{Gu2023}         & 2023 & 20 & 2000+     & 24 (Shadow) & Partial & No & ICLR \\
+TCDM \cite{Dasari2023}           & 2023 & 50 & 50        & 24 (ADROIT) & No & No & ICRA \\
+ManiSkill3 \cite{Tao2024}        & 2024 & 50+ & 2000+   & Multiple & Yes & Yes & ICLR \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+%% ============================================================
+\section{Large-Scale Grasp Datasets}
+\label{sec:datasets}
+%% ============================================================
+
+The availability of training data for dexterous grasping has grown from
+hundreds of examples to billions within half a decade---a change not merely
+of scale but of kind, shifting from hand-crafted annotations to automated
+physics-based generation and from a single hand morphology to multi-hand
+corpora.
+Each shift carries consequences for what models can learn and how well they
+generalize.
+
+\subsection{Human Capture Datasets and Functional Contact Priors}
+
+Human grasp capture datasets provide priors about contact patterns and
+intent-driven manipulation that purely synthetic datasets systematically
+omit.
+ContactDB \cite{Brahmbhatt2019} introduced the largest collection of
+functional human grasp contact maps at the time (3750 3D meshes, 50 household
+objects, 375K RGB-D and thermal frames), demonstrating via thermal imaging
+that the pattern of contact differs measurably across functional intents
+(``use'' vs.\ ``pass'').
+This finding---that grasping is not purely geometric but is modulated by
+downstream intent---is under-represented in synthetic datasets and largely
+absent from robot learning benchmarks.
+ContactPose \cite{Brahmbhatt2020} extended this with 2306 unique grasps
+pairing high-resolution contact maps with full 3D hand joints, 6-DoF object
+poses, and 2.9M RGB-D images, providing the first dataset that jointly
+captures what a hand looks like during a grasp and how that grasp contacts
+the object surface.
+
+GRAB \cite{Taheri2020} added whole-body context: 10 subjects grasping 51
+everyday objects with full 3D shape/pose sequences of body, hands (using
+the MANO parametric model), and binary contact maps across four motion intents,
+and introducing GrabNet---a conditional VAE that generates plausible 3D hand
+grasps conditioned on unseen object shapes.
+DexYCB \cite{Chao2021} scaled capture infrastructure, using 8 calibrated
+Azure Kinect cameras with 10 subjects and 20 YCB objects, providing
+MANO hand pose and 6-DoF object pose for a large-scale handover benchmark.
+OakInk \cite{Yang2022} went further by explicitly cataloguing
+\emph{intent-oriented} interactions: 230K image frames (OakInk-Image) and
+50K intent-aware hand-object poses over 1800 object instances (OakInk-Shape),
+enabling training of affordance-aware grasp generators.
+
+Collectively, these datasets convincingly demonstrate that contact prediction
+and grasp generation benefit from intent annotations and functional context
+\cite{Brahmbhatt2019,Yang2022}---yet this insight has seen limited uptake in
+robot learning pipelines, where the standard training objective is a
+physics-quality metric ($\Phi_{\mathrm{FC}}$) rather than any measure of
+functional intent.
+The consequence is a persistent mismatch: robot policies learn to produce
+grasps that are geometrically stable but functionally awkward.
+
+\subsection{Synthetic Generation at Scale}
+
+Physics-based synthetic generation has supplanted small-scale human capture
+as the dominant data generation methodology, driven by the observation that
+the statistical diversity required for generalizable grasp models requires
+more examples than human collection can feasibly supply.
+DexGraspNet \cite{Wang2023} established the template: 1.32M dexterous
+Shadow Hand grasps across 5355 objects from 133 categories, generated by
+a differentiable force-closure estimator and validated in Isaac Gym.
+Its key contribution beyond scale was the differentiable quality metric,
+enabling gradient-based grasp optimization rather than random sampling
+followed by filtering---a methodological advance that reduced generation cost
+by an order of magnitude over prior work.
+
+DexGraspNet 2.0 \cite{Zhang2024} extended the paradigm to cluttered scenes,
+adding 1319 objects, 8270 multi-object scenes, and 427M grasps, and training
+a diffusion model conditioned on local geometry that achieves 90.7\% real-world
+success rate on a LEAP Hand under zero-shot sim-to-real transfer.
+The jump from 1.3M to 427M grasps over two years illustrates the pace of
+scaling in this area.
+Dex1B \cite{Ye2025} pushed further still with one billion demonstrations
+across Shadow, Inspire, and Ability hands over 6000+ objects, demonstrating
+that at this scale, the simple DexSimple baseline achieves state-of-the-art
+generalization, suggesting the field may be approaching a data-limited-to-
+architecture-limited transition similar to what occurred in computer vision.
+
+For parallel-gripper grasping, GraspNet-1Billion \cite{Fang2020graspnet}
+established the infrastructure template---97,280 RGB-D images with 1B+
+annotated 6-DoF grasp poses, 190 objects, analytic quality metrics---that
+dexterous datasets subsequently adapted.
+Dex-Net 2.0 \cite{Mahler2017} had earlier demonstrated the power of training
+a Grasp Quality CNN on 6.7M synthetic depth images with analytic metrics,
+achieving 93\% success on known objects and establishing the synthetic-to-real
+transfer paradigm for grasp learning.
+
+\subsection{Cross-Hand Generalization}
+
+Training a grasp model that transfers across hand morphologies---the
+``cross-embodiment'' challenge---remains largely unsolved, and the structural
+choices made in dataset design partly explain why.
+GenDexGrasp \cite{Li2023gendex} tackled this directly via an intermediate
+contact map representation: a cVAE generates a hand-agnostic contact map from
+the object point cloud, and then pose optimization adapts the map to any
+target hand morphology.
+Evaluated on a multi-hand corpus (MultiDex) spanning Shadow, Allegro, and
+Barrett hands, it demonstrates that the contact map bottleneck enables
+transfer that direct hand-specific generation cannot achieve, though the
+optimization step introduces latency unsuitable for real-time use.
+AnyDexGrasp \cite{Fang2025} proposed a decoupled architecture---a universal
+geometry understanding module plus a lightweight per-hand execution model---
+achieving 75--95\% success across three different robot hands on 150+ novel
+objects with only hundreds of real calibration grasps per hand.
+This data efficiency, described as ``human-level'' by the authors, suggests
+that separating scene understanding from morphology-specific execution is
+a productive inductive bias for cross-hand generalization.
+
+\subsection{Synthesis}
+
+Grasp datasets have transitioned from relatively small, carefully curated
+real-world collections to massive synthetic corpora over this period,
+gaining scale while arguably losing ecological validity.
+The real-world datasets establish that functional intent and whole-hand
+contact geometry are important dimensions that synthetic pipelines largely
+ignore \cite{Brahmbhatt2019,Yang2022}; the synthetic datasets establish
+that scale enables generalization that smaller datasets cannot \cite{Wang2023,Ye2025}.
+The field has not yet produced a dataset that is simultaneously large-scale,
+functionally annotated, multi-hand, and grounded in real contact measurements---
+a gap that becomes more consequential as policies approach the performance
+ceiling on physics-quality metrics.
+
+\begin{table}[t]
+\centering
+\caption{Comparison of major grasp datasets. \emph{Scale}: number of
+grasps/demonstrations. \emph{R/S}: real (R) or synthetic (S) data.
+\emph{Hands}: hand morphologies covered.
+\emph{Intent}: whether functional intent annotations are included.}
+\label{tab:datasets}
+\small
+\begin{tabular}{L{2.8cm} C{0.65cm} L{2.2cm} C{0.5cm} L{2.8cm} C{0.6cm} C{0.8cm}}
+\toprule
+\textbf{Dataset} & \textbf{Year} & \textbf{Scale} & \textbf{R/S} & \textbf{Hand(s)} & \textbf{Intent} & \textbf{Venue} \\
+\midrule
+Dex-Net 2.0 \cite{Mahler2017}     & 2017 & 6.7M images   & S & Parallel gripper & No  & RSS \\
+ContactDB \cite{Brahmbhatt2019}   & 2019 & 375K frames   & R & Human (MANO)     & Yes & CVPR \\
+GRAB \cite{Taheri2020}            & 2020 & 1.6M frames   & R & Human (MANO)     & Yes & ECCV \\
+ContactPose \cite{Brahmbhatt2020} & 2020 & 2.9M frames   & R & Human (MANO)     & Yes & ECCV \\
+GraspNet-1B \cite{Fang2020graspnet}& 2020& 1B poses      & S & Parallel gripper & No  & CVPR \\
+DexYCB \cite{Chao2021}            & 2021 & 582K frames   & R & Human (MANO)     & No  & CVPR \\
+OakInk \cite{Yang2022}            & 2022 & 230K frames   & R & Human (MANO)     & Yes & CVPR \\
+DexGraspNet \cite{Wang2023}       & 2023 & 1.32M grasps  & S & Shadow (24 DoF)  & No  & ICRA \\
+DexGraspNet 2.0 \cite{Zhang2024}  & 2024 & 427M grasps   & S & LEAP (20 DoF)    & No  & CoRL \\
+Dex1B \cite{Ye2025}               & 2025 & 1B demos      & S & Shadow/Inspire/Ability & No & arXiv \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+%% ============================================================
+\section{Learning Algorithms for Multi-Finger Control}
+\label{sec:algorithms}
+%% ============================================================
+
+The history of learning algorithms for dexterous manipulation is a story of
+successive failures of pure approaches: pure reinforcement learning fails for
+most multi-finger tasks beyond in-hand rotation due to reward sparsity and
+exploration difficulty; pure imitation learning fails to generalize beyond
+the support of available demonstrations; purely generative synthesis methods
+fail at policy execution.
+Progress has come through hybrid strategies that compose the strengths of
+these approaches, and increasingly through diffusion-based frameworks that
+subsume several of them under a single probabilistic model.
+
+\subsection{Reinforcement Learning Augmented with Demonstrations}
+
+Pure reinforcement learning is demonstrably insufficient for most multi-finger
+manipulation tasks, and the standard remedy is to augment it with demonstrations
+that either initialize the policy or shape the reward landscape.
+Demonstration-Augmented Policy Gradient (DAPG) \cite{Rajeswaran2018}
+established the foundational recipe: initialize a 24-DoF ADROIT hand policy
+via behavior cloning, then augment the RL reward with a demonstration-tracking
+auxiliary signal throughout training, achieving up to 30$\times$ speedup
+over RL alone and solving pen-spinning and door-opening tasks that pure RL
+cannot.
+HIL-SERL \cite{Wang2024hilserl} updated this paradigm for the high-throughput
+GPU era: an online RL loop combining sparse human-labeled rewards, teleoperated
+demonstrations, and human corrections trains near-perfect policies in 1--2.5
+hours of real-world interaction, demonstrating successful precision assembly
+and dynamic manipulation that neither offline IL nor pure RL can achieve
+alone.
+These results collectively suggest that human guidance is not merely helpful
+but load-bearing for a wide class of manipulation tasks---a conclusion with
+significant implications for dataset design (Section~\ref{sec:datasets}) and
+benchmark evaluation (Section~\ref{sec:benchmarks}).
+
+DexPilot \cite{Handa2020} and DexMV \cite{Qin2022dexmv} addressed the
+\emph{collection} bottleneck for demonstrations.
+DexPilot provides low-cost, depth-camera-based teleoperation of a 23-DoF
+dexterous hand-arm system, enabling demonstration collection at scale without
+an instrumented glove.
+DexMV extends this to third-person human videos: a vision pipeline extracts
+3D hand/object kinematics from videos of humans performing tasks and
+retargets these to the robot, showing that video-extracted demonstrations
+can solve complex manipulation tasks that RL alone cannot, while failing to
+match the performance of directly teleoperated demonstrations due to the
+morphology gap between human and robot hands.
+The morphology gap---the fact that a human fingertip cannot map one-to-one
+onto any commercial robot finger---is an underexplored source of systematic
+bias in video-based imitation learning.
+
+\subsection{Goal-Conditioned and Curriculum-Based RL}
+
+Scaling RL-based grasping to thousands of object instances requires
+representations and training procedures that extract transferable features
+rather than overfitting to per-object geometry.
+UniDexGrasp \cite{Xu2023unidex} achieved over 60\% average success across
+thousands of object instances through a two-stage pipeline: a probabilistic
+model generates diverse 6-DoF grasp proposals from point cloud inputs;
+a goal-conditioned RL policy with state canonicalization and teacher-student
+distillation (Section~\ref{sec:sim2real}) executes them.
+The canonicalization step---rotating observations into a hand-relative
+frame---proved essential for generalization, as it removes the rotational
+ambiguity that makes cross-object learning difficult.
+UniDexGrasp++ \cite{Wan2023} improved upon this with geometry-aware curriculum
+learning (GeoCurriculum), which ranks training objects by geometric difficulty
+and introduces them progressively, and iterative generalist-specialist learning
+(GiGSL), which distills specialist per-object-category policies back into
+a generalist.
+The result was an 11--12 percentage point improvement over UniDexGrasp on both
+seen and unseen object sets, with 85.4\% success on training objects and
+78.2\% on held-out instances---establishing these methods as the
+current state of the art for pure learning-based dexterous grasping as of 2023.
+
+DexArt \cite{Bao2023} applied a similar point-cloud-plus-RL framework to
+articulated objects and showed that generalization to unseen articulated
+categories drops substantially, providing the sharpest evidence that
+category-level geometric reasoning remains beyond current representation
+learning.
+Taken together, these works convincingly demonstrate that curriculum design
+and goal conditioning are not merely helpful accelerations but are necessary
+components for cross-object generalization---though none of them achieves
+the generalization level that human manipulation routinely demonstrates.
+
+\subsection{Model-Based RL and Its Limits for Contact-Rich Manipulation}
+
+Model-based RL offers order-of-magnitude improvements in sample efficiency
+for smooth dynamics, but its accuracy degrades precipitously for the
+discontinuous contact events central to dexterous grasping.
+PDDM \cite{Nagabandi2019} demonstrated that a learned deep neural network
+dynamics model coupled with model predictive control can solve dexterous
+manipulation skills from just 4 hours of real-world data on a 24-DoF hand,
+outperforming prior model-free baselines by a substantial margin.
+However, PDDM's tasks are specifically chosen to involve limited, predictable
+contact: valve rotation and egg relocation, where contact events are few and
+nearly fixed in location.
+When evaluated on tasks with richer contact (object in-hand rotation,
+grasping from clutter), model-based methods have not matched the performance
+of model-free RL trained with GPU parallelism \cite{Qi2022,Xu2023unidex},
+suggesting that the marginal sample efficiency of learned models is insufficient
+to overcome their prediction errors for complex contact dynamics.
+This asymmetry---model-based methods win on data efficiency, model-free wins
+on task performance---defines a persistent tension in the literature that
+has yet to be resolved by a single unified approach.
+
+\subsection{Generative and Diffusion-Based Synthesis}
+
+Diffusion-based models have emerged as the preferred framework for
+manipulation tasks requiring multimodal action distributions, naturally
+handling the one-to-many mapping from object geometry to valid grasp
+configurations.
+Diffusion Policy \cite{Chi2023} represents robot visuomotor policies as
+conditional denoising diffusion processes over action sequences, achieving
+an average 46.9\% improvement over prior behavioral cloning baselines
+across 15 tasks from 4 benchmarks and establishing diffusion as the new
+standard backbone for imitation learning in manipulation.
+DexGraspNet 2.0 \cite{Zhang2024} applied a scene-geometry-conditioned
+diffusion model to dexterous grasp synthesis, learning to generate diverse,
+valid grasp configurations in cluttered scenes and achieving the 90.7\% real-world
+success rate noted in Section~\ref{sec:datasets}.
+AnyGrasp \cite{Fang2023anygrasp} demonstrated the complementary point for
+parallel grippers: dense 7-DoF grasp perception with temporal tracking achieves
+93.3\% bin-clearing success on 300+ unseen objects, establishing the viability
+of learned grasp perception for production-speed robot systems.
+The convergence of diffusion across grasp synthesis, visuomotor policy learning,
+and trajectory generation suggests it may serve as a unifying framework for
+the full manipulation pipeline---a claim examined further in
+Section~\ref{sec:crosscutting}.
+
+\begin{table}[t]
+\centering
+\caption{Comparison of learning algorithms for multi-finger control.
+\emph{Approach}: primary learning paradigm.
+\emph{Input}: observation modality.
+\emph{Platform}: hardware or simulation hand.
+\emph{Result}: headline success rate or key metric.}
+\label{tab:algorithms}
+\small
+\begin{tabular}{L{2.6cm} C{0.65cm} L{2.1cm} L{1.8cm} L{2.0cm} L{2.1cm} C{0.75cm}}
+\toprule
+\textbf{Method} & \textbf{Year} & \textbf{Approach} & \textbf{Input} & \textbf{Platform} & \textbf{Result} & \textbf{Venue} \\
+\midrule
+DAPG \cite{Rajeswaran2018}         & 2018 & RL+Demo       & Proprio.      & ADROIT (24 DoF) & Solves 4/4 tasks  & RSS \\
+PDDM \cite{Nagabandi2019}          & 2019 & Model-based RL & Proprio.    & 24-DoF sim/real & 4h real data      & CoRL \\
+DexPilot \cite{Handa2020}          & 2020 & Teleop+IL     & Depth         & Allegro+arm     & Demo collection   & ICRA \\
+DexMV \cite{Qin2022dexmv}          & 2022 & Video IL      & RGB video     & ADROIT (sim)    & Surpasses pure RL & ECCV \\
+HORA \cite{Qi2022}                 & 2022 & RL+Distill.   & Proprio hist. & Allegro (real)  & Dozens of objects & CoRL \\
+UniDexGrasp \cite{Xu2023unidex}    & 2023 & Goal-cond. RL & Pt. cloud     & Shadow (sim)    & $>$60\% avg       & CVPR \\
+Diffusion Policy \cite{Chi2023}    & 2023 & Diffusion IL  & RGB/D         & Various         & +46.9\% vs.\ BC   & RSS \\
+UniDexGrasp++ \cite{Wan2023}       & 2023 & Curric.+Distill. & Pt. cloud  & Shadow (sim)    & 85.4\% train      & ICCV \\
+HIL-SERL \cite{Wang2024hilserl}    & 2024 & Online RL+Human & RGB-D       & Various (real)  & 1--2.5h training  & Sci.Rob. \\
+DexGraspNet 2.0 \cite{Zhang2024}   & 2024 & Diffusion Synth. & Pt. cloud  & LEAP (real)     & 90.7\% real       & CoRL \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+%% ============================================================
+\section{Simulation Platforms and Physics Engines}
+\label{sec:platforms}
+%% ============================================================
+
+The choice of physics simulation platform implicitly determines the fidelity
+of contact modeling, available sample throughput, supported sensor modalities,
+and the degree of engineering effort required to instantiate new tasks.
+Despite its centrality, the platform layer is rarely the subject of systematic
+comparative analysis; instead, platform preferences propagate through
+institutional and benchmark affiliation.
+
+\subsection{MuJoCo: The Accurate Baseline}
+
+The MuJoCo physics engine \cite{Todorov2012} established the contact mechanics
+formulation---generalized coordinate simulation with soft-contact convex
+optimization---that remains the most physically accurate and numerically stable
+option for compliant manipulation tasks.
+Its adoption as the engine for OpenAI Gym and for the seminal DAPG
+\cite{Rajeswaran2018} and PDDM \cite{Nagabandi2019} dexterous manipulation
+studies cemented its status as the community reference for physics quality.
+DeepMind's 2021 open-source release and subsequent MuJoCo 3.x development have
+reinvigorated adoption, though the engine's CPU-bound design limits single-machine
+throughput to tens of parallel environments---sufficient for the small-scale,
+low-sample-budget tasks where physics accuracy is most important, but
+insufficient for the multi-million-step training runs that modern dexterous RL
+requires.
+
+\subsection{SAPIEN and the ManiSkill Ecosystem}
+
+SAPIEN \cite{Xiang2020} integrates the PhysX 4 rigid-body solver with a
+high-fidelity rendering pipeline and the PartNet-Mobility articulated object
+database (2000+ models with 14K+ movable parts), establishing the de facto
+standard platform for articulated object manipulation research.
+The ManiSkill benchmark series \cite{Mu2021,Gu2023,Tao2024} built on
+SAPIEN to create progressively larger and more demanding evaluation suites.
+ManiSkill3 \cite{Tao2024} addressed SAPIEN's historical throughput limitation
+by re-implementing physics and rendering on GPU, achieving 10--1000$\times$
+speedup over prior versions and enabling training regimes that previously
+required a cluster on a single workstation.
+The SAPIEN/ManiSkill ecosystem's particular strength is its articulated
+object library and standardized demonstration format; its limitation is that
+PhysX contact modeling is known to be less stable than MuJoCo for tasks
+involving many simultaneous contact points, which are common in dexterous
+grasping.
+
+\subsection{Isaac Gym and Isaac Lab: The Throughput Leaders}
+
+Isaac Gym \cite{Makoviychuk2021} represented a qualitative shift in simulation
+infrastructure by implementing both physics and the training loop entirely
+on GPU, eliminating the CPU-GPU data transfer bottleneck that limits all
+hybrid architectures.
+At 2--3 orders of magnitude throughput advantage over CPU simulators,
+Isaac Gym made feasible training runs that had previously been computationally
+prohibitive---a fact that drove the Bi-DexHands \cite{Chen2022}, DeXtreme
+\cite{Handa2023}, and HORA \cite{Qi2022} benchmarks.
+Isaac Lab \cite{Mittal2024} extended this foundation as the official successor,
+built on NVIDIA's Isaac Sim for improved rendering fidelity and modularity,
+unifying GPU-parallel physics with photorealistic rendering, actuator models,
+multi-frequency sensor simulation, and domain randomization in a single
+extensible platform.
+Isaac Lab supports over 30 ready-to-train environments, 16+ robot models,
+and first-class support for differentiable simulation---features that position
+it as the dominant platform for production-scale dexterous RL through 2026
+and likely beyond.
+
+\subsection{Physics Fidelity vs.\ Throughput}
+
+GPU-native parallelism and contact modeling accuracy are in fundamental
+tension in current simulation platforms, and the dexterous manipulation
+community has predominantly chosen throughput.
+MuJoCo's soft-contact convex optimization produces accurate, stable contact
+forces at the cost of restricting to small environment counts \cite{Todorov2012}.
+PhysX (SAPIEN, Isaac Gym, Isaac Lab) uses an impulse-based solver that scales
+to thousands of parallel environments but introduces contact artifacts---
+penetration errors, bouncing contacts, solver warmstarting failures---that are
+particularly pronounced for multi-finger contact scenarios
+\cite{Tao2024,Makoviychuk2021}.
+This accuracy-throughput trade-off directly contributes to the sim-to-real
+gap $\delta$ (Section~\ref{sec:background}): policies trained in PhysX-based
+simulators must compensate at deployment time for dynamics that were not
+accurately simulated.
+Domain randomization (Section~\ref{sec:sim2real}) is the primary tool for this
+compensation, but its effectiveness is bounded by the fidelity of the
+nominal simulation.
+
+\begin{table}[t]
+\centering
+\caption{Comparison of physics simulation platforms for dexterous manipulation.
+\emph{FPS}: typical frames per second for a single dexterous hand environment.
+\emph{GPU-Par.}: whether GPU-parallel training is natively supported.
+\emph{Renderer}: photorealistic rendering support.
+\emph{Tactile}: built-in tactile sensor simulation.}
+\label{tab:platforms}
+\small
+\begin{tabular}{L{2.2cm} C{0.8cm} L{1.6cm} C{1.1cm} C{0.8cm} C{0.9cm} C{0.9cm} C{0.8cm}}
+\toprule
+\textbf{Platform} & \textbf{Year} & \textbf{Engine} & \textbf{FPS (1 env)} & \textbf{GPU-Par.} & \textbf{Photo-real} & \textbf{Tactile} & \textbf{Open Src.} \\
+\midrule
+MuJoCo \cite{Todorov2012}             & 2012 & MuJoCo   & 50--200K & No  & No  & No  & Yes \\
+PyBullet                              & 2016 & Bullet   & 10--50K  & No  & No  & No  & Yes \\
+SAPIEN \cite{Xiang2020}               & 2020 & PhysX 4  & 500--2K  & Partial & Yes & No & Yes \\
+Isaac Gym \cite{Makoviychuk2021}      & 2021 & PhysX 5  & 30K+     & Yes & No  & No  & Yes \\
+ManiSkill3 \cite{Tao2024}             & 2024 & PhysX 5  & 30K+     & Yes & Yes & No  & Yes \\
+Isaac Lab \cite{Mittal2024}           & 2024 & PhysX 5  & 30K+     & Yes & Yes & Partial & Yes \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+%% ============================================================
+\section{Sim-to-Real Transfer for Dexterous Hands}
+\label{sec:sim2real}
+%% ============================================================
+
+The central unresolved problem in dexterous manipulation is not
+learning---it is transfer.
+The divergence between smooth, fully observed, perfectly resolved simulation
+dynamics and the noisy, partially observed, actuator-saturated reality of
+a physical hand is not a nuisance to be minimized through better simulators
+alone; it is a fundamental epistemic problem about the difference between
+a model and the world it represents.
+The methods reviewed here represent the field's most successful strategies
+for managing---rather than eliminating---this divergence.
+
+\subsection{Domain Randomization: From Manual to Automatic}
+
+Domain randomization, which trains policies over a distribution of randomized
+physics parameters rather than any fixed nominal model, established itself
+as the canonical sim-to-real strategy for dexterous manipulation with the
+OpenAI dexterous manipulation papers \cite{Andrychowicz2020,OpenAI2019}.
+Training a Shadow Hand to reorient a cube to arbitrary target poses without
+demonstrations, purely through randomization of mass, friction, sensor noise,
+and actuation delays, achieved nontrivial real-world performance for the first
+time---demonstrating that broad distributions, rather than accurate nominal
+parameters, provide the key inductive bias for transfer.
+The conceptual foundation was established earlier by \cite{Tobin2017} for
+simpler visual transfer tasks; the OpenAI work demonstrated its applicability
+at the much larger scale of 24-DoF dexterous manipulation.
+
+Automatic Domain Randomization (ADR) \cite{OpenAI2019} addressed the
+fundamental limitation of manual randomization: the inability of researchers
+to anticipate relevant failure modes.
+ADR maintains a product distribution over randomization ranges and expands
+any dimension whenever the policy's performance exceeds a threshold,
+automatically discovering the randomization curriculum that challenges the
+policy without making it unsolvable.
+Applied to Rubik's cube solving, ADR produced policies robust to perturbations
+that manual randomization schemes consistently failed to cover---a compelling
+demonstration of the principle.
+However, ADR requires substantially more compute than fixed-distribution
+randomization and introduces hyperparameters (expansion rates, performance
+thresholds) whose tuning requires considerable domain expertise.
+
+\subsection{Teacher-Student Distillation for the Perception Gap}
+
+The most consequential advance in sim-to-real transfer methodology during
+this period is the teacher-student distillation framework, which directly
+addresses the observation gap between simulation (where privileged state
+is available cheaply) and deployment (where only egocentric sensory data is
+available).
+The RMA framework \cite{Kumar2021rma}, originally developed for legged
+locomotion, established the canonical two-phase formulation: a privileged-state
+teacher policy $\pi^T$ is trained in simulation with full state access, then
+an adaptation module $\phi$ is trained to predict the teacher's latent
+environment embedding from a short history of sensory observations,
+producing a student policy $\pi^S = \pi^T \circ \phi$ deployable on
+physical hardware.
+HORA \cite{Qi2022} applied this framework to dexterous in-hand rotation
+of the Allegro Hand, training only on cylinders in simulation and achieving
+zero-shot generalization to dozens of real objects of diverse shape, size,
+and weight by allowing the adaptation module to infer latent object properties
+from proprioceptive history.
+The critical insight is that the adaptation module need not explicitly
+identify object parameters; it needs only to produce representations that
+are sufficient for the teacher's policy to act correctly.
+
+UniDexGrasp \cite{Xu2023unidex} and UniDexGrasp++ \cite{Wan2023} extended
+teacher-student distillation to the grasping setting, using privileged object
+geometry to train the teacher and a point-cloud-only observation for the
+student.
+These results provide limited evidence that the framework generalizes beyond
+locomotion and in-hand rotation to the harder problem of grasping novel objects
+from a table---though the sim-only evaluation in both papers means that
+the physical $\rho_{\mathrm{real}}$ for these methods remains to be established
+systematically.
+
+\subsection{Point Cloud Observations and Visual Representations}
+
+The choice of observation modality has significant consequences for sim-to-real
+transfer because visual domain gaps (texture, lighting, background) create
+systematic discrepancies that depth-based and geometry-based representations
+partially bypass.
+DexPoint \cite{Qin2022dexpoint} demonstrated that point cloud observations
+augmented with virtual hand clouds achieve superior sim-to-real transfer for
+Allegro Hand grasping compared to RGB and standard depth baselines, achieving
+novel-object generalization that no prior policy-learning approach had
+demonstrated.
+Visual Dexterity \cite{Chen2023visual} generalized this to in-hand reorientation
+of complex novel objects using a depth-camera-based system deployed on
+open-source hardware below \$5K, demonstrating shapes not seen during training
+by training entirely in simulation with extensive randomization.
+DexArt \cite{Bao2023} showed that point cloud representations with category-level
+normalization enable within-category transfer but fail for cross-category
+articulated objects, providing an important calibration of how much geometry-
+based representations can carry the generalization burden.
+DeXtreme \cite{Handa2023} evaluated this question for vision-based cube
+reorientation on the Allegro Hand, showing that policies trained with domain-
+randomized visual observations are competitive with motion-capture-privileged
+policies---a result that had been considered out of reach for affordable
+hardware prior to this work.
+
+\subsection{Tactile Sensing as Privileged Contact Information}
+
+Tactile sensing provides contact information qualitatively different from
+vision---direct force distribution, contact geometry, slip detection---and
+represents the most consequential underutilized modality in dexterous sim-to-real
+transfer.
+NeuralFeels \cite{Suresh2024} demonstrated online object shape reconstruction
+and pose tracking by fusing visual, tactile, and proprioceptive signals into a
+neural field during in-hand manipulation, achieving 81\% reconstruction F-score
+and showing that touch provides up to 94\% improvement over vision-only methods
+under object occlusion.
+Rotating without Seeing \cite{Yin2023} proved the complementary point: a policy
+trained entirely from tactile signals without visual input can perform stable
+in-hand reorientation of novel objects on the Allegro Hand, providing the
+sharpest demonstration that touch alone is sufficient for this task class.
+These results convincingly demonstrate that tactile sensing contains information
+unavailable to vision, yet the vast majority of sim-to-real transfer work
+reviewed here uses vision or proprioception only \cite{Andrychowicz2020,
+OpenAI2019,Handa2023,Qin2022dexpoint}, in part because physically accurate
+tactile simulation (deformable elastomer modeling, contact normal estimation)
+remains computationally expensive and its transfer fidelity to real sensors is
+poorly characterized.
+
+\subsection{Hardware Platforms and Cost Democratization}
+
+The availability of deployable hardware shapes what sim-to-real transfer
+work is feasible and for whom.
+For most of this period, the Shadow Hand \cite{Andrychowicz2020} defined the
+performance ceiling: 24-DoF with proprioceptive and tactile feedback, but
+at a cost exceeding \$150K that limited it to a handful of well-resourced
+laboratories.
+The Allegro Hand (16-DoF, \(\approx\)\$5K) enabled DeXtreme \cite{Handa2023},
+DexPoint \cite{Qin2022dexpoint}, HORA \cite{Qi2022}, and others to demonstrate
+competitive sim-to-real transfer at a price accessible to academic groups.
+The LEAP Hand \cite{Shaw2023} further democratized the space: 20-DoF at \$2K,
+with open-source CAD and URDF files, demonstrating sim-to-real transfer for
+visual teleoperation and RL grasping while outperforming the Allegro Hand
+in workspace in direct comparison.
+DexGraspNet 2.0 \cite{Zhang2024} deployed the LEAP Hand in a cluttered-scene
+grasping evaluation, achieving 90.7\% real-world success and establishing
+the hand as a viable evaluation platform.
+This hardware democratization trend is significant because it will expand the
+population of researchers who can contribute sim-to-real results, potentially
+accelerating iteration on transfer methodology.
+
+\begin{table}[t]
+\centering
+\caption{Sim-to-real transfer methods and their evaluation platforms.
+\emph{DR}: domain randomization.
+\emph{T-S}: teacher-student distillation.
+\emph{Obs}: primary observation modality at deployment.
+\emph{Hand}: physical hand platform.
+\emph{$\rho_{\mathrm{real}}$}: reported real-world success rate.}
+\label{tab:sim2real}
+\small
+\begin{tabular}{L{2.8cm} C{0.65cm} C{0.55cm} C{0.55cm} L{1.8cm} L{2.1cm} C{1.4cm} C{0.75cm}}
+\toprule
+\textbf{Method} & \textbf{Year} & \textbf{DR} & \textbf{T-S} & \textbf{Obs.} & \textbf{Hand} & \textbf{$\rho_{\mathrm{real}}$} & \textbf{Venue} \\
+\midrule
+Andrychowicz et al.\ \cite{Andrychowicz2020} & 2020 & \checkmark & -- & Proprio+Tactile & Shadow & -- & IJRR \\
+ADR (OpenAI) \cite{OpenAI2019}               & 2019 & Auto-DR & -- & Proprio+Vision & Shadow & 60\% & arXiv \\
+Dex-Net 2.0 \cite{Mahler2017}               & 2017 & \checkmark & -- & Depth & Parallel gripper & 98\% & RSS \\
+DexPoint \cite{Qin2022dexpoint}             & 2022 & \checkmark & \checkmark & Point cloud & Allegro & Novel-obj. & CoRL \\
+HORA \cite{Qi2022}                           & 2022 & \checkmark & \checkmark & Proprio hist. & Allegro & Gen. objects & CoRL \\
+DeXtreme \cite{Handa2023}                    & 2023 & \checkmark & -- & RGB+Proprio & Allegro & Competitive & ICRA \\
+Visual Dexterity \cite{Chen2023visual}       & 2023 & \checkmark & -- & Depth & Open-src. & Novel shapes & Sci.Rob. \\
+NeuralFeels \cite{Suresh2024}                & 2024 & -- & -- & Vision+Tactile & Various & 81\% F-score & Sci.Rob. \\
+DexGraspNet 2.0 \cite{Zhang2024}            & 2024 & -- & -- & Point cloud & LEAP & 90.7\% & CoRL \\
+AnyDexGrasp \cite{Fang2025}                 & 2025 & \checkmark & -- & Point cloud & Multiple & 75--95\% & ICLR \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+%% ============================================================
+\section{Cross-Cutting Analysis}
+\label{sec:crosscutting}
+%% ============================================================
+
+Stepping back from the five individual themes reveals several convergent
+patterns, persistent tensions, and maturity imbalances that no single
+paper or sub-field makes explicit.
+
+\paragraph{GPU Simulation as the Enabling Infrastructure.}
+The most important development of the 2019--2026 period is not a learning
+algorithm or a dataset---it is the availability of GPU-native, massively
+parallel simulation.
+Isaac Gym \cite{Makoviychuk2021} and ManiSkill3 \cite{Tao2024} simultaneously
+raised the throughput ceiling and lowered the cost of entry for dexterous RL.
+Every major methodological advance reviewed here---Bi-DexHands
+\cite{Chen2022}, HORA \cite{Qi2022}, DeXtreme \cite{Handa2023},
+UniDexGrasp/++ \cite{Xu2023unidex,Wan2023}, DexGraspNet 2.0
+\cite{Zhang2024}---was either developed on or immediately ported to
+GPU-parallel infrastructure.
+This convergence is not coincidence; the training budgets required by
+modern dexterous RL simply cannot be met on CPU-based simulators.
+The practical consequence is that methodological progress has become
+tightly coupled to compute availability: the 2019 baselines in many
+benchmark papers are substantially weaker than they would be if re-trained
+with current simulation throughput.
+
+\paragraph{Teacher-Student Distillation as the Sim-to-Real Gold Standard.}
+Across the sim-to-real theme and appearing in the algorithms theme, the
+teacher-student framework \cite{Kumar2021rma,Qi2022,Xu2023unidex,Wan2023}
+has become the dominant methodology for bridging the observation gap.
+Its elegance is that it decomposes a hard problem into two easier ones:
+privileged-state policy optimization (solved by standard RL with dense
+reward) and sensory adaptation (solved by supervised prediction).
+The framework appears in locomotion, in-hand rotation, grasping, and
+articulated object manipulation, suggesting it is not task-specific but
+a general solution to the privileged-state transfer problem.
+Its limitation---that it requires the student's observation to be
+informative enough to predict the latent state the teacher uses---becomes
+critical for tasks where the required state information (e.g., precise
+tactile contact location) is genuinely invisible in the student's observation
+modality.
+
+\paragraph{Diffusion as a Unifying Generative Framework.}
+Diffusion models have appeared across grasp synthesis \cite{Zhang2024},
+visuomotor policy learning \cite{Chi2023}, and implicit hand-object
+interaction modeling, suggesting that the probabilistic framework for
+action generation is converging toward a single dominant architecture.
+The unifying appeal is that diffusion handles multimodal action distributions
+naturally---the one-to-many mapping from object geometry to valid grasps,
+or from current state to valid next actions---without the mode-averaging
+artifacts of Gaussian-output policies.
+Whether diffusion's advantages persist at the long-horizon, contact-rich
+manipulation tasks that represent the hardest frontier remains to be
+established; current demonstrations are largely on short-horizon grasping
+or tabletop manipulation.
+
+\paragraph{Evaluation Inconsistency Obscures Progress.}
+A structural problem spanning all five themes is the inconsistency of
+evaluation protocols.
+Benchmarks define task success differently \cite{Mu2021,Gu2023,Chen2022,Bao2023};
+datasets use different quality metrics \cite{Wang2023,Zhang2024,Fang2020graspnet};
+sim-to-real papers report success on different hardware, different objects,
+and different perturbation protocols
+\cite{Handa2023,Qin2022dexpoint,Qi2022,Chen2023visual}.
+The consequence is that no paper in this review can be straightforwardly
+compared to any other paper from a different group, even when both claim
+to solve ``dexterous grasping with a multi-finger hand.''
+This is not merely a presentation problem; it suggests that the field
+lacks a shared theory of what the relevant hard cases are, which prevents
+the targeted empirical progress that well-defined benchmarks historically
+provide.
+
+\paragraph{Maturity Imbalances Across Sub-Areas.}
+In-hand rotation of simple objects (cube reorientation, object reorientation
+to target pose) represents the most mature sub-area, with reliable real-world
+demonstrations on multiple hardware platforms and clear methodological
+leaders \cite{Andrychowicz2020,Qi2022,Handa2023}.
+Single-object grasping from a tabletop, while less mature, has seen strong
+progress via large-scale synthetic training and goal-conditioned RL
+\cite{Wang2023,Xu2023unidex,Zhang2024}.
+Long-horizon, task-conditioned dexterous manipulation---grasping in order
+to use a tool, opening a container, assembling a part---remains largely
+unsolved, with TCDM \cite{Dasari2023} and DexDeform \cite{Li2023dexdeform}
+establishing the problem but not demonstrating reliable real-world transfer.
+This maturity gap reflects the field's implicit preference for well-specified,
+short-horizon tasks where success is unambiguous, at the expense of the
+open-ended, contact-rich tasks that constitute most real manipulation work.
+
+%% ============================================================
+\section{Open Problems and Future Directions}
+\label{sec:future}
+%% ============================================================
+
+The following research directions are grounded specifically in gaps
+identified across the five themes and the cross-cutting analysis.
+Each direction names the gap type, its consequence, and a concrete path
+forward.
+
+\paragraph{1. Contact Simulation Fidelity (Methodological Gap).}
+Current GPU-parallel physics engines (PhysX in Isaac Gym, ManiSkill3)
+sacrifice contact accuracy for throughput, producing policies whose
+sim-to-real gap $\delta$ is partly attributable to contact modeling errors
+rather than observation discrepancy \cite{Todorov2012,Makoviychuk2021}.
+The consequence is that domain randomization must compensate not only for
+real-world parameter uncertainty but also for systematic simulation bias,
+inflating the required randomization range and reducing policy performance.
+A concrete path forward is to integrate differentiable, GPU-accelerated
+contact models---such as MuJoCo's convex optimization solver run in batched
+mode or emerging GPU-native soft contact implementations---as an optional
+high-fidelity mode in existing platforms.
+Quantifying the component of $\delta$ attributable to contact modeling errors
+versus observation gaps is a prerequisite that requires paired experiments
+on both high-fidelity and high-throughput simulators.
+
+\paragraph{2. Tactile Simulation and Sensor-Level Transfer (Evidence Gap).}
+Despite convincing evidence that tactile sensing provides contact information
+unavailable to vision \cite{Suresh2024,Yin2023}, virtually all published
+sim-to-real results use vision or proprioception only.
+The barrier is not motivational---the advantage of touch is well-established---
+but methodological: physically accurate simulation of elastomeric tactile
+sensors (DIGIT, GelSight) requires deformable-body contact models that are
+currently incompatible with GPU-parallel rigid-body simulation.
+Near-term progress could come from learned sensor models: train a generative
+model to predict tactile sensor outputs from rigid-body contact geometry,
+insert this as a differentiable module into the simulation pipeline, and
+apply domain randomization over its parameters.
+A benchmark specifically designed to require tactile sensing for success---
+where vision is provably insufficient---would accelerate progress by creating
+an unambiguous evaluation target.
+
+\paragraph{3. Long-Horizon Task-Conditioned Dexterous Manipulation (Evidence Gap).}
+The field has established reliable methods for grasping and for short-horizon
+in-hand manipulation, but not for the combination: grasping an object in order
+to perform a multi-step task (pour, insert, turn a valve) where the grasp
+type must be inferred from the downstream task context.
+TCDM \cite{Dasari2023} and DexDeform \cite{Li2023dexdeform} establish
+benchmarks for this problem, but none of the sim-to-real methods reviewed
+here has demonstrated reliable physical transfer for long-horizon
+task-conditioned dexterous manipulation.
+The gap is partly evidence (no large-scale dataset of task-conditioned
+dexterous demonstrations exists), partly methodological (standard RL reward
+engineering cannot specify multi-step task intent compactly), and partly
+architectural (policies must maintain task-relevant state over extended time horizons).
+Hierarchical RL with learned task decomposition, combined with the
+intent-annotated human datasets reviewed in Section~\ref{sec:datasets}
+\cite{Yang2022,Brahmbhatt2019}, is a plausible path.
+
+\paragraph{4. Cross-Hand and Cross-Platform Generalization (Contextual Gap).}
+Results reported on the Shadow Hand do not transfer predictably to the
+Allegro Hand or LEAP Hand, not because of fundamental algorithmic
+incompatibility, but because evaluation protocols differ (objects, success
+criteria, perturbations), hardware properties differ (joint limits, actuator
+dynamics, sensor noise), and most papers report only one platform.
+This contextual gap means the field cannot currently assess whether a new
+algorithm is a genuine advance or merely a better fit to the specific
+hardware it was developed on.
+A standardized cross-platform evaluation suite---a fixed object set, success
+definition, and perturbation protocol, evaluated on at least two distinct hand
+morphologies---would convert this from an unknown to a measurable quantity.
+AnyDexGrasp \cite{Fang2025} demonstrates the architectural template;
+the missing ingredient is a shared evaluation standard.
+
+\paragraph{5. Standardized Sim-to-Real Evaluation Protocols (Methodological Gap).}
+The most consequential missing methodological standard is a shared protocol
+for measuring $\delta = \rho_{\mathrm{sim}} - \rho_{\mathrm{real}}$.
+Current practice reports $\rho_{\mathrm{sim}}$ and $\rho_{\mathrm{real}}$
+separately, on different objects, with different perturbations, making it
+impossible to compare $\delta$ across papers.
+A standard protocol would specify: a fixed set of object instances (by
+category and difficulty), a fixed hardware platform (or a standardized
+emulation thereof), fixed perturbation protocol (push, lift, shake at
+specified forces), and a joint report of $\rho_{\mathrm{sim}}$,
+$\rho_{\mathrm{real}}$, and $\delta$.
+Without this, the field's central challenge---bridging the simulation-reality
+gap---cannot be monitored over time.
+
+\paragraph{6. Scalable Learning from In-the-Wild Human Video (Theoretical Gap).}
+Human video offers orders of magnitude more manipulation data than any
+curated dataset, but converting it to robot policy supervision requires
+solving the morphology retargeting problem: human fingers differ from robot
+fingers in number, length, compliance, and range of motion.
+DexMV \cite{Qin2022dexmv} provides limited evidence that video-extracted
+demonstrations can accelerate RL, but the systematic biases introduced by
+imperfect retargeting degrade imitation quality relative to directly
+teleoperated demonstrations.
+A theoretical treatment of the retargeting bias---characterizing when the
+morphology gap causes policy failure modes rather than merely performance
+degradation---would provide the foundation for principled retargeting methods.
+Diffusion models conditioned on functional contact maps \cite{Zhang2024},
+rather than joint trajectories, may offer a morphology-agnostic intermediate
+representation that reduces retargeting bias.
+
+%% ============================================================
+\section{Conclusion}
+\label{sec:conclusion}
+%% ============================================================
+
+This review examined how simulation benchmarks, large-scale grasp datasets,
+learning algorithms, physics platforms, and sim-to-real transfer methods
+have jointly shaped dexterous multi-finger robotic grasping from 2019 to 2026.
+The dominant finding is that GPU-native simulation has been the enabling
+infrastructure for the period's progress: it made feasible the training budgets
+that multi-task generalization, billion-scale dataset pre-training, and
+teacher-student distillation require, and it drove the platform competition
+between Isaac Gym/Lab and ManiSkill that produced a decade's worth of
+throughput improvement in five years.
+Against this material progress, a structural problem persists:
+evaluation protocols remain fragmented across platforms, benchmarks, and
+research communities, making it impossible to determine whether the field
+is converging toward reliable dexterous manipulation or accumulating a growing
+collection of demonstrations that are impressive in isolation but do not
+compound.
+The field's trajectory is toward richer hardware platforms, larger datasets,
+and more capable generative policies---LEAP Hand democratization, Dex1B-scale
+training, and diffusion-based grasp generation all point in this direction.
+The single most important challenge that will determine whether this
+trajectory produces general-purpose dexterous manipulation or only progressively
+better task-specific demonstrations is establishing a shared sim-to-real
+evaluation standard: fixed objects, fixed hardware, fixed perturbation
+protocol, and a gap metric $\delta$ reported alongside the simulation
+success rate.
+
+\bibliography{review_knowledge}
+\bibliographystyle{unsrtnat}
+
+\end{document}

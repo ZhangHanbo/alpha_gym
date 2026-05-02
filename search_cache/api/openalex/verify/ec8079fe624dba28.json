@@ -1,0 +1,940 @@
+[
+  {
+    "id": "https://openalex.org/W4395065077",
+    "doi": "https://doi.org/10.48550/arxiv.2404.13478",
+    "title": "Deep SE(3)-Equivariant Geometric Reasoning for Precise Placement Tasks",
+    "display_name": "Deep SE(3)-Equivariant Geometric Reasoning for Precise Placement Tasks",
+    "publication_year": 2024,
+    "publication_date": "2024-04-20",
+    "ids": {
+      "openalex": "https://openalex.org/W4395065077",
+      "doi": "https://doi.org/10.48550/arxiv.2404.13478"
+    },
+    "language": "en",
+    "primary_location": {
+      "id": "pmh:oai:arXiv.org:2404.13478",
+      "is_oa": true,
+      "landing_page_url": "http://arxiv.org/abs/2404.13478",
+      "pdf_url": "https://arxiv.org/pdf/2404.13478",
+      "source": {
+        "id": "https://openalex.org/S4306400194",
+        "display_name": "arXiv (Cornell University)",
+        "issn_l": null,
+        "issn": null,
+        "is_oa": true,
+        "is_in_doaj": false,
+        "is_core": false,
+        "host_organization": "https://openalex.org/I205783295",
+        "host_organization_name": "Cornell University",
+        "host_organization_lineage": [
+          "https://openalex.org/I205783295"
+        ],
+        "host_organization_lineage_names": [],
+        "type": "repository"
+      },
+      "license": null,
+      "license_id": null,
+      "version": "submittedVersion",
+      "is_accepted": false,
+      "is_published": false,
+      "raw_source_name": "",
+      "raw_type": "text"
+    },
+    "type": "preprint",
+    "indexed_in": [
+      "arxiv",
+      "datacite"
+    ],
+    "open_access": {
+      "is_oa": true,
+      "oa_status": "green",
+      "oa_url": "https://arxiv.org/pdf/2404.13478",
+      "any_repository_has_fulltext": true
+    },
+    "authorships": [
+      {
+        "author_position": "first",
+        "author": {
+          "id": "https://openalex.org/A5039692309",
+          "display_name": "Ben Eisner",
+          "orcid": null
+        },
+        "institutions": [],
+        "countries": [],
+        "is_corresponding": true,
+        "raw_author_name": "Eisner, Ben",
+        "raw_affiliation_strings": [],
+        "affiliations": []
+      },
+      {
+        "author_position": "middle",
+        "author": {
+          "id": "https://openalex.org/A5005421447",
+          "display_name": "Yi Yang",
+          "orcid": "https://orcid.org/0000-0002-0512-880X"
+        },
+        "institutions": [],
+        "countries": [],
+        "is_corresponding": false,
+        "raw_author_name": "Yang, Yi",
+        "raw_affiliation_strings": [],
+        "affiliations": []
+      },
+      {
+        "author_position": "middle",
+        "author": {
+          "id": "https://openalex.org/A5082626279",
+          "display_name": "Todor Davchev",
+          "orcid": "https://orcid.org/0000-0002-0584-5163"
+        },
+        "institutions": [],
+        "countries": [],
+        "is_corresponding": false,
+        "raw_author_name": "Davchev, Todor",
+        "raw_affiliation_strings": [],
+        "affiliations": []
+      },
+      {
+        "author_position": "middle",
+        "author": {
+          "id": "https://openalex.org/A5032877928",
+          "display_name": "Mel Vecer\u00edk",
+          "orcid": null
+        },
+        "institutions": [],
+        "countries": [],
+        "is_corresponding": false,
+        "raw_author_name": "Vecerik, Mel",
+        "raw_affiliation_strings": [],
+        "affiliations": []
+      },
+      {
+        "author_position": "middle",
+        "author": {
+          "id": "https://openalex.org/A5077984643",
+          "display_name": "Jonathan Scholz",
+          "orcid": null
+        },
+        "institutions": [],
+        "countries": [],
+        "is_corresponding": false,
+        "raw_author_name": "Scholz, Jonathan",
+        "raw_affiliation_strings": [],
+        "affiliations": []
+      },
+      {
+        "author_position": "last",
+        "author": {
+          "id": "https://openalex.org/A5037048516",
+          "display_name": "David Held",
+          "orcid": "https://orcid.org/0000-0003-0537-1508"
+        },
+        "institutions": [],
+        "countries": [],
+        "is_corresponding": false,
+        "raw_author_name": "Held, David",
+        "raw_affiliation_strings": [],
+        "affiliations": []
+      }
+    ],
+    "institutions": [],
+    "countries_distinct_count": 0,
+    "institutions_distinct_count": 6,
+    "corresponding_author_ids": [
+      "https://openalex.org/A5039692309"
+    ],
+    "corresponding_institution_ids": [],
+    "apc_list": null,
+    "apc_paid": null,
+    "fwci": null,
+    "has_fulltext": true,
+    "cited_by_count": 0,
+    "citation_normalized_percentile": null,
+    "cited_by_percentile_year": null,
+    "biblio": {
+      "volume": null,
+      "issue": null,
+      "first_page": null,
+      "last_page": null
+    },
+    "is_retracted": false,
+    "is_paratext": false,
+    "is_xpac": false,
+    "primary_topic": {
+      "id": "https://openalex.org/T12601",
+      "display_name": "Web Applications and Data Management",
+      "score": 0.9218999743461609,
+      "subfield": {
+        "id": "https://openalex.org/subfields/1710",
+        "display_name": "Information Systems"
+      },
+      "field": {
+        "id": "https://openalex.org/fields/17",
+        "display_name": "Computer Science"
+      },
+      "domain": {
+        "id": "https://openalex.org/domains/3",
+        "display_name": "Physical Sciences"
+      }
+    },
+    "topics": [
+      {
+        "id": "https://openalex.org/T12601",
+        "display_name": "Web Applications and Data Management",
+        "score": 0.9218999743461609,
+        "subfield": {
+          "id": "https://openalex.org/subfields/1710",
+          "display_name": "Information Systems"
+        },
+        "field": {
+          "id": "https://openalex.org/fields/17",
+          "display_name": "Computer Science"
+        },
+        "domain": {
+          "id": "https://openalex.org/domains/3",
+          "display_name": "Physical Sciences"
+        }
+      }
+    ],
+    "keywords": [
+      {
+        "id": "https://openalex.org/keywords/equivariant-map",
+        "display_name": "Equivariant map",
+        "score": 0.8290369510650635
+      },
+      {
+        "id": "https://openalex.org/keywords/computer-science",
+        "display_name": "Computer science",
+        "score": 0.547431468963623
+      },
+      {
+        "id": "https://openalex.org/keywords/artificial-intelligence",
+        "display_name": "Artificial intelligence",
+        "score": 0.45784232020378113
+      },
+      {
+        "id": "https://openalex.org/keywords/mathematics",
+        "display_name": "Mathematics",
+        "score": 0.3077268600463867
+      },
+      {
+        "id": "https://openalex.org/keywords/pure-mathematics",
+        "display_name": "Pure mathematics",
+        "score": 0.15359416604042053
+      }
+    ],
+    "concepts": [
+      {
+        "id": "https://openalex.org/C171036898",
+        "wikidata": "https://www.wikidata.org/wiki/Q256355",
+        "display_name": "Equivariant map",
+        "level": 2,
+        "score": 0.8290369510650635
+      },
+      {
+        "id": "https://openalex.org/C41008148",
+        "wikidata": "https://www.wikidata.org/wiki/Q21198",
+        "display_name": "Computer science",
+        "level": 0,
+        "score": 0.547431468963623
+      },
+      {
+        "id": "https://openalex.org/C154945302",
+        "wikidata": "https://www.wikidata.org/wiki/Q11660",
+        "display_name": "Artificial intelligence",
+        "level": 1,
+        "score": 0.45784232020378113
+      },
+      {
+        "id": "https://openalex.org/C33923547",
+        "wikidata": "https://www.wikidata.org/wiki/Q395",
+        "display_name": "Mathematics",
+        "level": 0,
+        "score": 0.3077268600463867
+      },
+      {
+        "id": "https://openalex.org/C202444582",
+        "wikidata": "https://www.wikidata.org/wiki/Q837863",
+        "display_name": "Pure mathematics",
+        "level": 1,
+        "score": 0.15359416604042053
+      }
+    ],
+    "mesh": [],
+    "locations_count": 2,
+    "locations": [
+      {
+        "id": "pmh:oai:arXiv.org:2404.13478",
+        "is_oa": true,
+        "landing_page_url": "http://arxiv.org/abs/2404.13478",
+        "pdf_url": "https://arxiv.org/pdf/2404.13478",
+        "source": {
+          "id": "https://openalex.org/S4306400194",
+          "display_name": "arXiv (Cornell University)",
+          "issn_l": null,
+          "issn": null,
+          "is_oa": true,
+          "is_in_doaj": false,
+          "is_core": false,
+          "host_organization": "https://openalex.org/I205783295",
+          "host_organization_name": "Cornell University",
+          "host_organization_lineage": [
+            "https://openalex.org/I205783295"
+          ],
+          "host_organization_lineage_names": [],
+          "type": "repository"
+        },
+        "license": null,
+        "license_id": null,
+        "version": "submittedVersion",
+        "is_accepted": false,
+        "is_published": false,
+        "raw_source_name": "",
+        "raw_type": "text"
+      },
+      {
+        "id": "doi:10.48550/arxiv.2404.13478",
+        "is_oa": true,
+        "landing_page_url": "https://doi.org/10.48550/arxiv.2404.13478",
+        "pdf_url": null,
+        "source": {
+          "id": "https://openalex.org/S4306400194",
+          "display_name": "arXiv (Cornell University)",
+          "issn_l": null,
+          "issn": null,
+          "is_oa": true,
+          "is_in_doaj": false,
+          "is_core": false,
+          "host_organization": "https://openalex.org/I205783295",
+          "host_organization_name": "Cornell University",
+          "host_organization_lineage": [
+            "https://openalex.org/I205783295"
+          ],
+          "host_organization_lineage_names": [],
+          "type": "repository"
+        },
+        "license": null,
+        "license_id": null,
+        "version": null,
+        "is_accepted": false,
+        "is_published": null,
+        "raw_source_name": null,
+        "raw_type": "article"
+      }
+    ],
+    "best_oa_location": {
+      "id": "pmh:oai:arXiv.org:2404.13478",
+      "is_oa": true,
+      "landing_page_url": "http://arxiv.org/abs/2404.13478",
+      "pdf_url": "https://arxiv.org/pdf/2404.13478",
+      "source": {
+        "id": "https://openalex.org/S4306400194",
+        "display_name": "arXiv (Cornell University)",
+        "issn_l": null,
+        "issn": null,
+        "is_oa": true,
+        "is_in_doaj": false,
+        "is_core": false,
+        "host_organization": "https://openalex.org/I205783295",
+        "host_organization_name": "Cornell University",
+        "host_organization_lineage": [
+          "https://openalex.org/I205783295"
+        ],
+        "host_organization_lineage_names": [],
+        "type": "repository"
+      },
+      "license": null,
+      "license_id": null,
+      "version": "submittedVersion",
+      "is_accepted": false,
+      "is_published": false,
+      "raw_source_name": "",
+      "raw_type": "text"
+    },
+    "sustainable_development_goals": [],
+    "awards": [
+      {
+        "id": "https://openalex.org/G2584449986",
+        "display_name": "Graduate Research Fellowship Program (GRFP)",
+        "funder_award_id": "1745016",
+        "funder_id": "https://openalex.org/F4320306076",
+        "funder_display_name": "National Science Foundation"
+      },
+      {
+        "id": "https://openalex.org/G4863571209",
+        "display_name": null,
+        "funder_award_id": "DGE-1745016",
+        "funder_id": "https://openalex.org/F4320306076",
+        "funder_display_name": "National Science Foundation"
+      }
+    ],
+    "funders": [
+      {
+        "id": "https://openalex.org/F4320306076",
+        "display_name": "National Science Foundation",
+        "ror": "https://ror.org/021nxhr62"
+      },
+      {
+        "id": "https://openalex.org/F4320332178",
+        "display_name": "National Institute of Standards and Technology",
+        "ror": "https://ror.org/05xpvk416"
+      }
+    ],
+    "has_content": {
+      "grobid_xml": true,
+      "pdf": true
+    },
+    "content_urls": {
+      "pdf": "https://content.openalex.org/works/W4395065077.pdf",
+      "grobid_xml": "https://content.openalex.org/works/W4395065077.grobid-xml"
+    },
+    "referenced_works_count": 0,
+    "referenced_works": [],
+    "related_works": [
+      "https://openalex.org/W2748952813",
+      "https://openalex.org/W4391375266",
+      "https://openalex.org/W3148895720",
+      "https://openalex.org/W2393913406",
+      "https://openalex.org/W30258475",
+      "https://openalex.org/W2356579025",
+      "https://openalex.org/W2736697936",
+      "https://openalex.org/W3211835374",
+      "https://openalex.org/W2548611373",
+      "https://openalex.org/W1601809778"
+    ],
+    "abstract_inverted_index": {
+      "Many": [
+        0
+      ],
+      "robot": [
+        1
+      ],
+      "manipulation": [
+        2
+      ],
+      "tasks": [
+        3,
+        207
+      ],
+      "can": [
+        4,
+        116,
+        142,
+        151,
+        197,
+        219,
+        234
+      ],
+      "be": [
+        5,
+        15,
+        62,
+        108,
+        117,
+        143,
+        235
+      ],
+      "framed": [
+        6
+      ],
+      "as": [
+        7,
+        71,
+        73,
+        111,
+        113
+      ],
+      "geometric": [
+        8,
+        184
+      ],
+      "reasoning": [
+        9,
+        185
+      ],
+      "tasks,": [
+        10
+      ],
+      "where": [
+        11
+      ],
+      "an": [
+        12,
+        20,
+        169
+      ],
+      "agent": [
+        13,
+        104
+      ],
+      "must": [
+        14,
+        105
+      ],
+      "able": [
+        16
+      ],
+      "to": [
+        17,
+        64,
+        78,
+        93,
+        107
+      ],
+      "precisely": [
+        18
+      ],
+      "manipulate": [
+        19
+      ],
+      "object": [
+        21
+      ],
+      "into": [
+        22,
+        167
+      ],
+      "a": [
+        23,
+        30,
+        51,
+        54,
+        86,
+        131,
+        147,
+        156
+      ],
+      "position": [
+        24,
+        67
+      ],
+      "that": [
+        25,
+        194
+      ],
+      "satisfies": [
+        26
+      ],
+      "the": [
+        27,
+        42,
+        59,
+        65,
+        69,
+        74,
+        79,
+        82,
+        103,
+        124,
+        165,
+        175,
+        213
+      ],
+      "task": [
+        28,
+        36,
+        96
+      ],
+      "from": [
+        29,
+        100,
+        145,
+        227
+      ],
+      "set": [
+        31
+      ],
+      "of": [
+        32,
+        68,
+        81,
+        158,
+        174,
+        216
+      ],
+      "initial": [
+        33,
+        66
+      ],
+      "conditions.": [
+        34
+      ],
+      "Often,": [
+        35
+      ],
+      "success": [
+        37
+      ],
+      "is": [
+        38,
+        139
+      ],
+      "defined": [
+        39
+      ],
+      "based": [
+        40
+      ],
+      "on": [
+        41,
+        53
+      ],
+      "relationship": [
+        43
+      ],
+      "between": [
+        44
+      ],
+      "two": [
+        45
+      ],
+      "objects": [
+        46,
+        70
+      ],
+      "-": [
+        47
+      ],
+      "for": [
+        48,
+        88,
+        133
+      ],
+      "instance,": [
+        49
+      ],
+      "hanging": [
+        50
+      ],
+      "mug": [
+        52
+      ],
+      "rack.": [
+        55
+      ],
+      "In": [
+        56,
+        126
+      ],
+      "such": [
+        57
+      ],
+      "cases,": [
+        58
+      ],
+      "solution": [
+        60
+      ],
+      "should": [
+        61
+      ],
+      "equivariant": [
+        63,
+        110
+      ],
+      "well": [
+        72,
+        112
+      ],
+      "agent,": [
+        75
+      ],
+      "and": [
+        76,
+        150,
+        177,
+        218,
+        232
+      ],
+      "invariant": [
+        77,
+        171
+      ],
+      "pose": [
+        80,
+        136
+      ],
+      "camera.": [
+        83
+      ],
+      "This": [
+        84
+      ],
+      "poses": [
+        85
+      ],
+      "challenge": [
+        87
+      ],
+      "learning": [
+        89,
+        98,
+        168
+      ],
+      "systems": [
+        90
+      ],
+      "which": [
+        91,
+        115,
+        138,
+        187
+      ],
+      "attempt": [
+        92
+      ],
+      "solve": [
+        94
+      ],
+      "this": [
+        95,
+        127,
+        162,
+        180
+      ],
+      "by": [
+        97,
+        163
+      ],
+      "directly": [
+        99
+      ],
+      "high-dimensional": [
+        101
+      ],
+      "demonstrations:": [
+        102
+      ],
+      "learn": [
+        106
+      ],
+      "both": [
+        109
+      ],
+      "precise,": [
+        114
+      ],
+      "challenging": [
+        118
+      ],
+      "without": [
+        119
+      ],
+      "any": [
+        120
+      ],
+      "inductive": [
+        121
+      ],
+      "biases": [
+        122
+      ],
+      "about": [
+        123
+      ],
+      "problem.": [
+        125
+      ],
+      "work,": [
+        128
+      ],
+      "we": [
+        129
+      ],
+      "propose": [
+        130
+      ],
+      "method": [
+        132,
+        196
+      ],
+      "precise": [
+        134,
+        201
+      ],
+      "relative": [
+        135,
+        222
+      ],
+      "prediction": [
+        137
+      ],
+      "provably": [
+        140,
+        189
+      ],
+      "SE(3)-equivariant,": [
+        141
+      ],
+      "learned": [
+        144
+      ],
+      "only": [
+        146
+      ],
+      "few": [
+        148
+      ],
+      "demonstrations,": [
+        149
+      ],
+      "generalize": [
+        152
+      ],
+      "across": [
+        153
+      ],
+      "variations": [
+        154
+      ],
+      "in": [
+        155,
+        204
+      ],
+      "class": [
+        157
+      ],
+      "objects.": [
+        159
+      ],
+      "We": [
+        160,
+        192
+      ],
+      "accomplish": [
+        161
+      ],
+      "factoring": [
+        164
+      ],
+      "problem": [
+        166
+      ],
+      "SE(3)": [
+        170,
+        190
+      ],
+      "task-specific": [
+        172
+      ],
+      "representation": [
+        173,
+        181
+      ],
+      "scene": [
+        176
+      ],
+      "then": [
+        178
+      ],
+      "interpreting": [
+        179
+      ],
+      "with": [
+        182,
+        212
+      ],
+      "novel": [
+        183
+      ],
+      "layers": [
+        186
+      ],
+      "are": [
+        188
+      ],
+      "equivariant.": [
+        191
+      ],
+      "demonstrate": [
+        193
+      ],
+      "our": [
+        195
+      ],
+      "yield": [
+        198
+      ],
+      "substantially": [
+        199
+      ],
+      "more": [
+        200
+      ],
+      "placement": [
+        202,
+        206,
+        223
+      ],
+      "predictions": [
+        203
+      ],
+      "simulated": [
+        205
+      ],
+      "than": [
+        208
+      ],
+      "previous": [
+        209
+      ],
+      "methods": [
+        210
+      ],
+      "trained": [
+        211
+      ],
+      "same": [
+        214
+      ],
+      "amount": [
+        215
+      ],
+      "data,": [
+        217
+      ],
+      "accurately": [
+        220
+      ],
+      "represent": [
+        221
+      ],
+      "relationships": [
+        224
+      ],
+      "data": [
+        225
+      ],
+      "collected": [
+        226
+      ],
+      "real-world": [
+        228
+      ],
+      "demonstrations.": [
+        229
+      ],
+      "Supplementary": [
+        230
+      ],
+      "information": [
+        231
+      ],
+      "videos": [
+        233
+      ],
+      "found": [
+        236
+      ],
+      "at": [
+        237
+      ],
+      "https://sites.google.com/view/reldist-iclr-2023.": [
+        238
+      ]
+    },
+    "counts_by_year": [],
+    "updated_date": "2026-04-21T08:09:41.155169",
+    "created_date": "2025-10-10T00:00:00"
+  }
+]

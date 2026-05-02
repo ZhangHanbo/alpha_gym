@@ -1,0 +1,94 @@
+[
+  {
+    "paperId": "122cda24b779c951b73ae3bc973e1f8a98f55613",
+    "externalIds": {
+      "ArXiv": "2309.06810",
+      "DBLP": "journals/corr/abs-2309-06810",
+      "DOI": "10.1109/ICCV51070.2023.01316",
+      "CorpusId": 261706001
+    },
+    "url": "https://www.semanticscholar.org/paper/122cda24b779c951b73ae3bc973e1f8a98f55613",
+    "title": "Leveraging SE(3) Equivariance for Learning 3D Geometric Shape Assembly",
+    "venue": "IEEE International Conference on Computer Vision",
+    "year": 2023,
+    "citationCount": 33,
+    "openAccessPdf": {
+      "url": "",
+      "status": null,
+      "license": null,
+      "disclaimer": "Notice: Paper or abstract available at https://arxiv.org/abs/2309.06810, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+    },
+    "publicationDate": "2023-09-13",
+    "authors": [
+      {
+        "authorId": "9381012",
+        "name": "Ruihai Wu"
+      },
+      {
+        "authorId": "2239202045",
+        "name": "Chenrui Tie"
+      },
+      {
+        "authorId": "2239457829",
+        "name": "Yushi Du"
+      },
+      {
+        "authorId": "2119327810",
+        "name": "Yan Zhao"
+      },
+      {
+        "authorId": "2239243357",
+        "name": "Hao Dong"
+      }
+    ],
+    "abstract": "Shape assembly aims to reassemble parts (or fragments) into a complete object, which is a common task in our daily life. Different from the semantic part assembly (e.g., assembling a chair\u2019s semantic parts like legs into a whole chair), geometric part assembly (e.g., assembling bowl fragments into a complete bowl) is an emerging task in computer vision and robotics. Instead of semantic information, this task focuses on geometric information of parts. As the both geometric and pose space of fractured parts are exceptionally large, shape pose disentanglement of part representations is beneficial to geometric shape assembly. In our paper, we propose to leverage SE(3) equivariance for such shape pose disentanglement. Moreover, while previous works in vision and robotics only consider SE(3) equivariance for the representations of single objects, we move a step forward and propose leveraging SE(3) equivariance for representations considering multi-part correlations, which further boosts the performance of the multi-part assembly. Experiments demonstrate the significance of SE(3) equivariance and our proposed method for geometric shape assembly. Project page: https://crtie.github.io/SE-3-part-assembly/"
+  },
+  {
+    "paperId": "2483be4b28d66421ad0be84996edf633765ffac0",
+    "externalIds": {
+      "DBLP": "journals/corr/abs-2504-06961",
+      "ArXiv": "2504.06961",
+      "DOI": "10.1109/CVPR52734.2025.01620",
+      "CorpusId": 277634193
+    },
+    "url": "https://www.semanticscholar.org/paper/2483be4b28d66421ad0be84996edf633765ffac0",
+    "title": "Two by Two: Learning Multi-Task Pairwise Objects Assembly for Generalizable Robot Manipulation",
+    "venue": "Computer Vision and Pattern Recognition",
+    "year": 2025,
+    "citationCount": 18,
+    "openAccessPdf": {
+      "url": "",
+      "status": null,
+      "license": null,
+      "disclaimer": "Notice: Paper or abstract available at https://arxiv.org/abs/2504.06961, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+    },
+    "publicationDate": "2025-04-09",
+    "authors": [
+      {
+        "authorId": "2311499051",
+        "name": "Yu Qi"
+      },
+      {
+        "authorId": "2192925389",
+        "name": "Yuanchen Ju"
+      },
+      {
+        "authorId": "2284993507",
+        "name": "Tianming Wei"
+      },
+      {
+        "authorId": "2355235575",
+        "name": "Chi Chu"
+      },
+      {
+        "authorId": "2263539652",
+        "name": "Lawson L. S. Wong"
+      },
+      {
+        "authorId": "2324838572",
+        "name": "Huazhe Xu"
+      }
+    ],
+    "abstract": "3D assembly tasks, such as furniture assembly and component fitting, play a crucial role in daily life and represent essential capabilities for future home robots. Existing benchmarks and datasets predominantly focus on assembling geometric fragments or factory parts, which fall short in addressing the complexities of everyday object interactions and assemblies. To bridge this gap, we present 2BY2, a large-scale annotated dataset for daily pairwise objects assembly, covering 18 fine-grained tasks that reflect real-life scenarios, such as plugging into sockets, arranging flowers in vases, and inserting bread into toasters. 2BY2 dataset includes 1,034 instances and 517 pairwise objects with pose and symmetry annotations, requiring approaches that align geometric shapes while accounting for functional and spatial relationships between objects. Leveraging the 2BY2 dataset, we propose a two-step SE(3) pose estimation method with equivariant features for assembly constraints. Compared to previous shape assembly methods, our approach achieves state-of-the-art performance across all 18 tasks in the 2BY2 dataset. Additionally, robot experiments further validate the reliability and generalization ability of our method for complex 3D assembly tasks. More details and demonstrations can be found at https://tea-lab.github.io/TwoByTwo/."
+  }
+]

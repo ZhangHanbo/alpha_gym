@@ -1,0 +1,168 @@
+[
+  {
+    "paperId": "a6e48c8b2fed26e3a287e97fd077c264ebdc4b56",
+    "externalIds": {
+      "ArXiv": "2104.02271",
+      "DBLP": "journals/corr/abs-2104-02271",
+      "DOI": "10.1109/ICRA48506.2021.9561139",
+      "CorpusId": 233033862
+    },
+    "url": "https://www.semanticscholar.org/paper/a6e48c8b2fed26e3a287e97fd077c264ebdc4b56",
+    "title": "Attribute-Based Robotic Grasping with One-Grasp Adaptation",
+    "venue": "IEEE International Conference on Robotics and Automation",
+    "year": 2021,
+    "citationCount": 19,
+    "openAccessPdf": {
+      "url": "https://arxiv.org/pdf/2104.02271",
+      "status": "GREEN",
+      "license": null,
+      "disclaimer": "Notice: Paper or abstract available at https://arxiv.org/abs/2104.02271, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+    },
+    "publicationDate": "2021-04-06",
+    "authors": [
+      {
+        "authorId": "2152369918",
+        "name": "Yang Yang"
+      },
+      {
+        "authorId": "2143861386",
+        "name": "Yuanhao Liu"
+      },
+      {
+        "authorId": "144210290",
+        "name": "Hengyue Liang"
+      },
+      {
+        "authorId": "1390638952",
+        "name": "Xibai Lou"
+      },
+      {
+        "authorId": "2114019375",
+        "name": "Changhyun Choi"
+      }
+    ],
+    "abstract": "Robotic grasping is one of the most fundamental robotic manipulation tasks and has been actively studied. However, how to quickly teach a robot to grasp a novel target object in clutter remains challenging. This paper attempts to tackle the challenge by leveraging object attributes that facilitate recognition, grasping, and quick adaptation. In this work, we introduce an end-to-end learning method of attribute-based robotic grasping with one-grasp adaptation capability. Our approach fuses the embeddings of a workspace image and a query text using a gated-attention mechanism and learns to predict instance grasping affordances. Besides, we utilize object persistence before and after grasping to learn a joint metric space of visual and textual attributes. Our model is self-supervised in a simulation that only uses basic objects of various colors and shapes but generalizes to novel objects and real-world scenes. We further demonstrate that our model is capable of adapting to novel objects with only one grasp data and improving instance grasping performance significantly. Experimental results in both simulation and the real world demonstrate that our approach achieves over 80% instance grasping success rate on unknown objects, which outperforms several baselines by large margins. Supplementary material is available at https://sites.google.com/umn.edu/attributes-grasping."
+  },
+  {
+    "paperId": "376caef57be5079b65161acd8111c8a2d46b8847",
+    "externalIds": {
+      "DBLP": "journals/corr/abs-2501-02149",
+      "ArXiv": "2501.02149",
+      "DOI": "10.1109/TRO.2024.3353484",
+      "CorpusId": 266974773
+    },
+    "url": "https://www.semanticscholar.org/paper/376caef57be5079b65161acd8111c8a2d46b8847",
+    "title": "Attribute-Based Robotic Grasping With Data-Efficient Adaptation",
+    "venue": "IEEE Transactions on robotics",
+    "year": 2025,
+    "citationCount": 24,
+    "openAccessPdf": {
+      "url": "http://arxiv.org/pdf/2501.02149",
+      "status": "GREEN",
+      "license": null,
+      "disclaimer": "Notice: Paper or abstract available at https://arxiv.org/abs/2501.02149, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+    },
+    "publicationDate": "2025-01-04",
+    "authors": [
+      {
+        "authorId": "2152369918",
+        "name": "Yang Yang"
+      },
+      {
+        "authorId": "2119121505",
+        "name": "Houjian Yu"
+      },
+      {
+        "authorId": "1390638952",
+        "name": "Xibai Lou"
+      },
+      {
+        "authorId": "2143861386",
+        "name": "Yuanhao Liu"
+      },
+      {
+        "authorId": "2248016500",
+        "name": "Changhyun Choi"
+      }
+    ],
+    "abstract": "Robotic grasping is one of the most fundamental robotic manipulation tasks and has been the subject of extensive research. However, swiftly teaching a robot to grasp a novel target object in clutter remains challenging. This article attempts to address the challenge by leveraging object attributes that facilitate recognition, grasping, and rapid adaptation to new domains. In this work, we present an end-to-end encoder\u2013decoder network to learn attribute-based robotic grasping with data-efficient adaptation capability. We first pretrain the end-to-end model with a variety of basic objects to learn generic attribute representation for recognition and grasping. Our approach fuses the embeddings of a workspace image and a query text using a gated-attention mechanism and learns to predict instance grasping affordances. To train the joint embedding space of visual and textual attributes, the robot utilizes object persistence before and after grasping. Our model is self-supervised in a simulation that only uses basic objects of various colors and shapes but generalizes to novel objects in new environments. To further facilitate generalization, we propose two adaptation methods, adversarial adaption and one-grasp adaptation. Adversarial adaptation regulates the image encoder using augmented data of unlabeled images, whereas one-grasp adaptation updates the overall end-to-end model using augmented data from one grasp trial. Both adaptation methods are data-efficient and considerably improve instance grasping performance. Experimental results in both simulation and the real world demonstrate that our approach achieves over 81% instance grasping success rate on unknown objects, which outperforms several baselines by large margins."
+  },
+  {
+    "paperId": "4abaec76e0443c91a8370dc06880a776f864d566",
+    "externalIds": {
+      "ArXiv": "2411.08566",
+      "DBLP": "journals/corr/abs-2411-08566",
+      "DOI": "10.48550/arXiv.2411.08566",
+      "CorpusId": 273993821
+    },
+    "url": "https://www.semanticscholar.org/paper/4abaec76e0443c91a8370dc06880a776f864d566",
+    "title": "Grammarization-Based Grasping with Deep Multi-Autoencoder Latent Space Exploration by Reinforcement Learning Agent",
+    "venue": "arXiv.org",
+    "year": 2024,
+    "citationCount": 2,
+    "openAccessPdf": {
+      "url": "",
+      "status": null,
+      "license": null,
+      "disclaimer": "Notice: Paper or abstract available at https://arxiv.org/abs/2411.08566, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+    },
+    "publicationDate": "2024-11-13",
+    "authors": [
+      {
+        "authorId": "2330400245",
+        "name": "Leonidas Askianakis"
+      }
+    ],
+    "abstract": "Grasping by a robot in unstructured environments is deemed a critical challenge because of the requirement for effective adaptation to a wide variation in object geometries, material properties, and other environmental factors. In this paper, we propose a novel framework for robotic grasping based on the idea of compressing high-dimensional target and gripper features in a common latent space using a set of autoencoders. Our approach simplifies grasping by using three autoencoders dedicated to the target, the gripper, and a third one that fuses their latent representations. This allows the RL agent to achieve higher learning rates at the initial stages of exploration of a new environment, as well as at non-zero shot grasp attempts. The agent explores the latent space of the third autoencoder for better quality grasp without explicit reconstruction of objects. By implementing the PoWER algorithm into the RL training process, updates on the agent's policy will be made through the perturbation in the reward-weighted latent space. The successful exploration efficiently constrains both position and pose integrity for feasible executions of grasps. We evaluate our system on a diverse set of objects, demonstrating the high success rate in grasping with minimum computational overhead. We found that approach enhances the adaptation of the RL agent by more than 35 % in simulation experiments."
+  },
+  {
+    "paperId": "2df03ed78244c19a8c221e24276231eccee771c8",
+    "externalIds": {
+      "CorpusId": 2731368
+    },
+    "url": "https://www.semanticscholar.org/paper/2df03ed78244c19a8c221e24276231eccee771c8",
+    "title": "Learning Task-Based Robotic Grasping with Vision , Haptics and Proprioception",
+    "venue": "",
+    "year": 2012,
+    "citationCount": 0,
+    "openAccessPdf": {
+      "url": "",
+      "status": null,
+      "license": null,
+      "disclaimer": "Notice: The following paper fields have been elided by the publisher: {'abstract'}. Paper or abstract available at http://www.nada.kth.se/utbildning/grukth/exjobb/rapportlistor/2012/rapporter12/wang_lu_12039.pdf, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+    },
+    "publicationDate": null,
+    "authors": [
+      {
+        "authorId": "1742732",
+        "name": "Yasemin Bekiroglu"
+      }
+    ],
+    "abstract": null
+  },
+  {
+    "paperId": "a59292ebaa5d621ba013bccdba5c9a909a8a703e",
+    "externalIds": {
+      "MAG": "2138524077",
+      "CorpusId": 61680022
+    },
+    "url": "https://www.semanticscholar.org/paper/a59292ebaa5d621ba013bccdba5c9a909a8a703e",
+    "title": "Learning Task-Based Robotic Grasping with Vision, Haptics and Proprioception",
+    "venue": "",
+    "year": 2012,
+    "citationCount": 0,
+    "openAccessPdf": {
+      "url": "",
+      "status": null,
+      "license": null
+    },
+    "publicationDate": null,
+    "authors": [
+      {
+        "authorId": "2153518411",
+        "name": "Lu Wang"
+      }
+    ],
+    "abstract": null
+  }
+]

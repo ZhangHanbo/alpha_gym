@@ -1,0 +1,50 @@
+dexgraspnet_dataset:
+  license: MIT
+  notes: DexGraspNet 1.0 grasps (~5GB); v2 fetched separately when needed.
+  sha256: null
+  sim_format: dataset
+  size_bytes: null
+  uri: https://huggingface.co/datasets/PKU-EPIC/DexGraspNet/resolve/main/dexgraspnet.tar.gz
+leap_hand_urdf:
+  license: MIT
+  notes: LEAP Hand URDF (RSS 2023, CMU).
+  sha256: null
+  sim_format: urdf
+  size_bytes: null
+  uri: submodule://LEAP_Hand_Sim/assets/leap_hand/robot.urdf
+panda_v2_urdf:
+  license: Apache-2.0
+  notes: Franka Panda URDF shipped with ManiSkill.
+  sha256: null
+  sim_format: urdf
+  size_bytes: null
+  uri: submodule://ManiSkill/mani_skill/assets/robots/panda/panda_v2.urdf
+partnet_mobility_index:
+  license: CC-BY-NC-4.0
+  notes: "PartNet-Mobility \u2014 research-only license; flag for any commercial use.\
+    \ Per-id assets fetched on demand by ManiSkill's loader."
+  sha256: null
+  sim_format: dataset
+  size_bytes: null
+  uri: https://sapien.ucsd.edu/api/dataset/partnet_mobility/index.json
+robocasa_kitchens:
+  license: MIT
+  notes: RoboCasa kitchen scenes; full asset bundle pulled by RoboCasa's downloader.
+  sha256: null
+  sim_format: dataset
+  size_bytes: null
+  uri: submodule://RoboCasa/robocasa/models/assets
+stretch_mjcf:
+  license: Apache-2.0
+  notes: Stretch-3 MuJoCo XML from hello-robot/stretch_mujoco.
+  sha256: null
+  sim_format: mjcf
+  size_bytes: null
+  uri: submodule://stretch_mujoco/stretch_mujoco/models/stretch.xml
+ycb_meshes:
+  license: CC-BY-4.0
+  notes: YCB object meshes; ManiSkill's lazy downloader handles installation.
+  sha256: null
+  sim_format: dataset
+  size_bytes: null
+  uri: https://huggingface.co/datasets/haosulab/ManiSkill_YCB/resolve/main/ycb_meshes.zip

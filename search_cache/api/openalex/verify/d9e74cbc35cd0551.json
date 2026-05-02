@@ -1,0 +1,1135 @@
+[
+  {
+    "id": "https://openalex.org/W4389666900",
+    "doi": "https://doi.org/10.1109/iros55552.2023.10341357",
+    "title": "RGBD Fusion Grasp Network with Large-Scale Tableware Grasp Dataset",
+    "display_name": "RGBD Fusion Grasp Network with Large-Scale Tableware Grasp Dataset",
+    "publication_year": 2023,
+    "publication_date": "2023-10-01",
+    "ids": {
+      "openalex": "https://openalex.org/W4389666900",
+      "doi": "https://doi.org/10.1109/iros55552.2023.10341357"
+    },
+    "language": "en",
+    "primary_location": {
+      "id": "doi:10.1109/iros55552.2023.10341357",
+      "is_oa": false,
+      "landing_page_url": "https://doi.org/10.1109/iros55552.2023.10341357",
+      "pdf_url": null,
+      "source": null,
+      "license": null,
+      "license_id": null,
+      "version": "publishedVersion",
+      "is_accepted": true,
+      "is_published": true,
+      "raw_source_name": "2023 IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS)",
+      "raw_type": "proceedings-article"
+    },
+    "type": "article",
+    "indexed_in": [
+      "crossref"
+    ],
+    "open_access": {
+      "is_oa": false,
+      "oa_status": "closed",
+      "oa_url": null,
+      "any_repository_has_fulltext": false
+    },
+    "authorships": [
+      {
+        "author_position": "first",
+        "author": {
+          "id": "https://openalex.org/A5102300075",
+          "display_name": "Jaemin Yoon",
+          "orcid": null
+        },
+        "institutions": [
+          {
+            "id": "https://openalex.org/I2250650973",
+            "display_name": "Samsung (South Korea)",
+            "ror": "https://ror.org/04w3jy968",
+            "country_code": "KR",
+            "type": "company",
+            "lineage": [
+              "https://openalex.org/I2250650973"
+            ]
+          }
+        ],
+        "countries": [
+          "KR"
+        ],
+        "is_corresponding": true,
+        "raw_author_name": "Jaemin Yoon",
+        "raw_affiliation_strings": [
+          "Robot Center, Samsung Research, Samsung Electronics Co., Ltd.,Seoul,Republic of Korea",
+          "Robot Center, Samsung Research, Samsung Electronics Co., Ltd., Seoul, Republic of Korea"
+        ],
+        "affiliations": [
+          {
+            "raw_affiliation_string": "Robot Center, Samsung Research, Samsung Electronics Co., Ltd.,Seoul,Republic of Korea",
+            "institution_ids": [
+              "https://openalex.org/I2250650973"
+            ]
+          },
+          {
+            "raw_affiliation_string": "Robot Center, Samsung Research, Samsung Electronics Co., Ltd., Seoul, Republic of Korea",
+            "institution_ids": [
+              "https://openalex.org/I2250650973"
+            ]
+          }
+        ]
+      },
+      {
+        "author_position": "middle",
+        "author": {
+          "id": "https://openalex.org/A5006220725",
+          "display_name": "Joonmo Ahn",
+          "orcid": null
+        },
+        "institutions": [
+          {
+            "id": "https://openalex.org/I2250650973",
+            "display_name": "Samsung (South Korea)",
+            "ror": "https://ror.org/04w3jy968",
+            "country_code": "KR",
+            "type": "company",
+            "lineage": [
+              "https://openalex.org/I2250650973"
+            ]
+          }
+        ],
+        "countries": [
+          "KR"
+        ],
+        "is_corresponding": false,
+        "raw_author_name": "Joonmo Ahn",
+        "raw_affiliation_strings": [
+          "Robot Center, Samsung Research, Samsung Electronics Co., Ltd.,Seoul,Republic of Korea",
+          "Robot Center, Samsung Research, Samsung Electronics Co., Ltd., Seoul, Republic of Korea"
+        ],
+        "affiliations": [
+          {
+            "raw_affiliation_string": "Robot Center, Samsung Research, Samsung Electronics Co., Ltd.,Seoul,Republic of Korea",
+            "institution_ids": [
+              "https://openalex.org/I2250650973"
+            ]
+          },
+          {
+            "raw_affiliation_string": "Robot Center, Samsung Research, Samsung Electronics Co., Ltd., Seoul, Republic of Korea",
+            "institution_ids": [
+              "https://openalex.org/I2250650973"
+            ]
+          }
+        ]
+      },
+      {
+        "author_position": "middle",
+        "author": {
+          "id": "https://openalex.org/A5069920778",
+          "display_name": "Changsu Ha",
+          "orcid": null
+        },
+        "institutions": [
+          {
+            "id": "https://openalex.org/I2250650973",
+            "display_name": "Samsung (South Korea)",
+            "ror": "https://ror.org/04w3jy968",
+            "country_code": "KR",
+            "type": "company",
+            "lineage": [
+              "https://openalex.org/I2250650973"
+            ]
+          }
+        ],
+        "countries": [
+          "KR"
+        ],
+        "is_corresponding": false,
+        "raw_author_name": "Changsu Ha",
+        "raw_affiliation_strings": [
+          "Robot Center, Samsung Research, Samsung Electronics Co., Ltd.,Seoul,Republic of Korea",
+          "Robot Center, Samsung Research, Samsung Electronics Co., Ltd., Seoul, Republic of Korea"
+        ],
+        "affiliations": [
+          {
+            "raw_affiliation_string": "Robot Center, Samsung Research, Samsung Electronics Co., Ltd.,Seoul,Republic of Korea",
+            "institution_ids": [
+              "https://openalex.org/I2250650973"
+            ]
+          },
+          {
+            "raw_affiliation_string": "Robot Center, Samsung Research, Samsung Electronics Co., Ltd., Seoul, Republic of Korea",
+            "institution_ids": [
+              "https://openalex.org/I2250650973"
+            ]
+          }
+        ]
+      },
+      {
+        "author_position": "middle",
+        "author": {
+          "id": "https://openalex.org/A5012389246",
+          "display_name": "Rakjoon Chung",
+          "orcid": "https://orcid.org/0009-0000-1069-8252"
+        },
+        "institutions": [
+          {
+            "id": "https://openalex.org/I2250650973",
+            "display_name": "Samsung (South Korea)",
+            "ror": "https://ror.org/04w3jy968",
+            "country_code": "KR",
+            "type": "company",
+            "lineage": [
+              "https://openalex.org/I2250650973"
+            ]
+          }
+        ],
+        "countries": [
+          "KR"
+        ],
+        "is_corresponding": false,
+        "raw_author_name": "Rakjoon Chung",
+        "raw_affiliation_strings": [
+          "Robot Center, Samsung Research, Samsung Electronics Co., Ltd.,Seoul,Republic of Korea",
+          "Robot Center, Samsung Research, Samsung Electronics Co., Ltd., Seoul, Republic of Korea"
+        ],
+        "affiliations": [
+          {
+            "raw_affiliation_string": "Robot Center, Samsung Research, Samsung Electronics Co., Ltd.,Seoul,Republic of Korea",
+            "institution_ids": [
+              "https://openalex.org/I2250650973"
+            ]
+          },
+          {
+            "raw_affiliation_string": "Robot Center, Samsung Research, Samsung Electronics Co., Ltd., Seoul, Republic of Korea",
+            "institution_ids": [
+              "https://openalex.org/I2250650973"
+            ]
+          }
+        ]
+      },
+      {
+        "author_position": "middle",
+        "author": {
+          "id": "https://openalex.org/A5103220954",
+          "display_name": "Dongwoo Park",
+          "orcid": "https://orcid.org/0000-0003-4678-5395"
+        },
+        "institutions": [
+          {
+            "id": "https://openalex.org/I2250650973",
+            "display_name": "Samsung (South Korea)",
+            "ror": "https://ror.org/04w3jy968",
+            "country_code": "KR",
+            "type": "company",
+            "lineage": [
+              "https://openalex.org/I2250650973"
+            ]
+          }
+        ],
+        "countries": [
+          "KR"
+        ],
+        "is_corresponding": false,
+        "raw_author_name": "Dongwoo Park",
+        "raw_affiliation_strings": [
+          "Robot Center, Samsung Research, Samsung Electronics Co., Ltd.,Seoul,Republic of Korea",
+          "Robot Center, Samsung Research, Samsung Electronics Co., Ltd., Seoul, Republic of Korea"
+        ],
+        "affiliations": [
+          {
+            "raw_affiliation_string": "Robot Center, Samsung Research, Samsung Electronics Co., Ltd.,Seoul,Republic of Korea",
+            "institution_ids": [
+              "https://openalex.org/I2250650973"
+            ]
+          },
+          {
+            "raw_affiliation_string": "Robot Center, Samsung Research, Samsung Electronics Co., Ltd., Seoul, Republic of Korea",
+            "institution_ids": [
+              "https://openalex.org/I2250650973"
+            ]
+          }
+        ]
+      },
+      {
+        "author_position": "middle",
+        "author": {
+          "id": "https://openalex.org/A5077680955",
+          "display_name": "Heungwoo Han",
+          "orcid": null
+        },
+        "institutions": [
+          {
+            "id": "https://openalex.org/I2250650973",
+            "display_name": "Samsung (South Korea)",
+            "ror": "https://ror.org/04w3jy968",
+            "country_code": "KR",
+            "type": "company",
+            "lineage": [
+              "https://openalex.org/I2250650973"
+            ]
+          }
+        ],
+        "countries": [
+          "KR"
+        ],
+        "is_corresponding": false,
+        "raw_author_name": "Heungwoo Han",
+        "raw_affiliation_strings": [
+          "Robot Center, Samsung Research, Samsung Electronics Co., Ltd.,Seoul,Republic of Korea",
+          "Robot Center, Samsung Research, Samsung Electronics Co., Ltd., Seoul, Republic of Korea"
+        ],
+        "affiliations": [
+          {
+            "raw_affiliation_string": "Robot Center, Samsung Research, Samsung Electronics Co., Ltd.,Seoul,Republic of Korea",
+            "institution_ids": [
+              "https://openalex.org/I2250650973"
+            ]
+          },
+          {
+            "raw_affiliation_string": "Robot Center, Samsung Research, Samsung Electronics Co., Ltd., Seoul, Republic of Korea",
+            "institution_ids": [
+              "https://openalex.org/I2250650973"
+            ]
+          }
+        ]
+      },
+      {
+        "author_position": "last",
+        "author": {
+          "id": "https://openalex.org/A5090053037",
+          "display_name": "Sungchul Kang",
+          "orcid": "https://orcid.org/0000-0001-5645-2020"
+        },
+        "institutions": [
+          {
+            "id": "https://openalex.org/I2250650973",
+            "display_name": "Samsung (South Korea)",
+            "ror": "https://ror.org/04w3jy968",
+            "country_code": "KR",
+            "type": "company",
+            "lineage": [
+              "https://openalex.org/I2250650973"
+            ]
+          }
+        ],
+        "countries": [
+          "KR"
+        ],
+        "is_corresponding": false,
+        "raw_author_name": "Sungchul Kang",
+        "raw_affiliation_strings": [
+          "Robot Center, Samsung Research, Samsung Electronics Co., Ltd.,Seoul,Republic of Korea",
+          "Robot Center, Samsung Research, Samsung Electronics Co., Ltd., Seoul, Republic of Korea"
+        ],
+        "affiliations": [
+          {
+            "raw_affiliation_string": "Robot Center, Samsung Research, Samsung Electronics Co., Ltd.,Seoul,Republic of Korea",
+            "institution_ids": [
+              "https://openalex.org/I2250650973"
+            ]
+          },
+          {
+            "raw_affiliation_string": "Robot Center, Samsung Research, Samsung Electronics Co., Ltd., Seoul, Republic of Korea",
+            "institution_ids": [
+              "https://openalex.org/I2250650973"
+            ]
+          }
+        ]
+      }
+    ],
+    "institutions": [],
+    "countries_distinct_count": 1,
+    "institutions_distinct_count": 7,
+    "corresponding_author_ids": [
+      "https://openalex.org/A5102300075"
+    ],
+    "corresponding_institution_ids": [
+      "https://openalex.org/I2250650973"
+    ],
+    "apc_list": null,
+    "apc_paid": null,
+    "fwci": 0.5634,
+    "has_fulltext": false,
+    "cited_by_count": 3,
+    "citation_normalized_percentile": {
+      "value": 0.67887689,
+      "is_in_top_1_percent": false,
+      "is_in_top_10_percent": false
+    },
+    "cited_by_percentile_year": {
+      "min": 96,
+      "max": 97
+    },
+    "biblio": {
+      "volume": null,
+      "issue": null,
+      "first_page": "2947",
+      "last_page": "2954"
+    },
+    "is_retracted": false,
+    "is_paratext": false,
+    "is_xpac": false,
+    "primary_topic": {
+      "id": "https://openalex.org/T10653",
+      "display_name": "Robot Manipulation and Learning",
+      "score": 0.9998999834060669,
+      "subfield": {
+        "id": "https://openalex.org/subfields/2207",
+        "display_name": "Control and Systems Engineering"
+      },
+      "field": {
+        "id": "https://openalex.org/fields/22",
+        "display_name": "Engineering"
+      },
+      "domain": {
+        "id": "https://openalex.org/domains/3",
+        "display_name": "Physical Sciences"
+      }
+    },
+    "topics": [
+      {
+        "id": "https://openalex.org/T10653",
+        "display_name": "Robot Manipulation and Learning",
+        "score": 0.9998999834060669,
+        "subfield": {
+          "id": "https://openalex.org/subfields/2207",
+          "display_name": "Control and Systems Engineering"
+        },
+        "field": {
+          "id": "https://openalex.org/fields/22",
+          "display_name": "Engineering"
+        },
+        "domain": {
+          "id": "https://openalex.org/domains/3",
+          "display_name": "Physical Sciences"
+        }
+      },
+      {
+        "id": "https://openalex.org/T10868",
+        "display_name": "Soft Robotics and Applications",
+        "score": 0.996399998664856,
+        "subfield": {
+          "id": "https://openalex.org/subfields/2204",
+          "display_name": "Biomedical Engineering"
+        },
+        "field": {
+          "id": "https://openalex.org/fields/22",
+          "display_name": "Engineering"
+        },
+        "domain": {
+          "id": "https://openalex.org/domains/3",
+          "display_name": "Physical Sciences"
+        }
+      },
+      {
+        "id": "https://openalex.org/T11398",
+        "display_name": "Hand Gesture Recognition Systems",
+        "score": 0.9919000267982483,
+        "subfield": {
+          "id": "https://openalex.org/subfields/1709",
+          "display_name": "Human-Computer Interaction"
+        },
+        "field": {
+          "id": "https://openalex.org/fields/17",
+          "display_name": "Computer Science"
+        },
+        "domain": {
+          "id": "https://openalex.org/domains/3",
+          "display_name": "Physical Sciences"
+        }
+      }
+    ],
+    "keywords": [
+      {
+        "id": "https://openalex.org/keywords/grasp",
+        "display_name": "GRASP",
+        "score": 0.970494270324707
+      },
+      {
+        "id": "https://openalex.org/keywords/computer-science",
+        "display_name": "Computer science",
+        "score": 0.8088357448577881
+      },
+      {
+        "id": "https://openalex.org/keywords/artificial-intelligence",
+        "display_name": "Artificial intelligence",
+        "score": 0.6718207597732544
+      },
+      {
+        "id": "https://openalex.org/keywords/computer-vision",
+        "display_name": "Computer vision",
+        "score": 0.5983797907829285
+      },
+      {
+        "id": "https://openalex.org/keywords/object",
+        "display_name": "Object (grammar)",
+        "score": 0.5884866118431091
+      },
+      {
+        "id": "https://openalex.org/keywords/key",
+        "display_name": "Key (lock)",
+        "score": 0.5142133235931396
+      },
+      {
+        "id": "https://openalex.org/keywords/context",
+        "display_name": "Context (archaeology)",
+        "score": 0.4669889807701111
+      }
+    ],
+    "concepts": [
+      {
+        "id": "https://openalex.org/C171268870",
+        "wikidata": "https://www.wikidata.org/wiki/Q1486676",
+        "display_name": "GRASP",
+        "level": 2,
+        "score": 0.970494270324707
+      },
+      {
+        "id": "https://openalex.org/C41008148",
+        "wikidata": "https://www.wikidata.org/wiki/Q21198",
+        "display_name": "Computer science",
+        "level": 0,
+        "score": 0.8088357448577881
+      },
+      {
+        "id": "https://openalex.org/C154945302",
+        "wikidata": "https://www.wikidata.org/wiki/Q11660",
+        "display_name": "Artificial intelligence",
+        "level": 1,
+        "score": 0.6718207597732544
+      },
+      {
+        "id": "https://openalex.org/C31972630",
+        "wikidata": "https://www.wikidata.org/wiki/Q844240",
+        "display_name": "Computer vision",
+        "level": 1,
+        "score": 0.5983797907829285
+      },
+      {
+        "id": "https://openalex.org/C2781238097",
+        "wikidata": "https://www.wikidata.org/wiki/Q175026",
+        "display_name": "Object (grammar)",
+        "level": 2,
+        "score": 0.5884866118431091
+      },
+      {
+        "id": "https://openalex.org/C26517878",
+        "wikidata": "https://www.wikidata.org/wiki/Q228039",
+        "display_name": "Key (lock)",
+        "level": 2,
+        "score": 0.5142133235931396
+      },
+      {
+        "id": "https://openalex.org/C2779343474",
+        "wikidata": "https://www.wikidata.org/wiki/Q3109175",
+        "display_name": "Context (archaeology)",
+        "level": 2,
+        "score": 0.4669889807701111
+      },
+      {
+        "id": "https://openalex.org/C151730666",
+        "wikidata": "https://www.wikidata.org/wiki/Q7205",
+        "display_name": "Paleontology",
+        "level": 1,
+        "score": 0.0
+      },
+      {
+        "id": "https://openalex.org/C199360897",
+        "wikidata": "https://www.wikidata.org/wiki/Q9143",
+        "display_name": "Programming language",
+        "level": 1,
+        "score": 0.0
+      },
+      {
+        "id": "https://openalex.org/C38652104",
+        "wikidata": "https://www.wikidata.org/wiki/Q3510521",
+        "display_name": "Computer security",
+        "level": 1,
+        "score": 0.0
+      },
+      {
+        "id": "https://openalex.org/C86803240",
+        "wikidata": "https://www.wikidata.org/wiki/Q420",
+        "display_name": "Biology",
+        "level": 0,
+        "score": 0.0
+      }
+    ],
+    "mesh": [],
+    "locations_count": 1,
+    "locations": [
+      {
+        "id": "doi:10.1109/iros55552.2023.10341357",
+        "is_oa": false,
+        "landing_page_url": "https://doi.org/10.1109/iros55552.2023.10341357",
+        "pdf_url": null,
+        "source": null,
+        "license": null,
+        "license_id": null,
+        "version": "publishedVersion",
+        "is_accepted": true,
+        "is_published": true,
+        "raw_source_name": "2023 IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS)",
+        "raw_type": "proceedings-article"
+      }
+    ],
+    "best_oa_location": null,
+    "sustainable_development_goals": [],
+    "awards": [],
+    "funders": [],
+    "has_content": {
+      "pdf": false,
+      "grobid_xml": false
+    },
+    "content_urls": null,
+    "referenced_works_count": 31,
+    "referenced_works": [
+      "https://openalex.org/W1505952289",
+      "https://openalex.org/W2104273718",
+      "https://openalex.org/W2121349631",
+      "https://openalex.org/W2126721296",
+      "https://openalex.org/W2165904679",
+      "https://openalex.org/W2194775991",
+      "https://openalex.org/W2565639579",
+      "https://openalex.org/W2586510000",
+      "https://openalex.org/W2600030077",
+      "https://openalex.org/W2624503621",
+      "https://openalex.org/W2736534894",
+      "https://openalex.org/W2824754393",
+      "https://openalex.org/W2911020481",
+      "https://openalex.org/W2953669419",
+      "https://openalex.org/W2962737955",
+      "https://openalex.org/W2963121255",
+      "https://openalex.org/W2996175471",
+      "https://openalex.org/W3022674252",
+      "https://openalex.org/W3035198432",
+      "https://openalex.org/W3090814639",
+      "https://openalex.org/W3187686865",
+      "https://openalex.org/W3204876017",
+      "https://openalex.org/W3205933337",
+      "https://openalex.org/W3206683563",
+      "https://openalex.org/W3207187156",
+      "https://openalex.org/W3207888596",
+      "https://openalex.org/W4383108845",
+      "https://openalex.org/W4383109008",
+      "https://openalex.org/W6733104680",
+      "https://openalex.org/W6843754331",
+      "https://openalex.org/W6846181861"
+    ],
+    "related_works": [
+      "https://openalex.org/W2163296013",
+      "https://openalex.org/W2743859443",
+      "https://openalex.org/W2326995835",
+      "https://openalex.org/W2657478029",
+      "https://openalex.org/W4248427955",
+      "https://openalex.org/W2106333554",
+      "https://openalex.org/W2626503888",
+      "https://openalex.org/W2037306763",
+      "https://openalex.org/W2080808138",
+      "https://openalex.org/W2129483190"
+    ],
+    "abstract_inverted_index": {
+      "This": [
+        0
+      ],
+      "paper": [
+        1
+      ],
+      "proposes": [
+        2
+      ],
+      "a": [
+        3,
+        23,
+        47,
+        63,
+        75,
+        86,
+        139,
+        191,
+        196
+      ],
+      "novel": [
+        4,
+        76,
+        140
+      ],
+      "approach": [
+        5,
+        185
+      ],
+      "to": [
+        6,
+        34,
+        45,
+        50,
+        147
+      ],
+      "address": [
+        7,
+        54
+      ],
+      "the": [
+        8,
+        17,
+        35,
+        43,
+        71,
+        134,
+        180
+      ],
+      "technical": [
+        9
+      ],
+      "challenges": [
+        10
+      ],
+      "of": [
+        11,
+        19,
+        38,
+        183
+      ],
+      "stable": [
+        12,
+        48,
+        80,
+        149
+      ],
+      "object": [
+        13,
+        153
+      ],
+      "grasping,": [
+        14
+      ],
+      "particularly": [
+        15,
+        29
+      ],
+      "in": [
+        16,
+        22,
+        70,
+        115,
+        133
+      ],
+      "context": [
+        18
+      ],
+      "handling": [
+        20
+      ],
+      "tableware": [
+        21,
+        27,
+        40,
+        65,
+        123
+      ],
+      "home": [
+        24,
+        198
+      ],
+      "environment.": [
+        25
+      ],
+      "Handling": [
+        26
+      ],
+      "is": [
+        28,
+        190
+      ],
+      "important,": [
+        30
+      ],
+      "yet": [
+        31
+      ],
+      "challenging,": [
+        32
+      ],
+      "due": [
+        33
+      ],
+      "flat": [
+        36,
+        99
+      ],
+      "nature": [
+        37
+      ],
+      "most": [
+        39
+      ],
+      "objects": [
+        41,
+        124
+      ],
+      "and": [
+        42,
+        84,
+        109,
+        170,
+        202
+      ],
+      "need": [
+        44
+      ],
+      "maintain": [
+        46
+      ],
+      "posture": [
+        49
+      ],
+      "prevent": [
+        51
+      ],
+      "spills.": [
+        52
+      ],
+      "To": [
+        53
+      ],
+      "these": [
+        55
+      ],
+      "challenges,": [
+        56
+      ],
+      "we": [
+        57,
+        156
+      ],
+      "present": [
+        58
+      ],
+      "three": [
+        59
+      ],
+      "key": [
+        60
+      ],
+      "contributions:": [
+        61
+      ],
+      "1)": [
+        62
+      ],
+      "large-scale": [
+        64
+      ],
+      "dataset,": [
+        66
+      ],
+      "not": [
+        67
+      ],
+      "commonly": [
+        68
+      ],
+      "found": [
+        69
+      ],
+      "previous": [
+        72
+      ],
+      "datasets;": [
+        73
+      ],
+      "2)": [
+        74
+      ],
+      "sampling": [
+        77,
+        141
+      ],
+      "method": [
+        78,
+        142
+      ],
+      "for": [
+        79
+      ],
+      "grasp": [
+        81,
+        89,
+        96,
+        107,
+        131,
+        161
+      ],
+      "pose": [
+        82
+      ],
+      "generation;": [
+        83
+      ],
+      "3)": [
+        85
+      ],
+      "multi-modal": [
+        87
+      ],
+      "fusion": [
+        88,
+        160
+      ],
+      "network": [
+        90,
+        162
+      ],
+      "that": [
+        91,
+        143,
+        164
+      ],
+      "effectively": [
+        92
+      ],
+      "learns": [
+        93
+      ],
+      "6-": [
+        94
+      ],
+      "DoF": [
+        95
+      ],
+      "pose,": [
+        97
+      ],
+      "including": [
+        98
+      ],
+      "objects.": [
+        100
+      ],
+      "Our": [
+        101,
+        176,
+        200
+      ],
+      "dataset": [
+        102,
+        135,
+        201
+      ],
+      "contains": [
+        103
+      ],
+      "over": [
+        104,
+        186
+      ],
+      "45": [
+        105
+      ],
+      "million": [
+        106,
+        111
+      ],
+      "poses": [
+        108,
+        132
+      ],
+      "1": [
+        110
+      ],
+      "RGBD": [
+        112,
+        159
+      ],
+      "images": [
+        113,
+        172
+      ],
+      "captured": [
+        114
+      ],
+      "800": [
+        116
+      ],
+      "scenes,": [
+        117
+      ],
+      "which": [
+        118,
+        189
+      ],
+      "include": [
+        119
+      ],
+      "randomly": [
+        120
+      ],
+      "selected": [
+        121
+      ],
+      "10\u201318": [
+        122
+      ],
+      "under": [
+        125
+      ],
+      "4": [
+        126
+      ],
+      "different": [
+        127
+      ],
+      "lighting": [
+        128
+      ],
+      "conditions.": [
+        129
+      ],
+      "The": [
+        130
+      ],
+      "are": [
+        136
+      ],
+      "generated": [
+        137
+      ],
+      "using": [
+        138
+      ],
+      "incorporates": [
+        144
+      ],
+      "geometric": [
+        145
+      ],
+      "analysis": [
+        146
+      ],
+      "ensure": [
+        148
+      ],
+      "grasping": [
+        150
+      ],
+      "with": [
+        151
+      ],
+      "minimal": [
+        152
+      ],
+      "movement.": [
+        154
+      ],
+      "Furthermore,": [
+        155
+      ],
+      "design": [
+        157
+      ],
+      "an": [
+        158
+      ],
+      "(RGBD-FGN)": [
+        163
+      ],
+      "can": [
+        165,
+        205
+      ],
+      "combine": [
+        166
+      ],
+      "information": [
+        167
+      ],
+      "from": [
+        168
+      ],
+      "RGB": [
+        169
+      ],
+      "depth": [
+        171
+      ],
+      "considering": [
+        173
+      ],
+      "each": [
+        174
+      ],
+      "characteristic.": [
+        175
+      ],
+      "experimental": [
+        177
+      ],
+      "results": [
+        178
+      ],
+      "demonstrate": [
+        179
+      ],
+      "superior": [
+        181
+      ],
+      "performance": [
+        182
+      ],
+      "our": [
+        184
+      ],
+      "existing": [
+        187
+      ],
+      "techniques,": [
+        188
+      ],
+      "significant": [
+        192
+      ],
+      "contribution": [
+        193
+      ],
+      "towards": [
+        194
+      ],
+      "developing": [
+        195
+      ],
+      "multitasking": [
+        197
+      ],
+      "robot.": [
+        199
+      ],
+      "source": [
+        203
+      ],
+      "code": [
+        204
+      ],
+      "be": [
+        206
+      ],
+      "accessed": [
+        207
+      ],
+      "at": [
+        208
+      ],
+      "https://github.com/SamsungLabs/RGBD-FGN.": [
+        209
+      ]
+    },
+    "counts_by_year": [
+      {
+        "year": 2025,
+        "cited_by_count": 3
+      }
+    ],
+    "updated_date": "2025-11-06T03:46:38.306776",
+    "created_date": "2025-10-10T00:00:00"
+  }
+]

@@ -1,0 +1,2158 @@
+[
+  {
+    "id": "https://openalex.org/W3175388581",
+    "doi": "https://doi.org/10.15607/rss.2021.xvii.024",
+    "title": "Synergies Between Affordance and Geometry: 6-DoF Grasp Detection via Implicit Representations",
+    "display_name": "Synergies Between Affordance and Geometry: 6-DoF Grasp Detection via Implicit Representations",
+    "publication_year": 2021,
+    "publication_date": "2021-06-27",
+    "ids": {
+      "openalex": "https://openalex.org/W3175388581",
+      "doi": "https://doi.org/10.15607/rss.2021.xvii.024",
+      "mag": "3175388581"
+    },
+    "language": "en",
+    "primary_location": {
+      "id": "doi:10.15607/rss.2021.xvii.024",
+      "is_oa": true,
+      "landing_page_url": "https://doi.org/10.15607/rss.2021.xvii.024",
+      "pdf_url": "https://doi.org/10.15607/rss.2021.xvii.024",
+      "source": null,
+      "license": null,
+      "license_id": null,
+      "version": "publishedVersion",
+      "is_accepted": true,
+      "is_published": true,
+      "raw_source_name": "Robotics: Science and Systems XVII",
+      "raw_type": "proceedings-article"
+    },
+    "type": "article",
+    "indexed_in": [
+      "crossref"
+    ],
+    "open_access": {
+      "is_oa": true,
+      "oa_status": "gold",
+      "oa_url": "https://doi.org/10.15607/rss.2021.xvii.024",
+      "any_repository_has_fulltext": null
+    },
+    "authorships": [
+      {
+        "author_position": "first",
+        "author": {
+          "id": "https://openalex.org/A5107955958",
+          "display_name": "Zhenyu Jiang",
+          "orcid": "https://orcid.org/0000-0002-3312-9092"
+        },
+        "institutions": [
+          {
+            "id": "https://openalex.org/I86519309",
+            "display_name": "The University of Texas at Austin",
+            "ror": "https://ror.org/00hj54h04",
+            "country_code": "US",
+            "type": "education",
+            "lineage": [
+              "https://openalex.org/I86519309"
+            ]
+          }
+        ],
+        "countries": [
+          "US"
+        ],
+        "is_corresponding": true,
+        "raw_author_name": "Zhenyu Jiang",
+        "raw_affiliation_strings": [
+          "The University of Texas at Austin,"
+        ],
+        "affiliations": [
+          {
+            "raw_affiliation_string": "The University of Texas at Austin,",
+            "institution_ids": [
+              "https://openalex.org/I86519309"
+            ]
+          }
+        ]
+      },
+      {
+        "author_position": "middle",
+        "author": {
+          "id": "https://openalex.org/A5101638642",
+          "display_name": "Yifeng Zhu",
+          "orcid": "https://orcid.org/0000-0003-2580-5748"
+        },
+        "institutions": [
+          {
+            "id": "https://openalex.org/I86519309",
+            "display_name": "The University of Texas at Austin",
+            "ror": "https://ror.org/00hj54h04",
+            "country_code": "US",
+            "type": "education",
+            "lineage": [
+              "https://openalex.org/I86519309"
+            ]
+          }
+        ],
+        "countries": [
+          "US"
+        ],
+        "is_corresponding": false,
+        "raw_author_name": "Yifeng Zhu",
+        "raw_affiliation_strings": [
+          "The University of Texas at Austin,"
+        ],
+        "affiliations": [
+          {
+            "raw_affiliation_string": "The University of Texas at Austin,",
+            "institution_ids": [
+              "https://openalex.org/I86519309"
+            ]
+          }
+        ]
+      },
+      {
+        "author_position": "middle",
+        "author": {
+          "id": "https://openalex.org/A5053127342",
+          "display_name": "Maxwell Svetlik",
+          "orcid": null
+        },
+        "institutions": [
+          {
+            "id": "https://openalex.org/I86519309",
+            "display_name": "The University of Texas at Austin",
+            "ror": "https://ror.org/00hj54h04",
+            "country_code": "US",
+            "type": "education",
+            "lineage": [
+              "https://openalex.org/I86519309"
+            ]
+          }
+        ],
+        "countries": [
+          "US"
+        ],
+        "is_corresponding": false,
+        "raw_author_name": "Maxwell Svetlik",
+        "raw_affiliation_strings": [
+          "The University of Texas at Austin,"
+        ],
+        "affiliations": [
+          {
+            "raw_affiliation_string": "The University of Texas at Austin,",
+            "institution_ids": [
+              "https://openalex.org/I86519309"
+            ]
+          }
+        ]
+      },
+      {
+        "author_position": "middle",
+        "author": {
+          "id": "https://openalex.org/A5026482311",
+          "display_name": "Kuan Fang",
+          "orcid": "https://orcid.org/0000-0002-7620-3117"
+        },
+        "institutions": [
+          {
+            "id": "https://openalex.org/I97018004",
+            "display_name": "Stanford University",
+            "ror": "https://ror.org/00f54p054",
+            "country_code": "US",
+            "type": "education",
+            "lineage": [
+              "https://openalex.org/I97018004"
+            ]
+          }
+        ],
+        "countries": [
+          "US"
+        ],
+        "is_corresponding": false,
+        "raw_author_name": "Kuan Fang",
+        "raw_affiliation_strings": [
+          "Stanford University"
+        ],
+        "affiliations": [
+          {
+            "raw_affiliation_string": "Stanford University",
+            "institution_ids": [
+              "https://openalex.org/I97018004"
+            ]
+          }
+        ]
+      },
+      {
+        "author_position": "last",
+        "author": {
+          "id": "https://openalex.org/A5030826237",
+          "display_name": "Yuke Zhu",
+          "orcid": "https://orcid.org/0000-0002-9198-2227"
+        },
+        "institutions": [
+          {
+            "id": "https://openalex.org/I86519309",
+            "display_name": "The University of Texas at Austin",
+            "ror": "https://ror.org/00hj54h04",
+            "country_code": "US",
+            "type": "education",
+            "lineage": [
+              "https://openalex.org/I86519309"
+            ]
+          }
+        ],
+        "countries": [
+          "US"
+        ],
+        "is_corresponding": false,
+        "raw_author_name": "Yuke Zhu",
+        "raw_affiliation_strings": [
+          "The University of Texas at Austin,"
+        ],
+        "affiliations": [
+          {
+            "raw_affiliation_string": "The University of Texas at Austin,",
+            "institution_ids": [
+              "https://openalex.org/I86519309"
+            ]
+          }
+        ]
+      }
+    ],
+    "institutions": [],
+    "countries_distinct_count": 1,
+    "institutions_distinct_count": 5,
+    "corresponding_author_ids": [
+      "https://openalex.org/A5107955958"
+    ],
+    "corresponding_institution_ids": [
+      "https://openalex.org/I86519309"
+    ],
+    "apc_list": null,
+    "apc_paid": null,
+    "fwci": 11.7858,
+    "has_fulltext": true,
+    "cited_by_count": 112,
+    "citation_normalized_percentile": {
+      "value": 0.99104095,
+      "is_in_top_1_percent": true,
+      "is_in_top_10_percent": true
+    },
+    "cited_by_percentile_year": {
+      "min": 89,
+      "max": 100
+    },
+    "biblio": {
+      "volume": null,
+      "issue": null,
+      "first_page": null,
+      "last_page": null
+    },
+    "is_retracted": false,
+    "is_paratext": false,
+    "is_xpac": false,
+    "primary_topic": {
+      "id": "https://openalex.org/T10653",
+      "display_name": "Robot Manipulation and Learning",
+      "score": 0.9995999932289124,
+      "subfield": {
+        "id": "https://openalex.org/subfields/2207",
+        "display_name": "Control and Systems Engineering"
+      },
+      "field": {
+        "id": "https://openalex.org/fields/22",
+        "display_name": "Engineering"
+      },
+      "domain": {
+        "id": "https://openalex.org/domains/3",
+        "display_name": "Physical Sciences"
+      }
+    },
+    "topics": [
+      {
+        "id": "https://openalex.org/T10653",
+        "display_name": "Robot Manipulation and Learning",
+        "score": 0.9995999932289124,
+        "subfield": {
+          "id": "https://openalex.org/subfields/2207",
+          "display_name": "Control and Systems Engineering"
+        },
+        "field": {
+          "id": "https://openalex.org/fields/22",
+          "display_name": "Engineering"
+        },
+        "domain": {
+          "id": "https://openalex.org/domains/3",
+          "display_name": "Physical Sciences"
+        }
+      },
+      {
+        "id": "https://openalex.org/T10784",
+        "display_name": "Muscle activation and electromyography studies",
+        "score": 0.9824000000953674,
+        "subfield": {
+          "id": "https://openalex.org/subfields/2204",
+          "display_name": "Biomedical Engineering"
+        },
+        "field": {
+          "id": "https://openalex.org/fields/22",
+          "display_name": "Engineering"
+        },
+        "domain": {
+          "id": "https://openalex.org/domains/3",
+          "display_name": "Physical Sciences"
+        }
+      },
+      {
+        "id": "https://openalex.org/T11512",
+        "display_name": "Anomaly Detection Techniques and Applications",
+        "score": 0.9212999939918518,
+        "subfield": {
+          "id": "https://openalex.org/subfields/1702",
+          "display_name": "Artificial Intelligence"
+        },
+        "field": {
+          "id": "https://openalex.org/fields/17",
+          "display_name": "Computer Science"
+        },
+        "domain": {
+          "id": "https://openalex.org/domains/3",
+          "display_name": "Physical Sciences"
+        }
+      }
+    ],
+    "keywords": [
+      {
+        "id": "https://openalex.org/keywords/affordance",
+        "display_name": "Affordance",
+        "score": 0.9200079441070557
+      },
+      {
+        "id": "https://openalex.org/keywords/grasp",
+        "display_name": "GRASP",
+        "score": 0.8345587253570557
+      },
+      {
+        "id": "https://openalex.org/keywords/computer-science",
+        "display_name": "Computer science",
+        "score": 0.6684838533401489
+      },
+      {
+        "id": "https://openalex.org/keywords/human\u2013computer-interaction",
+        "display_name": "Human\u2013computer interaction",
+        "score": 0.48874878883361816
+      },
+      {
+        "id": "https://openalex.org/keywords/artificial-intelligence",
+        "display_name": "Artificial intelligence",
+        "score": 0.326785683631897
+      },
+      {
+        "id": "https://openalex.org/keywords/programming-language",
+        "display_name": "Programming language",
+        "score": 0.11099711060523987
+      }
+    ],
+    "concepts": [
+      {
+        "id": "https://openalex.org/C194995250",
+        "wikidata": "https://www.wikidata.org/wiki/Q531136",
+        "display_name": "Affordance",
+        "level": 2,
+        "score": 0.9200079441070557
+      },
+      {
+        "id": "https://openalex.org/C171268870",
+        "wikidata": "https://www.wikidata.org/wiki/Q1486676",
+        "display_name": "GRASP",
+        "level": 2,
+        "score": 0.8345587253570557
+      },
+      {
+        "id": "https://openalex.org/C41008148",
+        "wikidata": "https://www.wikidata.org/wiki/Q21198",
+        "display_name": "Computer science",
+        "level": 0,
+        "score": 0.6684838533401489
+      },
+      {
+        "id": "https://openalex.org/C107457646",
+        "wikidata": "https://www.wikidata.org/wiki/Q207434",
+        "display_name": "Human\u2013computer interaction",
+        "level": 1,
+        "score": 0.48874878883361816
+      },
+      {
+        "id": "https://openalex.org/C154945302",
+        "wikidata": "https://www.wikidata.org/wiki/Q11660",
+        "display_name": "Artificial intelligence",
+        "level": 1,
+        "score": 0.326785683631897
+      },
+      {
+        "id": "https://openalex.org/C199360897",
+        "wikidata": "https://www.wikidata.org/wiki/Q9143",
+        "display_name": "Programming language",
+        "level": 1,
+        "score": 0.11099711060523987
+      }
+    ],
+    "mesh": [],
+    "locations_count": 1,
+    "locations": [
+      {
+        "id": "doi:10.15607/rss.2021.xvii.024",
+        "is_oa": true,
+        "landing_page_url": "https://doi.org/10.15607/rss.2021.xvii.024",
+        "pdf_url": "https://doi.org/10.15607/rss.2021.xvii.024",
+        "source": null,
+        "license": null,
+        "license_id": null,
+        "version": "publishedVersion",
+        "is_accepted": true,
+        "is_published": true,
+        "raw_source_name": "Robotics: Science and Systems XVII",
+        "raw_type": "proceedings-article"
+      }
+    ],
+    "best_oa_location": {
+      "id": "doi:10.15607/rss.2021.xvii.024",
+      "is_oa": true,
+      "landing_page_url": "https://doi.org/10.15607/rss.2021.xvii.024",
+      "pdf_url": "https://doi.org/10.15607/rss.2021.xvii.024",
+      "source": null,
+      "license": null,
+      "license_id": null,
+      "version": "publishedVersion",
+      "is_accepted": true,
+      "is_published": true,
+      "raw_source_name": "Robotics: Science and Systems XVII",
+      "raw_type": "proceedings-article"
+    },
+    "sustainable_development_goals": [
+      {
+        "score": 0.5099999904632568,
+        "display_name": "Sustainable cities and communities",
+        "id": "https://metadata.un.org/sdg/11"
+      }
+    ],
+    "awards": [
+      {
+        "id": "https://openalex.org/G8246006782",
+        "display_name": null,
+        "funder_award_id": "1955523",
+        "funder_id": "https://openalex.org/F4320306076",
+        "funder_display_name": "National Science Foundation"
+      }
+    ],
+    "funders": [
+      {
+        "id": "https://openalex.org/F4320306076",
+        "display_name": "National Science Foundation",
+        "ror": "https://ror.org/021nxhr62"
+      }
+    ],
+    "has_content": {
+      "grobid_xml": true,
+      "pdf": true
+    },
+    "content_urls": {
+      "pdf": "https://content.openalex.org/works/W3175388581.pdf",
+      "grobid_xml": "https://content.openalex.org/works/W3175388581.grobid-xml"
+    },
+    "referenced_works_count": 66,
+    "referenced_works": [
+      "https://openalex.org/W1503925285",
+      "https://openalex.org/W1505952289",
+      "https://openalex.org/W1522301498",
+      "https://openalex.org/W1572975105",
+      "https://openalex.org/W1794703952",
+      "https://openalex.org/W1867138996",
+      "https://openalex.org/W1901129140",
+      "https://openalex.org/W1925324831",
+      "https://openalex.org/W2005756025",
+      "https://openalex.org/W2005824379",
+      "https://openalex.org/W2009422376",
+      "https://openalex.org/W2039019138",
+      "https://openalex.org/W2085156306",
+      "https://openalex.org/W2090855657",
+      "https://openalex.org/W2098304071",
+      "https://openalex.org/W2112725185",
+      "https://openalex.org/W2123435073",
+      "https://openalex.org/W2129723366",
+      "https://openalex.org/W2146903568",
+      "https://openalex.org/W2156583822",
+      "https://openalex.org/W2165603175",
+      "https://openalex.org/W2170940415",
+      "https://openalex.org/W2194775991",
+      "https://openalex.org/W2201912979",
+      "https://openalex.org/W2229412420",
+      "https://openalex.org/W2290564286",
+      "https://openalex.org/W2600030077",
+      "https://openalex.org/W2732791507",
+      "https://openalex.org/W2771865340",
+      "https://openalex.org/W2783693550",
+      "https://openalex.org/W2786036844",
+      "https://openalex.org/W2806859579",
+      "https://openalex.org/W2810785043",
+      "https://openalex.org/W2889969363",
+      "https://openalex.org/W2904383797",
+      "https://openalex.org/W2905188570",
+      "https://openalex.org/W2909750748",
+      "https://openalex.org/W2910474428",
+      "https://openalex.org/W2945413402",
+      "https://openalex.org/W2945957791",
+      "https://openalex.org/W2962722175",
+      "https://openalex.org/W2962849139",
+      "https://openalex.org/W2963033241",
+      "https://openalex.org/W2963627347",
+      "https://openalex.org/W2963654160",
+      "https://openalex.org/W2963926543",
+      "https://openalex.org/W2967068439",
+      "https://openalex.org/W2970710335",
+      "https://openalex.org/W2970971581",
+      "https://openalex.org/W2978864797",
+      "https://openalex.org/W2986303149",
+      "https://openalex.org/W3006398608",
+      "https://openalex.org/W3009443497",
+      "https://openalex.org/W3011537551",
+      "https://openalex.org/W3035507572",
+      "https://openalex.org/W3035591705",
+      "https://openalex.org/W3089966216",
+      "https://openalex.org/W3092203888",
+      "https://openalex.org/W3109585842",
+      "https://openalex.org/W3112422759",
+      "https://openalex.org/W3117476483",
+      "https://openalex.org/W3123293341",
+      "https://openalex.org/W3132354223",
+      "https://openalex.org/W4233857083",
+      "https://openalex.org/W4287756134",
+      "https://openalex.org/W4295312788"
+    ],
+    "related_works": [
+      "https://openalex.org/W3014080459",
+      "https://openalex.org/W2951631158",
+      "https://openalex.org/W4288313544",
+      "https://openalex.org/W2976611405",
+      "https://openalex.org/W2557924869",
+      "https://openalex.org/W2963326767",
+      "https://openalex.org/W2417026147",
+      "https://openalex.org/W1559800691",
+      "https://openalex.org/W2805418876",
+      "https://openalex.org/W164263582"
+    ],
+    "abstract_inverted_index": {
+      "Grasp": [
+        0
+      ],
+      "detection": [
+        1
+      ],
+      "in": [
+        2,
+        95,
+        121,
+        159
+      ],
+      "clutter": [
+        3,
+        102
+      ],
+      "requires": [
+        4
+      ],
+      "the": [
+        5,
+        10,
+        51,
+        88,
+        106,
+        125,
+        131
+      ],
+      "robot": [
+        6,
+        107,
+        127
+      ],
+      "to": [
+        7,
+        49,
+        79,
+        148
+      ],
+      "reason": [
+        8
+      ],
+      "about": [
+        9
+      ],
+      "3D": [
+        11,
+        25,
+        57,
+        144
+      ],
+      "scene": [
+        12
+      ],
+      "from": [
+        13
+      ],
+      "incomplete": [
+        14
+      ],
+      "and": [
+        15,
+        27,
+        56,
+        76,
+        123,
+        137,
+        143,
+        167
+      ],
+      "noisy": [
+        16
+      ],
+      "perception.": [
+        17
+      ],
+      "In": [
+        18
+      ],
+      "this": [
+        19
+      ],
+      "work,": [
+        20
+      ],
+      "we": [
+        21
+      ],
+      "draw": [
+        22
+      ],
+      "insight": [
+        23
+      ],
+      "that": [
+        24,
+        130
+      ],
+      "reconstruction": [
+        26,
+        58,
+        145
+      ],
+      "grasp": [
+        28,
+        54,
+        92,
+        141,
+        162
+      ],
+      "learning": [
+        29,
+        61,
+        139
+      ],
+      "are": [
+        30
+      ],
+      "two": [
+        31
+      ],
+      "intimately": [
+        32
+      ],
+      "connected": [
+        33
+      ],
+      "tasks,": [
+        34
+      ],
+      "both": [
+        35,
+        84
+      ],
+      "of": [
+        36,
+        42,
+        62,
+        70,
+        83,
+        133,
+        140,
+        161
+      ],
+      "which": [
+        37
+      ],
+      "require": [
+        38
+      ],
+      "a": [
+        39,
+        63,
+        74,
+        101,
+        116
+      ],
+      "fine-grained": [
+        40
+      ],
+      "understanding": [
+        41
+      ],
+      "local": [
+        43
+      ],
+      "geometry": [
+        44
+      ],
+      "details.": [
+        45
+      ],
+      "We": [
+        46,
+        86
+      ],
+      "thus": [
+        47
+      ],
+      "propose": [
+        48
+      ],
+      "utilize": [
+        50
+      ],
+      "synergies": [
+        52
+      ],
+      "between": [
+        53
+      ],
+      "affordance": [
+        55,
+        142
+      ],
+      "through": [
+        59
+      ],
+      "multi-task": [
+        60
+      ],
+      "shared": [
+        64
+      ],
+      "representation.": [
+        65
+      ],
+      "Our": [
+        66,
+        152
+      ],
+      "model": [
+        67,
+        89
+      ],
+      "takes": [
+        68
+      ],
+      "advantage": [
+        69
+      ],
+      "deep": [
+        71
+      ],
+      "implicit": [
+        72,
+        134
+      ],
+      "functions,": [
+        73
+      ],
+      "continuous": [
+        75
+      ],
+      "memory-efficient": [
+        77
+      ],
+      "representation,": [
+        78
+      ],
+      "enable": [
+        80
+      ],
+      "differentiable": [
+        81
+      ],
+      "training": [
+        82
+      ],
+      "tasks.": [
+        85
+      ],
+      "train": [
+        87
+      ],
+      "on": [
+        90,
+        100,
+        124
+      ],
+      "self-supervised": [
+        91
+      ],
+      "trials": [
+        93
+      ],
+      "data": [
+        94
+      ],
+      "simulation.": [
+        96
+      ],
+      "Evaluation": [
+        97
+      ],
+      "is": [
+        98
+      ],
+      "conducted": [
+        99
+      ],
+      "removal": [
+        103
+      ],
+      "task,": [
+        104
+      ],
+      "where": [
+        105
+      ],
+      "clears": [
+        108
+      ],
+      "cluttered": [
+        109
+      ],
+      "objects": [
+        110
+      ],
+      "by": [
+        111,
+        156
+      ],
+      "grasping": [
+        112,
+        150
+      ],
+      "them": [
+        113
+      ],
+      "one": [
+        114
+      ],
+      "at": [
+        115,
+        172
+      ],
+      "time.": [
+        117
+      ],
+      "The": [
+        118
+      ],
+      "experimental": [
+        119
+      ],
+      "results": [
+        120,
+        166
+      ],
+      "simulation": [
+        122
+      ],
+      "real": [
+        126
+      ],
+      "have": [
+        128,
+        146
+      ],
+      "demonstrated": [
+        129
+      ],
+      "use": [
+        132
+      ],
+      "neural": [
+        135
+      ],
+      "representations": [
+        136
+      ],
+      "joint": [
+        138
+      ],
+      "led": [
+        147
+      ],
+      "state-ofthe-art": [
+        149
+      ],
+      "results.": [
+        151
+      ],
+      "method": [
+        153
+      ],
+      "outperforms": [
+        154
+      ],
+      "baselines": [
+        155
+      ],
+      "over": [
+        157
+      ],
+      "10%": [
+        158
+      ],
+      "terms": [
+        160
+      ],
+      "success": [
+        163
+      ],
+      "rate.": [
+        164
+      ],
+      "Additional": [
+        165
+      ],
+      "videos": [
+        168
+      ],
+      "can": [
+        169
+      ],
+      "be": [
+        170
+      ],
+      "found": [
+        171
+      ],
+      "https://sites.google.com/view/rpl-giga2021": [
+        173
+      ]
+    },
+    "counts_by_year": [
+      {
+        "year": 2026,
+        "cited_by_count": 2
+      },
+      {
+        "year": 2025,
+        "cited_by_count": 25
+      },
+      {
+        "year": 2024,
+        "cited_by_count": 31
+      },
+      {
+        "year": 2023,
+        "cited_by_count": 34
+      },
+      {
+        "year": 2022,
+        "cited_by_count": 19
+      },
+      {
+        "year": 2021,
+        "cited_by_count": 1
+      }
+    ],
+    "updated_date": "2026-04-10T15:06:20.359241",
+    "created_date": "2025-10-10T00:00:00"
+  },
+  {
+    "id": "https://openalex.org/W3150912641",
+    "doi": "https://doi.org/10.48550/arxiv.2104.01542",
+    "title": "Synergies Between Affordance and Geometry: 6-DoF Grasp Detection via Implicit Representations",
+    "display_name": "Synergies Between Affordance and Geometry: 6-DoF Grasp Detection via Implicit Representations",
+    "publication_year": 2021,
+    "publication_date": "2021-04-04",
+    "ids": {
+      "openalex": "https://openalex.org/W3150912641",
+      "doi": "https://doi.org/10.48550/arxiv.2104.01542",
+      "mag": "3150912641"
+    },
+    "language": "en",
+    "primary_location": {
+      "id": "pmh:oai:arXiv.org:2104.01542",
+      "is_oa": true,
+      "landing_page_url": "http://arxiv.org/abs/2104.01542",
+      "pdf_url": "https://arxiv.org/pdf/2104.01542",
+      "source": {
+        "id": "https://openalex.org/S4306400194",
+        "display_name": "arXiv (Cornell University)",
+        "issn_l": null,
+        "issn": null,
+        "is_oa": true,
+        "is_in_doaj": false,
+        "is_core": false,
+        "host_organization": "https://openalex.org/I205783295",
+        "host_organization_name": "Cornell University",
+        "host_organization_lineage": [
+          "https://openalex.org/I205783295"
+        ],
+        "host_organization_lineage_names": [],
+        "type": "repository"
+      },
+      "license": null,
+      "license_id": null,
+      "version": "submittedVersion",
+      "is_accepted": false,
+      "is_published": false,
+      "raw_source_name": "",
+      "raw_type": "text"
+    },
+    "type": "preprint",
+    "indexed_in": [
+      "arxiv",
+      "datacite"
+    ],
+    "open_access": {
+      "is_oa": true,
+      "oa_status": "green",
+      "oa_url": "https://arxiv.org/pdf/2104.01542",
+      "any_repository_has_fulltext": true
+    },
+    "authorships": [
+      {
+        "author_position": "first",
+        "author": {
+          "id": "https://openalex.org/A5101436425",
+          "display_name": "Zhenyu Jiang",
+          "orcid": "https://orcid.org/0000-0002-5989-0584"
+        },
+        "institutions": [
+          {
+            "id": "https://openalex.org/I86519309",
+            "display_name": "The University of Texas at Austin",
+            "ror": "https://ror.org/00hj54h04",
+            "country_code": "US",
+            "type": "education",
+            "lineage": [
+              "https://openalex.org/I86519309"
+            ]
+          }
+        ],
+        "countries": [
+          "US"
+        ],
+        "is_corresponding": true,
+        "raw_author_name": "Jiang, Zhenyu",
+        "raw_affiliation_strings": [
+          "University of Texas at Austin"
+        ],
+        "affiliations": [
+          {
+            "raw_affiliation_string": "University of Texas at Austin",
+            "institution_ids": [
+              "https://openalex.org/I86519309"
+            ]
+          }
+        ]
+      },
+      {
+        "author_position": "middle",
+        "author": {
+          "id": "https://openalex.org/A5101638642",
+          "display_name": "Yifeng Zhu",
+          "orcid": "https://orcid.org/0000-0003-2580-5748"
+        },
+        "institutions": [
+          {
+            "id": "https://openalex.org/I86519309",
+            "display_name": "The University of Texas at Austin",
+            "ror": "https://ror.org/00hj54h04",
+            "country_code": "US",
+            "type": "education",
+            "lineage": [
+              "https://openalex.org/I86519309"
+            ]
+          }
+        ],
+        "countries": [
+          "US"
+        ],
+        "is_corresponding": false,
+        "raw_author_name": "Zhu, Yifeng",
+        "raw_affiliation_strings": [
+          "University of Texas at Austin"
+        ],
+        "affiliations": [
+          {
+            "raw_affiliation_string": "University of Texas at Austin",
+            "institution_ids": [
+              "https://openalex.org/I86519309"
+            ]
+          }
+        ]
+      },
+      {
+        "author_position": "middle",
+        "author": {
+          "id": "https://openalex.org/A5053127342",
+          "display_name": "Maxwell Svetlik",
+          "orcid": null
+        },
+        "institutions": [
+          {
+            "id": "https://openalex.org/I86519309",
+            "display_name": "The University of Texas at Austin",
+            "ror": "https://ror.org/00hj54h04",
+            "country_code": "US",
+            "type": "education",
+            "lineage": [
+              "https://openalex.org/I86519309"
+            ]
+          }
+        ],
+        "countries": [
+          "US"
+        ],
+        "is_corresponding": false,
+        "raw_author_name": "Svetlik, Maxwell",
+        "raw_affiliation_strings": [
+          "University of Texas at Austin"
+        ],
+        "affiliations": [
+          {
+            "raw_affiliation_string": "University of Texas at Austin",
+            "institution_ids": [
+              "https://openalex.org/I86519309"
+            ]
+          }
+        ]
+      },
+      {
+        "author_position": "middle",
+        "author": {
+          "id": "https://openalex.org/A5026482311",
+          "display_name": "Kuan Fang",
+          "orcid": "https://orcid.org/0000-0002-7620-3117"
+        },
+        "institutions": [
+          {
+            "id": "https://openalex.org/I97018004",
+            "display_name": "Stanford University",
+            "ror": "https://ror.org/00f54p054",
+            "country_code": "US",
+            "type": "education",
+            "lineage": [
+              "https://openalex.org/I97018004"
+            ]
+          }
+        ],
+        "countries": [
+          "US"
+        ],
+        "is_corresponding": false,
+        "raw_author_name": "Fang, Kuan",
+        "raw_affiliation_strings": [
+          "Stanford University ()"
+        ],
+        "affiliations": [
+          {
+            "raw_affiliation_string": "Stanford University ()",
+            "institution_ids": [
+              "https://openalex.org/I97018004"
+            ]
+          }
+        ]
+      },
+      {
+        "author_position": "last",
+        "author": {
+          "id": "https://openalex.org/A5030826237",
+          "display_name": "Yuke Zhu",
+          "orcid": "https://orcid.org/0000-0002-9198-2227"
+        },
+        "institutions": [
+          {
+            "id": "https://openalex.org/I86519309",
+            "display_name": "The University of Texas at Austin",
+            "ror": "https://ror.org/00hj54h04",
+            "country_code": "US",
+            "type": "education",
+            "lineage": [
+              "https://openalex.org/I86519309"
+            ]
+          }
+        ],
+        "countries": [
+          "US"
+        ],
+        "is_corresponding": false,
+        "raw_author_name": "Zhu, Yuke",
+        "raw_affiliation_strings": [
+          "University of Texas at Austin"
+        ],
+        "affiliations": [
+          {
+            "raw_affiliation_string": "University of Texas at Austin",
+            "institution_ids": [
+              "https://openalex.org/I86519309"
+            ]
+          }
+        ]
+      }
+    ],
+    "institutions": [],
+    "countries_distinct_count": 1,
+    "institutions_distinct_count": 5,
+    "corresponding_author_ids": [
+      "https://openalex.org/A5101436425"
+    ],
+    "corresponding_institution_ids": [
+      "https://openalex.org/I86519309"
+    ],
+    "apc_list": null,
+    "apc_paid": null,
+    "fwci": null,
+    "has_fulltext": false,
+    "cited_by_count": 6,
+    "citation_normalized_percentile": null,
+    "cited_by_percentile_year": null,
+    "biblio": {
+      "volume": null,
+      "issue": null,
+      "first_page": null,
+      "last_page": null
+    },
+    "is_retracted": false,
+    "is_paratext": false,
+    "is_xpac": false,
+    "primary_topic": {
+      "id": "https://openalex.org/T10653",
+      "display_name": "Robot Manipulation and Learning",
+      "score": 0.9998999834060669,
+      "subfield": {
+        "id": "https://openalex.org/subfields/2207",
+        "display_name": "Control and Systems Engineering"
+      },
+      "field": {
+        "id": "https://openalex.org/fields/22",
+        "display_name": "Engineering"
+      },
+      "domain": {
+        "id": "https://openalex.org/domains/3",
+        "display_name": "Physical Sciences"
+      }
+    },
+    "topics": [
+      {
+        "id": "https://openalex.org/T10653",
+        "display_name": "Robot Manipulation and Learning",
+        "score": 0.9998999834060669,
+        "subfield": {
+          "id": "https://openalex.org/subfields/2207",
+          "display_name": "Control and Systems Engineering"
+        },
+        "field": {
+          "id": "https://openalex.org/fields/22",
+          "display_name": "Engineering"
+        },
+        "domain": {
+          "id": "https://openalex.org/domains/3",
+          "display_name": "Physical Sciences"
+        }
+      },
+      {
+        "id": "https://openalex.org/T10784",
+        "display_name": "Muscle activation and electromyography studies",
+        "score": 0.9764000177383423,
+        "subfield": {
+          "id": "https://openalex.org/subfields/2204",
+          "display_name": "Biomedical Engineering"
+        },
+        "field": {
+          "id": "https://openalex.org/fields/22",
+          "display_name": "Engineering"
+        },
+        "domain": {
+          "id": "https://openalex.org/domains/3",
+          "display_name": "Physical Sciences"
+        }
+      },
+      {
+        "id": "https://openalex.org/T10868",
+        "display_name": "Soft Robotics and Applications",
+        "score": 0.9757000207901001,
+        "subfield": {
+          "id": "https://openalex.org/subfields/2204",
+          "display_name": "Biomedical Engineering"
+        },
+        "field": {
+          "id": "https://openalex.org/fields/22",
+          "display_name": "Engineering"
+        },
+        "domain": {
+          "id": "https://openalex.org/domains/3",
+          "display_name": "Physical Sciences"
+        }
+      }
+    ],
+    "keywords": [
+      {
+        "id": "https://openalex.org/keywords/grasp",
+        "display_name": "GRASP",
+        "score": 0.9413126707077026
+      },
+      {
+        "id": "https://openalex.org/keywords/affordance",
+        "display_name": "Affordance",
+        "score": 0.8268419504165649
+      },
+      {
+        "id": "https://openalex.org/keywords/computer-science",
+        "display_name": "Computer science",
+        "score": 0.7467138767242432
+      },
+      {
+        "id": "https://openalex.org/keywords/representation",
+        "display_name": "Representation (politics)",
+        "score": 0.6719037890434265
+      },
+      {
+        "id": "https://openalex.org/keywords/artificial-intelligence",
+        "display_name": "Artificial intelligence",
+        "score": 0.6611970663070679
+      },
+      {
+        "id": "https://openalex.org/keywords/task",
+        "display_name": "Task (project management)",
+        "score": 0.6587164402008057
+      },
+      {
+        "id": "https://openalex.org/keywords/clutter",
+        "display_name": "Clutter",
+        "score": 0.6288858652114868
+      },
+      {
+        "id": "https://openalex.org/keywords/robot",
+        "display_name": "Robot",
+        "score": 0.6109089851379395
+      },
+      {
+        "id": "https://openalex.org/keywords/human\u2013computer-interaction",
+        "display_name": "Human\u2013computer interaction",
+        "score": 0.4695596992969513
+      },
+      {
+        "id": "https://openalex.org/keywords/computer-vision",
+        "display_name": "Computer vision",
+        "score": 0.46200013160705566
+      },
+      {
+        "id": "https://openalex.org/keywords/perception",
+        "display_name": "Perception",
+        "score": 0.44122692942619324
+      },
+      {
+        "id": "https://openalex.org/keywords/differentiable-function",
+        "display_name": "Differentiable function",
+        "score": 0.4161720275878906
+      },
+      {
+        "id": "https://openalex.org/keywords/engineering",
+        "display_name": "Engineering",
+        "score": 0.09891963005065918
+      },
+      {
+        "id": "https://openalex.org/keywords/mathematics",
+        "display_name": "Mathematics",
+        "score": 0.0856284499168396
+      },
+      {
+        "id": "https://openalex.org/keywords/psychology",
+        "display_name": "Psychology",
+        "score": 0.07646834850311279
+      }
+    ],
+    "concepts": [
+      {
+        "id": "https://openalex.org/C171268870",
+        "wikidata": "https://www.wikidata.org/wiki/Q1486676",
+        "display_name": "GRASP",
+        "level": 2,
+        "score": 0.9413126707077026
+      },
+      {
+        "id": "https://openalex.org/C194995250",
+        "wikidata": "https://www.wikidata.org/wiki/Q531136",
+        "display_name": "Affordance",
+        "level": 2,
+        "score": 0.8268419504165649
+      },
+      {
+        "id": "https://openalex.org/C41008148",
+        "wikidata": "https://www.wikidata.org/wiki/Q21198",
+        "display_name": "Computer science",
+        "level": 0,
+        "score": 0.7467138767242432
+      },
+      {
+        "id": "https://openalex.org/C2776359362",
+        "wikidata": "https://www.wikidata.org/wiki/Q2145286",
+        "display_name": "Representation (politics)",
+        "level": 3,
+        "score": 0.6719037890434265
+      },
+      {
+        "id": "https://openalex.org/C154945302",
+        "wikidata": "https://www.wikidata.org/wiki/Q11660",
+        "display_name": "Artificial intelligence",
+        "level": 1,
+        "score": 0.6611970663070679
+      },
+      {
+        "id": "https://openalex.org/C2780451532",
+        "wikidata": "https://www.wikidata.org/wiki/Q759676",
+        "display_name": "Task (project management)",
+        "level": 2,
+        "score": 0.6587164402008057
+      },
+      {
+        "id": "https://openalex.org/C132094186",
+        "wikidata": "https://www.wikidata.org/wiki/Q641585",
+        "display_name": "Clutter",
+        "level": 3,
+        "score": 0.6288858652114868
+      },
+      {
+        "id": "https://openalex.org/C90509273",
+        "wikidata": "https://www.wikidata.org/wiki/Q11012",
+        "display_name": "Robot",
+        "level": 2,
+        "score": 0.6109089851379395
+      },
+      {
+        "id": "https://openalex.org/C107457646",
+        "wikidata": "https://www.wikidata.org/wiki/Q207434",
+        "display_name": "Human\u2013computer interaction",
+        "level": 1,
+        "score": 0.4695596992969513
+      },
+      {
+        "id": "https://openalex.org/C31972630",
+        "wikidata": "https://www.wikidata.org/wiki/Q844240",
+        "display_name": "Computer vision",
+        "level": 1,
+        "score": 0.46200013160705566
+      },
+      {
+        "id": "https://openalex.org/C26760741",
+        "wikidata": "https://www.wikidata.org/wiki/Q160402",
+        "display_name": "Perception",
+        "level": 2,
+        "score": 0.44122692942619324
+      },
+      {
+        "id": "https://openalex.org/C202615002",
+        "wikidata": "https://www.wikidata.org/wiki/Q783507",
+        "display_name": "Differentiable function",
+        "level": 2,
+        "score": 0.4161720275878906
+      },
+      {
+        "id": "https://openalex.org/C127413603",
+        "wikidata": "https://www.wikidata.org/wiki/Q11023",
+        "display_name": "Engineering",
+        "level": 0,
+        "score": 0.09891963005065918
+      },
+      {
+        "id": "https://openalex.org/C33923547",
+        "wikidata": "https://www.wikidata.org/wiki/Q395",
+        "display_name": "Mathematics",
+        "level": 0,
+        "score": 0.0856284499168396
+      },
+      {
+        "id": "https://openalex.org/C15744967",
+        "wikidata": "https://www.wikidata.org/wiki/Q9418",
+        "display_name": "Psychology",
+        "level": 0,
+        "score": 0.07646834850311279
+      },
+      {
+        "id": "https://openalex.org/C134306372",
+        "wikidata": "https://www.wikidata.org/wiki/Q7754",
+        "display_name": "Mathematical analysis",
+        "level": 1,
+        "score": 0.0
+      },
+      {
+        "id": "https://openalex.org/C554190296",
+        "wikidata": "https://www.wikidata.org/wiki/Q47528",
+        "display_name": "Radar",
+        "level": 2,
+        "score": 0.0
+      },
+      {
+        "id": "https://openalex.org/C201995342",
+        "wikidata": "https://www.wikidata.org/wiki/Q682496",
+        "display_name": "Systems engineering",
+        "level": 1,
+        "score": 0.0
+      },
+      {
+        "id": "https://openalex.org/C94625758",
+        "wikidata": "https://www.wikidata.org/wiki/Q7163",
+        "display_name": "Politics",
+        "level": 2,
+        "score": 0.0
+      },
+      {
+        "id": "https://openalex.org/C199539241",
+        "wikidata": "https://www.wikidata.org/wiki/Q7748",
+        "display_name": "Law",
+        "level": 1,
+        "score": 0.0
+      },
+      {
+        "id": "https://openalex.org/C76155785",
+        "wikidata": "https://www.wikidata.org/wiki/Q418",
+        "display_name": "Telecommunications",
+        "level": 1,
+        "score": 0.0
+      },
+      {
+        "id": "https://openalex.org/C169760540",
+        "wikidata": "https://www.wikidata.org/wiki/Q207011",
+        "display_name": "Neuroscience",
+        "level": 1,
+        "score": 0.0
+      },
+      {
+        "id": "https://openalex.org/C17744445",
+        "wikidata": "https://www.wikidata.org/wiki/Q36442",
+        "display_name": "Political science",
+        "level": 0,
+        "score": 0.0
+      },
+      {
+        "id": "https://openalex.org/C199360897",
+        "wikidata": "https://www.wikidata.org/wiki/Q9143",
+        "display_name": "Programming language",
+        "level": 1,
+        "score": 0.0
+      }
+    ],
+    "mesh": [],
+    "locations_count": 2,
+    "locations": [
+      {
+        "id": "pmh:oai:arXiv.org:2104.01542",
+        "is_oa": true,
+        "landing_page_url": "http://arxiv.org/abs/2104.01542",
+        "pdf_url": "https://arxiv.org/pdf/2104.01542",
+        "source": {
+          "id": "https://openalex.org/S4306400194",
+          "display_name": "arXiv (Cornell University)",
+          "issn_l": null,
+          "issn": null,
+          "is_oa": true,
+          "is_in_doaj": false,
+          "is_core": false,
+          "host_organization": "https://openalex.org/I205783295",
+          "host_organization_name": "Cornell University",
+          "host_organization_lineage": [
+            "https://openalex.org/I205783295"
+          ],
+          "host_organization_lineage_names": [],
+          "type": "repository"
+        },
+        "license": null,
+        "license_id": null,
+        "version": "submittedVersion",
+        "is_accepted": false,
+        "is_published": false,
+        "raw_source_name": "",
+        "raw_type": "text"
+      },
+      {
+        "id": "doi:10.48550/arxiv.2104.01542",
+        "is_oa": true,
+        "landing_page_url": "https://doi.org/10.48550/arxiv.2104.01542",
+        "pdf_url": null,
+        "source": {
+          "id": "https://openalex.org/S4306400194",
+          "display_name": "arXiv (Cornell University)",
+          "issn_l": null,
+          "issn": null,
+          "is_oa": true,
+          "is_in_doaj": false,
+          "is_core": false,
+          "host_organization": "https://openalex.org/I205783295",
+          "host_organization_name": "Cornell University",
+          "host_organization_lineage": [
+            "https://openalex.org/I205783295"
+          ],
+          "host_organization_lineage_names": [],
+          "type": "repository"
+        },
+        "license": null,
+        "license_id": null,
+        "version": null,
+        "is_accepted": false,
+        "is_published": null,
+        "raw_source_name": null,
+        "raw_type": "article"
+      }
+    ],
+    "best_oa_location": {
+      "id": "pmh:oai:arXiv.org:2104.01542",
+      "is_oa": true,
+      "landing_page_url": "http://arxiv.org/abs/2104.01542",
+      "pdf_url": "https://arxiv.org/pdf/2104.01542",
+      "source": {
+        "id": "https://openalex.org/S4306400194",
+        "display_name": "arXiv (Cornell University)",
+        "issn_l": null,
+        "issn": null,
+        "is_oa": true,
+        "is_in_doaj": false,
+        "is_core": false,
+        "host_organization": "https://openalex.org/I205783295",
+        "host_organization_name": "Cornell University",
+        "host_organization_lineage": [
+          "https://openalex.org/I205783295"
+        ],
+        "host_organization_lineage_names": [],
+        "type": "repository"
+      },
+      "license": null,
+      "license_id": null,
+      "version": "submittedVersion",
+      "is_accepted": false,
+      "is_published": false,
+      "raw_source_name": "",
+      "raw_type": "text"
+    },
+    "sustainable_development_goals": [
+      {
+        "score": 0.5,
+        "display_name": "Sustainable cities and communities",
+        "id": "https://metadata.un.org/sdg/11"
+      }
+    ],
+    "awards": [],
+    "funders": [],
+    "has_content": {
+      "grobid_xml": false,
+      "pdf": false
+    },
+    "content_urls": null,
+    "referenced_works_count": 56,
+    "referenced_works": [
+      "https://openalex.org/W1503925285",
+      "https://openalex.org/W1505952289",
+      "https://openalex.org/W1572975105",
+      "https://openalex.org/W1794703952",
+      "https://openalex.org/W1901129140",
+      "https://openalex.org/W1925324831",
+      "https://openalex.org/W1981667747",
+      "https://openalex.org/W2005756025",
+      "https://openalex.org/W2005824379",
+      "https://openalex.org/W2009422376",
+      "https://openalex.org/W2039019138",
+      "https://openalex.org/W2085156306",
+      "https://openalex.org/W2090855657",
+      "https://openalex.org/W2098304071",
+      "https://openalex.org/W2112725185",
+      "https://openalex.org/W2123435073",
+      "https://openalex.org/W2129723366",
+      "https://openalex.org/W2146903568",
+      "https://openalex.org/W2156583822",
+      "https://openalex.org/W2165603175",
+      "https://openalex.org/W2170940415",
+      "https://openalex.org/W2194775991",
+      "https://openalex.org/W2201912979",
+      "https://openalex.org/W2229412420",
+      "https://openalex.org/W2524140598",
+      "https://openalex.org/W2600030077",
+      "https://openalex.org/W2783693550",
+      "https://openalex.org/W2786036844",
+      "https://openalex.org/W2810785043",
+      "https://openalex.org/W2910474428",
+      "https://openalex.org/W2962722175",
+      "https://openalex.org/W2962737955",
+      "https://openalex.org/W2962849139",
+      "https://openalex.org/W2963033241",
+      "https://openalex.org/W2963390419",
+      "https://openalex.org/W2963627347",
+      "https://openalex.org/W2963654160",
+      "https://openalex.org/W2963926543",
+      "https://openalex.org/W2964121744",
+      "https://openalex.org/W2967068439",
+      "https://openalex.org/W2970710335",
+      "https://openalex.org/W2970899367",
+      "https://openalex.org/W2970971581",
+      "https://openalex.org/W2986303149",
+      "https://openalex.org/W3004167188",
+      "https://openalex.org/W3006398608",
+      "https://openalex.org/W3035507572",
+      "https://openalex.org/W3035591705",
+      "https://openalex.org/W3089966216",
+      "https://openalex.org/W3092203888",
+      "https://openalex.org/W3103313582",
+      "https://openalex.org/W3109585842",
+      "https://openalex.org/W3112422759",
+      "https://openalex.org/W3117476483",
+      "https://openalex.org/W3132354223",
+      "https://openalex.org/W3209621543"
+    ],
+    "related_works": [
+      "https://openalex.org/W1972718289",
+      "https://openalex.org/W1791514435",
+      "https://openalex.org/W2346831895",
+      "https://openalex.org/W2248634132",
+      "https://openalex.org/W2163296013",
+      "https://openalex.org/W3014080459",
+      "https://openalex.org/W4386875794",
+      "https://openalex.org/W2951631158",
+      "https://openalex.org/W4288313544",
+      "https://openalex.org/W2976611405"
+    ],
+    "abstract_inverted_index": {
+      "Grasp": [
+        0
+      ],
+      "detection": [
+        1
+      ],
+      "in": [
+        2,
+        95,
+        121,
+        159
+      ],
+      "clutter": [
+        3,
+        102
+      ],
+      "requires": [
+        4
+      ],
+      "the": [
+        5,
+        10,
+        51,
+        88,
+        106,
+        125,
+        131
+      ],
+      "robot": [
+        6,
+        107,
+        127
+      ],
+      "to": [
+        7,
+        49,
+        79,
+        148
+      ],
+      "reason": [
+        8
+      ],
+      "about": [
+        9
+      ],
+      "3D": [
+        11,
+        25,
+        57,
+        144
+      ],
+      "scene": [
+        12
+      ],
+      "from": [
+        13
+      ],
+      "incomplete": [
+        14
+      ],
+      "and": [
+        15,
+        27,
+        56,
+        76,
+        123,
+        137,
+        143,
+        167
+      ],
+      "noisy": [
+        16
+      ],
+      "perception.": [
+        17
+      ],
+      "In": [
+        18
+      ],
+      "this": [
+        19
+      ],
+      "work,": [
+        20
+      ],
+      "we": [
+        21
+      ],
+      "draw": [
+        22
+      ],
+      "insight": [
+        23
+      ],
+      "that": [
+        24,
+        130
+      ],
+      "reconstruction": [
+        26,
+        58,
+        145
+      ],
+      "grasp": [
+        28,
+        54,
+        92,
+        141,
+        162
+      ],
+      "learning": [
+        29,
+        61,
+        139
+      ],
+      "are": [
+        30
+      ],
+      "two": [
+        31
+      ],
+      "intimately": [
+        32
+      ],
+      "connected": [
+        33
+      ],
+      "tasks,": [
+        34
+      ],
+      "both": [
+        35,
+        84
+      ],
+      "of": [
+        36,
+        42,
+        62,
+        70,
+        83,
+        133,
+        140,
+        161
+      ],
+      "which": [
+        37
+      ],
+      "require": [
+        38
+      ],
+      "a": [
+        39,
+        63,
+        74,
+        101,
+        116
+      ],
+      "fine-grained": [
+        40
+      ],
+      "understanding": [
+        41
+      ],
+      "local": [
+        43
+      ],
+      "geometry": [
+        44
+      ],
+      "details.": [
+        45
+      ],
+      "We": [
+        46,
+        86
+      ],
+      "thus": [
+        47
+      ],
+      "propose": [
+        48
+      ],
+      "utilize": [
+        50
+      ],
+      "synergies": [
+        52
+      ],
+      "between": [
+        53
+      ],
+      "affordance": [
+        55,
+        142
+      ],
+      "through": [
+        59
+      ],
+      "multi-task": [
+        60
+      ],
+      "shared": [
+        64
+      ],
+      "representation.": [
+        65
+      ],
+      "Our": [
+        66,
+        152
+      ],
+      "model": [
+        67,
+        89
+      ],
+      "takes": [
+        68
+      ],
+      "advantage": [
+        69
+      ],
+      "deep": [
+        71
+      ],
+      "implicit": [
+        72,
+        134
+      ],
+      "functions,": [
+        73
+      ],
+      "continuous": [
+        75
+      ],
+      "memory-efficient": [
+        77
+      ],
+      "representation,": [
+        78
+      ],
+      "enable": [
+        80
+      ],
+      "differentiable": [
+        81
+      ],
+      "training": [
+        82
+      ],
+      "tasks.": [
+        85
+      ],
+      "train": [
+        87
+      ],
+      "on": [
+        90,
+        100,
+        124
+      ],
+      "self-supervised": [
+        91
+      ],
+      "trials": [
+        93
+      ],
+      "data": [
+        94
+      ],
+      "simulation.": [
+        96
+      ],
+      "Evaluation": [
+        97
+      ],
+      "is": [
+        98
+      ],
+      "conducted": [
+        99
+      ],
+      "removal": [
+        103
+      ],
+      "task,": [
+        104
+      ],
+      "where": [
+        105
+      ],
+      "clears": [
+        108
+      ],
+      "cluttered": [
+        109
+      ],
+      "objects": [
+        110
+      ],
+      "by": [
+        111,
+        156
+      ],
+      "grasping": [
+        112,
+        150
+      ],
+      "them": [
+        113
+      ],
+      "one": [
+        114
+      ],
+      "at": [
+        115,
+        172
+      ],
+      "time.": [
+        117
+      ],
+      "The": [
+        118
+      ],
+      "experimental": [
+        119
+      ],
+      "results": [
+        120,
+        166
+      ],
+      "simulation": [
+        122
+      ],
+      "real": [
+        126
+      ],
+      "have": [
+        128,
+        146
+      ],
+      "demonstrated": [
+        129
+      ],
+      "use": [
+        132
+      ],
+      "neural": [
+        135
+      ],
+      "representations": [
+        136
+      ],
+      "joint": [
+        138
+      ],
+      "led": [
+        147
+      ],
+      "state-of-the-art": [
+        149
+      ],
+      "results.": [
+        151
+      ],
+      "method": [
+        153
+      ],
+      "outperforms": [
+        154
+      ],
+      "baselines": [
+        155
+      ],
+      "over": [
+        157
+      ],
+      "10%": [
+        158
+      ],
+      "terms": [
+        160
+      ],
+      "success": [
+        163
+      ],
+      "rate.": [
+        164
+      ],
+      "Additional": [
+        165
+      ],
+      "videos": [
+        168
+      ],
+      "can": [
+        169
+      ],
+      "be": [
+        170
+      ],
+      "found": [
+        171
+      ],
+      "https://sites.google.com/view/rpl-giga2021": [
+        173
+      ]
+    },
+    "counts_by_year": [
+      {
+        "year": 2025,
+        "cited_by_count": 1
+      },
+      {
+        "year": 2023,
+        "cited_by_count": 3
+      },
+      {
+        "year": 2021,
+        "cited_by_count": 2
+      }
+    ],
+    "updated_date": "2026-02-09T09:26:11.010843",
+    "created_date": "2021-04-13T00:00:00"
+  }
+]

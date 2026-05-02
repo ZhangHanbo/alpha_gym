@@ -1,0 +1,140 @@
+[
+  {
+    "paperId": "9242b2482f96cdc183ad9a46906d85b39b092172",
+    "externalIds": {
+      "DBLP": "journals/corr/abs-2602-16863",
+      "ArXiv": "2602.16863",
+      "DOI": "10.48550/arXiv.2602.16863",
+      "CorpusId": 285787326
+    },
+    "url": "https://www.semanticscholar.org/paper/9242b2482f96cdc183ad9a46906d85b39b092172",
+    "title": "SimToolReal: An Object-Centric Policy for Zero-Shot Dexterous Tool Manipulation",
+    "venue": "arXiv.org",
+    "year": 2026,
+    "citationCount": 1,
+    "openAccessPdf": {
+      "url": "",
+      "status": null,
+      "license": null,
+      "disclaimer": "Notice: Paper or abstract available at https://arxiv.org/abs/2602.16863, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+    },
+    "publicationDate": "2026-02-18",
+    "authors": [
+      {
+        "authorId": "34904511",
+        "name": "K. Kedia"
+      },
+      {
+        "authorId": "2309245667",
+        "name": "Tyler Ga Wei Lum"
+      },
+      {
+        "authorId": "2300236693",
+        "name": "Jeannette Bohg"
+      },
+      {
+        "authorId": "2263298580",
+        "name": "C. K. Liu"
+      }
+    ],
+    "abstract": "The ability to manipulate tools significantly expands the set of tasks a robot can perform. Yet, tool manipulation represents a challenging class of dexterity, requiring grasping thin objects, in-hand object rotations, and forceful interactions. Since collecting teleoperation data for these behaviors is challenging, sim-to-real reinforcement learning (RL) is a promising alternative. However, prior approaches typically require substantial engineering effort to model objects and tune reward functions for each task. In this work, we propose SimToolReal, taking a step towards generalizing sim-to-real RL policies for tool manipulation. Instead of focusing on a single object and task, we procedurally generate a large variety of tool-like object primitives in simulation and train a single RL policy with the universal goal of manipulating each object to random goal poses. This approach enables SimToolReal to perform general dexterous tool manipulation at test-time without any object or task-specific training. We demonstrate that SimToolReal outperforms prior retargeting and fixed-grasp methods by 37% while matching the performance of specialist RL policies trained on specific target objects and tasks. Finally, we show that SimToolReal generalizes across a diverse set of everyday tools, achieving strong zero-shot performance over 120 real-world rollouts spanning 24 tasks, 12 object instances, and 6 tool categories."
+  },
+  {
+    "paperId": "8e29cf3cc40865a0d12646fb419e5050623782a8",
+    "externalIds": {
+      "ArXiv": "2603.22264",
+      "CorpusId": 286766691
+    },
+    "url": "https://www.semanticscholar.org/paper/8e29cf3cc40865a0d12646fb419e5050623782a8",
+    "title": "UniDex: A Robot Foundation Suite for Universal Dexterous Hand Control from Egocentric Human Videos",
+    "venue": "",
+    "year": 2026,
+    "citationCount": 0,
+    "openAccessPdf": {
+      "url": "",
+      "status": null,
+      "license": null,
+      "disclaimer": "Notice: Paper or abstract available at https://arxiv.org/abs/2603.22264, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+    },
+    "publicationDate": "2026-03-23",
+    "authors": [
+      {
+        "authorId": "2220861421",
+        "name": "Gu Zhang"
+      },
+      {
+        "authorId": "2219000237",
+        "name": "Qicheng Xu"
+      },
+      {
+        "authorId": "2135719838",
+        "name": "Haozhe Zhang"
+      },
+      {
+        "authorId": "2146393199",
+        "name": "Jianhang Ma"
+      },
+      {
+        "authorId": "2279671503",
+        "name": "Long He"
+      },
+      {
+        "authorId": "2027671817",
+        "name": "Yiming Bao"
+      },
+      {
+        "authorId": "2345019784",
+        "name": "Zeyu Ping"
+      },
+      {
+        "authorId": "2156151359",
+        "name": "Zhecheng Yuan"
+      },
+      {
+        "authorId": "2265619607",
+        "name": "Chenhao Lu"
+      },
+      {
+        "authorId": "2280187985",
+        "name": "Chengbo Yuan"
+      },
+      {
+        "authorId": "2232782812",
+        "name": "Tianhai Liang"
+      },
+      {
+        "authorId": "2149326880",
+        "name": "Xiaoyu Tian"
+      },
+      {
+        "authorId": "2391581521",
+        "name": "Maanping Shao"
+      },
+      {
+        "authorId": "2391564961",
+        "name": "Feihong Zhang"
+      },
+      {
+        "authorId": "2346837065",
+        "name": "Mingyu Ding"
+      },
+      {
+        "authorId": "2330756947",
+        "name": "Yang Gao"
+      },
+      {
+        "authorId": "2326064308",
+        "name": "Hao Zhao"
+      },
+      {
+        "authorId": "2362754008",
+        "name": "Hang Zhao"
+      },
+      {
+        "authorId": "2345912040",
+        "name": "Huazhe Xu"
+      }
+    ],
+    "abstract": "Dexterous manipulation remains challenging due to the cost of collecting real-robot teleoperation data, the heterogeneity of hand embodiments, and the high dimensionality of control. We present UniDex, a robot foundation suite that couples a large-scale robot-centric dataset with a unified vision-language-action (VLA) policy and a practical human-data capture setup for universal dexterous hand control. First, we construct UniDex-Dataset, a robot-centric dataset over 50K trajectories across eight dexterous hands (6--24 DoFs), derived from egocentric human video datasets. To transform human data into robot-executable trajectories, we employ a human-in-the-loop retargeting procedure to align fingertip trajectories while preserving plausible hand-object contacts, and we operate on explicit 3D pointclouds with human hands masked to narrow kinematic and visual gaps. Second, we introduce the Function-Actuator-Aligned Space (FAAS), a unified action space that maps functionally similar actuators to shared coordinates, enabling cross-hand transfer. Leveraging FAAS as the action parameterization, we train UniDex-VLA, a 3D VLA policy pretrained on UniDex-Dataset and finetuned with task demonstrations. In addition, we build UniDex-Cap, a simple portable capture setup that records synchronized RGB-D streams and human hand poses and converts them into robot-executable trajectories to enable human-robot data co-training that reduces reliance on costly robot demonstrations. On challenging tool-use tasks across two different hands, UniDex-VLA achieves 81% average task progress and outperforms prior VLA baselines by a large margin, while exhibiting strong spatial, object, and zero-shot cross-hand generalization. Together, UniDex-Dataset, UniDex-VLA, and UniDex-Cap provide a scalable foundation suite for universal dexterous manipulation."
+  }
+]

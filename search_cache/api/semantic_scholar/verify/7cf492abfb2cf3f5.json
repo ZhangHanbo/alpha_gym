@@ -1,0 +1,42 @@
+[
+  {
+    "paperId": "56136aa0b2c347cbcf3d50821f310c4253155026",
+    "externalIds": {
+      "MAG": "2963960193",
+      "ArXiv": "1805.12114",
+      "DBLP": "conf/nips/ChuaCML18",
+      "CorpusId": 44177328
+    },
+    "url": "https://www.semanticscholar.org/paper/56136aa0b2c347cbcf3d50821f310c4253155026",
+    "title": "Deep Reinforcement Learning in a Handful of Trials using Probabilistic Dynamics Models",
+    "venue": "Neural Information Processing Systems",
+    "year": 2018,
+    "citationCount": 1464,
+    "openAccessPdf": {
+      "url": "",
+      "status": null,
+      "license": null,
+      "disclaimer": "Notice: Paper or abstract available at https://arxiv.org/abs/1805.12114, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+    },
+    "publicationDate": "2018-05-30",
+    "authors": [
+      {
+        "authorId": "46224156",
+        "name": "Kurtland Chua"
+      },
+      {
+        "authorId": "35159852",
+        "name": "R. Calandra"
+      },
+      {
+        "authorId": "49686609",
+        "name": "R. McAllister"
+      },
+      {
+        "authorId": "1736651",
+        "name": "S. Levine"
+      }
+    ],
+    "abstract": "Model-based reinforcement learning (RL) algorithms can attain excellent sample efficiency, but often lag behind the best model-free algorithms in terms of asymptotic performance. This is especially true with high-capacity parametric function approximators, such as deep networks. In this paper, we study how to bridge this gap, by employing uncertainty-aware dynamics models. We propose a new algorithm called probabilistic ensembles with trajectory sampling (PETS) that combines uncertainty-aware deep network dynamics models with sampling-based uncertainty propagation. Our comparison to state-of-the-art model-based and model-free deep RL algorithms shows that our approach matches the asymptotic performance of model-free algorithms on several challenging benchmark tasks, while requiring significantly fewer samples (e.g., 8 and 125 times fewer samples than Soft Actor Critic and Proximal Policy Optimization respectively on the half-cheetah task)."
+  }
+]

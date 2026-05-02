@@ -1,0 +1,1039 @@
+[
+  {
+    "id": "https://openalex.org/W4403797263",
+    "doi": "https://doi.org/10.48550/arxiv.2409.18121",
+    "title": "Robot See Robot Do: Imitating Articulated Object Manipulation with Monocular 4D Reconstruction",
+    "display_name": "Robot See Robot Do: Imitating Articulated Object Manipulation with Monocular 4D Reconstruction",
+    "publication_year": 2024,
+    "publication_date": "2024-09-26",
+    "ids": {
+      "openalex": "https://openalex.org/W4403797263",
+      "doi": "https://doi.org/10.48550/arxiv.2409.18121"
+    },
+    "language": "en",
+    "primary_location": {
+      "id": "pmh:oai:arXiv.org:2409.18121",
+      "is_oa": true,
+      "landing_page_url": "http://arxiv.org/abs/2409.18121",
+      "pdf_url": "https://arxiv.org/pdf/2409.18121",
+      "source": {
+        "id": "https://openalex.org/S4306400194",
+        "display_name": "arXiv (Cornell University)",
+        "issn_l": null,
+        "issn": null,
+        "is_oa": true,
+        "is_in_doaj": false,
+        "is_core": false,
+        "host_organization": "https://openalex.org/I205783295",
+        "host_organization_name": "Cornell University",
+        "host_organization_lineage": [
+          "https://openalex.org/I205783295"
+        ],
+        "host_organization_lineage_names": [],
+        "type": "repository"
+      },
+      "license": "public-domain",
+      "license_id": "https://openalex.org/licenses/public-domain",
+      "version": "submittedVersion",
+      "is_accepted": false,
+      "is_published": false,
+      "raw_source_name": "",
+      "raw_type": "text"
+    },
+    "type": "preprint",
+    "indexed_in": [
+      "arxiv",
+      "datacite"
+    ],
+    "open_access": {
+      "is_oa": true,
+      "oa_status": "green",
+      "oa_url": "https://arxiv.org/pdf/2409.18121",
+      "any_repository_has_fulltext": true
+    },
+    "authorships": [
+      {
+        "author_position": "first",
+        "author": {
+          "id": "https://openalex.org/A5022467361",
+          "display_name": "Justin Kerr",
+          "orcid": "https://orcid.org/0000-0002-0536-4853"
+        },
+        "institutions": [],
+        "countries": [],
+        "is_corresponding": true,
+        "raw_author_name": "Kerr, Justin",
+        "raw_affiliation_strings": [],
+        "affiliations": []
+      },
+      {
+        "author_position": "middle",
+        "author": {
+          "id": "https://openalex.org/A5074509165",
+          "display_name": "Chung Min Kim",
+          "orcid": null
+        },
+        "institutions": [],
+        "countries": [],
+        "is_corresponding": false,
+        "raw_author_name": "Kim, Chung Min",
+        "raw_affiliation_strings": [],
+        "affiliations": []
+      },
+      {
+        "author_position": "middle",
+        "author": {
+          "id": "https://openalex.org/A5101336240",
+          "display_name": "Mingxuan Wu",
+          "orcid": null
+        },
+        "institutions": [],
+        "countries": [],
+        "is_corresponding": false,
+        "raw_author_name": "Wu, Mingxuan",
+        "raw_affiliation_strings": [],
+        "affiliations": []
+      },
+      {
+        "author_position": "middle",
+        "author": {
+          "id": "https://openalex.org/A5067921958",
+          "display_name": "Brent Yi",
+          "orcid": "https://orcid.org/0009-0009-8408-0717"
+        },
+        "institutions": [],
+        "countries": [],
+        "is_corresponding": false,
+        "raw_author_name": "Yi, Brent",
+        "raw_affiliation_strings": [],
+        "affiliations": []
+      },
+      {
+        "author_position": "middle",
+        "author": {
+          "id": "https://openalex.org/A5100417848",
+          "display_name": "Qianqian Wang",
+          "orcid": "https://orcid.org/0009-0002-7022-3464"
+        },
+        "institutions": [],
+        "countries": [],
+        "is_corresponding": false,
+        "raw_author_name": "Wang, Qianqian",
+        "raw_affiliation_strings": [],
+        "affiliations": []
+      },
+      {
+        "author_position": "middle",
+        "author": {
+          "id": "https://openalex.org/A5050342525",
+          "display_name": "Ken Goldberg",
+          "orcid": "https://orcid.org/0000-0002-2661-4524"
+        },
+        "institutions": [],
+        "countries": [],
+        "is_corresponding": false,
+        "raw_author_name": "Goldberg, Ken",
+        "raw_affiliation_strings": [],
+        "affiliations": []
+      },
+      {
+        "author_position": "last",
+        "author": {
+          "id": "https://openalex.org/A5031491881",
+          "display_name": "Angjoo Kanazawa",
+          "orcid": "https://orcid.org/0000-0003-2592-8430"
+        },
+        "institutions": [],
+        "countries": [],
+        "is_corresponding": false,
+        "raw_author_name": "Kanazawa, Angjoo",
+        "raw_affiliation_strings": [],
+        "affiliations": []
+      }
+    ],
+    "institutions": [],
+    "countries_distinct_count": 0,
+    "institutions_distinct_count": 7,
+    "corresponding_author_ids": [
+      "https://openalex.org/A5022467361"
+    ],
+    "corresponding_institution_ids": [],
+    "apc_list": null,
+    "apc_paid": null,
+    "fwci": null,
+    "has_fulltext": false,
+    "cited_by_count": 1,
+    "citation_normalized_percentile": null,
+    "cited_by_percentile_year": null,
+    "biblio": {
+      "volume": null,
+      "issue": null,
+      "first_page": null,
+      "last_page": null
+    },
+    "is_retracted": false,
+    "is_paratext": false,
+    "is_xpac": false,
+    "primary_topic": {
+      "id": "https://openalex.org/T10653",
+      "display_name": "Robot Manipulation and Learning",
+      "score": 0.9916999936103821,
+      "subfield": {
+        "id": "https://openalex.org/subfields/2207",
+        "display_name": "Control and Systems Engineering"
+      },
+      "field": {
+        "id": "https://openalex.org/fields/22",
+        "display_name": "Engineering"
+      },
+      "domain": {
+        "id": "https://openalex.org/domains/3",
+        "display_name": "Physical Sciences"
+      }
+    },
+    "topics": [
+      {
+        "id": "https://openalex.org/T10653",
+        "display_name": "Robot Manipulation and Learning",
+        "score": 0.9916999936103821,
+        "subfield": {
+          "id": "https://openalex.org/subfields/2207",
+          "display_name": "Control and Systems Engineering"
+        },
+        "field": {
+          "id": "https://openalex.org/fields/22",
+          "display_name": "Engineering"
+        },
+        "domain": {
+          "id": "https://openalex.org/domains/3",
+          "display_name": "Physical Sciences"
+        }
+      },
+      {
+        "id": "https://openalex.org/T14339",
+        "display_name": "Image Processing and 3D Reconstruction",
+        "score": 0.9745000004768372,
+        "subfield": {
+          "id": "https://openalex.org/subfields/1707",
+          "display_name": "Computer Vision and Pattern Recognition"
+        },
+        "field": {
+          "id": "https://openalex.org/fields/17",
+          "display_name": "Computer Science"
+        },
+        "domain": {
+          "id": "https://openalex.org/domains/3",
+          "display_name": "Physical Sciences"
+        }
+      },
+      {
+        "id": "https://openalex.org/T11211",
+        "display_name": "3D Surveying and Cultural Heritage",
+        "score": 0.958299994468689,
+        "subfield": {
+          "id": "https://openalex.org/subfields/1907",
+          "display_name": "Geology"
+        },
+        "field": {
+          "id": "https://openalex.org/fields/19",
+          "display_name": "Earth and Planetary Sciences"
+        },
+        "domain": {
+          "id": "https://openalex.org/domains/3",
+          "display_name": "Physical Sciences"
+        }
+      }
+    ],
+    "keywords": [
+      {
+        "id": "https://openalex.org/keywords/robot",
+        "display_name": "Robot",
+        "score": 0.7041648626327515
+      },
+      {
+        "id": "https://openalex.org/keywords/computer-vision",
+        "display_name": "Computer vision",
+        "score": 0.6362910866737366
+      },
+      {
+        "id": "https://openalex.org/keywords/artificial-intelligence",
+        "display_name": "Artificial intelligence",
+        "score": 0.6199789643287659
+      },
+      {
+        "id": "https://openalex.org/keywords/object",
+        "display_name": "Object (grammar)",
+        "score": 0.6083979606628418
+      },
+      {
+        "id": "https://openalex.org/keywords/computer-science",
+        "display_name": "Computer science",
+        "score": 0.5497229695320129
+      },
+      {
+        "id": "https://openalex.org/keywords/monocular",
+        "display_name": "Monocular",
+        "score": 0.5106886029243469
+      },
+      {
+        "id": "https://openalex.org/keywords/human\u2013computer-interaction",
+        "display_name": "Human\u2013computer interaction",
+        "score": 0.32829827070236206
+      }
+    ],
+    "concepts": [
+      {
+        "id": "https://openalex.org/C90509273",
+        "wikidata": "https://www.wikidata.org/wiki/Q11012",
+        "display_name": "Robot",
+        "level": 2,
+        "score": 0.7041648626327515
+      },
+      {
+        "id": "https://openalex.org/C31972630",
+        "wikidata": "https://www.wikidata.org/wiki/Q844240",
+        "display_name": "Computer vision",
+        "level": 1,
+        "score": 0.6362910866737366
+      },
+      {
+        "id": "https://openalex.org/C154945302",
+        "wikidata": "https://www.wikidata.org/wiki/Q11660",
+        "display_name": "Artificial intelligence",
+        "level": 1,
+        "score": 0.6199789643287659
+      },
+      {
+        "id": "https://openalex.org/C2781238097",
+        "wikidata": "https://www.wikidata.org/wiki/Q175026",
+        "display_name": "Object (grammar)",
+        "level": 2,
+        "score": 0.6083979606628418
+      },
+      {
+        "id": "https://openalex.org/C41008148",
+        "wikidata": "https://www.wikidata.org/wiki/Q21198",
+        "display_name": "Computer science",
+        "level": 0,
+        "score": 0.5497229695320129
+      },
+      {
+        "id": "https://openalex.org/C65909025",
+        "wikidata": "https://www.wikidata.org/wiki/Q1945033",
+        "display_name": "Monocular",
+        "level": 2,
+        "score": 0.5106886029243469
+      },
+      {
+        "id": "https://openalex.org/C107457646",
+        "wikidata": "https://www.wikidata.org/wiki/Q207434",
+        "display_name": "Human\u2013computer interaction",
+        "level": 1,
+        "score": 0.32829827070236206
+      }
+    ],
+    "mesh": [],
+    "locations_count": 2,
+    "locations": [
+      {
+        "id": "pmh:oai:arXiv.org:2409.18121",
+        "is_oa": true,
+        "landing_page_url": "http://arxiv.org/abs/2409.18121",
+        "pdf_url": "https://arxiv.org/pdf/2409.18121",
+        "source": {
+          "id": "https://openalex.org/S4306400194",
+          "display_name": "arXiv (Cornell University)",
+          "issn_l": null,
+          "issn": null,
+          "is_oa": true,
+          "is_in_doaj": false,
+          "is_core": false,
+          "host_organization": "https://openalex.org/I205783295",
+          "host_organization_name": "Cornell University",
+          "host_organization_lineage": [
+            "https://openalex.org/I205783295"
+          ],
+          "host_organization_lineage_names": [],
+          "type": "repository"
+        },
+        "license": "public-domain",
+        "license_id": "https://openalex.org/licenses/public-domain",
+        "version": "submittedVersion",
+        "is_accepted": false,
+        "is_published": false,
+        "raw_source_name": "",
+        "raw_type": "text"
+      },
+      {
+        "id": "doi:10.48550/arxiv.2409.18121",
+        "is_oa": true,
+        "landing_page_url": "https://doi.org/10.48550/arxiv.2409.18121",
+        "pdf_url": null,
+        "source": {
+          "id": "https://openalex.org/S4306400194",
+          "display_name": "arXiv (Cornell University)",
+          "issn_l": null,
+          "issn": null,
+          "is_oa": true,
+          "is_in_doaj": false,
+          "is_core": false,
+          "host_organization": "https://openalex.org/I205783295",
+          "host_organization_name": "Cornell University",
+          "host_organization_lineage": [
+            "https://openalex.org/I205783295"
+          ],
+          "host_organization_lineage_names": [],
+          "type": "repository"
+        },
+        "license": "public-domain",
+        "license_id": "https://openalex.org/licenses/public-domain",
+        "version": null,
+        "is_accepted": false,
+        "is_published": null,
+        "raw_source_name": null,
+        "raw_type": "article"
+      }
+    ],
+    "best_oa_location": {
+      "id": "pmh:oai:arXiv.org:2409.18121",
+      "is_oa": true,
+      "landing_page_url": "http://arxiv.org/abs/2409.18121",
+      "pdf_url": "https://arxiv.org/pdf/2409.18121",
+      "source": {
+        "id": "https://openalex.org/S4306400194",
+        "display_name": "arXiv (Cornell University)",
+        "issn_l": null,
+        "issn": null,
+        "is_oa": true,
+        "is_in_doaj": false,
+        "is_core": false,
+        "host_organization": "https://openalex.org/I205783295",
+        "host_organization_name": "Cornell University",
+        "host_organization_lineage": [
+          "https://openalex.org/I205783295"
+        ],
+        "host_organization_lineage_names": [],
+        "type": "repository"
+      },
+      "license": "public-domain",
+      "license_id": "https://openalex.org/licenses/public-domain",
+      "version": "submittedVersion",
+      "is_accepted": false,
+      "is_published": false,
+      "raw_source_name": "",
+      "raw_type": "text"
+    },
+    "sustainable_development_goals": [],
+    "awards": [],
+    "funders": [],
+    "has_content": {
+      "pdf": false,
+      "grobid_xml": false
+    },
+    "content_urls": null,
+    "referenced_works_count": 0,
+    "referenced_works": [],
+    "related_works": [
+      "https://openalex.org/W200819717",
+      "https://openalex.org/W2032269556",
+      "https://openalex.org/W1991834176",
+      "https://openalex.org/W2944448661",
+      "https://openalex.org/W2064421702",
+      "https://openalex.org/W4253756925",
+      "https://openalex.org/W2805523177",
+      "https://openalex.org/W2131956013",
+      "https://openalex.org/W2036566443",
+      "https://openalex.org/W2081241816"
+    ],
+    "abstract_inverted_index": {
+      "Humans": [
+        0
+      ],
+      "can": [
+        1
+      ],
+      "learn": [
+        2,
+        17
+      ],
+      "to": [
+        3,
+        16,
+        98,
+        152
+      ],
+      "manipulate": [
+        4
+      ],
+      "new": [
+        5,
+        27
+      ],
+      "objects": [
+        6,
+        177
+      ],
+      "by": [
+        7,
+        116
+      ],
+      "simply": [
+        8
+      ],
+      "watching": [
+        9
+      ],
+      "others;": [
+        10
+      ],
+      "providing": [
+        11
+      ],
+      "robots": [
+        12
+      ],
+      "with": [
+        13,
+        77
+      ],
+      "the": [
+        14,
+        93,
+        111,
+        123,
+        138,
+        144,
+        154
+      ],
+      "ability": [
+        15
+      ],
+      "from": [
+        18,
+        44,
+        73,
+        102,
+        218
+      ],
+      "such": [
+        19
+      ],
+      "demonstrations": [
+        20,
+        130
+      ],
+      "would": [
+        21
+      ],
+      "enable": [
+        22
+      ],
+      "a": [
+        23,
+        37,
+        45,
+        52,
+        66,
+        74,
+        104,
+        183,
+        199
+      ],
+      "natural": [
+        24
+      ],
+      "interface": [
+        25
+      ],
+      "specifying": [
+        26
+      ],
+      "behaviors.": [
+        28
+      ],
+      "This": [
+        29,
+        80
+      ],
+      "work": [
+        30
+      ],
+      "develops": [
+        31
+      ],
+      "Robot": [
+        32,
+        34
+      ],
+      "See": [
+        33
+      ],
+      "Do": [
+        35
+      ],
+      "(RSRD),": [
+        36
+      ],
+      "method": [
+        38,
+        67
+      ],
+      "for": [
+        39,
+        68,
+        198
+      ],
+      "imitating": [
+        40
+      ],
+      "articulated": [
+        41
+      ],
+      "object": [
+        42,
+        56,
+        114,
+        125
+      ],
+      "manipulation": [
+        43
+      ],
+      "single": [
+        46,
+        53,
+        105
+      ],
+      "monocular": [
+        47,
+        75
+      ],
+      "RGB": [
+        48
+      ],
+      "human": [
+        49
+      ],
+      "demonstration": [
+        50
+      ],
+      "given": [
+        51
+      ],
+      "static": [
+        54
+      ],
+      "multi-view": [
+        55
+      ],
+      "scan.": [
+        57
+      ],
+      "We": [
+        58,
+        157
+      ],
+      "first": [
+        59
+      ],
+      "propose": [
+        60
+      ],
+      "4D": [
+        61,
+        109
+      ],
+      "Differentiable": [
+        62
+      ],
+      "Part": [
+        63
+      ],
+      "Models": [
+        64
+      ],
+      "(4D-DPM),": [
+        65
+      ],
+      "recovering": [
+        69
+      ],
+      "3D": [
+        70,
+        100,
+        160,
+        167
+      ],
+      "part": [
+        71,
+        126,
+        168
+      ],
+      "motion": [
+        72
+      ],
+      "video": [
+        76
+      ],
+      "differentiable": [
+        78
+      ],
+      "rendering.": [
+        79
+      ],
+      "analysis-by-synthesis": [
+        81
+      ],
+      "approach": [
+        82
+      ],
+      "uses": [
+        83
+      ],
+      "part-centric": [
+        84,
+        132
+      ],
+      "feature": [
+        85,
+        215
+      ],
+      "fields": [
+        86,
+        216
+      ],
+      "in": [
+        87
+      ],
+      "an": [
+        88,
+        192
+      ],
+      "iterative": [
+        89
+      ],
+      "optimization": [
+        90
+      ],
+      "which": [
+        91
+      ],
+      "enables": [
+        92
+      ],
+      "use": [
+        94
+      ],
+      "of": [
+        95,
+        189,
+        194,
+        204
+      ],
+      "geometric": [
+        96
+      ],
+      "regularizers": [
+        97
+      ],
+      "recover": [
+        99
+      ],
+      "motions": [
+        101,
+        120
+      ],
+      "only": [
+        103,
+        214
+      ],
+      "video.": [
+        106
+      ],
+      "Given": [
+        107
+      ],
+      "this": [
+        108,
+        210
+      ],
+      "reconstruction,": [
+        110
+      ],
+      "robot": [
+        112
+      ],
+      "replicates": [
+        113
+      ],
+      "trajectories": [
+        115,
+        169
+      ],
+      "planning": [
+        117
+      ],
+      "bimanual": [
+        118,
+        184
+      ],
+      "arm": [
+        119
+      ],
+      "that": [
+        121
+      ],
+      "induce": [
+        122
+      ],
+      "demonstrated": [
+        124
+      ],
+      "motion.": [
+        127,
+        156
+      ],
+      "By": [
+        128
+      ],
+      "representing": [
+        129
+      ],
+      "as": [
+        131
+      ],
+      "trajectories,": [
+        133
+      ],
+      "RSRD": [
+        134,
+        190
+      ],
+      "focuses": [
+        135
+      ],
+      "on": [
+        136,
+        163,
+        175,
+        182
+      ],
+      "replicating": [
+        137
+      ],
+      "demonstration's": [
+        139
+      ],
+      "intended": [
+        140
+      ],
+      "behavior": [
+        141
+      ],
+      "while": [
+        142
+      ],
+      "considering": [
+        143
+      ],
+      "robot's": [
+        145
+      ],
+      "own": [
+        146
+      ],
+      "morphological": [
+        147
+      ],
+      "limits,": [
+        148
+      ],
+      "rather": [
+        149
+      ],
+      "than": [
+        150
+      ],
+      "attempting": [
+        151
+      ],
+      "reproduce": [
+        153
+      ],
+      "hand's": [
+        155
+      ],
+      "evaluate": [
+        158
+      ],
+      "4D-DPM's": [
+        159
+      ],
+      "tracking": [
+        161
+      ],
+      "accuracy": [
+        162
+      ],
+      "ground": [
+        164
+      ],
+      "truth": [
+        165
+      ],
+      "annotated": [
+        166
+      ],
+      "and": [
+        170
+      ],
+      "RSRD's": [
+        171
+      ],
+      "physical": [
+        172
+      ],
+      "execution": [
+        173
+      ],
+      "performance": [
+        174
+      ],
+      "9": [
+        176
+      ],
+      "across": [
+        178,
+        206
+      ],
+      "10": [
+        179
+      ],
+      "trials": [
+        180
+      ],
+      "each": [
+        181
+      ],
+      "YuMi": [
+        185
+      ],
+      "robot.": [
+        186
+      ],
+      "Each": [
+        187
+      ],
+      "phase": [
+        188
+      ],
+      "achieves": [
+        191
+      ],
+      "average": [
+        193
+      ],
+      "87%": [
+        195
+      ],
+      "success": [
+        196,
+        202
+      ],
+      "rate,": [
+        197
+      ],
+      "total": [
+        200
+      ],
+      "end-to-end": [
+        201
+      ],
+      "rate": [
+        203
+      ],
+      "60%": [
+        205
+      ],
+      "90": [
+        207
+      ],
+      "trials.": [
+        208
+      ],
+      "Notably,": [
+        209
+      ],
+      "is": [
+        211
+      ],
+      "accomplished": [
+        212
+      ],
+      "using": [
+        213
+      ],
+      "distilled": [
+        217
+      ],
+      "large": [
+        219
+      ],
+      "pretrained": [
+        220
+      ],
+      "vision": [
+        221
+      ],
+      "models": [
+        222
+      ],
+      "--": [
+        223
+      ],
+      "without": [
+        224
+      ],
+      "any": [
+        225
+      ],
+      "task-specific": [
+        226
+      ],
+      "training,": [
+        227
+      ],
+      "fine-tuning,": [
+        228
+      ],
+      "dataset": [
+        229
+      ],
+      "collection,": [
+        230
+      ],
+      "or": [
+        231
+      ],
+      "annotation.": [
+        232
+      ],
+      "Project": [
+        233
+      ],
+      "page:": [
+        234
+      ],
+      "https://robot-see-robot-do.github.io": [
+        235
+      ]
+    },
+    "counts_by_year": [
+      {
+        "year": 2025,
+        "cited_by_count": 1
+      }
+    ],
+    "updated_date": "2026-03-10T16:38:18.471706",
+    "created_date": "2024-10-27T00:00:00"
+  }
+]

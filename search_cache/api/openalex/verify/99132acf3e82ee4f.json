@@ -1,0 +1,1020 @@
+[
+  {
+    "id": "https://openalex.org/W4417536277",
+    "doi": "https://doi.org/10.48550/arxiv.2506.14317",
+    "title": "ClutterDexGrasp: A Sim-to-Real System for General Dexterous Grasping in Cluttered Scenes",
+    "display_name": "ClutterDexGrasp: A Sim-to-Real System for General Dexterous Grasping in Cluttered Scenes",
+    "publication_year": 2025,
+    "publication_date": "2025-06-17",
+    "ids": {
+      "openalex": "https://openalex.org/W4417536277",
+      "doi": "https://doi.org/10.48550/arxiv.2506.14317"
+    },
+    "language": "en",
+    "primary_location": {
+      "id": "pmh:oai:arXiv.org:2506.14317",
+      "is_oa": true,
+      "landing_page_url": "http://arxiv.org/abs/2506.14317",
+      "pdf_url": "https://arxiv.org/pdf/2506.14317",
+      "source": {
+        "id": "https://openalex.org/S4393918464",
+        "display_name": "ArXiv.org",
+        "issn_l": "2331-8422",
+        "issn": [
+          "2331-8422"
+        ],
+        "is_oa": true,
+        "is_in_doaj": false,
+        "is_core": false,
+        "host_organization": null,
+        "host_organization_name": null,
+        "host_organization_lineage": [],
+        "host_organization_lineage_names": [],
+        "type": "repository"
+      },
+      "license": null,
+      "license_id": null,
+      "version": "submittedVersion",
+      "is_accepted": false,
+      "is_published": false,
+      "raw_source_name": null,
+      "raw_type": "text"
+    },
+    "type": "preprint",
+    "indexed_in": [
+      "arxiv",
+      "datacite"
+    ],
+    "open_access": {
+      "is_oa": true,
+      "oa_status": "green",
+      "oa_url": "https://arxiv.org/pdf/2506.14317",
+      "any_repository_has_fulltext": true
+    },
+    "authorships": [
+      {
+        "author_position": "first",
+        "author": {
+          "id": null,
+          "display_name": "Chen, Zeyuan",
+          "orcid": null
+        },
+        "institutions": [],
+        "countries": [],
+        "is_corresponding": true,
+        "raw_author_name": "Chen, Zeyuan",
+        "raw_affiliation_strings": [],
+        "affiliations": []
+      },
+      {
+        "author_position": "middle",
+        "author": {
+          "id": null,
+          "display_name": "Yan, Qiyang",
+          "orcid": null
+        },
+        "institutions": [],
+        "countries": [],
+        "is_corresponding": false,
+        "raw_author_name": "Yan, Qiyang",
+        "raw_affiliation_strings": [],
+        "affiliations": []
+      },
+      {
+        "author_position": "middle",
+        "author": {
+          "id": null,
+          "display_name": "Chen, Yuanpei",
+          "orcid": null
+        },
+        "institutions": [],
+        "countries": [],
+        "is_corresponding": false,
+        "raw_author_name": "Chen, Yuanpei",
+        "raw_affiliation_strings": [],
+        "affiliations": []
+      },
+      {
+        "author_position": "middle",
+        "author": {
+          "id": null,
+          "display_name": "Wu, Tianhao",
+          "orcid": null
+        },
+        "institutions": [],
+        "countries": [],
+        "is_corresponding": false,
+        "raw_author_name": "Wu, Tianhao",
+        "raw_affiliation_strings": [],
+        "affiliations": []
+      },
+      {
+        "author_position": "middle",
+        "author": {
+          "id": null,
+          "display_name": "Zhang, Jiyao",
+          "orcid": null
+        },
+        "institutions": [],
+        "countries": [],
+        "is_corresponding": false,
+        "raw_author_name": "Zhang, Jiyao",
+        "raw_affiliation_strings": [],
+        "affiliations": []
+      },
+      {
+        "author_position": "middle",
+        "author": {
+          "id": null,
+          "display_name": "Ding, Zihan",
+          "orcid": null
+        },
+        "institutions": [],
+        "countries": [],
+        "is_corresponding": false,
+        "raw_author_name": "Ding, Zihan",
+        "raw_affiliation_strings": [],
+        "affiliations": []
+      },
+      {
+        "author_position": "middle",
+        "author": {
+          "id": null,
+          "display_name": "Li, Jinzhou",
+          "orcid": null
+        },
+        "institutions": [],
+        "countries": [],
+        "is_corresponding": false,
+        "raw_author_name": "Li, Jinzhou",
+        "raw_affiliation_strings": [],
+        "affiliations": []
+      },
+      {
+        "author_position": "middle",
+        "author": {
+          "id": null,
+          "display_name": "Yang, Yaodong",
+          "orcid": null
+        },
+        "institutions": [],
+        "countries": [],
+        "is_corresponding": false,
+        "raw_author_name": "Yang, Yaodong",
+        "raw_affiliation_strings": [],
+        "affiliations": []
+      },
+      {
+        "author_position": "last",
+        "author": {
+          "id": null,
+          "display_name": "Dong, Hao",
+          "orcid": null
+        },
+        "institutions": [],
+        "countries": [],
+        "is_corresponding": false,
+        "raw_author_name": "Dong, Hao",
+        "raw_affiliation_strings": [],
+        "affiliations": []
+      }
+    ],
+    "institutions": [],
+    "countries_distinct_count": 0,
+    "institutions_distinct_count": 9,
+    "corresponding_author_ids": [],
+    "corresponding_institution_ids": [],
+    "apc_list": null,
+    "apc_paid": null,
+    "fwci": null,
+    "has_fulltext": false,
+    "cited_by_count": 0,
+    "citation_normalized_percentile": null,
+    "cited_by_percentile_year": null,
+    "biblio": {
+      "volume": null,
+      "issue": null,
+      "first_page": null,
+      "last_page": null
+    },
+    "is_retracted": false,
+    "is_paratext": false,
+    "is_xpac": false,
+    "primary_topic": {
+      "id": "https://openalex.org/T10653",
+      "display_name": "Robot Manipulation and Learning",
+      "score": 0.9355000257492065,
+      "subfield": {
+        "id": "https://openalex.org/subfields/2207",
+        "display_name": "Control and Systems Engineering"
+      },
+      "field": {
+        "id": "https://openalex.org/fields/22",
+        "display_name": "Engineering"
+      },
+      "domain": {
+        "id": "https://openalex.org/domains/3",
+        "display_name": "Physical Sciences"
+      }
+    },
+    "topics": [
+      {
+        "id": "https://openalex.org/T10653",
+        "display_name": "Robot Manipulation and Learning",
+        "score": 0.9355000257492065,
+        "subfield": {
+          "id": "https://openalex.org/subfields/2207",
+          "display_name": "Control and Systems Engineering"
+        },
+        "field": {
+          "id": "https://openalex.org/fields/22",
+          "display_name": "Engineering"
+        },
+        "domain": {
+          "id": "https://openalex.org/domains/3",
+          "display_name": "Physical Sciences"
+        }
+      },
+      {
+        "id": "https://openalex.org/T10982",
+        "display_name": "Motor Control and Adaptation",
+        "score": 0.027300000190734863,
+        "subfield": {
+          "id": "https://openalex.org/subfields/2805",
+          "display_name": "Cognitive Neuroscience"
+        },
+        "field": {
+          "id": "https://openalex.org/fields/28",
+          "display_name": "Neuroscience"
+        },
+        "domain": {
+          "id": "https://openalex.org/domains/1",
+          "display_name": "Life Sciences"
+        }
+      },
+      {
+        "id": "https://openalex.org/T10812",
+        "display_name": "Human Pose and Action Recognition",
+        "score": 0.005799999926239252,
+        "subfield": {
+          "id": "https://openalex.org/subfields/1707",
+          "display_name": "Computer Vision and Pattern Recognition"
+        },
+        "field": {
+          "id": "https://openalex.org/fields/17",
+          "display_name": "Computer Science"
+        },
+        "domain": {
+          "id": "https://openalex.org/domains/3",
+          "display_name": "Physical Sciences"
+        }
+      }
+    ],
+    "keywords": [
+      {
+        "id": "https://openalex.org/keywords/focus",
+        "display_name": "Focus (optics)",
+        "score": 0.560699999332428
+      },
+      {
+        "id": "https://openalex.org/keywords/point-cloud",
+        "display_name": "Point cloud",
+        "score": 0.5447999835014343
+      },
+      {
+        "id": "https://openalex.org/keywords/clutter",
+        "display_name": "Clutter",
+        "score": 0.5339999794960022
+      },
+      {
+        "id": "https://openalex.org/keywords/key",
+        "display_name": "Key (lock)",
+        "score": 0.503000020980835
+      },
+      {
+        "id": "https://openalex.org/keywords/software-deployment",
+        "display_name": "Software deployment",
+        "score": 0.4675000011920929
+      },
+      {
+        "id": "https://openalex.org/keywords/pipeline",
+        "display_name": "Pipeline (software)",
+        "score": 0.4672999978065491
+      },
+      {
+        "id": "https://openalex.org/keywords/object",
+        "display_name": "Object (grammar)",
+        "score": 0.44130000472068787
+      }
+    ],
+    "concepts": [
+      {
+        "id": "https://openalex.org/C154945302",
+        "wikidata": "https://www.wikidata.org/wiki/Q11660",
+        "display_name": "Artificial intelligence",
+        "level": 1,
+        "score": 0.679099977016449
+      },
+      {
+        "id": "https://openalex.org/C41008148",
+        "wikidata": "https://www.wikidata.org/wiki/Q21198",
+        "display_name": "Computer science",
+        "level": 0,
+        "score": 0.6503000259399414
+      },
+      {
+        "id": "https://openalex.org/C31972630",
+        "wikidata": "https://www.wikidata.org/wiki/Q844240",
+        "display_name": "Computer vision",
+        "level": 1,
+        "score": 0.6157000064849854
+      },
+      {
+        "id": "https://openalex.org/C192209626",
+        "wikidata": "https://www.wikidata.org/wiki/Q190909",
+        "display_name": "Focus (optics)",
+        "level": 2,
+        "score": 0.560699999332428
+      },
+      {
+        "id": "https://openalex.org/C131979681",
+        "wikidata": "https://www.wikidata.org/wiki/Q1899648",
+        "display_name": "Point cloud",
+        "level": 2,
+        "score": 0.5447999835014343
+      },
+      {
+        "id": "https://openalex.org/C132094186",
+        "wikidata": "https://www.wikidata.org/wiki/Q641585",
+        "display_name": "Clutter",
+        "level": 3,
+        "score": 0.5339999794960022
+      },
+      {
+        "id": "https://openalex.org/C26517878",
+        "wikidata": "https://www.wikidata.org/wiki/Q228039",
+        "display_name": "Key (lock)",
+        "level": 2,
+        "score": 0.503000020980835
+      },
+      {
+        "id": "https://openalex.org/C105339364",
+        "wikidata": "https://www.wikidata.org/wiki/Q2297740",
+        "display_name": "Software deployment",
+        "level": 2,
+        "score": 0.4675000011920929
+      },
+      {
+        "id": "https://openalex.org/C43521106",
+        "wikidata": "https://www.wikidata.org/wiki/Q2165493",
+        "display_name": "Pipeline (software)",
+        "level": 2,
+        "score": 0.4672999978065491
+      },
+      {
+        "id": "https://openalex.org/C2781238097",
+        "wikidata": "https://www.wikidata.org/wiki/Q175026",
+        "display_name": "Object (grammar)",
+        "level": 2,
+        "score": 0.44130000472068787
+      },
+      {
+        "id": "https://openalex.org/C2776359362",
+        "wikidata": "https://www.wikidata.org/wiki/Q2145286",
+        "display_name": "Representation (politics)",
+        "level": 3,
+        "score": 0.4372999966144562
+      },
+      {
+        "id": "https://openalex.org/C28719098",
+        "wikidata": "https://www.wikidata.org/wiki/Q44946",
+        "display_name": "Point (geometry)",
+        "level": 2,
+        "score": 0.4196000099182129
+      },
+      {
+        "id": "https://openalex.org/C2776151529",
+        "wikidata": "https://www.wikidata.org/wiki/Q3045304",
+        "display_name": "Object detection",
+        "level": 3,
+        "score": 0.3215999901294708
+      },
+      {
+        "id": "https://openalex.org/C126388530",
+        "wikidata": "https://www.wikidata.org/wiki/Q1131737",
+        "display_name": "Imitation",
+        "level": 2,
+        "score": 0.3093000054359436
+      },
+      {
+        "id": "https://openalex.org/C63479239",
+        "wikidata": "https://www.wikidata.org/wiki/Q7353546",
+        "display_name": "Robustness (evolution)",
+        "level": 3,
+        "score": 0.2694000005722046
+      },
+      {
+        "id": "https://openalex.org/C12713177",
+        "wikidata": "https://www.wikidata.org/wiki/Q1900281",
+        "display_name": "Perspective (graphical)",
+        "level": 2,
+        "score": 0.2667999863624573
+      },
+      {
+        "id": "https://openalex.org/C64876066",
+        "wikidata": "https://www.wikidata.org/wiki/Q5141226",
+        "display_name": "Cognitive neuroscience of visual object recognition",
+        "level": 3,
+        "score": 0.26600000262260437
+      },
+      {
+        "id": "https://openalex.org/C2775960376",
+        "wikidata": "https://www.wikidata.org/wiki/Q1435859",
+        "display_name": "Grippers",
+        "level": 2,
+        "score": 0.2615000009536743
+      }
+    ],
+    "mesh": [],
+    "locations_count": 2,
+    "locations": [
+      {
+        "id": "pmh:oai:arXiv.org:2506.14317",
+        "is_oa": true,
+        "landing_page_url": "http://arxiv.org/abs/2506.14317",
+        "pdf_url": "https://arxiv.org/pdf/2506.14317",
+        "source": {
+          "id": "https://openalex.org/S4393918464",
+          "display_name": "ArXiv.org",
+          "issn_l": "2331-8422",
+          "issn": [
+            "2331-8422"
+          ],
+          "is_oa": true,
+          "is_in_doaj": false,
+          "is_core": false,
+          "host_organization": null,
+          "host_organization_name": null,
+          "host_organization_lineage": [],
+          "host_organization_lineage_names": [],
+          "type": "repository"
+        },
+        "license": null,
+        "license_id": null,
+        "version": "submittedVersion",
+        "is_accepted": false,
+        "is_published": false,
+        "raw_source_name": null,
+        "raw_type": "text"
+      },
+      {
+        "id": "doi:10.48550/arxiv.2506.14317",
+        "is_oa": true,
+        "landing_page_url": "https://doi.org/10.48550/arxiv.2506.14317",
+        "pdf_url": null,
+        "source": {
+          "id": "https://openalex.org/S4306400194",
+          "display_name": "arXiv (Cornell University)",
+          "issn_l": null,
+          "issn": null,
+          "is_oa": true,
+          "is_in_doaj": false,
+          "is_core": false,
+          "host_organization": "https://openalex.org/I205783295",
+          "host_organization_name": "Cornell University",
+          "host_organization_lineage": [
+            "https://openalex.org/I205783295"
+          ],
+          "host_organization_lineage_names": [],
+          "type": "repository"
+        },
+        "license": null,
+        "license_id": null,
+        "version": null,
+        "is_accepted": false,
+        "is_published": null,
+        "raw_source_name": null,
+        "raw_type": "article"
+      }
+    ],
+    "best_oa_location": {
+      "id": "pmh:oai:arXiv.org:2506.14317",
+      "is_oa": true,
+      "landing_page_url": "http://arxiv.org/abs/2506.14317",
+      "pdf_url": "https://arxiv.org/pdf/2506.14317",
+      "source": {
+        "id": "https://openalex.org/S4393918464",
+        "display_name": "ArXiv.org",
+        "issn_l": "2331-8422",
+        "issn": [
+          "2331-8422"
+        ],
+        "is_oa": true,
+        "is_in_doaj": false,
+        "is_core": false,
+        "host_organization": null,
+        "host_organization_name": null,
+        "host_organization_lineage": [],
+        "host_organization_lineage_names": [],
+        "type": "repository"
+      },
+      "license": null,
+      "license_id": null,
+      "version": "submittedVersion",
+      "is_accepted": false,
+      "is_published": false,
+      "raw_source_name": null,
+      "raw_type": "text"
+    },
+    "sustainable_development_goals": [],
+    "awards": [],
+    "funders": [],
+    "has_content": {
+      "grobid_xml": false,
+      "pdf": true
+    },
+    "content_urls": {
+      "pdf": "https://content.openalex.org/works/W4417536277.pdf"
+    },
+    "referenced_works_count": 0,
+    "referenced_works": [],
+    "related_works": [],
+    "abstract_inverted_index": {
+      "Dexterous": [
+        0
+      ],
+      "grasping": [
+        1,
+        23,
+        90,
+        127,
+        168
+      ],
+      "in": [
+        2,
+        73,
+        91,
+        101,
+        169
+      ],
+      "cluttered": [
+        3,
+        34,
+        92,
+        170
+      ],
+      "scenes": [
+        4
+      ],
+      "presents": [
+        5
+      ],
+      "significant": [
+        6
+      ],
+      "challenges": [
+        7
+      ],
+      "due": [
+        8
+      ],
+      "to": [
+        9,
+        53
+      ],
+      "diverse": [
+        10,
+        176
+      ],
+      "object": [
+        11
+      ],
+      "geometries,": [
+        12
+      ],
+      "occlusions,": [
+        13
+      ],
+      "and": [
+        14,
+        51,
+        65,
+        112,
+        116,
+        125,
+        178,
+        182
+      ],
+      "potential": [
+        15,
+        41
+      ],
+      "collisions.": [
+        16
+      ],
+      "Existing": [
+        17
+      ],
+      "methods": [
+        18
+      ],
+      "primarily": [
+        19
+      ],
+      "focus": [
+        20
+      ],
+      "on": [
+        21,
+        146
+      ],
+      "single-object": [
+        22
+      ],
+      "or": [
+        24
+      ],
+      "grasp-pose": [
+        25
+      ],
+      "prediction": [
+        26
+      ],
+      "without": [
+        27
+      ],
+      "interaction,": [
+        28
+      ],
+      "which": [
+        29
+      ],
+      "are": [
+        30,
+        184
+      ],
+      "insufficient": [
+        31
+      ],
+      "for": [
+        32,
+        86,
+        165
+      ],
+      "complex,": [
+        33
+      ],
+      "scenes.": [
+        35,
+        93
+      ],
+      "Recent": [
+        36
+      ],
+      "vision-language-action": [
+        37
+      ],
+      "models": [
+        38
+      ],
+      "offer": [
+        39
+      ],
+      "a": [
+        40,
+        82,
+        97,
+        110,
+        117,
+        138
+      ],
+      "solution": [
+        42
+      ],
+      "but": [
+        43
+      ],
+      "require": [
+        44
+      ],
+      "extensive": [
+        45
+      ],
+      "real-world": [
+        46
+      ],
+      "demonstrations,": [
+        47
+      ],
+      "making": [
+        48
+      ],
+      "them": [
+        49
+      ],
+      "costly": [
+        50
+      ],
+      "difficult": [
+        52
+      ],
+      "scale.": [
+        54
+      ],
+      "To": [
+        55,
+        151
+      ],
+      "address": [
+        56
+      ],
+      "these": [
+        57
+      ],
+      "limitations,": [
+        58
+      ],
+      "we": [
+        59,
+        132
+      ],
+      "revisit": [
+        60
+      ],
+      "the": [
+        61,
+        134,
+        152,
+        159
+      ],
+      "sim-to-real": [
+        62,
+        162
+      ],
+      "transfer": [
+        63
+      ],
+      "pipeline": [
+        64
+      ],
+      "develop": [
+        66
+      ],
+      "key": [
+        67
+      ],
+      "techniques": [
+        68
+      ],
+      "that": [
+        69,
+        144
+      ],
+      "enable": [
+        70
+      ],
+      "zero-shot": [
+        71,
+        161
+      ],
+      "deployment": [
+        72
+      ],
+      "reality": [
+        74
+      ],
+      "while": [
+        75
+      ],
+      "maintaining": [
+        76
+      ],
+      "robust": [
+        77,
+        173
+      ],
+      "generalization.": [
+        78
+      ],
+      "We": [
+        79
+      ],
+      "propose": [
+        80
+      ],
+      "ClutterDexGrasp,": [
+        81
+      ],
+      "two-stage": [
+        83
+      ],
+      "teacher-student": [
+        84
+      ],
+      "framework": [
+        85,
+        95
+      ],
+      "closed-loop": [
+        87,
+        163
+      ],
+      "target-oriented": [
+        88,
+        166
+      ],
+      "dexterous": [
+        89,
+        167
+      ],
+      "The": [
+        94
+      ],
+      "features": [
+        96
+      ],
+      "teacher": [
+        98
+      ],
+      "policy": [
+        99,
+        142
+      ],
+      "trained": [
+        100
+      ],
+      "simulation": [
+        102
+      ],
+      "using": [
+        103
+      ],
+      "clutter": [
+        104
+      ],
+      "density": [
+        105
+      ],
+      "curriculum": [
+        106
+      ],
+      "learning,": [
+        107,
+        131
+      ],
+      "incorporating": [
+        108
+      ],
+      "both": [
+        109
+      ],
+      "geometry": [
+        111
+      ],
+      "spatially-embedded": [
+        113
+      ],
+      "scene": [
+        114
+      ],
+      "representation": [
+        115
+      ],
+      "novel": [
+        118
+      ],
+      "comprehensive": [
+        119
+      ],
+      "safety": [
+        120
+      ],
+      "curriculum,": [
+        121
+      ],
+      "enabling": [
+        122
+      ],
+      "general,": [
+        123
+      ],
+      "dynamic,": [
+        124
+      ],
+      "safe": [
+        126
+      ],
+      "behaviors.": [
+        128
+      ],
+      "Through": [
+        129
+      ],
+      "imitation": [
+        130
+      ],
+      "distill": [
+        133
+      ],
+      "teacher's": [
+        135
+      ],
+      "knowledge": [
+        136
+      ],
+      "into": [
+        137
+      ],
+      "student": [
+        139
+      ],
+      "3D": [
+        140
+      ],
+      "diffusion": [
+        141
+      ],
+      "(DP3)": [
+        143
+      ],
+      "operates": [
+        145
+      ],
+      "partial": [
+        147
+      ],
+      "point": [
+        148
+      ],
+      "cloud": [
+        149
+      ],
+      "observations.": [
+        150
+      ],
+      "best": [
+        153
+      ],
+      "of": [
+        154
+      ],
+      "our": [
+        155
+      ],
+      "knowledge,": [
+        156
+      ],
+      "this": [
+        157
+      ],
+      "represents": [
+        158
+      ],
+      "first": [
+        160
+      ],
+      "system": [
+        164
+      ],
+      "scenes,": [
+        171
+      ],
+      "demonstrating": [
+        172
+      ],
+      "performance": [
+        174
+      ],
+      "across": [
+        175
+      ],
+      "objects": [
+        177
+      ],
+      "layouts.": [
+        179
+      ],
+      "More": [
+        180
+      ],
+      "details": [
+        181
+      ],
+      "videos": [
+        183
+      ],
+      "available": [
+        185
+      ],
+      "at": [
+        186
+      ],
+      "https://clutterdexgrasp.github.io/.": [
+        187
+      ]
+    },
+    "counts_by_year": [],
+    "updated_date": "2026-03-07T16:01:11.037858",
+    "created_date": "2025-10-10T00:00:00"
+  }
+]

@@ -1,0 +1,9 @@
+{
+  "sha256": "362f87ece5bdaa7e172bf466eefd83d324c0ce9eb7006bab71c3f6b1180e0335",
+  "shape": [
+    50,
+    7
+  ],
+  "seed": 0,
+  "rng_kind": "numpy.default_rng"
+}

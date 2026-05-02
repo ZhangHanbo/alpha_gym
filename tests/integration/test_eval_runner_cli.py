@@ -1,0 +1,68 @@
+"""Eval runner CLI smoke — exercises argument parsing + report aggregation.
+
+Uses the zero policy + the existing `object_centric.franka_tabletop` task
+spec. Skipped if mani_skill isn't installed (the eval runner requires it
+for `make_backend`).
+"""
+
+import csv
+import json
+from pathlib import Path
+
+import pytest
+
+from risegym.evaluation.runner import EvalResult, _build_report
+
+
+def test_report_aggregation_only():
+    """Schema-level test that doesn't spawn a sim."""
+    rows = [
+        EvalResult(task_id="t1", sim="maniskill", robot="franka",
+                   episodes=5, success_rate=1.0, wall_clock_s=0.5,
+                   perturb_label="nominal"),
+        EvalResult(task_id="t1", sim="maniskill", robot="franka",
+                   episodes=5, success_rate=0.6, wall_clock_s=0.5,
+                   perturb_label="single:lighting_intensity:level1"),
+        EvalResult(task_id="t2", sim="maniskill", robot="franka",
+                   episodes=5, success_rate=0.0, wall_clock_s=0.5,
+                   perturb_label="nominal", status="skipped",
+                   reason="no DR support"),
+    ]
+    rep = _build_report(rows, policy_label="zero", split="train", perturb_mode="single")
+    assert rep["headline"]["n_skipped"] == 1
+    assert "t1" in rep["per_task"]
+    # Verify aggregates
+    assert rep["per_task"]["t1"]["mean_sr"] == pytest.approx(0.8)
+
+
+@pytest.mark.requires_maniskill
+@pytest.mark.slow
+def test_runner_smoke(tmp_path):
+    """Full run with the zero policy on one task."""
+    pytest.importorskip("mani_skill")
+    from risegym.evaluation import runner
+
+    out_csv = tmp_path / "results.csv"
+    out_json = tmp_path / "report.json"
+
+    import sys
+    argv_backup = sys.argv
+    try:
+        sys.argv = [
+            "runner",
+            "--tasks", "object_centric.franka_tabletop",
+            "--episodes", "1",
+            "--out", str(out_csv),
+            "--out-report", str(out_json),
+            "--policy", "zero",
+            "--perturb", "none",
+        ]
+        runner.main()
+    finally:
+        sys.argv = argv_backup
+
+    assert out_csv.exists()
+    rows = list(csv.DictReader(out_csv.open()))
+    assert rows, "no rows in CSV"
+    rep = json.loads(out_json.read_text())
+    assert "headline" in rep

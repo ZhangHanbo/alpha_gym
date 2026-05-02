@@ -1,0 +1,1019 @@
+[
+  {
+    "id": "https://openalex.org/W2945413402",
+    "doi": "https://doi.org/10.1109/iccv.2019.00299",
+    "title": "6-DOF GraspNet: Variational Grasp Generation for Object Manipulation",
+    "display_name": "6-DOF GraspNet: Variational Grasp Generation for Object Manipulation",
+    "publication_year": 2019,
+    "publication_date": "2019-10-01",
+    "ids": {
+      "openalex": "https://openalex.org/W2945413402",
+      "doi": "https://doi.org/10.1109/iccv.2019.00299",
+      "mag": "2945413402"
+    },
+    "language": "en",
+    "primary_location": {
+      "id": "doi:10.1109/iccv.2019.00299",
+      "is_oa": false,
+      "landing_page_url": "https://doi.org/10.1109/iccv.2019.00299",
+      "pdf_url": null,
+      "source": null,
+      "license": null,
+      "license_id": null,
+      "version": "publishedVersion",
+      "is_accepted": true,
+      "is_published": true,
+      "raw_source_name": "2019 IEEE/CVF International Conference on Computer Vision (ICCV)",
+      "raw_type": "proceedings-article"
+    },
+    "type": "preprint",
+    "indexed_in": [
+      "arxiv",
+      "crossref",
+      "datacite"
+    ],
+    "open_access": {
+      "is_oa": true,
+      "oa_status": "green",
+      "oa_url": "https://arxiv.org/pdf/1905.10520",
+      "any_repository_has_fulltext": true
+    },
+    "authorships": [
+      {
+        "author_position": "first",
+        "author": {
+          "id": "https://openalex.org/A5021728625",
+          "display_name": "Arsalan Mousavian",
+          "orcid": "https://orcid.org/0000-0001-9356-9455"
+        },
+        "institutions": [
+          {
+            "id": "https://openalex.org/I1304085615",
+            "display_name": "Nvidia (United Kingdom)",
+            "ror": "https://ror.org/02kr42612",
+            "country_code": "GB",
+            "type": "company",
+            "lineage": [
+              "https://openalex.org/I1304085615",
+              "https://openalex.org/I4210127875"
+            ]
+          }
+        ],
+        "countries": [
+          "GB"
+        ],
+        "is_corresponding": true,
+        "raw_author_name": "Arsalan Mousavian",
+        "raw_affiliation_strings": [
+          "NVIDIA",
+          "nVidia"
+        ],
+        "affiliations": [
+          {
+            "raw_affiliation_string": "NVIDIA",
+            "institution_ids": []
+          },
+          {
+            "raw_affiliation_string": "nVidia",
+            "institution_ids": [
+              "https://openalex.org/I1304085615"
+            ]
+          }
+        ]
+      },
+      {
+        "author_position": "middle",
+        "author": {
+          "id": "https://openalex.org/A5076300410",
+          "display_name": "Clemens Eppner",
+          "orcid": "https://orcid.org/0000-0002-5398-4037"
+        },
+        "institutions": [
+          {
+            "id": "https://openalex.org/I1304085615",
+            "display_name": "Nvidia (United Kingdom)",
+            "ror": "https://ror.org/02kr42612",
+            "country_code": "GB",
+            "type": "company",
+            "lineage": [
+              "https://openalex.org/I1304085615",
+              "https://openalex.org/I4210127875"
+            ]
+          }
+        ],
+        "countries": [
+          "GB"
+        ],
+        "is_corresponding": false,
+        "raw_author_name": "Clemens Eppner",
+        "raw_affiliation_strings": [
+          "NVIDIA",
+          "nVidia"
+        ],
+        "affiliations": [
+          {
+            "raw_affiliation_string": "NVIDIA",
+            "institution_ids": []
+          },
+          {
+            "raw_affiliation_string": "nVidia",
+            "institution_ids": [
+              "https://openalex.org/I1304085615"
+            ]
+          }
+        ]
+      },
+      {
+        "author_position": "last",
+        "author": {
+          "id": "https://openalex.org/A5108257764",
+          "display_name": "Dieter Fox",
+          "orcid": "https://orcid.org/0009-0009-4694-9127"
+        },
+        "institutions": [
+          {
+            "id": "https://openalex.org/I1304085615",
+            "display_name": "Nvidia (United Kingdom)",
+            "ror": "https://ror.org/02kr42612",
+            "country_code": "GB",
+            "type": "company",
+            "lineage": [
+              "https://openalex.org/I1304085615",
+              "https://openalex.org/I4210127875"
+            ]
+          }
+        ],
+        "countries": [
+          "GB"
+        ],
+        "is_corresponding": false,
+        "raw_author_name": "Dieter Fox",
+        "raw_affiliation_strings": [
+          "NVIDIA",
+          "nVidia"
+        ],
+        "affiliations": [
+          {
+            "raw_affiliation_string": "NVIDIA",
+            "institution_ids": []
+          },
+          {
+            "raw_affiliation_string": "nVidia",
+            "institution_ids": [
+              "https://openalex.org/I1304085615"
+            ]
+          }
+        ]
+      }
+    ],
+    "institutions": [],
+    "countries_distinct_count": 1,
+    "institutions_distinct_count": 3,
+    "corresponding_author_ids": [
+      "https://openalex.org/A5021728625"
+    ],
+    "corresponding_institution_ids": [
+      "https://openalex.org/I1304085615"
+    ],
+    "apc_list": null,
+    "apc_paid": null,
+    "fwci": 3.5295,
+    "has_fulltext": true,
+    "cited_by_count": 37,
+    "citation_normalized_percentile": {
+      "value": 0.93012488,
+      "is_in_top_1_percent": false,
+      "is_in_top_10_percent": true
+    },
+    "cited_by_percentile_year": {
+      "min": 96,
+      "max": 99
+    },
+    "biblio": {
+      "volume": null,
+      "issue": null,
+      "first_page": "2901",
+      "last_page": "2910"
+    },
+    "is_retracted": false,
+    "is_paratext": false,
+    "is_xpac": false,
+    "primary_topic": {
+      "id": "https://openalex.org/T10653",
+      "display_name": "Robot Manipulation and Learning",
+      "score": 0.9998999834060669,
+      "subfield": {
+        "id": "https://openalex.org/subfields/2207",
+        "display_name": "Control and Systems Engineering"
+      },
+      "field": {
+        "id": "https://openalex.org/fields/22",
+        "display_name": "Engineering"
+      },
+      "domain": {
+        "id": "https://openalex.org/domains/3",
+        "display_name": "Physical Sciences"
+      }
+    },
+    "topics": [
+      {
+        "id": "https://openalex.org/T10653",
+        "display_name": "Robot Manipulation and Learning",
+        "score": 0.9998999834060669,
+        "subfield": {
+          "id": "https://openalex.org/subfields/2207",
+          "display_name": "Control and Systems Engineering"
+        },
+        "field": {
+          "id": "https://openalex.org/fields/22",
+          "display_name": "Engineering"
+        },
+        "domain": {
+          "id": "https://openalex.org/domains/3",
+          "display_name": "Physical Sciences"
+        }
+      },
+      {
+        "id": "https://openalex.org/T10812",
+        "display_name": "Human Pose and Action Recognition",
+        "score": 0.9976000189781189,
+        "subfield": {
+          "id": "https://openalex.org/subfields/1707",
+          "display_name": "Computer Vision and Pattern Recognition"
+        },
+        "field": {
+          "id": "https://openalex.org/fields/17",
+          "display_name": "Computer Science"
+        },
+        "domain": {
+          "id": "https://openalex.org/domains/3",
+          "display_name": "Physical Sciences"
+        }
+      },
+      {
+        "id": "https://openalex.org/T11714",
+        "display_name": "Multimodal Machine Learning Applications",
+        "score": 0.9854999780654907,
+        "subfield": {
+          "id": "https://openalex.org/subfields/1707",
+          "display_name": "Computer Vision and Pattern Recognition"
+        },
+        "field": {
+          "id": "https://openalex.org/fields/17",
+          "display_name": "Computer Science"
+        },
+        "domain": {
+          "id": "https://openalex.org/domains/3",
+          "display_name": "Physical Sciences"
+        }
+      }
+    ],
+    "keywords": [
+      {
+        "id": "https://openalex.org/keywords/grasp",
+        "display_name": "GRASP",
+        "score": 0.9728878736495972
+      },
+      {
+        "id": "https://openalex.org/keywords/object",
+        "display_name": "Object (grammar)",
+        "score": 0.7270655632019043
+      },
+      {
+        "id": "https://openalex.org/keywords/autoencoder",
+        "display_name": "Autoencoder",
+        "score": 0.6979347467422485
+      },
+      {
+        "id": "https://openalex.org/keywords/computer-science",
+        "display_name": "Computer science",
+        "score": 0.6951355934143066
+      },
+      {
+        "id": "https://openalex.org/keywords/artificial-intelligence",
+        "display_name": "Artificial intelligence",
+        "score": 0.5865688920021057
+      },
+      {
+        "id": "https://openalex.org/keywords/set",
+        "display_name": "Set (abstract data type)",
+        "score": 0.5736560225486755
+      },
+      {
+        "id": "https://openalex.org/keywords/robot",
+        "display_name": "Robot",
+        "score": 0.564942479133606
+      },
+      {
+        "id": "https://openalex.org/keywords/computer-vision",
+        "display_name": "Computer vision",
+        "score": 0.5577857494354248
+      },
+      {
+        "id": "https://openalex.org/keywords/task",
+        "display_name": "Task (project management)",
+        "score": 0.5076912641525269
+      },
+      {
+        "id": "https://openalex.org/keywords/point",
+        "display_name": "Point (geometry)",
+        "score": 0.48174193501472473
+      },
+      {
+        "id": "https://openalex.org/keywords/component",
+        "display_name": "Component (thermodynamics)",
+        "score": 0.4665282368659973
+      },
+      {
+        "id": "https://openalex.org/keywords/point-cloud",
+        "display_name": "Point cloud",
+        "score": 0.4554053246974945
+      },
+      {
+        "id": "https://openalex.org/keywords/mathematics",
+        "display_name": "Mathematics",
+        "score": 0.16539686918258667
+      },
+      {
+        "id": "https://openalex.org/keywords/artificial-neural-network",
+        "display_name": "Artificial neural network",
+        "score": 0.13503646850585938
+      },
+      {
+        "id": "https://openalex.org/keywords/engineering",
+        "display_name": "Engineering",
+        "score": 0.11203965544700623
+      },
+      {
+        "id": "https://openalex.org/keywords/geometry",
+        "display_name": "Geometry",
+        "score": 0.054841548204422
+      }
+    ],
+    "concepts": [
+      {
+        "id": "https://openalex.org/C171268870",
+        "wikidata": "https://www.wikidata.org/wiki/Q1486676",
+        "display_name": "GRASP",
+        "level": 2,
+        "score": 0.9728878736495972
+      },
+      {
+        "id": "https://openalex.org/C2781238097",
+        "wikidata": "https://www.wikidata.org/wiki/Q175026",
+        "display_name": "Object (grammar)",
+        "level": 2,
+        "score": 0.7270655632019043
+      },
+      {
+        "id": "https://openalex.org/C101738243",
+        "wikidata": "https://www.wikidata.org/wiki/Q786435",
+        "display_name": "Autoencoder",
+        "level": 3,
+        "score": 0.6979347467422485
+      },
+      {
+        "id": "https://openalex.org/C41008148",
+        "wikidata": "https://www.wikidata.org/wiki/Q21198",
+        "display_name": "Computer science",
+        "level": 0,
+        "score": 0.6951355934143066
+      },
+      {
+        "id": "https://openalex.org/C154945302",
+        "wikidata": "https://www.wikidata.org/wiki/Q11660",
+        "display_name": "Artificial intelligence",
+        "level": 1,
+        "score": 0.5865688920021057
+      },
+      {
+        "id": "https://openalex.org/C177264268",
+        "wikidata": "https://www.wikidata.org/wiki/Q1514741",
+        "display_name": "Set (abstract data type)",
+        "level": 2,
+        "score": 0.5736560225486755
+      },
+      {
+        "id": "https://openalex.org/C90509273",
+        "wikidata": "https://www.wikidata.org/wiki/Q11012",
+        "display_name": "Robot",
+        "level": 2,
+        "score": 0.564942479133606
+      },
+      {
+        "id": "https://openalex.org/C31972630",
+        "wikidata": "https://www.wikidata.org/wiki/Q844240",
+        "display_name": "Computer vision",
+        "level": 1,
+        "score": 0.5577857494354248
+      },
+      {
+        "id": "https://openalex.org/C2780451532",
+        "wikidata": "https://www.wikidata.org/wiki/Q759676",
+        "display_name": "Task (project management)",
+        "level": 2,
+        "score": 0.5076912641525269
+      },
+      {
+        "id": "https://openalex.org/C28719098",
+        "wikidata": "https://www.wikidata.org/wiki/Q44946",
+        "display_name": "Point (geometry)",
+        "level": 2,
+        "score": 0.48174193501472473
+      },
+      {
+        "id": "https://openalex.org/C168167062",
+        "wikidata": "https://www.wikidata.org/wiki/Q1117970",
+        "display_name": "Component (thermodynamics)",
+        "level": 2,
+        "score": 0.4665282368659973
+      },
+      {
+        "id": "https://openalex.org/C131979681",
+        "wikidata": "https://www.wikidata.org/wiki/Q1899648",
+        "display_name": "Point cloud",
+        "level": 2,
+        "score": 0.4554053246974945
+      },
+      {
+        "id": "https://openalex.org/C33923547",
+        "wikidata": "https://www.wikidata.org/wiki/Q395",
+        "display_name": "Mathematics",
+        "level": 0,
+        "score": 0.16539686918258667
+      },
+      {
+        "id": "https://openalex.org/C50644808",
+        "wikidata": "https://www.wikidata.org/wiki/Q192776",
+        "display_name": "Artificial neural network",
+        "level": 2,
+        "score": 0.13503646850585938
+      },
+      {
+        "id": "https://openalex.org/C127413603",
+        "wikidata": "https://www.wikidata.org/wiki/Q11023",
+        "display_name": "Engineering",
+        "level": 0,
+        "score": 0.11203965544700623
+      },
+      {
+        "id": "https://openalex.org/C2524010",
+        "wikidata": "https://www.wikidata.org/wiki/Q8087",
+        "display_name": "Geometry",
+        "level": 1,
+        "score": 0.054841548204422
+      },
+      {
+        "id": "https://openalex.org/C199360897",
+        "wikidata": "https://www.wikidata.org/wiki/Q9143",
+        "display_name": "Programming language",
+        "level": 1,
+        "score": 0.0
+      },
+      {
+        "id": "https://openalex.org/C97355855",
+        "wikidata": "https://www.wikidata.org/wiki/Q11473",
+        "display_name": "Thermodynamics",
+        "level": 1,
+        "score": 0.0
+      },
+      {
+        "id": "https://openalex.org/C121332964",
+        "wikidata": "https://www.wikidata.org/wiki/Q413",
+        "display_name": "Physics",
+        "level": 0,
+        "score": 0.0
+      },
+      {
+        "id": "https://openalex.org/C201995342",
+        "wikidata": "https://www.wikidata.org/wiki/Q682496",
+        "display_name": "Systems engineering",
+        "level": 1,
+        "score": 0.0
+      }
+    ],
+    "mesh": [],
+    "locations_count": 4,
+    "locations": [
+      {
+        "id": "doi:10.1109/iccv.2019.00299",
+        "is_oa": false,
+        "landing_page_url": "https://doi.org/10.1109/iccv.2019.00299",
+        "pdf_url": null,
+        "source": null,
+        "license": null,
+        "license_id": null,
+        "version": "publishedVersion",
+        "is_accepted": true,
+        "is_published": true,
+        "raw_source_name": "2019 IEEE/CVF International Conference on Computer Vision (ICCV)",
+        "raw_type": "proceedings-article"
+      },
+      {
+        "id": "pmh:oai:arXiv.org:1905.10520",
+        "is_oa": true,
+        "landing_page_url": "http://arxiv.org/abs/1905.10520",
+        "pdf_url": "https://arxiv.org/pdf/1905.10520",
+        "source": {
+          "id": "https://openalex.org/S4306400194",
+          "display_name": "arXiv (Cornell University)",
+          "issn_l": null,
+          "issn": null,
+          "is_oa": true,
+          "is_in_doaj": false,
+          "is_core": false,
+          "host_organization": "https://openalex.org/I205783295",
+          "host_organization_name": "Cornell University",
+          "host_organization_lineage": [
+            "https://openalex.org/I205783295"
+          ],
+          "host_organization_lineage_names": [],
+          "type": "repository"
+        },
+        "license": null,
+        "license_id": null,
+        "version": "submittedVersion",
+        "is_accepted": false,
+        "is_published": false,
+        "raw_source_name": null,
+        "raw_type": "text"
+      },
+      {
+        "id": "mag:2945413402",
+        "is_oa": true,
+        "landing_page_url": "http://export.arxiv.org/pdf/1905.10520",
+        "pdf_url": null,
+        "source": {
+          "id": "https://openalex.org/S4306400194",
+          "display_name": "arXiv (Cornell University)",
+          "issn_l": null,
+          "issn": null,
+          "is_oa": true,
+          "is_in_doaj": false,
+          "is_core": false,
+          "host_organization": "https://openalex.org/I205783295",
+          "host_organization_name": "Cornell University",
+          "host_organization_lineage": [
+            "https://openalex.org/I205783295"
+          ],
+          "host_organization_lineage_names": [],
+          "type": "repository"
+        },
+        "license": null,
+        "license_id": null,
+        "version": "submittedVersion",
+        "is_accepted": false,
+        "is_published": false,
+        "raw_source_name": "arXiv (Cornell University)",
+        "raw_type": null
+      },
+      {
+        "id": "doi:10.48550/arxiv.1905.10520",
+        "is_oa": true,
+        "landing_page_url": "https://doi.org/10.48550/arxiv.1905.10520",
+        "pdf_url": null,
+        "source": {
+          "id": "https://openalex.org/S4306400194",
+          "display_name": "arXiv (Cornell University)",
+          "issn_l": null,
+          "issn": null,
+          "is_oa": true,
+          "is_in_doaj": false,
+          "is_core": false,
+          "host_organization": "https://openalex.org/I205783295",
+          "host_organization_name": "Cornell University",
+          "host_organization_lineage": [
+            "https://openalex.org/I205783295"
+          ],
+          "host_organization_lineage_names": [],
+          "type": "repository"
+        },
+        "license": null,
+        "license_id": null,
+        "version": null,
+        "is_accepted": false,
+        "is_published": null,
+        "raw_source_name": null,
+        "raw_type": "article"
+      }
+    ],
+    "best_oa_location": {
+      "id": "pmh:oai:arXiv.org:1905.10520",
+      "is_oa": true,
+      "landing_page_url": "http://arxiv.org/abs/1905.10520",
+      "pdf_url": "https://arxiv.org/pdf/1905.10520",
+      "source": {
+        "id": "https://openalex.org/S4306400194",
+        "display_name": "arXiv (Cornell University)",
+        "issn_l": null,
+        "issn": null,
+        "is_oa": true,
+        "is_in_doaj": false,
+        "is_core": false,
+        "host_organization": "https://openalex.org/I205783295",
+        "host_organization_name": "Cornell University",
+        "host_organization_lineage": [
+          "https://openalex.org/I205783295"
+        ],
+        "host_organization_lineage_names": [],
+        "type": "repository"
+      },
+      "license": null,
+      "license_id": null,
+      "version": "submittedVersion",
+      "is_accepted": false,
+      "is_published": false,
+      "raw_source_name": null,
+      "raw_type": "text"
+    },
+    "sustainable_development_goals": [],
+    "awards": [],
+    "funders": [],
+    "has_content": {
+      "pdf": true,
+      "grobid_xml": true
+    },
+    "content_urls": {
+      "pdf": "https://content.openalex.org/works/W2945413402.pdf",
+      "grobid_xml": "https://content.openalex.org/works/W2945413402.grobid-xml"
+    },
+    "referenced_works_count": 55,
+    "referenced_works": [
+      "https://openalex.org/W1565402342",
+      "https://openalex.org/W1691728462",
+      "https://openalex.org/W1710476689",
+      "https://openalex.org/W1892339738",
+      "https://openalex.org/W1959608418",
+      "https://openalex.org/W1966747088",
+      "https://openalex.org/W1999156278",
+      "https://openalex.org/W2036637075",
+      "https://openalex.org/W2112961542",
+      "https://openalex.org/W2123435073",
+      "https://openalex.org/W2152864241",
+      "https://openalex.org/W2165603175",
+      "https://openalex.org/W2169241897",
+      "https://openalex.org/W2188365844",
+      "https://openalex.org/W2190691619",
+      "https://openalex.org/W2201912979",
+      "https://openalex.org/W2211722331",
+      "https://openalex.org/W2470142083",
+      "https://openalex.org/W2560609797",
+      "https://openalex.org/W2600030077",
+      "https://openalex.org/W2607296803",
+      "https://openalex.org/W2771865340",
+      "https://openalex.org/W2773077099",
+      "https://openalex.org/W2785053089",
+      "https://openalex.org/W2788158258",
+      "https://openalex.org/W2789805345",
+      "https://openalex.org/W2797250424",
+      "https://openalex.org/W2889969363",
+      "https://openalex.org/W2890646997",
+      "https://openalex.org/W2920104424",
+      "https://openalex.org/W2953249127",
+      "https://openalex.org/W2962736495",
+      "https://openalex.org/W2962737955",
+      "https://openalex.org/W2962793652",
+      "https://openalex.org/W2962888833",
+      "https://openalex.org/W2963121255",
+      "https://openalex.org/W2963484919",
+      "https://openalex.org/W2964062501",
+      "https://openalex.org/W2967068439",
+      "https://openalex.org/W2979750740",
+      "https://openalex.org/W3003296541",
+      "https://openalex.org/W6637412569",
+      "https://openalex.org/W6637568146",
+      "https://openalex.org/W6640963894",
+      "https://openalex.org/W6678514604",
+      "https://openalex.org/W6684916627",
+      "https://openalex.org/W6687045409",
+      "https://openalex.org/W6687484953",
+      "https://openalex.org/W6719953051",
+      "https://openalex.org/W6739778489",
+      "https://openalex.org/W6745673378",
+      "https://openalex.org/W6746087391",
+      "https://openalex.org/W6748407288",
+      "https://openalex.org/W6750987562",
+      "https://openalex.org/W6763422710"
+    ],
+    "related_works": [
+      "https://openalex.org/W2986303149",
+      "https://openalex.org/W2244387396",
+      "https://openalex.org/W2909559186",
+      "https://openalex.org/W2481975345",
+      "https://openalex.org/W2256378168",
+      "https://openalex.org/W2041496197",
+      "https://openalex.org/W3020298515",
+      "https://openalex.org/W3138077574",
+      "https://openalex.org/W3100922749",
+      "https://openalex.org/W3112864110",
+      "https://openalex.org/W3087505536",
+      "https://openalex.org/W1982675814",
+      "https://openalex.org/W2768908396",
+      "https://openalex.org/W3091126265",
+      "https://openalex.org/W2960597203",
+      "https://openalex.org/W2188543046",
+      "https://openalex.org/W2916933307",
+      "https://openalex.org/W3004669017",
+      "https://openalex.org/W2037882812",
+      "https://openalex.org/W3004954647"
+    ],
+    "abstract_inverted_index": {
+      "Generating": [
+        0
+      ],
+      "grasp": [
+        1,
+        21,
+        42
+      ],
+      "poses": [
+        2
+      ],
+      "is": [
+        3,
+        92
+      ],
+      "a": [
+        4,
+        25,
+        30,
+        41,
+        58
+      ],
+      "crucial": [
+        5
+      ],
+      "component": [
+        6
+      ],
+      "for": [
+        7
+      ],
+      "any": [
+        8,
+        103
+      ],
+      "robot": [
+        9,
+        71
+      ],
+      "object": [
+        10
+      ],
+      "manipulation": [
+        11
+      ],
+      "task.": [
+        12
+      ],
+      "In": [
+        13
+      ],
+      "this": [
+        14
+      ],
+      "work,": [
+        15
+      ],
+      "we": [
+        16
+      ],
+      "formulate": [
+        17
+      ],
+      "the": [
+        18,
+        37,
+        100
+      ],
+      "problem": [
+        19
+      ],
+      "of": [
+        20,
+        27
+      ],
+      "generation": [
+        22
+      ],
+      "as": [
+        23,
+        61
+      ],
+      "sampling": [
+        24
+      ],
+      "set": [
+        26
+      ],
+      "grasps": [
+        28,
+        39
+      ],
+      "using": [
+        29,
+        40
+      ],
+      "variational": [
+        31
+      ],
+      "autoencoder": [
+        32
+      ],
+      "and": [
+        33,
+        35,
+        48,
+        69,
+        88,
+        97
+      ],
+      "assess": [
+        34
+      ],
+      "refine": [
+        36
+      ],
+      "sampled": [
+        38
+      ],
+      "evaluator": [
+        43
+      ],
+      "model.": [
+        44
+      ],
+      "Both": [
+        45
+      ],
+      "Grasp": [
+        46,
+        49
+      ],
+      "Sampler": [
+        47
+      ],
+      "Refinement": [
+        50
+      ],
+      "networks": [
+        51
+      ],
+      "take": [
+        52
+      ],
+      "3D": [
+        53
+      ],
+      "point": [
+        54
+      ],
+      "clouds": [
+        55
+      ],
+      "observed": [
+        56
+      ],
+      "by": [
+        57
+      ],
+      "depth": [
+        59
+      ],
+      "camera": [
+        60
+      ],
+      "input.": [
+        62
+      ],
+      "We": [
+        63
+      ],
+      "evaluate": [
+        64
+      ],
+      "our": [
+        65
+      ],
+      "approach": [
+        66,
+        74
+      ],
+      "in": [
+        67,
+        95,
+        99
+      ],
+      "simulation": [
+        68,
+        96
+      ],
+      "real-world": [
+        70,
+        101
+      ],
+      "experiments.": [
+        72
+      ],
+      "Our": [
+        73,
+        90
+      ],
+      "achieves": [
+        75
+      ],
+      "88%": [
+        76
+      ],
+      "success": [
+        77
+      ],
+      "rate": [
+        78
+      ],
+      "on": [
+        79
+      ],
+      "various": [
+        80
+      ],
+      "commonly": [
+        81
+      ],
+      "used": [
+        82
+      ],
+      "objects": [
+        83
+      ],
+      "with": [
+        84
+      ],
+      "diverse": [
+        85
+      ],
+      "appearances,": [
+        86
+      ],
+      "scales,": [
+        87
+      ],
+      "weights.": [
+        89
+      ],
+      "model": [
+        91
+      ],
+      "trained": [
+        93
+      ],
+      "purely": [
+        94
+      ],
+      "works": [
+        98
+      ],
+      "without": [
+        102
+      ],
+      "extra": [
+        104
+      ],
+      "steps.": [
+        105
+      ]
+    },
+    "counts_by_year": [
+      {
+        "year": 2025,
+        "cited_by_count": 4
+      },
+      {
+        "year": 2024,
+        "cited_by_count": 3
+      },
+      {
+        "year": 2023,
+        "cited_by_count": 9
+      },
+      {
+        "year": 2022,
+        "cited_by_count": 5
+      },
+      {
+        "year": 2021,
+        "cited_by_count": 5
+      },
+      {
+        "year": 2020,
+        "cited_by_count": 8
+      },
+      {
+        "year": 2019,
+        "cited_by_count": 3
+      }
+    ],
+    "updated_date": "2026-03-20T23:20:44.827607",
+    "created_date": "2025-10-10T00:00:00"
+  }
+]

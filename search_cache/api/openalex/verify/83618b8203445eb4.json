@@ -1,0 +1,811 @@
+[
+  {
+    "id": "https://openalex.org/W4405468615",
+    "doi": "https://doi.org/10.48550/arxiv.2412.10855",
+    "title": "Fast and Robust Visuomotor Riemannian Flow Matching Policy",
+    "display_name": "Fast and Robust Visuomotor Riemannian Flow Matching Policy",
+    "publication_year": 2024,
+    "publication_date": "2024-12-14",
+    "ids": {
+      "openalex": "https://openalex.org/W4405468615",
+      "doi": "https://doi.org/10.48550/arxiv.2412.10855"
+    },
+    "language": "en",
+    "primary_location": {
+      "id": "pmh:oai:arXiv.org:2412.10855",
+      "is_oa": true,
+      "landing_page_url": "http://arxiv.org/abs/2412.10855",
+      "pdf_url": "https://arxiv.org/pdf/2412.10855",
+      "source": {
+        "id": "https://openalex.org/S4306400194",
+        "display_name": "arXiv (Cornell University)",
+        "issn_l": null,
+        "issn": null,
+        "is_oa": true,
+        "is_in_doaj": false,
+        "is_core": false,
+        "host_organization": "https://openalex.org/I205783295",
+        "host_organization_name": "Cornell University",
+        "host_organization_lineage": [
+          "https://openalex.org/I205783295"
+        ],
+        "host_organization_lineage_names": [],
+        "type": "repository"
+      },
+      "license": null,
+      "license_id": null,
+      "version": "submittedVersion",
+      "is_accepted": false,
+      "is_published": false,
+      "raw_source_name": null,
+      "raw_type": "text"
+    },
+    "type": "preprint",
+    "indexed_in": [
+      "arxiv",
+      "datacite"
+    ],
+    "open_access": {
+      "is_oa": true,
+      "oa_status": "green",
+      "oa_url": "https://arxiv.org/pdf/2412.10855",
+      "any_repository_has_fulltext": true
+    },
+    "authorships": [
+      {
+        "author_position": "first",
+        "author": {
+          "id": "https://openalex.org/A5120746392",
+          "display_name": "Haoran Ding",
+          "orcid": "https://orcid.org/0000-0002-7395-6332"
+        },
+        "institutions": [],
+        "countries": [],
+        "is_corresponding": true,
+        "raw_author_name": "Ding, Haoran",
+        "raw_affiliation_strings": [],
+        "affiliations": []
+      },
+      {
+        "author_position": "middle",
+        "author": {
+          "id": "https://openalex.org/A5064146907",
+          "display_name": "No\u00e9mie Jaquier",
+          "orcid": "https://orcid.org/0000-0003-3565-9414"
+        },
+        "institutions": [],
+        "countries": [],
+        "is_corresponding": false,
+        "raw_author_name": "Jaquier, No\u00e9mie",
+        "raw_affiliation_strings": [],
+        "affiliations": []
+      },
+      {
+        "author_position": "middle",
+        "author": {
+          "id": "https://openalex.org/A5051054354",
+          "display_name": "Jan Peters",
+          "orcid": "https://orcid.org/0000-0002-0195-5357"
+        },
+        "institutions": [],
+        "countries": [],
+        "is_corresponding": false,
+        "raw_author_name": "Peters, Jan",
+        "raw_affiliation_strings": [],
+        "affiliations": []
+      },
+      {
+        "author_position": "last",
+        "author": {
+          "id": "https://openalex.org/A5063761733",
+          "display_name": "Leonel Rozo",
+          "orcid": "https://orcid.org/0000-0001-5970-9135"
+        },
+        "institutions": [],
+        "countries": [],
+        "is_corresponding": false,
+        "raw_author_name": "Rozo, Leonel",
+        "raw_affiliation_strings": [],
+        "affiliations": []
+      }
+    ],
+    "institutions": [],
+    "countries_distinct_count": 0,
+    "institutions_distinct_count": 4,
+    "corresponding_author_ids": [
+      "https://openalex.org/A5120746392"
+    ],
+    "corresponding_institution_ids": [],
+    "apc_list": null,
+    "apc_paid": null,
+    "fwci": null,
+    "has_fulltext": false,
+    "cited_by_count": 0,
+    "citation_normalized_percentile": null,
+    "cited_by_percentile_year": null,
+    "biblio": {
+      "volume": null,
+      "issue": null,
+      "first_page": null,
+      "last_page": null
+    },
+    "is_retracted": false,
+    "is_paratext": false,
+    "is_xpac": false,
+    "primary_topic": {
+      "id": "https://openalex.org/T10462",
+      "display_name": "Reinforcement Learning in Robotics",
+      "score": 0.9919999837875366,
+      "subfield": {
+        "id": "https://openalex.org/subfields/1702",
+        "display_name": "Artificial Intelligence"
+      },
+      "field": {
+        "id": "https://openalex.org/fields/17",
+        "display_name": "Computer Science"
+      },
+      "domain": {
+        "id": "https://openalex.org/domains/3",
+        "display_name": "Physical Sciences"
+      }
+    },
+    "topics": [
+      {
+        "id": "https://openalex.org/T10462",
+        "display_name": "Reinforcement Learning in Robotics",
+        "score": 0.9919999837875366,
+        "subfield": {
+          "id": "https://openalex.org/subfields/1702",
+          "display_name": "Artificial Intelligence"
+        },
+        "field": {
+          "id": "https://openalex.org/fields/17",
+          "display_name": "Computer Science"
+        },
+        "domain": {
+          "id": "https://openalex.org/domains/3",
+          "display_name": "Physical Sciences"
+        }
+      },
+      {
+        "id": "https://openalex.org/T10812",
+        "display_name": "Human Pose and Action Recognition",
+        "score": 0.9771999716758728,
+        "subfield": {
+          "id": "https://openalex.org/subfields/1707",
+          "display_name": "Computer Vision and Pattern Recognition"
+        },
+        "field": {
+          "id": "https://openalex.org/fields/17",
+          "display_name": "Computer Science"
+        },
+        "domain": {
+          "id": "https://openalex.org/domains/3",
+          "display_name": "Physical Sciences"
+        }
+      },
+      {
+        "id": "https://openalex.org/T11714",
+        "display_name": "Multimodal Machine Learning Applications",
+        "score": 0.9120000004768372,
+        "subfield": {
+          "id": "https://openalex.org/subfields/1707",
+          "display_name": "Computer Vision and Pattern Recognition"
+        },
+        "field": {
+          "id": "https://openalex.org/fields/17",
+          "display_name": "Computer Science"
+        },
+        "domain": {
+          "id": "https://openalex.org/domains/3",
+          "display_name": "Physical Sciences"
+        }
+      }
+    ],
+    "keywords": [
+      {
+        "id": "https://openalex.org/keywords/matching",
+        "display_name": "Matching (statistics)",
+        "score": 0.6591401696205139
+      },
+      {
+        "id": "https://openalex.org/keywords/flow",
+        "display_name": "Flow (mathematics)",
+        "score": 0.5687451958656311
+      },
+      {
+        "id": "https://openalex.org/keywords/computer-science",
+        "display_name": "Computer science",
+        "score": 0.4662576913833618
+      },
+      {
+        "id": "https://openalex.org/keywords/mathematics",
+        "display_name": "Mathematics",
+        "score": 0.4223617911338806
+      },
+      {
+        "id": "https://openalex.org/keywords/economics",
+        "display_name": "Economics",
+        "score": 0.3558065891265869
+      },
+      {
+        "id": "https://openalex.org/keywords/mathematical-optimization",
+        "display_name": "Mathematical optimization",
+        "score": 0.34025993943214417
+      },
+      {
+        "id": "https://openalex.org/keywords/geometry",
+        "display_name": "Geometry",
+        "score": 0.22237196564674377
+      },
+      {
+        "id": "https://openalex.org/keywords/statistics",
+        "display_name": "Statistics",
+        "score": 0.14338520169258118
+      }
+    ],
+    "concepts": [
+      {
+        "id": "https://openalex.org/C165064840",
+        "wikidata": "https://www.wikidata.org/wiki/Q1321061",
+        "display_name": "Matching (statistics)",
+        "level": 2,
+        "score": 0.6591401696205139
+      },
+      {
+        "id": "https://openalex.org/C38349280",
+        "wikidata": "https://www.wikidata.org/wiki/Q1434290",
+        "display_name": "Flow (mathematics)",
+        "level": 2,
+        "score": 0.5687451958656311
+      },
+      {
+        "id": "https://openalex.org/C41008148",
+        "wikidata": "https://www.wikidata.org/wiki/Q21198",
+        "display_name": "Computer science",
+        "level": 0,
+        "score": 0.4662576913833618
+      },
+      {
+        "id": "https://openalex.org/C33923547",
+        "wikidata": "https://www.wikidata.org/wiki/Q395",
+        "display_name": "Mathematics",
+        "level": 0,
+        "score": 0.4223617911338806
+      },
+      {
+        "id": "https://openalex.org/C162324750",
+        "wikidata": "https://www.wikidata.org/wiki/Q8134",
+        "display_name": "Economics",
+        "level": 0,
+        "score": 0.3558065891265869
+      },
+      {
+        "id": "https://openalex.org/C126255220",
+        "wikidata": "https://www.wikidata.org/wiki/Q141495",
+        "display_name": "Mathematical optimization",
+        "level": 1,
+        "score": 0.34025993943214417
+      },
+      {
+        "id": "https://openalex.org/C2524010",
+        "wikidata": "https://www.wikidata.org/wiki/Q8087",
+        "display_name": "Geometry",
+        "level": 1,
+        "score": 0.22237196564674377
+      },
+      {
+        "id": "https://openalex.org/C105795698",
+        "wikidata": "https://www.wikidata.org/wiki/Q12483",
+        "display_name": "Statistics",
+        "level": 1,
+        "score": 0.14338520169258118
+      }
+    ],
+    "mesh": [],
+    "locations_count": 2,
+    "locations": [
+      {
+        "id": "pmh:oai:arXiv.org:2412.10855",
+        "is_oa": true,
+        "landing_page_url": "http://arxiv.org/abs/2412.10855",
+        "pdf_url": "https://arxiv.org/pdf/2412.10855",
+        "source": {
+          "id": "https://openalex.org/S4306400194",
+          "display_name": "arXiv (Cornell University)",
+          "issn_l": null,
+          "issn": null,
+          "is_oa": true,
+          "is_in_doaj": false,
+          "is_core": false,
+          "host_organization": "https://openalex.org/I205783295",
+          "host_organization_name": "Cornell University",
+          "host_organization_lineage": [
+            "https://openalex.org/I205783295"
+          ],
+          "host_organization_lineage_names": [],
+          "type": "repository"
+        },
+        "license": null,
+        "license_id": null,
+        "version": "submittedVersion",
+        "is_accepted": false,
+        "is_published": false,
+        "raw_source_name": null,
+        "raw_type": "text"
+      },
+      {
+        "id": "doi:10.48550/arxiv.2412.10855",
+        "is_oa": true,
+        "landing_page_url": "https://doi.org/10.48550/arxiv.2412.10855",
+        "pdf_url": null,
+        "source": {
+          "id": "https://openalex.org/S4306400194",
+          "display_name": "arXiv (Cornell University)",
+          "issn_l": null,
+          "issn": null,
+          "is_oa": true,
+          "is_in_doaj": false,
+          "is_core": false,
+          "host_organization": "https://openalex.org/I205783295",
+          "host_organization_name": "Cornell University",
+          "host_organization_lineage": [
+            "https://openalex.org/I205783295"
+          ],
+          "host_organization_lineage_names": [],
+          "type": "repository"
+        },
+        "license": null,
+        "license_id": null,
+        "version": null,
+        "is_accepted": false,
+        "is_published": null,
+        "raw_source_name": null,
+        "raw_type": "article"
+      }
+    ],
+    "best_oa_location": {
+      "id": "pmh:oai:arXiv.org:2412.10855",
+      "is_oa": true,
+      "landing_page_url": "http://arxiv.org/abs/2412.10855",
+      "pdf_url": "https://arxiv.org/pdf/2412.10855",
+      "source": {
+        "id": "https://openalex.org/S4306400194",
+        "display_name": "arXiv (Cornell University)",
+        "issn_l": null,
+        "issn": null,
+        "is_oa": true,
+        "is_in_doaj": false,
+        "is_core": false,
+        "host_organization": "https://openalex.org/I205783295",
+        "host_organization_name": "Cornell University",
+        "host_organization_lineage": [
+          "https://openalex.org/I205783295"
+        ],
+        "host_organization_lineage_names": [],
+        "type": "repository"
+      },
+      "license": null,
+      "license_id": null,
+      "version": "submittedVersion",
+      "is_accepted": false,
+      "is_published": false,
+      "raw_source_name": null,
+      "raw_type": "text"
+    },
+    "sustainable_development_goals": [],
+    "awards": [],
+    "funders": [],
+    "has_content": {
+      "pdf": false,
+      "grobid_xml": false
+    },
+    "content_urls": null,
+    "referenced_works_count": 0,
+    "referenced_works": [],
+    "related_works": [
+      "https://openalex.org/W4391375266",
+      "https://openalex.org/W1979597421",
+      "https://openalex.org/W2007980826",
+      "https://openalex.org/W2061531152",
+      "https://openalex.org/W3002753104",
+      "https://openalex.org/W2077600819",
+      "https://openalex.org/W2142036596",
+      "https://openalex.org/W2072657027",
+      "https://openalex.org/W2962838298",
+      "https://openalex.org/W2600246793"
+    ],
+    "abstract_inverted_index": {
+      "Diffusion-based": [
+        0
+      ],
+      "visuomotor": [
+        1
+      ],
+      "policies": [
+        2,
+        135
+      ],
+      "excel": [
+        3
+      ],
+      "at": [
+        4
+      ],
+      "learning": [
+        5
+      ],
+      "complex": [
+        6,
+        34,
+        133
+      ],
+      "robotic": [
+        7,
+        75
+      ],
+      "tasks": [
+        8,
+        125
+      ],
+      "by": [
+        9
+      ],
+      "effectively": [
+        10
+      ],
+      "combining": [
+        11
+      ],
+      "visual": [
+        12
+      ],
+      "data": [
+        13
+      ],
+      "with": [
+        14,
+        108,
+        141
+      ],
+      "high-dimensional,": [
+        15
+      ],
+      "multi-modal": [
+        16
+      ],
+      "action": [
+        17
+      ],
+      "distributions.": [
+        18
+      ],
+      "However,": [
+        19
+      ],
+      "diffusion": [
+        20
+      ],
+      "models": [
+        21
+      ],
+      "often": [
+        22
+      ],
+      "suffer": [
+        23
+      ],
+      "from": [
+        24,
+        38
+      ],
+      "slow": [
+        25
+      ],
+      "inference": [
+        26,
+        59,
+        145
+      ],
+      "due": [
+        27
+      ],
+      "to": [
+        28,
+        102,
+        110
+      ],
+      "costly": [
+        29
+      ],
+      "denoising": [
+        30
+      ],
+      "processes": [
+        31
+      ],
+      "or": [
+        32
+      ],
+      "require": [
+        33
+      ],
+      "sequential": [
+        35
+      ],
+      "training": [
+        36,
+        56,
+        143
+      ],
+      "arising": [
+        37
+      ],
+      "recent": [
+        39
+      ],
+      "distilling": [
+        40
+      ],
+      "approaches.": [
+        41
+      ],
+      "This": [
+        42
+      ],
+      "paper": [
+        43
+      ],
+      "introduces": [
+        44
+      ],
+      "Riemannian": [
+        45,
+        84,
+        116,
+        139
+      ],
+      "Flow": [
+        46
+      ],
+      "Matching": [
+        47
+      ],
+      "Policy": [
+        48
+      ],
+      "(RFMP),": [
+        49
+      ],
+      "a": [
+        50,
+        83,
+        114
+      ],
+      "model": [
+        51
+      ],
+      "that": [
+        52,
+        127
+      ],
+      "inherits": [
+        53
+      ],
+      "the": [
+        54,
+        78,
+        88,
+        104,
+        111
+      ],
+      "easy": [
+        55
+      ],
+      "and": [
+        57,
+        123,
+        131,
+        138,
+        144,
+        150
+      ],
+      "fast": [
+        58
+      ],
+      "capabilities": [
+        60
+      ],
+      "of": [
+        61,
+        90,
+        106,
+        113
+      ],
+      "flow": [
+        62
+      ],
+      "matching": [
+        63
+      ],
+      "(FM).": [
+        64
+      ],
+      "Moreover,": [
+        65
+      ],
+      "RFMP": [
+        66,
+        95,
+        128
+      ],
+      "inherently": [
+        67
+      ],
+      "incorporates": [
+        68
+      ],
+      "geometric": [
+        69
+      ],
+      "constraints": [
+        70
+      ],
+      "commonly": [
+        71
+      ],
+      "found": [
+        72
+      ],
+      "in": [
+        73
+      ],
+      "realistic": [
+        74
+      ],
+      "applications,": [
+        76
+      ],
+      "as": [
+        77
+      ],
+      "robot": [
+        79
+      ],
+      "state": [
+        80
+      ],
+      "resides": [
+        81
+      ],
+      "on": [
+        82,
+        120,
+        136
+      ],
+      "manifold.": [
+        85
+      ],
+      "To": [
+        86
+      ],
+      "enhance": [
+        87
+      ],
+      "robustness": [
+        89
+      ],
+      "RFMP,": [
+        91
+      ],
+      "we": [
+        92
+      ],
+      "propose": [
+        93
+      ],
+      "Stable": [
+        94
+      ],
+      "(SRFMP),": [
+        96
+      ],
+      "which": [
+        97
+      ],
+      "leverages": [
+        98
+      ],
+      "LaSalle's": [
+        99
+      ],
+      "invariance": [
+        100
+      ],
+      "principle": [
+        101
+      ],
+      "equip": [
+        103
+      ],
+      "dynamics": [
+        105
+      ],
+      "FM": [
+        107
+      ],
+      "stability": [
+        109
+      ],
+      "support": [
+        112
+      ],
+      "target": [
+        115
+      ],
+      "distribution.": [
+        117
+      ],
+      "Rigorous": [
+        118
+      ],
+      "evaluation": [
+        119
+      ],
+      "ten": [
+        121
+      ],
+      "simulated": [
+        122
+      ],
+      "real-world": [
+        124
+      ],
+      "show": [
+        126
+      ],
+      "successfully": [
+        129
+      ],
+      "learns": [
+        130
+      ],
+      "synthesizes": [
+        132
+      ],
+      "sensorimotor": [
+        134
+      ],
+      "Euclidean": [
+        137
+      ],
+      "spaces": [
+        140
+      ],
+      "efficient": [
+        142
+      ],
+      "phases,": [
+        146
+      ],
+      "outperforming": [
+        147
+      ],
+      "Diffusion": [
+        148
+      ],
+      "Policies": [
+        149
+      ],
+      "Consistency": [
+        151
+      ],
+      "Policies.": [
+        152
+      ]
+    },
+    "counts_by_year": [],
+    "updated_date": "2026-02-09T09:26:11.010843",
+    "created_date": "2025-10-10T00:00:00"
+  }
+]

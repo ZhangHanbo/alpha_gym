@@ -1,0 +1,1279 @@
+[
+  {
+    "id": "https://openalex.org/W4320165654",
+    "doi": "https://doi.org/10.48550/arxiv.2302.04659",
+    "title": "ManiSkill2: A Unified Benchmark for Generalizable Manipulation Skills",
+    "display_name": "ManiSkill2: A Unified Benchmark for Generalizable Manipulation Skills",
+    "publication_year": 2023,
+    "publication_date": "2023-02-09",
+    "ids": {
+      "openalex": "https://openalex.org/W4320165654",
+      "doi": "https://doi.org/10.48550/arxiv.2302.04659"
+    },
+    "language": "en",
+    "primary_location": {
+      "id": "pmh:oai:arXiv.org:2302.04659",
+      "is_oa": true,
+      "landing_page_url": "http://arxiv.org/abs/2302.04659",
+      "pdf_url": "https://arxiv.org/pdf/2302.04659",
+      "source": {
+        "id": "https://openalex.org/S4306400194",
+        "display_name": "arXiv (Cornell University)",
+        "issn_l": null,
+        "issn": null,
+        "is_oa": true,
+        "is_in_doaj": false,
+        "is_core": false,
+        "host_organization": "https://openalex.org/I205783295",
+        "host_organization_name": "Cornell University",
+        "host_organization_lineage": [
+          "https://openalex.org/I205783295"
+        ],
+        "host_organization_lineage_names": [],
+        "type": "repository"
+      },
+      "license": "cc-by",
+      "license_id": "https://openalex.org/licenses/cc-by",
+      "version": "submittedVersion",
+      "is_accepted": false,
+      "is_published": false,
+      "raw_source_name": "",
+      "raw_type": "text"
+    },
+    "type": "preprint",
+    "indexed_in": [
+      "arxiv",
+      "datacite"
+    ],
+    "open_access": {
+      "is_oa": true,
+      "oa_status": "green",
+      "oa_url": "https://arxiv.org/pdf/2302.04659",
+      "any_repository_has_fulltext": true
+    },
+    "authorships": [
+      {
+        "author_position": "first",
+        "author": {
+          "id": "https://openalex.org/A5101866448",
+          "display_name": "Jiayuan Gu",
+          "orcid": "https://orcid.org/0000-0002-3207-7921"
+        },
+        "institutions": [],
+        "countries": [],
+        "is_corresponding": true,
+        "raw_author_name": "Gu, Jiayuan",
+        "raw_affiliation_strings": [],
+        "affiliations": []
+      },
+      {
+        "author_position": "middle",
+        "author": {
+          "id": "https://openalex.org/A5008903324",
+          "display_name": "Fanbo Xiang",
+          "orcid": "https://orcid.org/0009-0005-5335-873X"
+        },
+        "institutions": [],
+        "countries": [],
+        "is_corresponding": false,
+        "raw_author_name": "Xiang, Fanbo",
+        "raw_affiliation_strings": [],
+        "affiliations": []
+      },
+      {
+        "author_position": "middle",
+        "author": {
+          "id": "https://openalex.org/A5026720933",
+          "display_name": "Xuanlin Li",
+          "orcid": "https://orcid.org/0009-0005-6200-7309"
+        },
+        "institutions": [],
+        "countries": [],
+        "is_corresponding": false,
+        "raw_author_name": "Li, Xuanlin",
+        "raw_affiliation_strings": [],
+        "affiliations": []
+      },
+      {
+        "author_position": "middle",
+        "author": {
+          "id": "https://openalex.org/A5100349188",
+          "display_name": "Zhan Ling",
+          "orcid": "https://orcid.org/0000-0001-9293-721X"
+        },
+        "institutions": [],
+        "countries": [],
+        "is_corresponding": false,
+        "raw_author_name": "Ling, Zhan",
+        "raw_affiliation_strings": [],
+        "affiliations": []
+      },
+      {
+        "author_position": "middle",
+        "author": {
+          "id": null,
+          "display_name": "Liu, Xiqiang",
+          "orcid": null
+        },
+        "institutions": [],
+        "countries": [],
+        "is_corresponding": false,
+        "raw_author_name": "Liu, Xiqiang",
+        "raw_affiliation_strings": [],
+        "affiliations": []
+      },
+      {
+        "author_position": "middle",
+        "author": {
+          "id": "https://openalex.org/A5091792127",
+          "display_name": "Tongzhou Mu",
+          "orcid": "https://orcid.org/0000-0003-4384-2526"
+        },
+        "institutions": [],
+        "countries": [],
+        "is_corresponding": false,
+        "raw_author_name": "Mu, Tongzhou",
+        "raw_affiliation_strings": [],
+        "affiliations": []
+      },
+      {
+        "author_position": "middle",
+        "author": {
+          "id": "https://openalex.org/A5054096627",
+          "display_name": "Yihe Tang",
+          "orcid": null
+        },
+        "institutions": [],
+        "countries": [],
+        "is_corresponding": false,
+        "raw_author_name": "Tang, Yihe",
+        "raw_affiliation_strings": [],
+        "affiliations": []
+      },
+      {
+        "author_position": "middle",
+        "author": {
+          "id": "https://openalex.org/A5067840905",
+          "display_name": "Stone Tao",
+          "orcid": null
+        },
+        "institutions": [],
+        "countries": [],
+        "is_corresponding": false,
+        "raw_author_name": "Tao, Stone",
+        "raw_affiliation_strings": [],
+        "affiliations": []
+      },
+      {
+        "author_position": "middle",
+        "author": {
+          "id": "https://openalex.org/A5037088170",
+          "display_name": "Xinyue Wei",
+          "orcid": "https://orcid.org/0000-0002-9466-6836"
+        },
+        "institutions": [],
+        "countries": [],
+        "is_corresponding": false,
+        "raw_author_name": "Wei, Xinyue",
+        "raw_affiliation_strings": [],
+        "affiliations": []
+      },
+      {
+        "author_position": "middle",
+        "author": {
+          "id": "https://openalex.org/A5033459015",
+          "display_name": "Yunchao Yao",
+          "orcid": null
+        },
+        "institutions": [],
+        "countries": [],
+        "is_corresponding": false,
+        "raw_author_name": "Yao, Yunchao",
+        "raw_affiliation_strings": [],
+        "affiliations": []
+      },
+      {
+        "author_position": "middle",
+        "author": {
+          "id": "https://openalex.org/A5060983535",
+          "display_name": "Xiaodi Yuan",
+          "orcid": "https://orcid.org/0009-0003-2320-2297"
+        },
+        "institutions": [],
+        "countries": [],
+        "is_corresponding": false,
+        "raw_author_name": "Yuan, Xiaodi",
+        "raw_affiliation_strings": [],
+        "affiliations": []
+      },
+      {
+        "author_position": "middle",
+        "author": {
+          "id": "https://openalex.org/A5022548788",
+          "display_name": "Pengwei Xie",
+          "orcid": "https://orcid.org/0000-0003-1005-9252"
+        },
+        "institutions": [],
+        "countries": [],
+        "is_corresponding": false,
+        "raw_author_name": "Xie, Pengwei",
+        "raw_affiliation_strings": [],
+        "affiliations": []
+      },
+      {
+        "author_position": "middle",
+        "author": {
+          "id": "https://openalex.org/A5114056394",
+          "display_name": "Zhiao Huang",
+          "orcid": null
+        },
+        "institutions": [],
+        "countries": [],
+        "is_corresponding": false,
+        "raw_author_name": "Huang, Zhiao",
+        "raw_affiliation_strings": [],
+        "affiliations": []
+      },
+      {
+        "author_position": "middle",
+        "author": {
+          "id": "https://openalex.org/A5100403653",
+          "display_name": "Rui Chen",
+          "orcid": "https://orcid.org/0000-0002-6488-6133"
+        },
+        "institutions": [],
+        "countries": [],
+        "is_corresponding": false,
+        "raw_author_name": "Chen, Rui",
+        "raw_affiliation_strings": [],
+        "affiliations": []
+      },
+      {
+        "author_position": "last",
+        "author": {
+          "id": "https://openalex.org/A5008919007",
+          "display_name": "Hao Su",
+          "orcid": "https://orcid.org/0000-0002-7621-8730"
+        },
+        "institutions": [],
+        "countries": [],
+        "is_corresponding": false,
+        "raw_author_name": "Su, Hao",
+        "raw_affiliation_strings": [],
+        "affiliations": []
+      }
+    ],
+    "institutions": [],
+    "countries_distinct_count": 0,
+    "institutions_distinct_count": 15,
+    "corresponding_author_ids": [
+      "https://openalex.org/A5101866448"
+    ],
+    "corresponding_institution_ids": [],
+    "apc_list": null,
+    "apc_paid": null,
+    "fwci": null,
+    "has_fulltext": true,
+    "cited_by_count": 21,
+    "citation_normalized_percentile": null,
+    "cited_by_percentile_year": null,
+    "biblio": {
+      "volume": null,
+      "issue": null,
+      "first_page": null,
+      "last_page": null
+    },
+    "is_retracted": false,
+    "is_paratext": false,
+    "is_xpac": false,
+    "primary_topic": {
+      "id": "https://openalex.org/T10653",
+      "display_name": "Robot Manipulation and Learning",
+      "score": 0.9779999852180481,
+      "subfield": {
+        "id": "https://openalex.org/subfields/2207",
+        "display_name": "Control and Systems Engineering"
+      },
+      "field": {
+        "id": "https://openalex.org/fields/22",
+        "display_name": "Engineering"
+      },
+      "domain": {
+        "id": "https://openalex.org/domains/3",
+        "display_name": "Physical Sciences"
+      }
+    },
+    "topics": [
+      {
+        "id": "https://openalex.org/T10653",
+        "display_name": "Robot Manipulation and Learning",
+        "score": 0.9779999852180481,
+        "subfield": {
+          "id": "https://openalex.org/subfields/2207",
+          "display_name": "Control and Systems Engineering"
+        },
+        "field": {
+          "id": "https://openalex.org/fields/22",
+          "display_name": "Engineering"
+        },
+        "domain": {
+          "id": "https://openalex.org/domains/3",
+          "display_name": "Physical Sciences"
+        }
+      },
+      {
+        "id": "https://openalex.org/T10462",
+        "display_name": "Reinforcement Learning in Robotics",
+        "score": 0.9721999764442444,
+        "subfield": {
+          "id": "https://openalex.org/subfields/1702",
+          "display_name": "Artificial Intelligence"
+        },
+        "field": {
+          "id": "https://openalex.org/fields/17",
+          "display_name": "Computer Science"
+        },
+        "domain": {
+          "id": "https://openalex.org/domains/3",
+          "display_name": "Physical Sciences"
+        }
+      },
+      {
+        "id": "https://openalex.org/T10812",
+        "display_name": "Human Pose and Action Recognition",
+        "score": 0.9708999991416931,
+        "subfield": {
+          "id": "https://openalex.org/subfields/1707",
+          "display_name": "Computer Vision and Pattern Recognition"
+        },
+        "field": {
+          "id": "https://openalex.org/fields/17",
+          "display_name": "Computer Science"
+        },
+        "domain": {
+          "id": "https://openalex.org/domains/3",
+          "display_name": "Physical Sciences"
+        }
+      }
+    ],
+    "keywords": [
+      {
+        "id": "https://openalex.org/keywords/computer-science",
+        "display_name": "Computer science",
+        "score": 0.8290286064147949
+      },
+      {
+        "id": "https://openalex.org/keywords/benchmark",
+        "display_name": "Benchmark (surveying)",
+        "score": 0.6619527339935303
+      },
+      {
+        "id": "https://openalex.org/keywords/rendering",
+        "display_name": "Rendering (computer graphics)",
+        "score": 0.5619011521339417
+      },
+      {
+        "id": "https://openalex.org/keywords/suite",
+        "display_name": "Suite",
+        "score": 0.5433807969093323
+      },
+      {
+        "id": "https://openalex.org/keywords/workflow",
+        "display_name": "Workflow",
+        "score": 0.5414744019508362
+      },
+      {
+        "id": "https://openalex.org/keywords/reachability",
+        "display_name": "Reachability",
+        "score": 0.5067883133888245
+      },
+      {
+        "id": "https://openalex.org/keywords/point-cloud",
+        "display_name": "Point cloud",
+        "score": 0.4644570052623749
+      },
+      {
+        "id": "https://openalex.org/keywords/distributed-computing",
+        "display_name": "Distributed computing",
+        "score": 0.4548206925392151
+      },
+      {
+        "id": "https://openalex.org/keywords/human\u2013computer-interaction",
+        "display_name": "Human\u2013computer interaction",
+        "score": 0.45223116874694824
+      },
+      {
+        "id": "https://openalex.org/keywords/workstation",
+        "display_name": "Workstation",
+        "score": 0.44681859016418457
+      },
+      {
+        "id": "https://openalex.org/keywords/artificial-intelligence",
+        "display_name": "Artificial intelligence",
+        "score": 0.378826379776001
+      },
+      {
+        "id": "https://openalex.org/keywords/theoretical-computer-science",
+        "display_name": "Theoretical computer science",
+        "score": 0.19536373019218445
+      },
+      {
+        "id": "https://openalex.org/keywords/database",
+        "display_name": "Database",
+        "score": 0.13947725296020508
+      },
+      {
+        "id": "https://openalex.org/keywords/operating-system",
+        "display_name": "Operating system",
+        "score": 0.12411093711853027
+      }
+    ],
+    "concepts": [
+      {
+        "id": "https://openalex.org/C41008148",
+        "wikidata": "https://www.wikidata.org/wiki/Q21198",
+        "display_name": "Computer science",
+        "level": 0,
+        "score": 0.8290286064147949
+      },
+      {
+        "id": "https://openalex.org/C185798385",
+        "wikidata": "https://www.wikidata.org/wiki/Q1161707",
+        "display_name": "Benchmark (surveying)",
+        "level": 2,
+        "score": 0.6619527339935303
+      },
+      {
+        "id": "https://openalex.org/C205711294",
+        "wikidata": "https://www.wikidata.org/wiki/Q176953",
+        "display_name": "Rendering (computer graphics)",
+        "level": 2,
+        "score": 0.5619011521339417
+      },
+      {
+        "id": "https://openalex.org/C79581498",
+        "wikidata": "https://www.wikidata.org/wiki/Q1367530",
+        "display_name": "Suite",
+        "level": 2,
+        "score": 0.5433807969093323
+      },
+      {
+        "id": "https://openalex.org/C177212765",
+        "wikidata": "https://www.wikidata.org/wiki/Q627335",
+        "display_name": "Workflow",
+        "level": 2,
+        "score": 0.5414744019508362
+      },
+      {
+        "id": "https://openalex.org/C136643341",
+        "wikidata": "https://www.wikidata.org/wiki/Q1361526",
+        "display_name": "Reachability",
+        "level": 2,
+        "score": 0.5067883133888245
+      },
+      {
+        "id": "https://openalex.org/C131979681",
+        "wikidata": "https://www.wikidata.org/wiki/Q1899648",
+        "display_name": "Point cloud",
+        "level": 2,
+        "score": 0.4644570052623749
+      },
+      {
+        "id": "https://openalex.org/C120314980",
+        "wikidata": "https://www.wikidata.org/wiki/Q180634",
+        "display_name": "Distributed computing",
+        "level": 1,
+        "score": 0.4548206925392151
+      },
+      {
+        "id": "https://openalex.org/C107457646",
+        "wikidata": "https://www.wikidata.org/wiki/Q207434",
+        "display_name": "Human\u2013computer interaction",
+        "level": 1,
+        "score": 0.45223116874694824
+      },
+      {
+        "id": "https://openalex.org/C67953723",
+        "wikidata": "https://www.wikidata.org/wiki/Q192525",
+        "display_name": "Workstation",
+        "level": 2,
+        "score": 0.44681859016418457
+      },
+      {
+        "id": "https://openalex.org/C154945302",
+        "wikidata": "https://www.wikidata.org/wiki/Q11660",
+        "display_name": "Artificial intelligence",
+        "level": 1,
+        "score": 0.378826379776001
+      },
+      {
+        "id": "https://openalex.org/C80444323",
+        "wikidata": "https://www.wikidata.org/wiki/Q2878974",
+        "display_name": "Theoretical computer science",
+        "level": 1,
+        "score": 0.19536373019218445
+      },
+      {
+        "id": "https://openalex.org/C77088390",
+        "wikidata": "https://www.wikidata.org/wiki/Q8513",
+        "display_name": "Database",
+        "level": 1,
+        "score": 0.13947725296020508
+      },
+      {
+        "id": "https://openalex.org/C111919701",
+        "wikidata": "https://www.wikidata.org/wiki/Q9135",
+        "display_name": "Operating system",
+        "level": 1,
+        "score": 0.12411093711853027
+      },
+      {
+        "id": "https://openalex.org/C166957645",
+        "wikidata": "https://www.wikidata.org/wiki/Q23498",
+        "display_name": "Archaeology",
+        "level": 1,
+        "score": 0.0
+      },
+      {
+        "id": "https://openalex.org/C205649164",
+        "wikidata": "https://www.wikidata.org/wiki/Q1071",
+        "display_name": "Geography",
+        "level": 0,
+        "score": 0.0
+      },
+      {
+        "id": "https://openalex.org/C13280743",
+        "wikidata": "https://www.wikidata.org/wiki/Q131089",
+        "display_name": "Geodesy",
+        "level": 1,
+        "score": 0.0
+      },
+      {
+        "id": "https://openalex.org/C95457728",
+        "wikidata": "https://www.wikidata.org/wiki/Q309",
+        "display_name": "History",
+        "level": 0,
+        "score": 0.0
+      }
+    ],
+    "mesh": [],
+    "locations_count": 2,
+    "locations": [
+      {
+        "id": "pmh:oai:arXiv.org:2302.04659",
+        "is_oa": true,
+        "landing_page_url": "http://arxiv.org/abs/2302.04659",
+        "pdf_url": "https://arxiv.org/pdf/2302.04659",
+        "source": {
+          "id": "https://openalex.org/S4306400194",
+          "display_name": "arXiv (Cornell University)",
+          "issn_l": null,
+          "issn": null,
+          "is_oa": true,
+          "is_in_doaj": false,
+          "is_core": false,
+          "host_organization": "https://openalex.org/I205783295",
+          "host_organization_name": "Cornell University",
+          "host_organization_lineage": [
+            "https://openalex.org/I205783295"
+          ],
+          "host_organization_lineage_names": [],
+          "type": "repository"
+        },
+        "license": "cc-by",
+        "license_id": "https://openalex.org/licenses/cc-by",
+        "version": "submittedVersion",
+        "is_accepted": false,
+        "is_published": false,
+        "raw_source_name": "",
+        "raw_type": "text"
+      },
+      {
+        "id": "doi:10.48550/arxiv.2302.04659",
+        "is_oa": true,
+        "landing_page_url": "https://doi.org/10.48550/arxiv.2302.04659",
+        "pdf_url": null,
+        "source": {
+          "id": "https://openalex.org/S4306400194",
+          "display_name": "arXiv (Cornell University)",
+          "issn_l": null,
+          "issn": null,
+          "is_oa": true,
+          "is_in_doaj": false,
+          "is_core": false,
+          "host_organization": "https://openalex.org/I205783295",
+          "host_organization_name": "Cornell University",
+          "host_organization_lineage": [
+            "https://openalex.org/I205783295"
+          ],
+          "host_organization_lineage_names": [],
+          "type": "repository"
+        },
+        "license": "cc-by",
+        "license_id": "https://openalex.org/licenses/cc-by",
+        "version": null,
+        "is_accepted": false,
+        "is_published": null,
+        "raw_source_name": null,
+        "raw_type": "article"
+      }
+    ],
+    "best_oa_location": {
+      "id": "pmh:oai:arXiv.org:2302.04659",
+      "is_oa": true,
+      "landing_page_url": "http://arxiv.org/abs/2302.04659",
+      "pdf_url": "https://arxiv.org/pdf/2302.04659",
+      "source": {
+        "id": "https://openalex.org/S4306400194",
+        "display_name": "arXiv (Cornell University)",
+        "issn_l": null,
+        "issn": null,
+        "is_oa": true,
+        "is_in_doaj": false,
+        "is_core": false,
+        "host_organization": "https://openalex.org/I205783295",
+        "host_organization_name": "Cornell University",
+        "host_organization_lineage": [
+          "https://openalex.org/I205783295"
+        ],
+        "host_organization_lineage_names": [],
+        "type": "repository"
+      },
+      "license": "cc-by",
+      "license_id": "https://openalex.org/licenses/cc-by",
+      "version": "submittedVersion",
+      "is_accepted": false,
+      "is_published": false,
+      "raw_source_name": "",
+      "raw_type": "text"
+    },
+    "sustainable_development_goals": [
+      {
+        "id": "https://metadata.un.org/sdg/9",
+        "display_name": "Industry, innovation and infrastructure",
+        "score": 0.5899999737739563
+      }
+    ],
+    "awards": [],
+    "funders": [],
+    "has_content": {
+      "pdf": true,
+      "grobid_xml": false
+    },
+    "content_urls": {
+      "pdf": "https://content.openalex.org/works/W4320165654.pdf"
+    },
+    "referenced_works_count": 0,
+    "referenced_works": [],
+    "related_works": [
+      "https://openalex.org/W2127267268",
+      "https://openalex.org/W2136512912",
+      "https://openalex.org/W2067910792",
+      "https://openalex.org/W2156446763",
+      "https://openalex.org/W2150194458",
+      "https://openalex.org/W2143461633",
+      "https://openalex.org/W4321471459",
+      "https://openalex.org/W2889071233",
+      "https://openalex.org/W4221156924",
+      "https://openalex.org/W2380814829"
+    ],
+    "abstract_inverted_index": {
+      "Generalizable": [
+        0
+      ],
+      "manipulation": [
+        1,
+        65,
+        95,
+        100,
+        117
+      ],
+      "skills,": [
+        2
+      ],
+      "which": [
+        3,
+        111
+      ],
+      "can": [
+        4,
+        172
+      ],
+      "be": [
+        5
+      ],
+      "composed": [
+        6,
+        26
+      ],
+      "to": [
+        7,
+        35,
+        81,
+        135,
+        195,
+        225
+      ],
+      "tackle": [
+        8
+      ],
+      "long-horizon": [
+        9
+      ],
+      "and": [
+        10,
+        45,
+        107,
+        115,
+        132,
+        152,
+        157,
+        182,
+        217,
+        219
+      ],
+      "complex": [
+        11
+      ],
+      "daily": [
+        12
+      ],
+      "chores,": [
+        13
+      ],
+      "are": [
+        14,
+        33,
+        48,
+        56
+      ],
+      "one": [
+        15
+      ],
+      "of": [
+        16,
+        19,
+        27,
+        30,
+        58,
+        64,
+        76,
+        140,
+        212
+      ],
+      "the": [
+        17,
+        73,
+        77
+      ],
+      "cornerstones": [
+        18
+      ],
+      "Embodied": [
+        20
+      ],
+      "AI.": [
+        21
+      ],
+      "However,": [
+        22
+      ],
+      "existing": [
+        23
+      ],
+      "benchmarks,": [
+        24
+      ],
+      "mostly": [
+        25
+      ],
+      "a": [
+        28,
+        129,
+        137,
+        169,
+        186,
+        191
+      ],
+      "suite": [
+        29
+      ],
+      "simulatable": [
+        31
+      ],
+      "environments,": [
+        32,
+        202,
+        216
+      ],
+      "insufficient": [
+        34
+      ],
+      "push": [
+        36
+      ],
+      "cutting-edge": [
+        37
+      ],
+      "research": [
+        38
+      ],
+      "works": [
+        39
+      ],
+      "because": [
+        40
+      ],
+      "they": [
+        41
+      ],
+      "lack": [
+        42
+      ],
+      "object-level": [
+        43
+      ],
+      "topological": [
+        44
+      ],
+      "geometric": [
+        46
+      ],
+      "variations,": [
+        47
+      ],
+      "not": [
+        49
+      ],
+      "based": [
+        50
+      ],
+      "on": [
+        51,
+        185
+      ],
+      "fully": [
+        52,
+        124
+      ],
+      "dynamic": [
+        53,
+        125
+      ],
+      "simulation,": [
+        54
+      ],
+      "or": [
+        55
+      ],
+      "short": [
+        57
+      ],
+      "native": [
+        59
+      ],
+      "support": [
+        60,
+        136
+      ],
+      "for": [
+        61,
+        93
+      ],
+      "multiple": [
+        62
+      ],
+      "types": [
+        63
+      ],
+      "tasks.": [
+        66
+      ],
+      "To": [
+        67
+      ],
+      "this": [
+        68
+      ],
+      "end,": [
+        69
+      ],
+      "we": [
+        70
+      ],
+      "present": [
+        71
+      ],
+      "ManiSkill2,": [
+        72
+      ],
+      "next": [
+        74
+      ],
+      "generation": [
+        75
+      ],
+      "SAPIEN": [
+        78
+      ],
+      "ManiSkill": [
+        79
+      ],
+      "benchmark,": [
+        80
+      ],
+      "address": [
+        82
+      ],
+      "critical": [
+        83
+      ],
+      "pain": [
+        84
+      ],
+      "points": [
+        85
+      ],
+      "often": [
+        86
+      ],
+      "encountered": [
+        87
+      ],
+      "by": [
+        88,
+        123
+      ],
+      "researchers": [
+        89
+      ],
+      "when": [
+        90
+      ],
+      "using": [
+        91
+      ],
+      "benchmarks": [
+        92
+      ],
+      "generalizable": [
+        94
+      ],
+      "skills.": [
+        96
+      ],
+      "ManiSkill2": [
+        97
+      ],
+      "includes": [
+        98
+      ],
+      "20": [
+        99
+      ],
+      "task": [
+        101
+      ],
+      "families": [
+        102
+      ],
+      "with": [
+        103,
+        119,
+        179
+      ],
+      "2000+": [
+        104
+      ],
+      "object": [
+        105
+      ],
+      "models": [
+        106
+      ],
+      "4M+": [
+        108
+      ],
+      "demonstration": [
+        109
+      ],
+      "frames,": [
+        110
+      ],
+      "cover": [
+        112
+      ],
+      "stationary/mobile-base,": [
+        113
+      ],
+      "single/dual-arm,": [
+        114
+      ],
+      "rigid/soft-body": [
+        116
+      ],
+      "tasks": [
+        118
+      ],
+      "2D/3D-input": [
+        120
+      ],
+      "data": [
+        121
+      ],
+      "simulated": [
+        122
+      ],
+      "engines.": [
+        126
+      ],
+      "It": [
+        127,
+        189
+      ],
+      "defines": [
+        128
+      ],
+      "unified": [
+        130
+      ],
+      "interface": [
+        131
+      ],
+      "evaluation": [
+        133
+      ],
+      "protocol": [
+        134
+      ],
+      "wide": [
+        138
+      ],
+      "range": [
+        139
+      ],
+      "algorithms": [
+        141,
+        166
+      ],
+      "(e.g.,": [
+        142,
+        154
+      ],
+      "classic": [
+        143
+      ],
+      "sense-plan-act,": [
+        144
+      ],
+      "RL,": [
+        145
+      ],
+      "IL),": [
+        146
+      ],
+      "visual": [
+        147,
+        163
+      ],
+      "observations": [
+        148
+      ],
+      "(point": [
+        149
+      ],
+      "cloud,": [
+        150
+      ],
+      "RGBD),": [
+        151
+      ],
+      "controllers": [
+        153
+      ],
+      "action": [
+        155
+      ],
+      "type": [
+        156
+      ],
+      "parameterization).": [
+        158
+      ],
+      "Moreover,": [
+        159
+      ],
+      "it": [
+        160
+      ],
+      "empowers": [
+        161
+      ],
+      "fast": [
+        162
+      ],
+      "input": [
+        164
+      ],
+      "learning": [
+        165
+      ],
+      "so": [
+        167
+      ],
+      "that": [
+        168
+      ],
+      "CNN-based": [
+        170
+      ],
+      "policy": [
+        171
+      ],
+      "collect": [
+        173
+      ],
+      "samples": [
+        174
+      ],
+      "at": [
+        175
+      ],
+      "about": [
+        176
+      ],
+      "2000": [
+        177
+      ],
+      "FPS": [
+        178
+      ],
+      "1": [
+        180
+      ],
+      "GPU": [
+        181
+      ],
+      "16": [
+        183
+      ],
+      "processes": [
+        184
+      ],
+      "regular": [
+        187
+      ],
+      "workstation.": [
+        188
+      ],
+      "implements": [
+        190
+      ],
+      "render": [
+        192
+      ],
+      "server": [
+        193
+      ],
+      "infrastructure": [
+        194
+      ],
+      "allow": [
+        196
+      ],
+      "sharing": [
+        197
+      ],
+      "rendering": [
+        198
+      ],
+      "resources": [
+        199
+      ],
+      "across": [
+        200
+      ],
+      "all": [
+        201,
+        210
+      ],
+      "thereby": [
+        203
+      ],
+      "significantly": [
+        204
+      ],
+      "reducing": [
+        205
+      ],
+      "memory": [
+        206
+      ],
+      "usage.": [
+        207
+      ],
+      "We": [
+        208
+      ],
+      "open-source": [
+        209
+      ],
+      "codes": [
+        211
+      ],
+      "our": [
+        213
+      ],
+      "benchmark": [
+        214
+      ],
+      "(simulator,": [
+        215
+      ],
+      "baselines)": [
+        218
+      ],
+      "host": [
+        220
+      ],
+      "an": [
+        221
+      ],
+      "online": [
+        222
+      ],
+      "challenge": [
+        223
+      ],
+      "open": [
+        224
+      ],
+      "interdisciplinary": [
+        226
+      ],
+      "researchers.": [
+        227
+      ]
+    },
+    "counts_by_year": [
+      {
+        "year": 2026,
+        "cited_by_count": 1
+      },
+      {
+        "year": 2025,
+        "cited_by_count": 7
+      },
+      {
+        "year": 2024,
+        "cited_by_count": 12
+      },
+      {
+        "year": 2023,
+        "cited_by_count": 1
+      }
+    ],
+    "updated_date": "2026-04-16T08:26:57.006410",
+    "created_date": "2025-10-10T00:00:00"
+  }
+]

@@ -1,0 +1,970 @@
+[
+  {
+    "id": "https://openalex.org/W4415025264",
+    "doi": "https://doi.org/10.48550/arxiv.2505.15409",
+    "title": "Object-centric Processes with Structured Data and Exact Synchronization (Extended Version)",
+    "display_name": "Object-centric Processes with Structured Data and Exact Synchronization (Extended Version)",
+    "publication_year": 2025,
+    "publication_date": "2025-05-21",
+    "ids": {
+      "openalex": "https://openalex.org/W4415025264",
+      "doi": "https://doi.org/10.48550/arxiv.2505.15409"
+    },
+    "language": "en",
+    "primary_location": {
+      "id": "pmh:oai:arXiv.org:2505.15409",
+      "is_oa": true,
+      "landing_page_url": "http://arxiv.org/abs/2505.15409",
+      "pdf_url": "https://arxiv.org/pdf/2505.15409",
+      "source": {
+        "id": "https://openalex.org/S4393918464",
+        "display_name": "ArXiv.org",
+        "issn_l": "2331-8422",
+        "issn": [
+          "2331-8422"
+        ],
+        "is_oa": true,
+        "is_in_doaj": false,
+        "is_core": false,
+        "host_organization": null,
+        "host_organization_name": null,
+        "host_organization_lineage": [],
+        "host_organization_lineage_names": [],
+        "type": "repository"
+      },
+      "license": "cc-by",
+      "license_id": "https://openalex.org/licenses/cc-by",
+      "version": "submittedVersion",
+      "is_accepted": false,
+      "is_published": false,
+      "raw_source_name": null,
+      "raw_type": "text"
+    },
+    "type": "preprint",
+    "indexed_in": [
+      "arxiv",
+      "datacite"
+    ],
+    "open_access": {
+      "is_oa": true,
+      "oa_status": "green",
+      "oa_url": "https://arxiv.org/pdf/2505.15409",
+      "any_repository_has_fulltext": true
+    },
+    "authorships": [
+      {
+        "author_position": "first",
+        "author": {
+          "id": "https://openalex.org/A5089863459",
+          "display_name": "Alessandro Gianola",
+          "orcid": "https://orcid.org/0000-0003-4216-5199"
+        },
+        "institutions": [],
+        "countries": [],
+        "is_corresponding": true,
+        "raw_author_name": "Gianola, Alessandro",
+        "raw_affiliation_strings": [],
+        "affiliations": []
+      },
+      {
+        "author_position": "middle",
+        "author": {
+          "id": "https://openalex.org/A5047795784",
+          "display_name": "Marco Montali",
+          "orcid": "https://orcid.org/0000-0002-8021-3430"
+        },
+        "institutions": [],
+        "countries": [],
+        "is_corresponding": false,
+        "raw_author_name": "Montali, Marco",
+        "raw_affiliation_strings": [],
+        "affiliations": []
+      },
+      {
+        "author_position": "last",
+        "author": {
+          "id": "https://openalex.org/A5043097301",
+          "display_name": "Sarah Winkler",
+          "orcid": "https://orcid.org/0000-0001-8114-3107"
+        },
+        "institutions": [],
+        "countries": [],
+        "is_corresponding": false,
+        "raw_author_name": "Winkler, Sarah",
+        "raw_affiliation_strings": [],
+        "affiliations": []
+      }
+    ],
+    "institutions": [],
+    "countries_distinct_count": 0,
+    "institutions_distinct_count": 3,
+    "corresponding_author_ids": [
+      "https://openalex.org/A5089863459"
+    ],
+    "corresponding_institution_ids": [],
+    "apc_list": null,
+    "apc_paid": null,
+    "fwci": null,
+    "has_fulltext": true,
+    "cited_by_count": 1,
+    "citation_normalized_percentile": null,
+    "cited_by_percentile_year": null,
+    "biblio": {
+      "volume": null,
+      "issue": null,
+      "first_page": null,
+      "last_page": null
+    },
+    "is_retracted": false,
+    "is_paratext": false,
+    "is_xpac": false,
+    "primary_topic": {
+      "id": "https://openalex.org/T10317",
+      "display_name": "Advanced Database Systems and Queries",
+      "score": 0.842199981212616,
+      "subfield": {
+        "id": "https://openalex.org/subfields/1705",
+        "display_name": "Computer Networks and Communications"
+      },
+      "field": {
+        "id": "https://openalex.org/fields/17",
+        "display_name": "Computer Science"
+      },
+      "domain": {
+        "id": "https://openalex.org/domains/3",
+        "display_name": "Physical Sciences"
+      }
+    },
+    "topics": [
+      {
+        "id": "https://openalex.org/T10317",
+        "display_name": "Advanced Database Systems and Queries",
+        "score": 0.842199981212616,
+        "subfield": {
+          "id": "https://openalex.org/subfields/1705",
+          "display_name": "Computer Networks and Communications"
+        },
+        "field": {
+          "id": "https://openalex.org/fields/17",
+          "display_name": "Computer Science"
+        },
+        "domain": {
+          "id": "https://openalex.org/domains/3",
+          "display_name": "Physical Sciences"
+        }
+      },
+      {
+        "id": "https://openalex.org/T11986",
+        "display_name": "Scientific Computing and Data Management",
+        "score": 0.8151000142097473,
+        "subfield": {
+          "id": "https://openalex.org/subfields/1802",
+          "display_name": "Information Systems and Management"
+        },
+        "field": {
+          "id": "https://openalex.org/fields/18",
+          "display_name": "Decision Sciences"
+        },
+        "domain": {
+          "id": "https://openalex.org/domains/2",
+          "display_name": "Social Sciences"
+        }
+      },
+      {
+        "id": "https://openalex.org/T11195",
+        "display_name": "Simulation Techniques and Applications",
+        "score": 0.7605999708175659,
+        "subfield": {
+          "id": "https://openalex.org/subfields/1803",
+          "display_name": "Management Science and Operations Research"
+        },
+        "field": {
+          "id": "https://openalex.org/fields/18",
+          "display_name": "Decision Sciences"
+        },
+        "domain": {
+          "id": "https://openalex.org/domains/2",
+          "display_name": "Social Sciences"
+        }
+      }
+    ],
+    "keywords": [
+      {
+        "id": "https://openalex.org/keywords/petri-net",
+        "display_name": "Petri net",
+        "score": 0.6169000267982483
+      },
+      {
+        "id": "https://openalex.org/keywords/identifier",
+        "display_name": "Identifier",
+        "score": 0.5921000242233276
+      },
+      {
+        "id": "https://openalex.org/keywords/semantics",
+        "display_name": "Semantics (computer science)",
+        "score": 0.5392000079154968
+      },
+      {
+        "id": "https://openalex.org/keywords/synchronization",
+        "display_name": "Synchronization (alternating current)",
+        "score": 0.517799973487854
+      },
+      {
+        "id": "https://openalex.org/keywords/satisfiability-modulo-theories",
+        "display_name": "Satisfiability modulo theories",
+        "score": 0.48159998655319214
+      },
+      {
+        "id": "https://openalex.org/keywords/satisfiability",
+        "display_name": "Satisfiability",
+        "score": 0.4742000102996826
+      },
+      {
+        "id": "https://openalex.org/keywords/process",
+        "display_name": "Process (computing)",
+        "score": 0.44690001010894775
+      },
+      {
+        "id": "https://openalex.org/keywords/modulo",
+        "display_name": "Modulo",
+        "score": 0.43950000405311584
+      },
+      {
+        "id": "https://openalex.org/keywords/key",
+        "display_name": "Key (lock)",
+        "score": 0.4122999906539917
+      }
+    ],
+    "concepts": [
+      {
+        "id": "https://openalex.org/C41008148",
+        "wikidata": "https://www.wikidata.org/wiki/Q21198",
+        "display_name": "Computer science",
+        "level": 0,
+        "score": 0.7723000049591064
+      },
+      {
+        "id": "https://openalex.org/C38677869",
+        "wikidata": "https://www.wikidata.org/wiki/Q724168",
+        "display_name": "Petri net",
+        "level": 2,
+        "score": 0.6169000267982483
+      },
+      {
+        "id": "https://openalex.org/C154504017",
+        "wikidata": "https://www.wikidata.org/wiki/Q853614",
+        "display_name": "Identifier",
+        "level": 2,
+        "score": 0.5921000242233276
+      },
+      {
+        "id": "https://openalex.org/C80444323",
+        "wikidata": "https://www.wikidata.org/wiki/Q2878974",
+        "display_name": "Theoretical computer science",
+        "level": 1,
+        "score": 0.5580999851226807
+      },
+      {
+        "id": "https://openalex.org/C184337299",
+        "wikidata": "https://www.wikidata.org/wiki/Q1437428",
+        "display_name": "Semantics (computer science)",
+        "level": 2,
+        "score": 0.5392000079154968
+      },
+      {
+        "id": "https://openalex.org/C2778562939",
+        "wikidata": "https://www.wikidata.org/wiki/Q1298791",
+        "display_name": "Synchronization (alternating current)",
+        "level": 3,
+        "score": 0.517799973487854
+      },
+      {
+        "id": "https://openalex.org/C164155591",
+        "wikidata": "https://www.wikidata.org/wiki/Q2067766",
+        "display_name": "Satisfiability modulo theories",
+        "level": 2,
+        "score": 0.48159998655319214
+      },
+      {
+        "id": "https://openalex.org/C168773769",
+        "wikidata": "https://www.wikidata.org/wiki/Q1350299",
+        "display_name": "Satisfiability",
+        "level": 2,
+        "score": 0.4742000102996826
+      },
+      {
+        "id": "https://openalex.org/C199360897",
+        "wikidata": "https://www.wikidata.org/wiki/Q9143",
+        "display_name": "Programming language",
+        "level": 1,
+        "score": 0.45329999923706055
+      },
+      {
+        "id": "https://openalex.org/C98045186",
+        "wikidata": "https://www.wikidata.org/wiki/Q205663",
+        "display_name": "Process (computing)",
+        "level": 2,
+        "score": 0.44690001010894775
+      },
+      {
+        "id": "https://openalex.org/C54732982",
+        "wikidata": "https://www.wikidata.org/wiki/Q1415345",
+        "display_name": "Modulo",
+        "level": 2,
+        "score": 0.43950000405311584
+      },
+      {
+        "id": "https://openalex.org/C26517878",
+        "wikidata": "https://www.wikidata.org/wiki/Q228039",
+        "display_name": "Key (lock)",
+        "level": 2,
+        "score": 0.4122999906539917
+      },
+      {
+        "id": "https://openalex.org/C162319229",
+        "wikidata": "https://www.wikidata.org/wiki/Q175263",
+        "display_name": "Data structure",
+        "level": 2,
+        "score": 0.3865000009536743
+      },
+      {
+        "id": "https://openalex.org/C2781238097",
+        "wikidata": "https://www.wikidata.org/wiki/Q175026",
+        "display_name": "Object (grammar)",
+        "level": 2,
+        "score": 0.3582000136375427
+      },
+      {
+        "id": "https://openalex.org/C171018156",
+        "wikidata": "https://www.wikidata.org/wiki/Q7370306",
+        "display_name": "Rotation formalisms in three dimensions",
+        "level": 2,
+        "score": 0.3560999929904938
+      },
+      {
+        "id": "https://openalex.org/C124101348",
+        "wikidata": "https://www.wikidata.org/wiki/Q172491",
+        "display_name": "Data mining",
+        "level": 1,
+        "score": 0.34040001034736633
+      },
+      {
+        "id": "https://openalex.org/C120314980",
+        "wikidata": "https://www.wikidata.org/wiki/Q180634",
+        "display_name": "Distributed computing",
+        "level": 1,
+        "score": 0.3368000090122223
+      },
+      {
+        "id": "https://openalex.org/C67186912",
+        "wikidata": "https://www.wikidata.org/wiki/Q367664",
+        "display_name": "Data modeling",
+        "level": 2,
+        "score": 0.3273000121116638
+      },
+      {
+        "id": "https://openalex.org/C5655090",
+        "wikidata": "https://www.wikidata.org/wiki/Q192588",
+        "display_name": "Relational database",
+        "level": 2,
+        "score": 0.314300000667572
+      },
+      {
+        "id": "https://openalex.org/C124304363",
+        "wikidata": "https://www.wikidata.org/wiki/Q673661",
+        "display_name": "Abstraction",
+        "level": 2,
+        "score": 0.3034999966621399
+      },
+      {
+        "id": "https://openalex.org/C110251889",
+        "wikidata": "https://www.wikidata.org/wiki/Q1569697",
+        "display_name": "Model checking",
+        "level": 2,
+        "score": 0.296999990940094
+      },
+      {
+        "id": "https://openalex.org/C138958017",
+        "wikidata": "https://www.wikidata.org/wiki/Q190087",
+        "display_name": "Data type",
+        "level": 2,
+        "score": 0.2962999939918518
+      },
+      {
+        "id": "https://openalex.org/C136155141",
+        "wikidata": "https://www.wikidata.org/wiki/Q7247260",
+        "display_name": "Process architecture",
+        "level": 3,
+        "score": 0.28780001401901245
+      },
+      {
+        "id": "https://openalex.org/C11413529",
+        "wikidata": "https://www.wikidata.org/wiki/Q8366",
+        "display_name": "Algorithm",
+        "level": 1,
+        "score": 0.28540000319480896
+      },
+      {
+        "id": "https://openalex.org/C111498074",
+        "wikidata": "https://www.wikidata.org/wiki/Q173326",
+        "display_name": "Formal verification",
+        "level": 2,
+        "score": 0.27480000257492065
+      },
+      {
+        "id": "https://openalex.org/C153185123",
+        "wikidata": "https://www.wikidata.org/wiki/Q1391624",
+        "display_name": "Sequence diagram",
+        "level": 4,
+        "score": 0.2639000117778778
+      },
+      {
+        "id": "https://openalex.org/C146499914",
+        "wikidata": "https://www.wikidata.org/wiki/Q5469969",
+        "display_name": "Formal semantics (linguistics)",
+        "level": 2,
+        "score": 0.260699987411499
+      },
+      {
+        "id": "https://openalex.org/C77781355",
+        "wikidata": "https://www.wikidata.org/wiki/Q223335",
+        "display_name": "Structured programming",
+        "level": 2,
+        "score": 0.2605000138282776
+      },
+      {
+        "id": "https://openalex.org/C40207289",
+        "wikidata": "https://www.wikidata.org/wiki/Q755662",
+        "display_name": "Relational model",
+        "level": 3,
+        "score": 0.2524000108242035
+      }
+    ],
+    "mesh": [],
+    "locations_count": 2,
+    "locations": [
+      {
+        "id": "pmh:oai:arXiv.org:2505.15409",
+        "is_oa": true,
+        "landing_page_url": "http://arxiv.org/abs/2505.15409",
+        "pdf_url": "https://arxiv.org/pdf/2505.15409",
+        "source": {
+          "id": "https://openalex.org/S4393918464",
+          "display_name": "ArXiv.org",
+          "issn_l": "2331-8422",
+          "issn": [
+            "2331-8422"
+          ],
+          "is_oa": true,
+          "is_in_doaj": false,
+          "is_core": false,
+          "host_organization": null,
+          "host_organization_name": null,
+          "host_organization_lineage": [],
+          "host_organization_lineage_names": [],
+          "type": "repository"
+        },
+        "license": "cc-by",
+        "license_id": "https://openalex.org/licenses/cc-by",
+        "version": "submittedVersion",
+        "is_accepted": false,
+        "is_published": false,
+        "raw_source_name": null,
+        "raw_type": "text"
+      },
+      {
+        "id": "doi:10.48550/arxiv.2505.15409",
+        "is_oa": true,
+        "landing_page_url": "https://doi.org/10.48550/arxiv.2505.15409",
+        "pdf_url": null,
+        "source": {
+          "id": "https://openalex.org/S4306400194",
+          "display_name": "arXiv (Cornell University)",
+          "issn_l": null,
+          "issn": null,
+          "is_oa": true,
+          "is_in_doaj": false,
+          "is_core": false,
+          "host_organization": "https://openalex.org/I205783295",
+          "host_organization_name": "Cornell University",
+          "host_organization_lineage": [
+            "https://openalex.org/I205783295"
+          ],
+          "host_organization_lineage_names": [],
+          "type": "repository"
+        },
+        "license": "cc-by",
+        "license_id": "https://openalex.org/licenses/cc-by",
+        "version": null,
+        "is_accepted": false,
+        "is_published": null,
+        "raw_source_name": null,
+        "raw_type": "article"
+      }
+    ],
+    "best_oa_location": {
+      "id": "pmh:oai:arXiv.org:2505.15409",
+      "is_oa": true,
+      "landing_page_url": "http://arxiv.org/abs/2505.15409",
+      "pdf_url": "https://arxiv.org/pdf/2505.15409",
+      "source": {
+        "id": "https://openalex.org/S4393918464",
+        "display_name": "ArXiv.org",
+        "issn_l": "2331-8422",
+        "issn": [
+          "2331-8422"
+        ],
+        "is_oa": true,
+        "is_in_doaj": false,
+        "is_core": false,
+        "host_organization": null,
+        "host_organization_name": null,
+        "host_organization_lineage": [],
+        "host_organization_lineage_names": [],
+        "type": "repository"
+      },
+      "license": "cc-by",
+      "license_id": "https://openalex.org/licenses/cc-by",
+      "version": "submittedVersion",
+      "is_accepted": false,
+      "is_published": false,
+      "raw_source_name": null,
+      "raw_type": "text"
+    },
+    "sustainable_development_goals": [],
+    "awards": [
+      {
+        "id": "https://openalex.org/G2441341484",
+        "display_name": null,
+        "funder_award_id": "UIDB/50021/2020",
+        "funder_id": "https://openalex.org/F4320334779",
+        "funder_display_name": "Funda\u00e7\u00e3o para a Ci\u00eancia e a Tecnologia"
+      },
+      {
+        "id": "https://openalex.org/G2611135217",
+        "display_name": null,
+        "funder_award_id": "2020FNEB27",
+        "funder_id": "https://openalex.org/F4320321873",
+        "funder_display_name": "Ministero dell\u2019Istruzione, dell\u2019Universit\u00e0 e della Ricerca"
+      },
+      {
+        "id": "https://openalex.org/G3019180854",
+        "display_name": null,
+        "funder_award_id": "DOI: 10.54499/UIDB/50021/2020",
+        "funder_id": "https://openalex.org/F4320334779",
+        "funder_display_name": "Funda\u00e7\u00e3o para a Ci\u00eancia e a Tecnologia"
+      },
+      {
+        "id": "https://openalex.org/G3272457656",
+        "display_name": null,
+        "funder_award_id": "UIDB/",
+        "funder_id": "https://openalex.org/F4320334779",
+        "funder_display_name": "Funda\u00e7\u00e3o para a Ci\u00eancia e a Tecnologia"
+      },
+      {
+        "id": "https://openalex.org/G7874141116",
+        "display_name": null,
+        "funder_award_id": "00001",
+        "funder_id": "https://openalex.org/F4320321873",
+        "funder_display_name": "Ministero dell\u2019Istruzione, dell\u2019Universit\u00e0 e della Ricerca"
+      }
+    ],
+    "funders": [
+      {
+        "id": "https://openalex.org/F4320321873",
+        "display_name": "Ministero dell\u2019Istruzione, dell\u2019Universit\u00e0 e della Ricerca",
+        "ror": "https://ror.org/0166hxq48"
+      },
+      {
+        "id": "https://openalex.org/F4320325400",
+        "display_name": "Libera Universit\u00e0 di Bolzano",
+        "ror": "https://ror.org/012ajp527"
+      },
+      {
+        "id": "https://openalex.org/F4320334779",
+        "display_name": "Funda\u00e7\u00e3o para a Ci\u00eancia e a Tecnologia",
+        "ror": "https://ror.org/00snfqn58"
+      }
+    ],
+    "has_content": {
+      "grobid_xml": true,
+      "pdf": true
+    },
+    "content_urls": {
+      "pdf": "https://content.openalex.org/works/W4415025264.pdf",
+      "grobid_xml": "https://content.openalex.org/works/W4415025264.grobid-xml"
+    },
+    "referenced_works_count": 0,
+    "referenced_works": [],
+    "related_works": [],
+    "abstract_inverted_index": {
+      "Real-world": [
+        0
+      ],
+      "processes": [
+        1
+      ],
+      "often": [
+        2
+      ],
+      "involve": [
+        3
+      ],
+      "interdependent": [
+        4
+      ],
+      "objects": [
+        5,
+        55
+      ],
+      "that": [
+        6,
+        89,
+        113
+      ],
+      "also": [
+        7
+      ],
+      "carry": [
+        8
+      ],
+      "data": [
+        9,
+        70,
+        96
+      ],
+      "values,": [
+        10
+      ],
+      "such": [
+        11,
+        28
+      ],
+      "as": [
+        12,
+        29,
+        56
+      ],
+      "integers,": [
+        13
+      ],
+      "reals,": [
+        14
+      ],
+      "or": [
+        15,
+        75
+      ],
+      "strings.": [
+        16
+      ],
+      "However,": [
+        17
+      ],
+      "existing": [
+        18
+      ],
+      "process": [
+        19
+      ],
+      "formalisms": [
+        20
+      ],
+      "fall": [
+        21
+      ],
+      "short": [
+        22
+      ],
+      "to": [
+        23,
+        132
+      ],
+      "combine": [
+        24
+      ],
+      "key": [
+        25
+      ],
+      "modeling": [
+        26
+      ],
+      "features,": [
+        27
+      ],
+      "tracking": [
+        30
+      ],
+      "object": [
+        31
+      ],
+      "identities,": [
+        32
+      ],
+      "supporting": [
+        33
+      ],
+      "complex": [
+        34,
+        69
+      ],
+      "datatypes,": [
+        35
+      ],
+      "handling": [
+        36
+      ],
+      "dependencies": [
+        37
+      ],
+      "among": [
+        38
+      ],
+      "them,": [
+        39
+      ],
+      "and": [
+        40,
+        61,
+        99
+      ],
+      "object-aware": [
+        41
+      ],
+      "synchronization.": [
+        42
+      ],
+      "Object-centric": [
+        43
+      ],
+      "Petri": [
+        44
+      ],
+      "nets": [
+        45
+      ],
+      "with": [
+        46
+      ],
+      "identifiers": [
+        47,
+        58
+      ],
+      "(OPIDs)": [
+        48
+      ],
+      "partially": [
+        49
+      ],
+      "address": [
+        50
+      ],
+      "these": [
+        51,
+        80
+      ],
+      "needs": [
+        52
+      ],
+      "but": [
+        53
+      ],
+      "treat": [
+        54
+      ],
+      "unstructured": [
+        57
+      ],
+      "(e.g.,": [
+        59,
+        72
+      ],
+      "order": [
+        60
+      ],
+      "item": [
+        62,
+        73
+      ],
+      "IDs),": [
+        63
+      ],
+      "overlooking": [
+        64
+      ],
+      "the": [
+        65,
+        106,
+        109
+      ],
+      "rich": [
+        66
+      ],
+      "semantics": [
+        67
+      ],
+      "of": [
+        68,
+        105,
+        108
+      ],
+      "values": [
+        71
+      ],
+      "prices": [
+        74
+      ],
+      "other": [
+        76
+      ],
+      "attributes).": [
+        77
+      ],
+      "To": [
+        78
+      ],
+      "overcome": [
+        79
+      ],
+      "limitations,": [
+        81
+      ],
+      "we": [
+        82,
+        111,
+        120
+      ],
+      "introduce": [
+        83
+      ],
+      "data-aware": [
+        84,
+        134
+      ],
+      "OPIDs": [
+        85,
+        92
+      ],
+      "(DOPIDs),": [
+        86
+      ],
+      "a": [
+        87,
+        122
+      ],
+      "framework": [
+        88
+      ],
+      "strictly": [
+        90
+      ],
+      "extends": [
+        91
+      ],
+      "by": [
+        93
+      ],
+      "incorporating": [
+        94
+      ],
+      "structured": [
+        95
+      ],
+      "manipulation": [
+        97
+      ],
+      "capabilities,": [
+        98
+      ],
+      "full": [
+        100
+      ],
+      "synchronization": [
+        101
+      ],
+      "mechanisms.": [
+        102
+      ],
+      "In": [
+        103
+      ],
+      "spite": [
+        104
+      ],
+      "expressiveness": [
+        107
+      ],
+      "model,": [
+        110
+      ],
+      "show": [
+        112
+      ],
+      "it": [
+        114
+      ],
+      "can": [
+        115
+      ],
+      "be": [
+        116
+      ],
+      "made": [
+        117
+      ],
+      "operational:": [
+        118
+      ],
+      "Specifically,": [
+        119
+      ],
+      "define": [
+        121
+      ],
+      "novel": [
+        123
+      ],
+      "conformance": [
+        124
+      ],
+      "checking": [
+        125
+      ],
+      "approach": [
+        126
+      ],
+      "leveraging": [
+        127
+      ],
+      "satisfiability": [
+        128
+      ],
+      "modulo": [
+        129
+      ],
+      "theories": [
+        130
+      ],
+      "(SMT)": [
+        131
+      ],
+      "compute": [
+        133
+      ],
+      "object-centric": [
+        135
+      ],
+      "alignments.": [
+        136
+      ]
+    },
+    "counts_by_year": [
+      {
+        "year": 2025,
+        "cited_by_count": 1
+      }
+    ],
+    "updated_date": "2026-04-10T15:06:20.359241",
+    "created_date": "2025-10-10T00:00:00"
+  }
+]

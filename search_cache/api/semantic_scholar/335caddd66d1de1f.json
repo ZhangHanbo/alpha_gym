@@ -1,0 +1,2037 @@
+[
+  {
+    "paperId": "99fb3d60ee44ad396171818e9a0888bca309f2b4",
+    "externalIds": {
+      "ArXiv": "2404.08844",
+      "DBLP": "conf/iros/ZhangBHBCKZ25",
+      "DOI": "10.1109/IROS60139.2025.11247756",
+      "CorpusId": 269148608
+    },
+    "url": "https://www.semanticscholar.org/paper/99fb3d60ee44ad396171818e9a0888bca309f2b4",
+    "title": "ContactDexNet: Multi-fingered Robotic Hand Grasping in Cluttered Environments through Hand-Object Contact Semantic Mapping",
+    "venue": "IEEE/RJS International Conference on Intelligent RObots and Systems",
+    "year": 2024,
+    "citationCount": 18,
+    "openAccessPdf": {
+      "url": "",
+      "status": null,
+      "license": null,
+      "disclaimer": "Notice: Paper or abstract available at https://arxiv.org/abs/2404.08844, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+    },
+    "publicationDate": "2024-04-12",
+    "authors": [
+      {
+        "authorId": "2161019307",
+        "name": "Lei Zhang"
+      },
+      {
+        "authorId": "2202013738",
+        "name": "Kaixin Bai"
+      },
+      {
+        "authorId": "2125596569",
+        "name": "Guowen Huang"
+      },
+      {
+        "authorId": "2276103321",
+        "name": "Zhaopeng Chen"
+      },
+      {
+        "authorId": "2279085077",
+        "name": "Jianwei Zhang"
+      }
+    ],
+    "abstract": "The deep learning models has significantly advanced dexterous manipulation techniques for multi-fingered hand grasping. However, the contact information-guided grasping in cluttered environments remains largely underexplored. To address this gap, we have developed ContactDexNet, a method for generating multi-fingered hand grasp samples in cluttered settings through contact semantic map. We introduce a contact semantic conditional variational autoencoder network (CoSe-CVAE) for creating comprehensive contact semantic map from object point cloud. We utilize grasp detection method to estimate hand grasp poses from the contact semantic map. Finally, an unified grasp evaluation model PointNetGPD++ is designed to assess grasp quality and collision probability, substantially improving the reliability of identifying optimal grasps in cluttered scenarios. Our grasp generation method has demonstrated remarkable success, outperforming state-of-the-art (SOTA) methods by at least 4.7%, with 81.0% average grasping success rate in real-world single-object grasping using a known hand, and by at least 9.0% when using an unknown hand. Moreover, in cluttered scenes, our method attains a 76.7% success rate, outperforming the SOTA method by 6.3%. We also proposed the multi-modal multi-fingered grasping dataset generation method. Our multi-fingered hand grasping dataset outperforms previous datasets in scene diversity, modality diversity. More details and supplementary materials can be found at https://sites.google.com/view/contact-dexnet."
+  },
+  {
+    "paperId": "ec1e88003d1a5de1aab0151414b69735fc6705ff",
+    "externalIds": {
+      "DBLP": "journals/corr/abs-2312-02975",
+      "ArXiv": "2312.02975",
+      "DOI": "10.48550/arXiv.2312.02975",
+      "CorpusId": 265659324
+    },
+    "url": "https://www.semanticscholar.org/paper/ec1e88003d1a5de1aab0151414b69735fc6705ff",
+    "title": "Dexterous Functional Grasping",
+    "venue": "Conference on Robot Learning",
+    "year": 2023,
+    "citationCount": 60,
+    "openAccessPdf": {
+      "url": "",
+      "status": null,
+      "license": null,
+      "disclaimer": "Notice: Paper or abstract available at https://arxiv.org/abs/2312.02975, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+    },
+    "publicationDate": "2023-12-05",
+    "authors": [
+      {
+        "authorId": "2107063491",
+        "name": "Ananye Agarwal"
+      },
+      {
+        "authorId": "2269735302",
+        "name": "Shagun Uppal"
+      },
+      {
+        "authorId": "2263541750",
+        "name": "Kenneth Shaw"
+      },
+      {
+        "authorId": "2269734979",
+        "name": "Deepak Pathak"
+      }
+    ],
+    "abstract": "While there have been significant strides in dexterous manipulation, most of it is limited to benchmark tasks like in-hand reorientation which are of limited utility in the real world. The main benefit of dexterous hands over two-fingered ones is their ability to pickup tools and other objects (including thin ones) and grasp them firmly to apply force. However, this task requires both a complex understanding of functional affordances as well as precise low-level control. While prior work obtains affordances from human data this approach doesn't scale to low-level control. Similarly, simulation training cannot give the robot an understanding of real-world semantics. In this paper, we aim to combine the best of both worlds to accomplish functional grasping for in-the-wild objects. We use a modular approach. First, affordances are obtained by matching corresponding regions of different objects and then a low-level policy trained in sim is run to grasp it. We propose a novel application of eigengrasps to reduce the search space of RL using a small amount of human data and find that it leads to more stable and physically realistic motion. We find that eigengrasp action space beats baselines in simulation and outperforms hardcoded grasping in real and matches or outperforms a trained human teleoperator. Results visualizations and videos at https://dexfunc.github.io/"
+  },
+  {
+    "paperId": "8b10742cea517bb7bf3a0b079823ef134c4a6c24",
+    "externalIds": {
+      "DBLP": "journals/corr/abs-2310-17274",
+      "ArXiv": "2310.17274",
+      "DOI": "10.48550/arXiv.2310.17274",
+      "CorpusId": 264490559
+    },
+    "url": "https://www.semanticscholar.org/paper/8b10742cea517bb7bf3a0b079823ef134c4a6c24",
+    "title": "CuRobo: Parallelized Collision-Free Minimum-Jerk Robot Motion Generation",
+    "venue": "arXiv.org",
+    "year": 2023,
+    "citationCount": 84,
+    "openAccessPdf": {
+      "url": "",
+      "status": null,
+      "license": null,
+      "disclaimer": "Notice: Paper or abstract available at https://arxiv.org/abs/2310.17274, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+    },
+    "publicationDate": "2023-10-26",
+    "authors": [
+      {
+        "authorId": "32469503",
+        "name": "Balakumar Sundaralingam"
+      },
+      {
+        "authorId": "2708722",
+        "name": "S. Hari"
+      },
+      {
+        "authorId": "150900899",
+        "name": "Adam Fishman"
+      },
+      {
+        "authorId": "1834058",
+        "name": "Caelan Reed Garrett"
+      },
+      {
+        "authorId": "2423933",
+        "name": "Karl Van Wyk"
+      },
+      {
+        "authorId": "2235737945",
+        "name": "Valts Blukis"
+      },
+      {
+        "authorId": "51907108",
+        "name": "A. Millane"
+      },
+      {
+        "authorId": "1880747",
+        "name": "Helen Oleynikova"
+      },
+      {
+        "authorId": "34653454",
+        "name": "Ankur Handa"
+      },
+      {
+        "authorId": "2257194867",
+        "name": "Fabio Ramos"
+      },
+      {
+        "authorId": "2240527931",
+        "name": "Nathan D. Ratliff"
+      },
+      {
+        "authorId": "2257169746",
+        "name": "Dieter Fox"
+      }
+    ],
+    "abstract": "This paper explores the problem of collision-free motion generation for manipulators by formulating it as a global motion optimization problem. We develop a parallel optimization technique to solve this problem and demonstrate its effectiveness on massively parallel GPUs. We show that combining simple optimization techniques with many parallel seeds leads to solving difficult motion generation problems within 50ms on average, 60x faster than state-of-the-art (SOTA) trajectory optimization methods. We achieve SOTA performance by combining L-BFGS step direction estimation with a novel parallel noisy line search scheme and a particle-based optimization solver. To further aid trajectory optimization, we develop a parallel geometric planner that plans within 20ms and also introduce a collision-free IK solver that can solve over 7000 queries/s. We package our contributions into a state of the art GPU accelerated motion generation library, CuRobo and release it to enrich the robotics community. Additional details are available at https://curobo.org"
+  },
+  {
+    "paperId": "d89a1cd530f83f399a0d522215c751c2ca0f3ffd",
+    "externalIds": {
+      "DBLP": "conf/rss/ShawAP23",
+      "ArXiv": "2309.06440",
+      "DOI": "10.15607/RSS.2023.XIX.089",
+      "CorpusId": 259327055
+    },
+    "url": "https://www.semanticscholar.org/paper/d89a1cd530f83f399a0d522215c751c2ca0f3ffd",
+    "title": "LEAP Hand: Low-Cost, Efficient, and Anthropomorphic Hand for Robot Learning",
+    "venue": "Robotics: Science and Systems",
+    "year": 2023,
+    "citationCount": 194,
+    "openAccessPdf": {
+      "url": "https://doi.org/10.15607/rss.2023.xix.089",
+      "status": "BRONZE",
+      "license": null,
+      "disclaimer": "Notice: Paper or abstract available at https://arxiv.org/abs/2309.06440, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+    },
+    "publicationDate": "2023-07-10",
+    "authors": [
+      {
+        "authorId": "2072761493",
+        "name": "Kenneth Shaw"
+      },
+      {
+        "authorId": "2107063491",
+        "name": "Ananye Agarwal"
+      },
+      {
+        "authorId": "2004879394",
+        "name": "Deepak Pathak"
+      }
+    ],
+    "abstract": "Dexterous manipulation has been a long-standing challenge in robotics. While machine learning techniques have shown some promise, results have largely been currently limited to simulation. This can be mostly attributed to the lack of suitable hardware. In this paper, we present LEAP Hand, a low-cost dexterous and anthropomorphic hand for machine learning research. In contrast to previous hands, LEAP Hand has a novel kinematic structure that allows maximal dexterity regardless of finger pose. LEAP Hand is low-cost and can be assembled in 4 hours at a cost of 2000 USD from readily available parts. It is capable of consistently exerting large torques over long durations of time. We show that LEAP Hand can be used to perform several manipulation tasks in the real world -- from visual teleoperation to learning from passive video data and sim2real. LEAP Hand significantly outperforms its closest competitor Allegro Hand in all our experiments while being 1/8th of the cost. We release detailed assembly instructions, the Sim2Real pipeline and a development platform with useful APIs on our website at https://leap-hand.github.io/"
+  },
+  {
+    "paperId": "5d5024fae7223a0f8a8b86e1fdf5c5f4b7a9d9c6",
+    "externalIds": {
+      "DBLP": "journals/corr/abs-2304-00464",
+      "ArXiv": "2304.00464",
+      "DOI": "10.1109/ICCV51070.2023.00360",
+      "CorpusId": 257913440
+    },
+    "url": "https://www.semanticscholar.org/paper/5d5024fae7223a0f8a8b86e1fdf5c5f4b7a9d9c6",
+    "title": "UniDexGrasp++: Improving Dexterous Grasping Policy Learning via Geometry-aware Curriculum and Iterative Generalist-Specialist Learning",
+    "venue": "IEEE International Conference on Computer Vision",
+    "year": 2023,
+    "citationCount": 158,
+    "openAccessPdf": {
+      "url": "https://arxiv.org/pdf/2304.00464",
+      "status": "GREEN",
+      "license": null,
+      "disclaimer": "Notice: Paper or abstract available at https://arxiv.org/abs/2304.00464, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+    },
+    "publicationDate": "2023-04-02",
+    "authors": [
+      {
+        "authorId": "2144742582",
+        "name": "Haoran Geng"
+      },
+      {
+        "authorId": "2279787165",
+        "name": "Yun Liu"
+      }
+    ],
+    "abstract": "We propose a novel, object-agnostic method for learning a universal policy for dexterous object grasping from realistic point cloud observations and proprioceptive information under a table-top setting, namely UniDexGrasp++. To address the challenge of learning the vision-based policy across thousands of object instances, we propose Geometry-aware Curriculum Learning (GeoCurriculum) and Geometry-aware iterative Generalist-Specialist Learning (GiGSL) which leverage the geometry feature of the task and significantly improve the generalizability. With our proposed techniques, our final policy shows universal dexterous grasping on thousands of object instances with 85.4% and 78.2% success rate on the train set and test set which outperforms the state-of-the-art baseline UniDexGrasp by 11.7% and 11.3%, respectively."
+  },
+  {
+    "paperId": "d9655f9686f8afc13a69814c7bf0cab3d4899ab5",
+    "externalIds": {
+      "DBLP": "conf/cvpr/XuWZLSSWGWCLYW23",
+      "ArXiv": "2303.00938",
+      "DOI": "10.1109/CVPR52729.2023.00459",
+      "CorpusId": 257280140
+    },
+    "url": "https://www.semanticscholar.org/paper/d9655f9686f8afc13a69814c7bf0cab3d4899ab5",
+    "title": "UniDexGrasp: Universal Robotic Dexterous Grasping via Learning Diverse Proposal Generation and Goal-Conditioned Policy",
+    "venue": "Computer Vision and Pattern Recognition",
+    "year": 2023,
+    "citationCount": 196,
+    "openAccessPdf": {
+      "url": "https://arxiv.org/pdf/2303.00938",
+      "status": "GREEN",
+      "license": null,
+      "disclaimer": "Notice: Paper or abstract available at https://arxiv.org/abs/2303.00938, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+    },
+    "publicationDate": "2023-03-02",
+    "authors": [
+      {
+        "authorId": "2351665438",
+        "name": "Yinzhen Xu"
+      },
+      {
+        "authorId": "51451566",
+        "name": "Weikang Wan"
+      },
+      {
+        "authorId": "2128685598",
+        "name": "Jialiang Zhang"
+      },
+      {
+        "authorId": "2210402298",
+        "name": "Haoran Liu"
+      },
+      {
+        "authorId": "2210266649",
+        "name": "Zikang Shan"
+      },
+      {
+        "authorId": "2110770528",
+        "name": "Hao Shen"
+      },
+      {
+        "authorId": "2233306422",
+        "name": "Ruicheng Wang"
+      },
+      {
+        "authorId": "2144742582",
+        "name": "Haoran Geng"
+      },
+      {
+        "authorId": "1693059352",
+        "name": "Yijia Weng"
+      },
+      {
+        "authorId": "2108327763",
+        "name": "Jiayi Chen"
+      },
+      {
+        "authorId": "2110032600",
+        "name": "Tengyu Liu"
+      },
+      {
+        "authorId": "2027660032",
+        "name": "Li Yi"
+      },
+      {
+        "authorId": "2125571",
+        "name": "He Wang"
+      }
+    ],
+    "abstract": "In this work, we tackle the problem of learning universal robotic dexterous grasping from a point cloud observation under a table-top setting. The goal is to grasp and lift up objects in high-quality and diverse ways and generalize across hundreds of categories and even the unseen. Inspired by successful pipelines used in parallel gripper grasping, we split the task into two stages: 1) grasp proposal (pose) generation and 2) goal-conditioned grasp execution. For the first stage, we propose a novel probabilistic model of grasp pose conditioned on the point cloud observation that factorizes rotation from translation and articulation. Trained on our synthesized large-scale dexterous grasp dataset, this model enables us to sample diverse and high-quality dexterous grasp poses for the object point cloud. For the second stage, we propose to replace the motion planning used in parallel gripper grasping with a goal-conditioned grasp policy, due to the complexity involved in dexterous grasping execution. Note that it is very challenging to learn this highly generalizable grasp policy that only takes realistic inputs without oracle states. We thus propose several important innovations, including state canonicalization, object curriculum, and teacher-student distillation. In-tegrating the two stages, our final pipeline becomes the first to achieve universal generalization for dexterous grasping, demonstrating an average success rate of more than 60% on thousands of object instances, which significantly out-performs all baselines, meanwhile showing only a minimal generalization gap."
+  },
+  {
+    "paperId": "6e1c0a5f083db4ad691f54878aed36f284bde019",
+    "externalIds": {
+      "DBLP": "journals/corr/abs-2212-08333",
+      "ArXiv": "2212.08333",
+      "DOI": "10.1109/TRO.2023.3281153",
+      "CorpusId": 254823166
+    },
+    "url": "https://www.semanticscholar.org/paper/6e1c0a5f083db4ad691f54878aed36f284bde019",
+    "title": "AnyGrasp: Robust and Efficient Grasp Perception in Spatial and Temporal Domains",
+    "venue": "IEEE Transactions on robotics",
+    "year": 2022,
+    "citationCount": 407,
+    "openAccessPdf": {
+      "url": "https://arxiv.org/pdf/2212.08333",
+      "status": "GREEN",
+      "license": null,
+      "disclaimer": "Notice: Paper or abstract available at https://arxiv.org/abs/2212.08333, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+    },
+    "publicationDate": "2022-12-16",
+    "authors": [
+      {
+        "authorId": "122851212",
+        "name": "Haoshu Fang"
+      },
+      {
+        "authorId": "2109436791",
+        "name": "Chenxi Wang"
+      },
+      {
+        "authorId": "2152115958",
+        "name": "Hongjie Fang"
+      },
+      {
+        "authorId": "66176207",
+        "name": "Minghao Gou"
+      },
+      {
+        "authorId": "2135259062",
+        "name": "Jirong Liu"
+      },
+      {
+        "authorId": "2196614660",
+        "name": "Hengxu Yan"
+      },
+      {
+        "authorId": "46641885",
+        "name": "Wenhai Liu"
+      },
+      {
+        "authorId": "2149182167",
+        "name": "Yichen Xie"
+      },
+      {
+        "authorId": "2281998765",
+        "name": "Cewu Lu"
+      }
+    ],
+    "abstract": "As the basis for prehensile manipulation, it is vital to enable robots to grasp as robustly as humans. Our innate grasping system is prompt, accurate, flexible, and continuous across spatial and temporal domains. Few existing methods cover all these properties for robot grasping. In this article, we propose AnyGrasp for grasp perception to enable robots these abilities using a parallel gripper. Specifically, we develop a dense supervision strategy with real perception and analytic labels in the spatial\u2013temporal domain. Additional awareness of objects' center-of-mass is incorporated into the learning process to help improve grasping stability. Utilization of grasp correspondence across observations enables dynamic grasp tracking. Our model can efficiently generate accurate, 7-DoF, dense, and temporally-smooth grasp poses and works robustly against large depth-sensing noise. Using AnyGrasp, we achieve a 93.3% success rate when clearing bins with over 300 unseen objects, which is on par with human subjects under controlled conditions. Over 900 mean-picks-per-hour is reported on a single-arm system. For dynamic grasping, we demonstrate catching swimming robot fish in the water."
+  },
+  {
+    "paperId": "256b0c58a8a1c58c9c3f408876de7558084e50c6",
+    "externalIds": {
+      "DBLP": "conf/corl/ChenWC0MGF22",
+      "ArXiv": "2210.13638",
+      "DOI": "10.48550/arXiv.2210.13638",
+      "CorpusId": 253107735
+    },
+    "url": "https://www.semanticscholar.org/paper/256b0c58a8a1c58c9c3f408876de7558084e50c6",
+    "title": "Learning Robust Real-World Dexterous Grasping Policies via Implicit Shape Augmentation",
+    "venue": "Conference on Robot Learning",
+    "year": 2022,
+    "citationCount": 40,
+    "openAccessPdf": {
+      "url": "http://arxiv.org/pdf/2210.13638",
+      "status": "GREEN",
+      "license": null,
+      "disclaimer": "Notice: Paper or abstract available at https://arxiv.org/abs/2210.13638, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+    },
+    "publicationDate": "2022-10-24",
+    "authors": [
+      {
+        "authorId": "100975264",
+        "name": "Zoey Chen"
+      },
+      {
+        "authorId": "2423933",
+        "name": "Karl Van Wyk"
+      },
+      {
+        "authorId": "2820136",
+        "name": "Yu-Wei Chao"
+      },
+      {
+        "authorId": "2150080732",
+        "name": "Wei Yang"
+      },
+      {
+        "authorId": "3040583",
+        "name": "A. Mousavian"
+      },
+      {
+        "authorId": "144150274",
+        "name": "Abhishek Gupta"
+      },
+      {
+        "authorId": "145197953",
+        "name": "D. Fox"
+      }
+    ],
+    "abstract": "Dexterous robotic hands have the capability to interact with a wide variety of household objects to perform tasks like grasping. However, learning robust real world grasping policies for arbitrary objects has proven challenging due to the difficulty of generating high quality training data. In this work, we propose a learning system (ISAGrasp) for leveraging a small number of human demonstrations to bootstrap the generation of a much larger dataset containing successful grasps on a variety of novel objects. Our key insight is to use a correspondence-aware implicit generative model to deform object meshes and demonstrated human grasps in order to generate a diverse dataset of novel objects and successful grasps for supervised learning, while maintaining semantic realism. We use this dataset to train a robust grasping policy in simulation which can be deployed in the real world. We demonstrate grasping performance with a four-fingered Allegro hand in both simulation and the real world, and show this method can handle entirely new semantic classes and achieve a 79% success rate on grasping unseen objects in the real world."
+  },
+  {
+    "paperId": "bdf99df7839c02abf7253e33e67caafa21eda5fd",
+    "externalIds": {
+      "ArXiv": "2210.02697",
+      "DBLP": "conf/icra/WangZCXLLW23",
+      "DOI": "10.1109/ICRA48891.2023.10160982",
+      "CorpusId": 252734719
+    },
+    "url": "https://www.semanticscholar.org/paper/bdf99df7839c02abf7253e33e67caafa21eda5fd",
+    "title": "DexGraspNet: A Large-Scale Robotic Dexterous Grasp Dataset for General Objects Based on Simulation",
+    "venue": "IEEE International Conference on Robotics and Automation",
+    "year": 2022,
+    "citationCount": 216,
+    "openAccessPdf": {
+      "url": "http://arxiv.org/pdf/2210.02697",
+      "status": "GREEN",
+      "license": null,
+      "disclaimer": "Notice: Paper or abstract available at https://arxiv.org/abs/2210.02697, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+    },
+    "publicationDate": "2022-10-06",
+    "authors": [
+      {
+        "authorId": "2233306422",
+        "name": "Ruicheng Wang"
+      },
+      {
+        "authorId": "2128685598",
+        "name": "Jialiang Zhang"
+      },
+      {
+        "authorId": "2136206598",
+        "name": "Jiayi Chen"
+      },
+      {
+        "authorId": null,
+        "name": "Yinzhen Xu"
+      },
+      {
+        "authorId": "2145015272",
+        "name": "Puhao Li"
+      },
+      {
+        "authorId": "2110032600",
+        "name": "Tengyu Liu"
+      },
+      {
+        "authorId": "2149699067",
+        "name": "He Wang"
+      }
+    ],
+    "abstract": "Robotic dexterous grasping is the first step to enable human-like dexterous object manipulation and thus a crucial robotic technology. However, dexterous grasping is much more under-explored than object grasping with parallel grippers, partially due to the lack of a large-scale dataset. In this work, we present a large-scale robotic dexterous grasp dataset, DexGraspNet, generated by our proposed highly efficient synthesis method that can be generally applied to any dexterous hand. Our method leverages a deeply accelerated differentiable force closure estimator and thus can efficiently and robustly synthesize stable and diverse grasps on a large scale. We choose ShadowHand and generate 1.32 million grasps for 5355 objects, covering more than 133 object categories and containing more than 200 diverse grasps for each object instance, with all grasps having been validated by the Isaac Gym simulator. Compared to the previous dataset from Liu et al. generated by GraspIt!, our dataset has not only more objects and grasps, but also higher diversity and quality. Via performing cross-dataset experiments, we show that training several algorithms of dexterous grasp synthesis on our dataset significantly outperforms training on the previous one. To access our data and code, including code for human and Allegro grasp synthesis, please visit our project page: https://pku-epic.github.io/DexGraspNet/."
+  },
+  {
+    "paperId": "11e1604057e7c314ef6746f280bf288b17c94165",
+    "externalIds": {
+      "DBLP": "journals/corr/abs-2208-03792",
+      "ArXiv": "2208.03792",
+      "DOI": "10.48550/arXiv.2208.03792",
+      "CorpusId": 251402966
+    },
+    "url": "https://www.semanticscholar.org/paper/11e1604057e7c314ef6746f280bf288b17c94165",
+    "title": "Domain Randomization-Enhanced Depth Simulation and Restoration for Perceiving and Grasping Specular and Transparent Objects",
+    "venue": "European Conference on Computer Vision",
+    "year": 2022,
+    "citationCount": 79,
+    "openAccessPdf": {
+      "url": "https://arxiv.org/pdf/2208.03792",
+      "status": "GREEN",
+      "license": null,
+      "disclaimer": "Notice: Paper or abstract available at https://arxiv.org/abs/2208.03792, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+    },
+    "publicationDate": "2022-08-07",
+    "authors": [
+      {
+        "authorId": "2136126895",
+        "name": "Qiyu Dai"
+      },
+      {
+        "authorId": "2107967054",
+        "name": "Jiyao Zhang"
+      },
+      {
+        "authorId": "48934072",
+        "name": "Qiwei Li"
+      },
+      {
+        "authorId": "2112662906",
+        "name": "Tianhao Wu"
+      },
+      {
+        "authorId": "2113411721",
+        "name": "Hao Dong"
+      },
+      {
+        "authorId": "2117942069",
+        "name": "Ziyuan Liu"
+      },
+      {
+        "authorId": "2091428716",
+        "name": "Ping Tan"
+      },
+      {
+        "authorId": "2181034818",
+        "name": "He Wang"
+      }
+    ],
+    "abstract": "Commercial depth sensors usually generate noisy and missing depths, especially on specular and transparent objects, which poses critical issues to downstream depth or point cloud-based tasks. To mitigate this problem, we propose a powerful RGBD fusion network, SwinDRNet, for depth restoration. We further propose Domain Randomization-Enhanced Depth Simulation (DREDS) approach to simulate an active stereo depth system using physically based rendering and generate a large-scale synthetic dataset that contains 130K photorealistic RGB images along with their simulated depths carrying realistic sensor noises. To evaluate depth restoration methods, we also curate a real-world dataset, namely STD, that captures 30 cluttered scenes composed of 50 objects with different materials from specular, transparent, to diffuse. Experiments demonstrate that the proposed DREDS dataset bridges the sim-to-real domain gap such that, trained on DREDS, our SwinDRNet can seamlessly generalize to other real depth datasets, e.g. ClearGrasp, and outperform the competing methods on depth restoration with a real-time speed. We further show that our depth restoration effectively boosts the performance of downstream tasks, including category-level pose estimation and grasping tasks. Our data and code are available at https://github.com/PKU-EPIC/DREDS"
+  },
+  {
+    "paperId": "f7b25ebce539a5362f131da1e59a1a785148c148",
+    "externalIds": {
+      "DBLP": "conf/icra/LiWL0LZ22",
+      "DOI": "10.1109/icra46639.2022.9811756",
+      "CorpusId": 250511635
+    },
+    "url": "https://www.semanticscholar.org/paper/f7b25ebce539a5362f131da1e59a1a785148c148",
+    "title": "HGC-Net: Deep Anthropomorphic Hand Grasping in Clutter",
+    "venue": "IEEE International Conference on Robotics and Automation",
+    "year": 2022,
+    "citationCount": 22,
+    "openAccessPdf": {
+      "url": "",
+      "status": null,
+      "license": null,
+      "disclaimer": "Notice: Paper or abstract available at https://api.unpaywall.org/v2/10.1109/icra46639.2022.9811756?email=<INSERT_YOUR_EMAIL> or https://doi.org/10.1109/icra46639.2022.9811756, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+    },
+    "publicationDate": "2022-05-23",
+    "authors": [
+      {
+        "authorId": "2144437455",
+        "name": "Yiming Li"
+      },
+      {
+        "authorId": "2149193203",
+        "name": "Wei Wei"
+      },
+      {
+        "authorId": "2108639882",
+        "name": "Daheng Li"
+      },
+      {
+        "authorId": "144282672",
+        "name": "Peng Wang"
+      },
+      {
+        "authorId": "50135047",
+        "name": "Wanyi Li"
+      },
+      {
+        "authorId": "2114793937",
+        "name": "Jun Zhong"
+      }
+    ],
+    "abstract": "Grasping in cluttered environments is one of the most fundamental skills in robotic manipulation. Most of the current works focus on estimating grasp poses for parallel-jaw or suction-cup end effectors. However, the study for dexterous anthropomorphic hand grasping in clutter remains a great challenge. In this paper, we propose HGC-Net, a single-shot network that learns to predict dense hand grasp configurations in clutter from single-view point cloud input. Our end-to-end neural network can predict hand grasp proposals efficiently and effectively. To enhance generalization, we built a large-scale synthetic grasping dataset with 179 household objects, 5K cluttered scenes and over 10M hand annotations. Experiments in simulation show that our model can predict dense and robust hand grasps and clear over 78% of unseen objects in clutter without any post-processing and outperform baseline methods by a large margin. Experiments on the real robot platform also demonstrate that the model trained on synthetic data performs well in natural environments. Code is available at https://github.com/yimingli1998/hgc_net."
+  },
+  {
+    "paperId": "5e29f6367be071e361017b6ac9451dd5579dd810",
+    "externalIds": {
+      "DBLP": "conf/cvpr/ChristenKAH0H22",
+      "ArXiv": "2112.03028",
+      "DOI": "10.1109/CVPR52688.2022.01992",
+      "CorpusId": 244908887
+    },
+    "url": "https://www.semanticscholar.org/paper/5e29f6367be071e361017b6ac9451dd5579dd810",
+    "title": "D-Grasp: Physically Plausible Dynamic Grasp Synthesis for Hand-Object Interactions",
+    "venue": "Computer Vision and Pattern Recognition",
+    "year": 2021,
+    "citationCount": 140,
+    "openAccessPdf": {
+      "url": "https://www.research-collection.ethz.ch/bitstream/20.500.11850/588709/1/Christen_D-Grasp_Physically_Plausible_Dynamic_Grasp_Synthesis_for_Hand-Object_Interactions_CVPR_2022_paper.pdf",
+      "status": "GREEN",
+      "license": "other-oa",
+      "disclaimer": "Notice: Paper or abstract available at https://arxiv.org/abs/2112.03028, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+    },
+    "publicationDate": "2021-12-01",
+    "authors": [
+      {
+        "authorId": "152723527",
+        "name": "S. Christen"
+      },
+      {
+        "authorId": "51131930",
+        "name": "Muhammed Kocabas"
+      },
+      {
+        "authorId": "2773227",
+        "name": "Emre Aksan"
+      },
+      {
+        "authorId": "1707297",
+        "name": "Jemin Hwangbo"
+      },
+      {
+        "authorId": "2143424560",
+        "name": "Jie Song"
+      },
+      {
+        "authorId": "1466533438",
+        "name": "Otmar Hilliges"
+      }
+    ],
+    "abstract": "We introduce the dynamic grasp synthesis task: given an object with a known 6D pose and a grasp reference, our goal is to generate motions that move the object to a target 6D pose. This is challenging, because it requires reasoning about the complex articulation of the human hand and the intricate physical interaction with the object. We propose a novel method that frames this problem in the reinforcement learning framework and leverages a physics simulation, both to learn and to evaluate such dynamic interactions. A hierarchical approach decomposes the task into low-level grasping and high-level motion synthesis. It can be used to generate novel hand sequences that approach, grasp, and move an object to a desired location, while retaining human-likeness. We show that our approach leads to stable grasps and generates a wide range of motions. Furthermore, even imperfect labels can be corrected by our method to generate dynamic interaction sequences. Video and code are available at: https://eth-ait.github.io/d-grasp/."
+  },
+  {
+    "paperId": "24e798657421447a36e69d3578e15749296cbc9b",
+    "externalIds": {
+      "ArXiv": "2406.11142",
+      "DBLP": "conf/iccv/WangFGFGL21",
+      "DOI": "10.1109/ICCV48922.2021.01566",
+      "CorpusId": 244078232
+    },
+    "url": "https://www.semanticscholar.org/paper/24e798657421447a36e69d3578e15749296cbc9b",
+    "title": "Graspness Discovery in Clutters for Fast and Accurate Grasp Detection",
+    "venue": "IEEE International Conference on Computer Vision",
+    "year": 2021,
+    "citationCount": 176,
+    "openAccessPdf": {
+      "url": "https://arxiv.org/pdf/2406.11142",
+      "status": "GREEN",
+      "license": null,
+      "disclaimer": "Notice: Paper or abstract available at https://arxiv.org/abs/2406.11142, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+    },
+    "publicationDate": "2021-10-01",
+    "authors": [
+      {
+        "authorId": "2109436791",
+        "name": "Chenxi Wang"
+      },
+      {
+        "authorId": "122851212",
+        "name": "Haoshu Fang"
+      },
+      {
+        "authorId": "66176207",
+        "name": "Minghao Gou"
+      },
+      {
+        "authorId": "2152115958",
+        "name": "Hongjie Fang"
+      },
+      {
+        "authorId": "2383061411",
+        "name": "Jin Gao"
+      },
+      {
+        "authorId": "2281998765",
+        "name": "Cewu Lu"
+      },
+      {
+        "authorId": "46197004",
+        "name": "S. Tong"
+      }
+    ],
+    "abstract": "Efficient and robust grasp pose detection is vital for robotic manipulation. For general 6 DoF grasping, conventional methods treat all points in a scene equally and usually adopt uniform sampling to select grasp candidates. However, we discover that ignoring where to grasp greatly harms the speed and accuracy of current grasp pose detection methods. In this paper, we propose \"graspness\", a quality based on geometry cues that distinguishes graspable area in cluttered scenes. A look-ahead searching method is proposed for measuring the graspness and statistical results justify the rationality of our method. To quickly detect graspness in practice, we develop a neural network named graspness model to approximate the searching process. Extensive experiments verify the stability, generality and effectiveness of our graspness model, allowing it to be used as a plug-and-play module for different methods. A large improvement in accuracy is witnessed for various previous methods after equipping our graspness model. Moreover, we develop GSNet, an end-to-end network that incorporate our graspness model for early filtering of low quality predictions. Experiments on a large scale benchmark, GraspNet-1Billion, show that our method outperforms previous arts by a large margin (30 + AP) and achieves a high inference speed."
+  },
+  {
+    "paperId": "fc90f2150a75ee0b52840f6bee6ab05d5c3a866b",
+    "externalIds": {
+      "DBLP": "conf/iros/TangCYLLL21",
+      "DOI": "10.1109/IROS51168.2021.9636382",
+      "CorpusId": 245266765
+    },
+    "url": "https://www.semanticscholar.org/paper/fc90f2150a75ee0b52840f6bee6ab05d5c3a866b",
+    "title": "DepthGrasp: Depth Completion of Transparent Objects Using Self-Attentive Adversarial Network with Spectral Residual for Grasping",
+    "venue": "IEEE/RJS International Conference on Intelligent RObots and Systems",
+    "year": 2021,
+    "citationCount": 51,
+    "openAccessPdf": {
+      "url": "",
+      "status": null,
+      "license": null,
+      "disclaimer": "Notice: Paper or abstract available at https://api.unpaywall.org/v2/10.1109/IROS51168.2021.9636382?email=<INSERT_YOUR_EMAIL> or https://doi.org/10.1109/IROS51168.2021.9636382, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+    },
+    "publicationDate": "2021-09-27",
+    "authors": [
+      {
+        "authorId": "2118818996",
+        "name": "Yingjie Tang"
+      },
+      {
+        "authorId": "2115267460",
+        "name": "Junhong Chen"
+      },
+      {
+        "authorId": "48598633",
+        "name": "Zhenguo Yang"
+      },
+      {
+        "authorId": "22563192",
+        "name": "Zehang Lin"
+      },
+      {
+        "authorId": "2117897145",
+        "name": "Qing Li"
+      },
+      {
+        "authorId": "2109194379",
+        "name": "Wenyin Liu"
+      }
+    ],
+    "abstract": "Transparent objects with unique visual properties often make depth cameras fail to scan their reflective and refractive surfaces. Recent studies on depth completion of transparent objects have leveraged a linear system based on the geometric constraints to predict the missing depth, which is hard to be employed in an end-to-end framework and achieve joint optimization. In this paper, we propose DepthGrasp - a deep learning approach for depth completion of transparent objects from a raw RGB-D image. More specifically, we use a generative adversarial network, which utilizes the generator to complete the depth maps by predicting the missing or inaccurate depth values, and use discriminator to guide the completed depth maps against the groundtruth. In the generator, we devise spectral residual blocks (SRB) with spectral normalization for network stability, and residual block to pass the attention map in order to capture the structure information and distinguish the geometric shape of transparent objects. In the discriminator, we use a patch-based convolutional network to adapt the data distributions of the predicted depth maps according to groundtruth. Extensive experiments conducted on ClearGrasp dataset show the effectiveness and generalization of the DepthGrasp for depth completion, and the deployed robotic picking system makes significant improvement on the performance of grasping on transparent objects."
+  },
+  {
+    "paperId": "49142e3e381c0dc7fee0049ea41d2ef02c0340d7",
+    "externalIds": {
+      "DBLP": "conf/nips/MakoviychukWGLS21",
+      "ArXiv": "2108.10470",
+      "CorpusId": 237277983
+    },
+    "url": "https://www.semanticscholar.org/paper/49142e3e381c0dc7fee0049ea41d2ef02c0340d7",
+    "title": "Isaac Gym: High Performance GPU-Based Physics Simulation For Robot Learning",
+    "venue": "NeurIPS Datasets and Benchmarks",
+    "year": 2021,
+    "citationCount": 1671,
+    "openAccessPdf": {
+      "url": "",
+      "status": null,
+      "license": null,
+      "disclaimer": "Notice: Paper or abstract available at https://arxiv.org/abs/2108.10470, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+    },
+    "publicationDate": "2021-08-24",
+    "authors": [
+      {
+        "authorId": "79875630",
+        "name": "Viktor Makoviychuk"
+      },
+      {
+        "authorId": "144275374",
+        "name": "Lukasz Wawrzyniak"
+      },
+      {
+        "authorId": "2029890590",
+        "name": "Yunrong Guo"
+      },
+      {
+        "authorId": "2149495306",
+        "name": "Michelle Lu"
+      },
+      {
+        "authorId": "1899226",
+        "name": "Kier Storey"
+      },
+      {
+        "authorId": "46637939",
+        "name": "M. Macklin"
+      },
+      {
+        "authorId": "71054073",
+        "name": "David Hoeller"
+      },
+      {
+        "authorId": "2113243810",
+        "name": "N. Rudin"
+      },
+      {
+        "authorId": "2061149217",
+        "name": "Arthur Allshire"
+      },
+      {
+        "authorId": "34653454",
+        "name": "Ankur Handa"
+      },
+      {
+        "authorId": "82261827",
+        "name": "Gavriel State"
+      }
+    ],
+    "abstract": "Isaac Gym offers a high performance learning platform to train policies for wide variety of robotics tasks directly on GPU. Both physics simulation and the neural network policy training reside on GPU and communicate by directly passing data from physics buffers to PyTorch tensors without ever going through any CPU bottlenecks. This leads to blazing fast training times for complex robotics tasks on a single GPU with 2-3 orders of magnitude improvements compared to conventional RL training that uses a CPU based simulator and GPU for neural networks. We host the results and videos at \\url{https://sites.google.com/view/isaacgym-nvidia} and isaac gym can be downloaded at \\url{https://developer.nvidia.com/isaac-gym}."
+  },
+  {
+    "paperId": "a2e3ebbb1dcf9346db590f2daacb4538b03b2b60",
+    "externalIds": {
+      "DBLP": "journals/corr/abs-2104-09194",
+      "ArXiv": "2104.09194",
+      "DOI": "10.1109/LRA.2021.3129138",
+      "CorpusId": 233295990
+    },
+    "url": "https://www.semanticscholar.org/paper/a2e3ebbb1dcf9346db590f2daacb4538b03b2b60",
+    "title": "Synthesizing Diverse and Physically Stable Grasps With Arbitrary Hand Structures Using Differentiable Force Closure Estimator",
+    "venue": "IEEE Robotics and Automation Letters",
+    "year": 2021,
+    "citationCount": 157,
+    "openAccessPdf": {
+      "url": "https://arxiv.org/pdf/2104.09194",
+      "status": "GREEN",
+      "license": null,
+      "disclaimer": "Notice: Paper or abstract available at https://arxiv.org/abs/2104.09194, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+    },
+    "publicationDate": "2021-04-19",
+    "authors": [
+      {
+        "authorId": "2110032600",
+        "name": "Tengyu Liu"
+      },
+      {
+        "authorId": "47781362",
+        "name": "Zeyu Liu"
+      },
+      {
+        "authorId": "30901621",
+        "name": "Ziyuan Jiao"
+      },
+      {
+        "authorId": "2377257949",
+        "name": "Yixin Zhu"
+      },
+      {
+        "authorId": "145380991",
+        "name": "Song-Chun Zhu"
+      }
+    ],
+    "abstract": "Existing grasp synthesis methods are either analytical or data-driven. The former one is oftentimes limited to specific application scope. The latter one depends heavily on demonstrations, thus suffers from generalization issues; e.g., models trained with human grasp data would be difficult to transfer to 3-finger grippers. To tackle these deficiencies, we formulate a fast and differentiable force closure estimator, capable of producing diverse and physically stable grasps with arbitrary hand structures, without any training data. Although force closure has commonly served as a measure of grasp quality, it has not been widely adopted as an optimization objective for grasp synthesis primarily due to its high computational complexity; in comparison, the proposed differentiable method can test a force closure within milliseconds. In experiments, we validate the proposed method\u2019s efficacy in six different settings."
+  },
+  {
+    "paperId": "fbaa73cbcbc5c9c9e7fdf2e13c44d9f1d9caf985",
+    "externalIds": {
+      "ArXiv": "2104.03304",
+      "DBLP": "journals/corr/abs-2104-03304",
+      "DOI": "10.1109/ICCV48922.2021.01092",
+      "CorpusId": 233169019
+    },
+    "url": "https://www.semanticscholar.org/paper/fbaa73cbcbc5c9c9e7fdf2e13c44d9f1d9caf985",
+    "title": "Hand-Object Contact Consistency Reasoning for Human Grasps Generation",
+    "venue": "IEEE International Conference on Computer Vision",
+    "year": 2021,
+    "citationCount": 238,
+    "openAccessPdf": {
+      "url": "https://arxiv.org/pdf/2104.03304",
+      "status": "GREEN",
+      "license": null,
+      "disclaimer": "Notice: Paper or abstract available at https://arxiv.org/abs/2104.03304, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+    },
+    "publicationDate": "2021-04-07",
+    "authors": [
+      {
+        "authorId": "2152630535",
+        "name": "Hanwen Jiang"
+      },
+      {
+        "authorId": "2119051505",
+        "name": "Shaowei Liu"
+      },
+      {
+        "authorId": "2110144663",
+        "name": "Jiashun Wang"
+      },
+      {
+        "authorId": "122024152",
+        "name": "Xiaolong Wang"
+      }
+    ],
+    "abstract": "While predicting robot grasps with parallel jaw grippers have been well studied and widely applied in robot manipulation tasks, the study on natural human grasp generation with a multi-finger hand remains a very challenging problem. In this paper, we propose to generate human grasps given a 3D object in the world. Our key observation is that it is crucial to model the consistency between the hand contact points and object contact regions. That is, we encourage the prior hand contact points to be close to the object surface and the object common contact regions to be touched by the hand at the same time. Based on the hand-object contact consistency, we design novel objectives in training the human grasp generation model and also a new self-supervised task which allows the grasp generation network to be adjusted even during test time. Our experiments show significant improvement in human grasp generation over state-of-the-art approaches by a large margin. More interestingly, by optimizing the model during test time with the self-supervised task, it helps achieve larger gain on unseen and out-of-domain objects. Project page: https://hwjiang1510.github.io/GraspTTA/."
+  },
+  {
+    "paperId": "0bae6fca9d0dc4c4363ac70813fdd9489ca7d0f2",
+    "externalIds": {
+      "DBLP": "journals/corr/abs-2104-01542",
+      "MAG": "3175388581",
+      "ArXiv": "2104.01542",
+      "DOI": "10.15607/RSS.2021.XVII.024",
+      "CorpusId": 233024930
+    },
+    "url": "https://www.semanticscholar.org/paper/0bae6fca9d0dc4c4363ac70813fdd9489ca7d0f2",
+    "title": "Synergies Between Affordance and Geometry: 6-DoF Grasp Detection via Implicit Representations",
+    "venue": "Robotics: Science and Systems",
+    "year": 2021,
+    "citationCount": 168,
+    "openAccessPdf": {
+      "url": "https://doi.org/10.15607/rss.2021.xvii.024",
+      "status": "BRONZE",
+      "license": null,
+      "disclaimer": "Notice: Paper or abstract available at https://arxiv.org/abs/2104.01542, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+    },
+    "publicationDate": "2021-04-04",
+    "authors": [
+      {
+        "authorId": "1768672172",
+        "name": "Zhenyu Jiang"
+      },
+      {
+        "authorId": "1557295600",
+        "name": "Yifeng Zhu"
+      },
+      {
+        "authorId": "47346762",
+        "name": "Maxwell Svetlik"
+      },
+      {
+        "authorId": "145213709",
+        "name": "Kuan Fang"
+      },
+      {
+        "authorId": "2117748",
+        "name": "Yuke Zhu"
+      }
+    ],
+    "abstract": "Grasp detection in clutter requires the robot to reason about the 3D scene from incomplete and noisy perception. In this work, we draw insight that 3D reconstruction and grasp learning are two intimately connected tasks, both of which require a fine-grained understanding of local geometry details. We thus propose to utilize the synergies between grasp affordance and 3D reconstruction through multi-task learning of a shared representation. Our model takes advantage of deep implicit functions, a continuous and memory-efficient representation, to enable differentiable training of both tasks. We train the model on self-supervised grasp trials data in simulation. Evaluation is conducted on a clutter removal task, where the robot clears cluttered objects by grasping them one at a time. The experimental results in simulation and on the real robot have demonstrated that the use of implicit neural representations and joint learning of grasp affordance and 3D reconstruction have led to state-of-the-art grasping results. Our method outperforms baselines by over 10% in terms of grasp success rate."
+  },
+  {
+    "paperId": "d85d16b003955c6996fafacea7f3c075c531225f",
+    "externalIds": {
+      "DBLP": "conf/icra/SundermeyerMTF21",
+      "ArXiv": "2103.14127",
+      "DOI": "10.1109/ICRA48506.2021.9561877",
+      "CorpusId": 232380275
+    },
+    "url": "https://www.semanticscholar.org/paper/d85d16b003955c6996fafacea7f3c075c531225f",
+    "title": "Contact-GraspNet: Efficient 6-DoF Grasp Generation in Cluttered Scenes",
+    "venue": "IEEE International Conference on Robotics and Automation",
+    "year": 2021,
+    "citationCount": 479,
+    "openAccessPdf": {
+      "url": "https://elib.dlr.de/145798/1/Contact-GraspNet.pdf",
+      "status": "GREEN",
+      "license": null,
+      "disclaimer": "Notice: Paper or abstract available at https://arxiv.org/abs/2103.14127, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+    },
+    "publicationDate": "2021-03-25",
+    "authors": [
+      {
+        "authorId": "2748591",
+        "name": "M. Sundermeyer"
+      },
+      {
+        "authorId": "3040583",
+        "name": "A. Mousavian"
+      },
+      {
+        "authorId": "2750689",
+        "name": "Rudolph Triebel"
+      },
+      {
+        "authorId": "145197953",
+        "name": "D. Fox"
+      }
+    ],
+    "abstract": "Grasping unseen objects in unconstrained, cluttered environments is an essential skill for autonomous robotic manipulation. Despite recent progress in full 6-DoF grasp learning, existing approaches often consist of complex sequential pipelines that possess several potential failure points and run-times unsuitable for closed-loop grasping. Therefore, we propose an end-to-end network that efficiently generates a distribution of 6-DoF parallel-jaw grasps directly from a depth recording of a scene. Our novel grasp representation treats 3D points of the recorded point cloud as potential grasp contacts. By rooting the full 6-DoF grasp pose and width in the observed point cloud, we can reduce the dimensionality of our grasp representation to 4-DoF which greatly facilitates the learning process. Our class-agnostic approach is trained on 17 million simulated grasps and generalizes well to real world sensor data. In a robotic grasping study of unseen objects in structured clutter we achieve over 90% success rate, cutting the failure rate in half compared to a recent state-of-the-art method. Video of the real world experiments and code are available at https://research.nvidia.com/publication/2021-03_Contact-GraspNet%3A--Efficient."
+  },
+  {
+    "paperId": "bb1f9e722d3f4f8a5dd125251dd5fac7e1d94eb5",
+    "externalIds": {
+      "DBLP": "journals/corr/abs-2103-04783",
+      "ArXiv": "2103.04783",
+      "DOI": "10.1109/LRA.2021.3096239",
+      "CorpusId": 232147635
+    },
+    "url": "https://www.semanticscholar.org/paper/bb1f9e722d3f4f8a5dd125251dd5fac7e1d94eb5",
+    "title": "DDGC: Generative Deep Dexterous Grasping in Clutter",
+    "venue": "IEEE Robotics and Automation Letters",
+    "year": 2021,
+    "citationCount": 82,
+    "openAccessPdf": {
+      "url": "https://ieeexplore.ieee.org/ielx7/7083369/9475905/09483683.pdf",
+      "status": "HYBRID",
+      "license": "CCBY",
+      "disclaimer": "Notice: Paper or abstract available at https://arxiv.org/abs/2103.04783, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+    },
+    "publicationDate": "2021-03-08",
+    "authors": [
+      {
+        "authorId": "34127709",
+        "name": "Jens Lundell"
+      },
+      {
+        "authorId": "2014967",
+        "name": "Francesco Verdoja"
+      },
+      {
+        "authorId": "2717428",
+        "name": "Ville Kyrki"
+      }
+    ],
+    "abstract": "Recent advances in multi-fingered robotic grasping have enabled fast 6-Degrees-of-Freedom (DOF) single object grasping. Multi-finger grasping in cluttered scenes, on the other hand, remains mostly unexplored due to the added difficulty of reasoning over obstacles which greatly increases the computational time to generate high-quality collision-free grasps. In this work, we address such limitations by introducing DDGC, a fast generative multi-finger grasp sampling method that can generate high quality grasps in cluttered scenes from a single RGB-D image. DDGC is built as a network that encodes scene information to produce coarse-to-fine collision-free grasp poses and configurations. We experimentally benchmark DDGC against two state-of-the-art methods on 1200 simulated cluttered scenes and 7 real-world scenes. The results show that DDGC outperforms the baselines in synthesizing high-quality grasps and removing clutter. DDGC is also 4-5 times faster than GraspIt!. This, in turn, opens the door for using multi-finger grasps in practical applications which has so far been limited due to the excessive computation time needed by other methods. Code and videos are available at https://irobotics.aalto.fi/ddgc/."
+  },
+  {
+    "paperId": "3fe8cc1ae2a3ece730d13748a1ebb64237743d02",
+    "externalIds": {
+      "DBLP": "journals/corr/abs-2101-01132",
+      "ArXiv": "2101.01132",
+      "CorpusId": 230435660
+    },
+    "url": "https://www.semanticscholar.org/paper/3fe8cc1ae2a3ece730d13748a1ebb64237743d02",
+    "title": "Volumetric Grasping Network: Real-time 6 DOF Grasp Detection in Clutter",
+    "venue": "Conference on Robot Learning",
+    "year": 2021,
+    "citationCount": 216,
+    "openAccessPdf": {
+      "url": "",
+      "status": null,
+      "license": null,
+      "disclaimer": "Notice: Paper or abstract available at https://arxiv.org/abs/2101.01132, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+    },
+    "publicationDate": "2021-01-04",
+    "authors": [
+      {
+        "authorId": "40895129",
+        "name": "Michel Breyer"
+      },
+      {
+        "authorId": "3202088",
+        "name": "Jen Jen Chung"
+      },
+      {
+        "authorId": "2065760",
+        "name": "Lionel Ott"
+      },
+      {
+        "authorId": "1720483",
+        "name": "R. Siegwart"
+      },
+      {
+        "authorId": "144147879",
+        "name": "Juan I. Nieto"
+      }
+    ],
+    "abstract": "General robot grasping in clutter requires the ability to synthesize grasps that work for previously unseen objects and that are also robust to physical interactions, such as collisions with other objects in the scene. In this work, we design and train a network that predicts 6 DOF grasps from 3D scene information gathered from an on-board sensor such as a wrist-mounted depth camera. Our proposed Volumetric Grasping Network (VGN) accepts a Truncated Signed Distance Function (TSDF) representation of the scene and directly outputs the predicted grasp quality and the associated gripper orientation and opening width for each voxel in the queried 3D volume. We show that our approach can plan grasps in only 10 ms and is able to clear 92% of the objects in real-world clutter removal experiments without the need for explicit collision checking. The real-time capability opens up the possibility for closed-loop grasp planning, allowing robots to handle disturbances, recover from errors and provide increased robustness. Code is available at https://github.com/ethz-asl/vgn."
+  },
+  {
+    "paperId": "32a3a19e70ea834dbe97557d398bc79383ebd5ef",
+    "externalIds": {
+      "MAG": "3209505183",
+      "DOI": "10.5281/ZENODO.4296287",
+      "CorpusId": 244997735
+    },
+    "url": "https://www.semanticscholar.org/paper/32a3a19e70ea834dbe97557d398bc79383ebd5ef",
+    "title": "nflows: normalizing flows in PyTorch",
+    "venue": "",
+    "year": 2020,
+    "citationCount": 140,
+    "openAccessPdf": {
+      "url": "",
+      "status": null,
+      "license": null,
+      "disclaimer": "Notice: The following paper fields have been elided by the publisher: {'abstract'}. Paper or abstract available at https://api.unpaywall.org/v2/10.5281/ZENODO.4296287?email=<INSERT_YOUR_EMAIL> or https://doi.org/10.5281/ZENODO.4296287, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+    },
+    "publicationDate": "2020-11-29",
+    "authors": [
+      {
+        "authorId": "49089615",
+        "name": "Conor Durkan"
+      },
+      {
+        "authorId": "52107090",
+        "name": "Artur Bekasov"
+      },
+      {
+        "authorId": "2059417177",
+        "name": "I. Murray"
+      },
+      {
+        "authorId": "3065681",
+        "name": "G. Papamakarios"
+      }
+    ],
+    "abstract": null
+  },
+  {
+    "paperId": "633e2fbfc0b21e959a244100937c5853afca4853",
+    "externalIds": {
+      "ArXiv": "2011.13456",
+      "DBLP": "journals/corr/abs-2011-13456",
+      "MAG": "3110257065",
+      "CorpusId": 227209335
+    },
+    "url": "https://www.semanticscholar.org/paper/633e2fbfc0b21e959a244100937c5853afca4853",
+    "title": "Score-Based Generative Modeling through Stochastic Differential Equations",
+    "venue": "International Conference on Learning Representations",
+    "year": 2020,
+    "citationCount": 10175,
+    "openAccessPdf": {
+      "url": "",
+      "status": null,
+      "license": null,
+      "disclaimer": "Notice: Paper or abstract available at https://arxiv.org/abs/2011.13456, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+    },
+    "publicationDate": "2020-11-26",
+    "authors": [
+      {
+        "authorId": "115504645",
+        "name": "Yang Song"
+      },
+      {
+        "authorId": "1407546424",
+        "name": "Jascha Narain Sohl-Dickstein"
+      },
+      {
+        "authorId": "1726807",
+        "name": "Diederik P. Kingma"
+      },
+      {
+        "authorId": "2109224633",
+        "name": "Abhishek Kumar"
+      },
+      {
+        "authorId": "2490652",
+        "name": "Stefano Ermon"
+      },
+      {
+        "authorId": "16443937",
+        "name": "Ben Poole"
+      }
+    ],
+    "abstract": "Creating noise from data is easy; creating data from noise is generative modeling. We present a stochastic differential equation (SDE) that smoothly transforms a complex data distribution to a known prior distribution by slowly injecting noise, and a corresponding reverse-time SDE that transforms the prior distribution back into the data distribution by slowly removing the noise. Crucially, the reverse-time SDE depends only on the time-dependent gradient field (\\aka, score) of the perturbed data distribution. By leveraging advances in score-based generative modeling, we can accurately estimate these scores with neural networks, and use numerical SDE solvers to generate samples. We show that this framework encapsulates previous approaches in score-based generative modeling and diffusion probabilistic modeling, allowing for new sampling procedures and new modeling capabilities. In particular, we introduce a predictor-corrector framework to correct errors in the evolution of the discretized reverse-time SDE. We also derive an equivalent neural ODE that samples from the same distribution as the SDE, but additionally enables exact likelihood computation, and improved sampling efficiency. In addition, we provide a new way to solve inverse problems with score-based models, as demonstrated with experiments on class-conditional generation, image inpainting, and colorization. Combined with multiple architectural improvements, we achieve record-breaking performance for unconditional image generation on CIFAR-10 with an Inception score of 9.89 and FID of 2.20, a competitive likelihood of 2.99 bits/dim, and demonstrate high fidelity generation of 1024 x 1024 images for the first time from a score-based generative model."
+  },
+  {
+    "paperId": "ff0282b34d758a4aaad524ea554f6545852e3c68",
+    "externalIds": {
+      "DBLP": "journals/corr/abs-2011-09584",
+      "MAG": "3102191234",
+      "ArXiv": "2011.09584",
+      "DOI": "10.1109/ICRA48506.2021.9560844",
+      "CorpusId": 227054138
+    },
+    "url": "https://www.semanticscholar.org/paper/ff0282b34d758a4aaad524ea554f6545852e3c68",
+    "title": "ACRONYM: A Large-Scale Grasp Dataset Based on Simulation",
+    "venue": "IEEE International Conference on Robotics and Automation",
+    "year": 2020,
+    "citationCount": 254,
+    "openAccessPdf": {
+      "url": "https://arxiv.org/pdf/2011.09584",
+      "status": "GREEN",
+      "license": null,
+      "disclaimer": "Notice: Paper or abstract available at https://arxiv.org/abs/2011.09584, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+    },
+    "publicationDate": "2020-11-18",
+    "authors": [
+      {
+        "authorId": "1735570",
+        "name": "Clemens Eppner"
+      },
+      {
+        "authorId": "3040583",
+        "name": "A. Mousavian"
+      },
+      {
+        "authorId": "145197953",
+        "name": "D. Fox"
+      }
+    ],
+    "abstract": "We introduce ACRONYM, a dataset for robot grasp planning based on physics simulation. The dataset contains 17.7M parallel-jaw grasps, spanning 8872 objects from 262 different categories, each labeled with the grasp result obtained from a physics simulator. We show the value of this large and diverse dataset by using it to train two state-of-the-art learning-based grasp planning algorithms. Grasp performance improves significantly when compared to the original smaller dataset. Data and tools can be accessed at https://sites.google.com/nvidia.com/graspdataset."
+  },
+  {
+    "paperId": "b94a12ecd083dd3eca6b3fd8db4ed7b8b3353770",
+    "externalIds": {
+      "MAG": "3038073026",
+      "ArXiv": "2006.14616",
+      "DBLP": "journals/corr/abs-2006-14616",
+      "CorpusId": 220055827
+    },
+    "url": "https://www.semanticscholar.org/paper/b94a12ecd083dd3eca6b3fd8db4ed7b8b3353770",
+    "title": "An Analysis of SVD for Deep Rotation Estimation",
+    "venue": "Neural Information Processing Systems",
+    "year": 2020,
+    "citationCount": 116,
+    "openAccessPdf": {
+      "url": "",
+      "status": null,
+      "license": null,
+      "disclaimer": "Notice: Paper or abstract available at https://arxiv.org/abs/2006.14616, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+    },
+    "publicationDate": "2020-06-25",
+    "authors": [
+      {
+        "authorId": "103250561",
+        "name": "J. Levinson"
+      },
+      {
+        "authorId": "145644781",
+        "name": "Carlos Esteves"
+      },
+      {
+        "authorId": "2152954487",
+        "name": "Kefan Chen"
+      },
+      {
+        "authorId": "1830653",
+        "name": "Noah Snavely"
+      },
+      {
+        "authorId": "20615377",
+        "name": "Angjoo Kanazawa"
+      },
+      {
+        "authorId": "2435268",
+        "name": "A. Rostamizadeh"
+      },
+      {
+        "authorId": "2159982",
+        "name": "A. Makadia"
+      }
+    ],
+    "abstract": "Symmetric orthogonalization via SVD, and closely related procedures, are well-known techniques for projecting matrices onto $O(n)$ or $SO(n)$. These tools have long been used for applications in computer vision, for example optimal 3D alignment problems solved by orthogonal Procrustes, rotation averaging, or Essential matrix decomposition. Despite its utility in different settings, SVD orthogonalization as a procedure for producing rotation matrices is typically overlooked in deep learning models, where the preferences tend toward classic representations like unit quaternions, Euler angles, and axis-angle, or more recently-introduced methods. Despite the importance of 3D rotations in computer vision and robotics, a single universally effective representation is still missing. Here, we explore the viability of SVD orthogonalization for 3D rotations in neural networks. We present a theoretical analysis that shows SVD is the natural choice for projecting onto the rotation group. Our extensive quantitative analysis shows simply replacing existing representations with the SVD orthogonalization procedure obtains state of the art performance in many deep learning applications covering both supervised and unsupervised training."
+  },
+  {
+    "paperId": "5c126ae3421f05768d8edd97ecd44b1364e2c99a",
+    "externalIds": {
+      "DBLP": "conf/nips/HoJA20",
+      "MAG": "3100572490",
+      "ArXiv": "2006.11239",
+      "CorpusId": 219955663
+    },
+    "url": "https://www.semanticscholar.org/paper/5c126ae3421f05768d8edd97ecd44b1364e2c99a",
+    "title": "Denoising Diffusion Probabilistic Models",
+    "venue": "Neural Information Processing Systems",
+    "year": 2020,
+    "citationCount": 29825,
+    "openAccessPdf": {
+      "url": "",
+      "status": null,
+      "license": null,
+      "disclaimer": "Notice: Paper or abstract available at https://arxiv.org/abs/2006.11239, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+    },
+    "publicationDate": "2020-06-19",
+    "authors": [
+      {
+        "authorId": "2126278",
+        "name": "Jonathan Ho"
+      },
+      {
+        "authorId": "1623995772",
+        "name": "Ajay Jain"
+      },
+      {
+        "authorId": "1689992",
+        "name": "P. Abbeel"
+      }
+    ],
+    "abstract": "We present high quality image synthesis results using diffusion probabilistic models, a class of latent variable models inspired by considerations from nonequilibrium thermodynamics. Our best results are obtained by training on a weighted variational bound designed according to a novel connection between diffusion probabilistic models and denoising score matching with Langevin dynamics, and our models naturally admit a progressive lossy decompression scheme that can be interpreted as a generalization of autoregressive decoding. On the unconditional CIFAR10 dataset, we obtain an Inception score of 9.46 and a state-of-the-art FID score of 3.17. On 256x256 LSUN, we obtain sample quality similar to ProgressiveGAN. Our implementation is available at this https URL"
+  },
+  {
+    "paperId": "f76c9834a249a97ebcaf225a216c6076032af99c",
+    "externalIds": {
+      "DBLP": "conf/cvpr/FangWGL20",
+      "MAG": "3035198432",
+      "DOI": "10.1109/cvpr42600.2020.01146",
+      "CorpusId": 219964473
+    },
+    "url": "https://www.semanticscholar.org/paper/f76c9834a249a97ebcaf225a216c6076032af99c",
+    "title": "GraspNet-1Billion: A Large-Scale Benchmark for General Object Grasping",
+    "venue": "Computer Vision and Pattern Recognition",
+    "year": 2020,
+    "citationCount": 770,
+    "openAccessPdf": {
+      "url": "",
+      "status": null,
+      "license": null,
+      "disclaimer": "Notice: Paper or abstract available at https://api.unpaywall.org/v2/10.1109/cvpr42600.2020.01146?email=<INSERT_YOUR_EMAIL> or https://doi.org/10.1109/cvpr42600.2020.01146, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+    },
+    "publicationDate": "2020-06-01",
+    "authors": [
+      {
+        "authorId": "122851212",
+        "name": "Haoshu Fang"
+      },
+      {
+        "authorId": "2109436791",
+        "name": "Chenxi Wang"
+      },
+      {
+        "authorId": "66176207",
+        "name": "Minghao Gou"
+      },
+      {
+        "authorId": "2281998765",
+        "name": "Cewu Lu"
+      }
+    ],
+    "abstract": "Object grasping is critical for many applications, which is also a challenging computer vision problem. However, for cluttered scene, current researches suffer from the problems of insufficient training data and the lacking of evaluation benchmarks. In this work, we contribute a large-scale grasp pose detection dataset with a unified evaluation system. Our dataset contains 97,280 RGB-D image with over one billion grasp poses. Meanwhile, our evaluation system directly reports whether a grasping is successful by analytic computation, which is able to evaluate any kind of grasp poses without exhaustively labeling ground-truth. In addition, we propose an end-to-end grasp pose prediction network given point cloud inputs, where we learn approaching direction and operation parameters in a decoupled manner. A novel grasp affinity field is also designed to improve the grasping robustness. We conduct extensive experiments to show that our dataset and evaluation system can align well with real-world experiments and our proposed network achieves the state-of-the-art performance. Our dataset, source code and models are publicly available at www.graspnet.net."
+  },
+  {
+    "paperId": "452c563f799131d6f5a7d59639f06d3eb8687611",
+    "externalIds": {
+      "MAG": "3004954647",
+      "ArXiv": "2002.01530",
+      "DBLP": "conf/rss/LiuP0GM20",
+      "DOI": "10.15607/rss.2020.xvi.066",
+      "CorpusId": 211032280
+    },
+    "url": "https://www.semanticscholar.org/paper/452c563f799131d6f5a7d59639f06d3eb8687611",
+    "title": "Deep Differentiable Grasp Planner for High-DOF Grippers",
+    "venue": "Robotics: Science and Systems",
+    "year": 2020,
+    "citationCount": 101,
+    "openAccessPdf": {
+      "url": "https://doi.org/10.15607/rss.2020.xvi.066",
+      "status": "BRONZE",
+      "license": null,
+      "disclaimer": "Notice: Paper or abstract available at https://arxiv.org/abs/2002.01530, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+    },
+    "publicationDate": "2020-02-04",
+    "authors": [
+      {
+        "authorId": "94628296",
+        "name": "Min Liu"
+      },
+      {
+        "authorId": "1831485",
+        "name": "Zherong Pan"
+      },
+      {
+        "authorId": "145264199",
+        "name": "Kai Xu"
+      },
+      {
+        "authorId": "37624909",
+        "name": "K. Ganguly"
+      },
+      {
+        "authorId": "1699159",
+        "name": "Dinesh Manocha"
+      }
+    ],
+    "abstract": "We present an end-to-end algorithm for training deep neural networks to grasp novel objects. Our algorithm builds all the essential components of a grasping system using a forward-backward automatic differentiation approach, including the forward kinematics of the gripper, the collision between the gripper and the target object, and the metric for grasp poses. In particular, we show that a generalized Q1 grasp metric is defined and differentiable for inexact grasps generated by a neural network, and the derivatives of our generalized Q1 metric can be computed from a sensitivity analysis of the induced optimization problem. We show that the derivatives of the (self-)collision terms can be efficiently computed from a watertight triangle mesh of low-quality. Altogether, our algorithm allows for the computation of grasp poses for high-DOF grippers in an unsupervised mode with no ground truth data, or it improves the results in a supervised mode using a small dataset. Our new learning algorithm significantly simplifies the data preparation for learning-based grasping systems and leads to higher qualities of learned grasps on common 3D shape datasets [7, 49, 26, 25], achieving a 22% higher success rate on physical hardware and a 0.12 higher value on the Q1 grasp quality metric."
+  },
+  {
+    "paperId": "25073103fdc33157e1b0ab54c5e4caf9cd70d24c",
+    "externalIds": {
+      "ArXiv": "1908.08750",
+      "MAG": "2973021803",
+      "DBLP": "conf/icann/KlushynCCBS19",
+      "DOI": "10.1007/978-3-030-30484-3_61",
+      "CorpusId": 201645090
+    },
+    "url": "https://www.semanticscholar.org/paper/25073103fdc33157e1b0ab54c5e4caf9cd70d24c",
+    "title": "Increasing the Generalisaton Capacity of Conditional VAEs",
+    "venue": "International Conference on Artificial Neural Networks",
+    "year": 2019,
+    "citationCount": 2,
+    "openAccessPdf": {
+      "url": "",
+      "status": null,
+      "license": null,
+      "disclaimer": "Notice: Paper or abstract available at https://arxiv.org/abs/1908.08750, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+    },
+    "publicationDate": "2019-08-23",
+    "authors": [
+      {
+        "authorId": "30082393",
+        "name": "Alexej Klushyn"
+      },
+      {
+        "authorId": "2161520",
+        "name": "Nutan Chen"
+      },
+      {
+        "authorId": "2084925",
+        "name": "Botond Cseke"
+      },
+      {
+        "authorId": "145040409",
+        "name": "Justin Bayer"
+      },
+      {
+        "authorId": "1715782",
+        "name": "Patrick van der Smagt"
+      }
+    ],
+    "abstract": "We address the problem of one-to-many mappings in supervised learning, where a single instance has many different solutions of possibly equal cost. The framework of conditional variational autoencoders describes a class of methods to tackle such structured-prediction tasks by means of latent variables. We propose to incentivise informative latent representations for increasing the generalisation capacity of conditional variational autoencoders. To this end, we modify the latent variable model by defining the likelihood as a function of the latent variable only and introduce an expressive multimodal prior to enable the model for capturing semantically meaningful features of the data. To validate our approach, we train our model on the Cornell Robot Grasping dataset, and modified versions of MNIST and Fashion-MNIST obtaining results that show a significantly higher generalisation capability."
+  },
+  {
+    "paperId": "e5fecefe78932654e4cbdfe828bb45cd1e09009e",
+    "externalIds": {
+      "ArXiv": "1905.10520",
+      "MAG": "2945413402",
+      "DBLP": "conf/iccv/MousavianEF19",
+      "DOI": "10.1109/ICCV.2019.00299",
+      "CorpusId": 166228416
+    },
+    "url": "https://www.semanticscholar.org/paper/e5fecefe78932654e4cbdfe828bb45cd1e09009e",
+    "title": "6-DOF GraspNet: Variational Grasp Generation for Object Manipulation",
+    "venue": "IEEE International Conference on Computer Vision",
+    "year": 2019,
+    "citationCount": 671,
+    "openAccessPdf": {
+      "url": "https://arxiv.org/pdf/1905.10520",
+      "status": "GREEN",
+      "license": null,
+      "disclaimer": "Notice: Paper or abstract available at https://arxiv.org/abs/1905.10520, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+    },
+    "publicationDate": "2019-05-25",
+    "authors": [
+      {
+        "authorId": "3040583",
+        "name": "A. Mousavian"
+      },
+      {
+        "authorId": "1735570",
+        "name": "Clemens Eppner"
+      },
+      {
+        "authorId": "145197953",
+        "name": "D. Fox"
+      }
+    ],
+    "abstract": "Generating grasp poses is a crucial component for any robot object manipulation task. In this work, we formulate the problem of grasp generation as sampling a set of grasps using a variational autoencoder and assess and refine the sampled grasps using a grasp evaluator model. Both Grasp Sampler and Grasp Refinement networks take 3D point clouds observed by a depth camera as input. We evaluate our approach in simulation and real-world robot experiments. Our approach achieves 88% success rate on various commonly used objects with diverse appearances, scales, and weights. Our model is trained purely in simulation and works in the real-world without any extra steps."
+  },
+  {
+    "paperId": "1954a5ef37030002574f1b000cc1192f3bd4cad1",
+    "externalIds": {
+      "MAG": "2956106701",
+      "ArXiv": "1904.08755",
+      "DBLP": "conf/cvpr/ChoyGS19",
+      "DOI": "10.1109/CVPR.2019.00319",
+      "CorpusId": 121123422
+    },
+    "url": "https://www.semanticscholar.org/paper/1954a5ef37030002574f1b000cc1192f3bd4cad1",
+    "title": "4D Spatio-Temporal ConvNets: Minkowski Convolutional Neural Networks",
+    "venue": "Computer Vision and Pattern Recognition",
+    "year": 2019,
+    "citationCount": 2293,
+    "openAccessPdf": {
+      "url": "https://arxiv.org/pdf/1904.08755",
+      "status": "GREEN",
+      "license": null,
+      "disclaimer": "Notice: Paper or abstract available at https://arxiv.org/abs/1904.08755, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+    },
+    "publicationDate": "2019-04-18",
+    "authors": [
+      {
+        "authorId": "2144103",
+        "name": "C. Choy"
+      },
+      {
+        "authorId": "39813007",
+        "name": "JunYoung Gwak"
+      },
+      {
+        "authorId": "1702137",
+        "name": "S. Savarese"
+      }
+    ],
+    "abstract": "In many robotics and VR/AR applications, 3D-videos are readily-available input sources (a sequence of depth images, or LIDAR scans). However, in many cases, the 3D-videos are processed frame-by-frame either through 2D convnets or 3D perception algorithms. In this work, we propose 4-dimensional convolutional neural networks for spatio-temporal perception that can directly process such 3D-videos using high-dimensional convolutions. For this, we adopt sparse tensors and propose generalized sparse convolutions that encompass all discrete convolutions. To implement the generalized sparse convolution, we create an open-source auto-differentiation library for sparse tensors that provides extensive functions for high-dimensional convolutional neural networks. We create 4D spatio-temporal convolutional neural networks using the library and validate them on various 3D semantic segmentation benchmarks and proposed 4D datasets for 3D-video perception. To overcome challenges in 4D space, we propose the hybrid kernel, a special case of the generalized sparse convolution, and trilateral-stationary conditional random fields that enforce spatio-temporal consistency in the 7D space-time-chroma space. Experimentally, we show that a convolutional neural network with only generalized 3D sparse convolutions can outperform 2D or 2D-3D hybrid methods by a large margin. Also, we show that on 3D-videos, 4D spatio-temporal convolutional neural networks are robust to noise and outperform the 3D convolutional neural network."
+  },
+  {
+    "paperId": "69c9ce23aaa214b20825063438fa787589e82ab9",
+    "externalIds": {
+      "DBLP": "journals/corr/abs-1809-08564",
+      "ArXiv": "1809.08564",
+      "MAG": "2967729293",
+      "DOI": "10.1109/ICRA.2019.8793805",
+      "CorpusId": 52816736
+    },
+    "url": "https://www.semanticscholar.org/paper/69c9ce23aaa214b20825063438fa787589e82ab9",
+    "title": "Multi-View Picking: Next-best-view Reaching for Improved Grasping in Clutter",
+    "venue": "IEEE International Conference on Robotics and Automation",
+    "year": 2018,
+    "citationCount": 89,
+    "openAccessPdf": {
+      "url": "https://arxiv.org/pdf/1809.08564",
+      "status": "GREEN",
+      "license": null,
+      "disclaimer": "Notice: Paper or abstract available at https://arxiv.org/abs/1809.08564, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+    },
+    "publicationDate": "2018-09-23",
+    "authors": [
+      {
+        "authorId": "152357918",
+        "name": "D. Morrison"
+      },
+      {
+        "authorId": "1714296",
+        "name": "Peter Corke"
+      },
+      {
+        "authorId": "40548044",
+        "name": "J. Leitner"
+      }
+    ],
+    "abstract": "Camera viewpoint selection is an important aspect of visual grasp detection, especially in clutter where many occlusions are present. Where other approaches use a static camera position or fixed data collection routines, our Multi-View Picking (MVP) controller uses an active perception approach to choose informative viewpoints based directly on a distribution of grasp pose estimates in real time, reducing uncertainty in the grasp poses caused by clutter and occlusions. In trials of grasping 20 objects from clutter, our MVP controller achieves 80% grasp success, outperforming a single-viewpoint grasp detector by 12%. We also show that our approach is both more accurate and more efficient than approaches which consider multiple fixed viewpoints. Code is available at https://github.com/dougsm/mvp_grasp"
+  },
+  {
+    "paperId": "f68ff7401b39f4eb67cbe059c5e16274ac4406fb",
+    "externalIds": {
+      "DBLP": "journals/corr/abs-1809-06267",
+      "ArXiv": "1809.06267",
+      "MAG": "2889969363",
+      "DOI": "10.1109/ICRA.2019.8794435",
+      "CorpusId": 52283515
+    },
+    "url": "https://www.semanticscholar.org/paper/f68ff7401b39f4eb67cbe059c5e16274ac4406fb",
+    "title": "PointNetGPD: Detecting Grasp Configurations from Point Sets",
+    "venue": "IEEE International Conference on Robotics and Automation",
+    "year": 2018,
+    "citationCount": 420,
+    "openAccessPdf": {
+      "url": "https://arxiv.org/pdf/1809.06267",
+      "status": "GREEN",
+      "license": null,
+      "disclaimer": "Notice: Paper or abstract available at https://arxiv.org/abs/1809.06267, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+    },
+    "publicationDate": "2018-09-17",
+    "authors": [
+      {
+        "authorId": "51436910",
+        "name": "Hongzhuo Liang"
+      },
+      {
+        "authorId": "121875989",
+        "name": "Xiaojian Ma"
+      },
+      {
+        "authorId": "2133436393",
+        "name": "Shuang Li"
+      },
+      {
+        "authorId": "51445013",
+        "name": "Michael G\u00f6rner"
+      },
+      {
+        "authorId": "2290467614",
+        "name": "Song Tang"
+      },
+      {
+        "authorId": "1713814",
+        "name": "Bin Fang"
+      },
+      {
+        "authorId": "143823065",
+        "name": "F. Sun"
+      },
+      {
+        "authorId": "2144167738",
+        "name": "Jianwei Zhang"
+      }
+    ],
+    "abstract": "In this paper, we propose an end-to-end grasp evaluation model to address the challenging problem of localizing robot grasp configurations directly from the point cloud. Compared to recent grasp evaluation metrics that are based on handcrafted depth features and a convolutional neural network (CNN), our proposed PointNetGPD is lightweight and can directly process the 3D point cloud that locates within the gripper for grasp evaluation. Taking the raw point cloud as input, our proposed grasp evaluation network can capture the complex geometric structure of the contact area between the gripper and the object even if the point cloud is very sparse. To further improve our proposed model, we generate a large-scale grasp dataset with 350k real point cloud and grasps with the YCB object set for training. The performance of the proposed model is quantitatively measured both in simulation and on robotic hardware. Experiments on object grasping and clutter removal show that our proposed model generalizes well to novel objects and outperforms state-of-the-art methods. Code and video are available at https://lianghongzhuo.github.io/PointNetGPD."
+  },
+  {
+    "paperId": "3dec5cbb8cb790d955ff534453a921e70dcc7123",
+    "externalIds": {
+      "MAG": "2824754393",
+      "DBLP": "journals/ral/ChuXV18",
+      "DOI": "10.1109/LRA.2018.2852777",
+      "CorpusId": 50778716
+    },
+    "url": "https://www.semanticscholar.org/paper/3dec5cbb8cb790d955ff534453a921e70dcc7123",
+    "title": "Real-World Multiobject, Multigrasp Detection",
+    "venue": "IEEE Robotics and Automation Letters",
+    "year": 2018,
+    "citationCount": 368,
+    "openAccessPdf": {
+      "url": "https://doi.org/10.1109/lra.2018.2852777",
+      "status": "HYBRID",
+      "license": "publisher-specific, author manuscript",
+      "disclaimer": "Notice: Paper or abstract available at https://api.unpaywall.org/v2/10.1109/LRA.2018.2852777?email=<INSERT_YOUR_EMAIL> or https://doi.org/10.1109/LRA.2018.2852777, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+    },
+    "publicationDate": "2018-07-04",
+    "authors": [
+      {
+        "authorId": "3122743",
+        "name": "Fu-Jen Chu"
+      },
+      {
+        "authorId": "19260257",
+        "name": "Ruinian Xu"
+      },
+      {
+        "authorId": "1736403",
+        "name": "P. Vela"
+      }
+    ],
+    "abstract": "A deep learning architecture is proposed to predict graspable locations for robotic manipulation. It considers situations where no, one, or multiple object(s) are seen. By defining the learning problem to be classified with null hypothesis competition instead of regression, the deep neural network with red, green, blue and depth (RGB-D) image input predicts multiple grasp candidates for a single object or multiple objects, in a single shot. The method outperforms state-of-the-art approaches on the Cornell dataset with 96.0% and 96.1% accuracy on imagewise and objectwise splits, respectively. Evaluation on a multiobject dataset illustrates the generalization capability of the architecture. Grasping experiments achieve 96.0% grasp localization and 89.0% grasping success rates on a test set of household objects. The real-time process takes less than 0.25\u00a0s from image to plan."
+  },
+  {
+    "paperId": "449310e3538b08b43227d660227dfd2875c3c3c1",
+    "externalIds": {
+      "MAG": "2808746463",
+      "DBLP": "conf/nips/ChenRBD18",
+      "ArXiv": "1806.07366",
+      "CorpusId": 49310446
+    },
+    "url": "https://www.semanticscholar.org/paper/449310e3538b08b43227d660227dfd2875c3c3c1",
+    "title": "Neural Ordinary Differential Equations",
+    "venue": "Neural Information Processing Systems",
+    "year": 2018,
+    "citationCount": 6776,
+    "openAccessPdf": {
+      "url": "",
+      "status": null,
+      "license": null,
+      "disclaimer": "Notice: Paper or abstract available at https://arxiv.org/abs/1806.07366, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+    },
+    "publicationDate": "2018-06-19",
+    "authors": [
+      {
+        "authorId": "11126631",
+        "name": "T. Chen"
+      },
+      {
+        "authorId": "40959192",
+        "name": "Yulia Rubanova"
+      },
+      {
+        "authorId": "51012893",
+        "name": "J. Bettencourt"
+      },
+      {
+        "authorId": "1704657",
+        "name": "D. Duvenaud"
+      }
+    ],
+    "abstract": "We introduce a new family of deep neural network models. Instead of specifying a discrete sequence of hidden layers, we parameterize the derivative of the hidden state using a neural network. The output of the network is computed using a black-box differential equation solver. These continuous-depth models have constant memory cost, adapt their evaluation strategy to each input, and can explicitly trade numerical precision for speed. We demonstrate these properties in continuous-depth residual networks and continuous-time latent variable models. We also construct continuous normalizing flows, a generative model that can train by maximum likelihood, without partitioning or ordering the data dimensions. For training, we show how to scalably backpropagate through any ODE solver, without access to its internal operations. This allows end-to-end training of ODEs within larger models."
+  },
+  {
+    "paperId": "06788f2b13aa1673707780d9531b8318a3942cde",
+    "externalIds": {
+      "ArXiv": "1804.05172",
+      "DBLP": "conf/rss/MorrisonLC18",
+      "MAG": "2963033241",
+      "DOI": "10.15607/RSS.2018.XIV.021",
+      "CorpusId": 4891707
+    },
+    "url": "https://www.semanticscholar.org/paper/06788f2b13aa1673707780d9531b8318a3942cde",
+    "title": "Closing the Loop for Robotic Grasping: A Real-time, Generative Grasp Synthesis Approach",
+    "venue": "Robotics: Science and Systems",
+    "year": 2018,
+    "citationCount": 627,
+    "openAccessPdf": {
+      "url": "https://doi.org/10.15607/rss.2018.xiv.021",
+      "status": "BRONZE",
+      "license": null,
+      "disclaimer": "Notice: Paper or abstract available at https://arxiv.org/abs/1804.05172, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+    },
+    "publicationDate": "2018-04-14",
+    "authors": [
+      {
+        "authorId": "152357918",
+        "name": "D. Morrison"
+      },
+      {
+        "authorId": "1714296",
+        "name": "Peter Corke"
+      },
+      {
+        "authorId": "40548044",
+        "name": "J. Leitner"
+      }
+    ],
+    "abstract": "This paper presents a real-time, object-independent grasp synthesis method which can be used for closed-loop grasping. Our proposed Generative Grasping Convolutional Neural Network (GG-CNN) predicts the quality and pose of grasps at every pixel. This one-to-one mapping from a depth image overcomes limitations of current deep-learning grasping techniques by avoiding discrete sampling of grasp candidates and long computation times. Additionally, our GG-CNN is orders of magnitude smaller while detecting stable grasps with equivalent performance to current state-of-the-art techniques. The light-weight and single-pass generative nature of our GG-CNN allows for closed-loop control at up to 50Hz, enabling accurate grasping in non-static environments where objects move and in the presence of robot control inaccuracies. In our real-world tests, we achieve an 83% grasp success rate on a set of previously unseen objects with adversarial geometry and 88% on a set of household objects that are moved during the grasp attempt. We also achieve 81% accuracy when grasping in dynamic clutter."
+  },
+  {
+    "paperId": "a1ac68ff9e3eea1004b1689a4ce447f2cdd3a3f7",
+    "externalIds": {
+      "DBLP": "journals/ijrr/PasGSP17",
+      "MAG": "2962737955",
+      "ArXiv": "1706.09911",
+      "DOI": "10.1177/0278364917735594",
+      "CorpusId": 3990641
+    },
+    "url": "https://www.semanticscholar.org/paper/a1ac68ff9e3eea1004b1689a4ce447f2cdd3a3f7",
+    "title": "Grasp Pose Detection in Point Clouds",
+    "venue": "Int. J. Robotics Res.",
+    "year": 2017,
+    "citationCount": 649,
+    "openAccessPdf": {
+      "url": "http://arxiv.org/pdf/1706.09911",
+      "status": "GREEN",
+      "license": null,
+      "disclaimer": "Notice: Paper or abstract available at https://arxiv.org/abs/1706.09911, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+    },
+    "publicationDate": "2017-06-29",
+    "authors": [
+      {
+        "authorId": "31887286",
+        "name": "A. T. Pas"
+      },
+      {
+        "authorId": "40562046",
+        "name": "Marcus Gualtieri"
+      },
+      {
+        "authorId": "2903226",
+        "name": "Kate Saenko"
+      },
+      {
+        "authorId": "2068057867",
+        "name": "Robert W. Platt"
+      }
+    ],
+    "abstract": "Recently, a number of grasp detection methods have been proposed that can be used to localize robotic grasp configurations directly from sensor data without estimating object pose. The underlying idea is to treat grasp perception analogously to object detection in computer vision. These methods take as input a noisy and partially occluded RGBD image or point cloud and produce as output pose estimates of viable grasps, without assuming a known CAD model of the object. Although these methods generalize grasp knowledge to new objects well, they have not yet been demonstrated to be reliable enough for wide use. Many grasp detection methods achieve grasp success rates (grasp successes as a fraction of the total number of grasp attempts) between 75% and 95% for novel objects presented in isolation or in light clutter. Not only are these success rates too low for practical grasping applications, but the light clutter scenarios that are evaluated often do not reflect the realities of real-world grasping. This paper proposes a number of innovations that together result in an improvement in grasp detection performance. The specific improvement in performance due to each of our contributions is quantitatively measured either in simulation or on robotic hardware. Ultimately, we report a series of robotic experiments that average a 93% end-to-end grasp success rate for novel objects presented in dense clutter."
+  },
+  {
+    "paperId": "8674494bd7a076286b905912d26d47f7501c4046",
+    "externalIds": {
+      "DBLP": "conf/nips/QiYSG17",
+      "MAG": "2950697424",
+      "ArXiv": "1706.02413",
+      "CorpusId": 1745976
+    },
+    "url": "https://www.semanticscholar.org/paper/8674494bd7a076286b905912d26d47f7501c4046",
+    "title": "PointNet++: Deep Hierarchical Feature Learning on Point Sets in a Metric Space",
+    "venue": "Neural Information Processing Systems",
+    "year": 2017,
+    "citationCount": 13858,
+    "openAccessPdf": {
+      "url": "",
+      "status": null,
+      "license": null,
+      "disclaimer": "Notice: Paper or abstract available at https://arxiv.org/abs/1706.02413, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+    },
+    "publicationDate": "2017-06-07",
+    "authors": [
+      {
+        "authorId": "144329939",
+        "name": "C. Qi"
+      },
+      {
+        "authorId": "47782132",
+        "name": "L. Yi"
+      },
+      {
+        "authorId": "144914140",
+        "name": "Hao Su"
+      },
+      {
+        "authorId": "51352814",
+        "name": "L. Guibas"
+      }
+    ],
+    "abstract": "Few prior works study deep learning on point sets. PointNet by Qi et al. is a pioneer in this direction. However, by design PointNet does not capture local structures induced by the metric space points live in, limiting its ability to recognize fine-grained patterns and generalizability to complex scenes. In this work, we introduce a hierarchical neural network that applies PointNet recursively on a nested partitioning of the input point set. By exploiting metric space distances, our network is able to learn local features with increasing contextual scales. With further observation that point sets are usually sampled with varying densities, which results in greatly decreased performance for networks trained on uniform densities, we propose novel set learning layers to adaptively combine features from multiple scales. Experiments show that our network called PointNet++ is able to learn deep point set features efficiently and robustly. In particular, results significantly better than state-of-the-art have been obtained on challenging benchmarks of 3D point clouds."
+  },
+  {
+    "paperId": "d997beefc0922d97202789d2ac307c55c2c52fba",
+    "externalIds": {
+      "MAG": "2950642167",
+      "DBLP": "conf/cvpr/QiSMG17",
+      "ArXiv": "1612.00593",
+      "DOI": "10.1109/CVPR.2017.16",
+      "CorpusId": 5115938
+    },
+    "url": "https://www.semanticscholar.org/paper/d997beefc0922d97202789d2ac307c55c2c52fba",
+    "title": "PointNet: Deep Learning on Point Sets for 3D Classification and Segmentation",
+    "venue": "Computer Vision and Pattern Recognition",
+    "year": 2016,
+    "citationCount": 17310,
+    "openAccessPdf": {
+      "url": "https://arxiv.org/pdf/1612.00593",
+      "status": "GREEN",
+      "license": null,
+      "disclaimer": "Notice: Paper or abstract available at https://arxiv.org/abs/1612.00593, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+    },
+    "publicationDate": "2016-12-02",
+    "authors": [
+      {
+        "authorId": "144329939",
+        "name": "C. Qi"
+      },
+      {
+        "authorId": "144914140",
+        "name": "Hao Su"
+      },
+      {
+        "authorId": "2216377",
+        "name": "Kaichun Mo"
+      },
+      {
+        "authorId": "51352814",
+        "name": "L. Guibas"
+      }
+    ],
+    "abstract": "Point cloud is an important type of geometric data structure. Due to its irregular format, most researchers transform such data to regular 3D voxel grids or collections of images. This, however, renders data unnecessarily voluminous and causes issues. In this paper, we design a novel type of neural network that directly consumes point clouds, which well respects the permutation invariance of points in the input. Our network, named PointNet, provides a unified architecture for applications ranging from object classification, part segmentation, to scene semantic parsing. Though simple, PointNet is highly efficient and effective. Empirically, it shows strong performance on par or even better than state of the art. Theoretically, we provide analysis towards understanding of what the network has learnt and why the network is robust with respect to input perturbation and corruption."
+  },
+  {
+    "paperId": "9b686d76914befea66377ec79c1f9258d70ea7e3",
+    "externalIds": {
+      "MAG": "2190691619",
+      "ArXiv": "1512.03012",
+      "DBLP": "journals/corr/ChangFGHHLSSSSX15",
+      "CorpusId": 2554264
+    },
+    "url": "https://www.semanticscholar.org/paper/9b686d76914befea66377ec79c1f9258d70ea7e3",
+    "title": "ShapeNet: An Information-Rich 3D Model Repository",
+    "venue": "arXiv.org",
+    "year": 2015,
+    "citationCount": 6364,
+    "openAccessPdf": {
+      "url": "",
+      "status": null,
+      "license": null,
+      "disclaimer": "Notice: Paper or abstract available at https://arxiv.org/abs/1512.03012, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+    },
+    "publicationDate": "2015-12-09",
+    "authors": [
+      {
+        "authorId": "145830541",
+        "name": "Angel X. Chang"
+      },
+      {
+        "authorId": "1807080",
+        "name": "T. Funkhouser"
+      },
+      {
+        "authorId": "51352814",
+        "name": "L. Guibas"
+      },
+      {
+        "authorId": "144872229",
+        "name": "P. Hanrahan"
+      },
+      {
+        "authorId": "151485038",
+        "name": "Qi-Xing Huang"
+      },
+      {
+        "authorId": "2825680",
+        "name": "Zimo Li"
+      },
+      {
+        "authorId": "1702137",
+        "name": "S. Savarese"
+      },
+      {
+        "authorId": "2295141",
+        "name": "M. Savva"
+      },
+      {
+        "authorId": "3340170",
+        "name": "Shuran Song"
+      },
+      {
+        "authorId": "144914140",
+        "name": "Hao Su"
+      },
+      {
+        "authorId": "40599257",
+        "name": "Jianxiong Xiao"
+      },
+      {
+        "authorId": "47782132",
+        "name": "L. Yi"
+      },
+      {
+        "authorId": "1807197",
+        "name": "F. Yu"
+      }
+    ],
+    "abstract": "We present ShapeNet: a richly-annotated, large-scale repository of shapes represented by 3D CAD models of objects. ShapeNet contains 3D models from a multitude of semantic categories and organizes them under the WordNet taxonomy. It is a collection of datasets providing many semantic annotations for each 3D model such as consistent rigid alignments, parts and bilateral symmetry planes, physical sizes, keywords, as well as other planned annotations. Annotations are made available through a public web-based interface to enable data visualization of object attributes, promote data-driven geometric analysis, and provide a large-scale quantitative benchmark for research in computer graphics and vision. At the time of this technical report, ShapeNet has indexed more than 3,000,000 models, 220,000 models out of which are classified into 3,135 categories (WordNet synsets). In this report we describe the ShapeNet effort as a whole, provide details for all currently available datasets, and summarize future plans."
+  },
+  {
+    "paperId": "e420d30555e0f751fdff3735bc7be3d98021aae2",
+    "externalIds": {
+      "MAG": "1510186039",
+      "DBLP": "journals/ram/MillerA04",
+      "DOI": "10.1109/MRA.2004.1371616",
+      "CorpusId": 14828034
+    },
+    "url": "https://www.semanticscholar.org/paper/e420d30555e0f751fdff3735bc7be3d98021aae2",
+    "title": "Graspit! A versatile simulator for robotic grasping",
+    "venue": "IEEE robotics & automation magazine",
+    "year": 2004,
+    "citationCount": 1245,
+    "openAccessPdf": {
+      "url": "",
+      "status": "CLOSED",
+      "license": null,
+      "disclaimer": "Notice: The following paper fields have been elided by the publisher: {'abstract'}. Paper or abstract available at https://api.unpaywall.org/v2/10.1109/MRA.2004.1371616?email=<INSERT_YOUR_EMAIL> or https://doi.org/10.1109/MRA.2004.1371616, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+    },
+    "publicationDate": "2004-12-27",
+    "authors": [
+      {
+        "authorId": "8762716",
+        "name": "Andrew T. Miller"
+      },
+      {
+        "authorId": "2193888",
+        "name": "P. Allen"
+      }
+    ],
+    "abstract": null
+  },
+  {
+    "paperId": "a4fa080f2596435ab69bdb59642cfe72e9265299",
+    "externalIds": {
+      "DBLP": "journals/corr/abs-2405-05648",
+      "DOI": "10.48550/arXiv.2405.05648",
+      "CorpusId": 271799615
+    },
+    "url": "https://www.semanticscholar.org/paper/a4fa080f2596435ab69bdb59642cfe72e9265299",
+    "title": "ASGrasp: Generalizable Transparent Object Reconstruction and Grasping from RGB-D Active Stereo Camera",
+    "venue": "arXiv.org",
+    "year": 2024,
+    "citationCount": 12,
+    "openAccessPdf": {
+      "url": "",
+      "status": null,
+      "license": null,
+      "disclaimer": "Notice: The following paper fields have been elided by the publisher: {'abstract'}. Paper or abstract available at https://api.unpaywall.org/v2/10.48550/arXiv.2405.05648?email=<INSERT_YOUR_EMAIL> or https://doi.org/10.48550/arXiv.2405.05648, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+    },
+    "publicationDate": null,
+    "authors": [
+      {
+        "authorId": "2269701609",
+        "name": "Jun Shi"
+      },
+      {
+        "authorId": "2298903306",
+        "name": "A. Yong"
+      },
+      {
+        "authorId": "2269778835",
+        "name": "Yixiang Jin"
+      },
+      {
+        "authorId": "2229782696",
+        "name": "Dingzhe Li"
+      },
+      {
+        "authorId": "2300369308",
+        "name": "Haoyu Niu"
+      },
+      {
+        "authorId": "2300435937",
+        "name": "Zhezhu Jin"
+      },
+      {
+        "authorId": "2300516707",
+        "name": "He Wang"
+      }
+    ],
+    "abstract": null
+  },
+  {
+    "paperId": "af526b37d235bae53db0777db45cb0fa37570fc0",
+    "externalIds": {
+      "DBLP": "journals/corr/abs-2309-13586",
+      "DOI": "10.48550/arXiv.2309.13586",
+      "CorpusId": 271532981
+    },
+    "url": "https://www.semanticscholar.org/paper/af526b37d235bae53db0777db45cb0fa37570fc0",
+    "title": "Task-Oriented Dexterous Grasp Synthesis via Differentiable Grasp Wrench Boundary Estimator",
+    "venue": "arXiv.org",
+    "year": 2023,
+    "citationCount": 13,
+    "openAccessPdf": {
+      "url": "https://arxiv.org/pdf/2309.13586",
+      "status": "CLOSED",
+      "license": null,
+      "disclaimer": "Notice: The following paper fields have been elided by the publisher: {'abstract'}. Paper or abstract available at https://api.unpaywall.org/v2/10.48550/arXiv.2309.13586?email=<INSERT_YOUR_EMAIL> or https://doi.org/10.48550/arXiv.2309.13586, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+    },
+    "publicationDate": null,
+    "authors": [
+      {
+        "authorId": "2248133696",
+        "name": "Jiayi Chen"
+      },
+      {
+        "authorId": "2313672972",
+        "name": "Yuxing Chen"
+      },
+      {
+        "authorId": "2313697544",
+        "name": "Jialiang Zhang"
+      },
+      {
+        "authorId": "2313719083",
+        "name": "He Wang"
+      }
+    ],
+    "abstract": null
+  },
+  {
+    "paperId": "8969d85db0abfc2e2739b752d38280745102eb26",
+    "externalIds": {
+      "DBLP": "conf/bmvc/Misra20",
+      "DOI": "10.5244/c.34.191",
+      "CorpusId": 221113156
+    },
+    "url": "https://www.semanticscholar.org/paper/8969d85db0abfc2e2739b752d38280745102eb26",
+    "title": "Mish: A Self Regularized Non-Monotonic Activation Function",
+    "venue": "British Machine Vision Conference",
+    "year": 2020,
+    "citationCount": 1090,
+    "openAccessPdf": {
+      "url": "",
+      "status": null,
+      "license": null,
+      "disclaimer": "Notice: Paper or abstract available at https://api.unpaywall.org/v2/10.5244/c.34.191?email=<INSERT_YOUR_EMAIL> or https://doi.org/10.5244/c.34.191, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+    },
+    "publicationDate": null,
+    "authors": [
+      {
+        "authorId": "145397116",
+        "name": "Diganta Misra"
+      }
+    ],
+    "abstract": "We propose Mish , a novel self-regularized non-monotonic activation function which can be mathematically de\ufb01ned as: f ( x ) = x tanh ( softplus ( x )) . As activation functions play a crucial role in the performance and training dynamics in neural networks, we validated experimentally on several well-known benchmarks against the best combinations of architectures and activation functions. We also observe that data augmentation techniques have a favorable effect on benchmarks like ImageNet-1k and MS-COCO across multiple architectures. For example, Mish outperformed Leaky ReLU on YOLOv4 with a CSP-DarkNet-53 backbone on average precision (AP 50val ) by 2.1% in MS-COCO object detection and ReLU on ResNet-50 on ImageNet-1k in Top-1 accuracy by \u2248 1% while keeping all other network parameters and hyperparameters constant. Furthermore, we explore the mathematical formulation of Mish in relation with the Swish family of functions and propose an intuitive understanding on how the \ufb01rst derivative behavior may be acting as a regularizer helping the optimization of deep neural networks. Code is publicly available at https://github.com/digantamisra98/Mish ."
+  },
+  {
+    "paperId": "c3e165d028fbb8832e69c455d9b608b5c0e31886",
+    "externalIds": {
+      "DBLP": "conf/isrr/DaiMT15",
+      "MAG": "2738125002",
+      "DOI": "10.1007/978-3-319-51532-8_18",
+      "CorpusId": 18245343
+    },
+    "url": "https://www.semanticscholar.org/paper/c3e165d028fbb8832e69c455d9b608b5c0e31886",
+    "title": "Synthesis and Optimization of Force Closure Grasps via Sequential Semidefinite Programming",
+    "venue": "International Symposium of Robotics Research",
+    "year": 2015,
+    "citationCount": 69,
+    "openAccessPdf": {
+      "url": "",
+      "status": "CLOSED",
+      "license": null,
+      "disclaimer": "Notice: The following paper fields have been elided by the publisher: {'abstract'}. Paper or abstract available at https://api.unpaywall.org/v2/10.1007/978-3-319-51532-8_18?email=<INSERT_YOUR_EMAIL> or https://doi.org/10.1007/978-3-319-51532-8_18, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+    },
+    "publicationDate": null,
+    "authors": [
+      {
+        "authorId": "1758275",
+        "name": "Hongkai Dai"
+      },
+      {
+        "authorId": "1780468",
+        "name": "Anirudha Majumdar"
+      },
+      {
+        "authorId": "1726802",
+        "name": "Russ Tedrake"
+      }
+    ],
+    "abstract": null
+  }
+]

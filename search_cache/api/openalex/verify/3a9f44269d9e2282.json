@@ -1,0 +1,1131 @@
+[
+  {
+    "id": "https://openalex.org/W2889969363",
+    "doi": "https://doi.org/10.1109/icra.2019.8794435",
+    "title": "PointNetGPD: Detecting Grasp Configurations from Point Sets",
+    "display_name": "PointNetGPD: Detecting Grasp Configurations from Point Sets",
+    "publication_year": 2019,
+    "publication_date": "2019-05-01",
+    "ids": {
+      "openalex": "https://openalex.org/W2889969363",
+      "doi": "https://doi.org/10.1109/icra.2019.8794435",
+      "mag": "2889969363"
+    },
+    "language": "en",
+    "primary_location": {
+      "id": "doi:10.1109/icra.2019.8794435",
+      "is_oa": false,
+      "landing_page_url": "https://doi.org/10.1109/icra.2019.8794435",
+      "pdf_url": null,
+      "source": null,
+      "license": null,
+      "license_id": null,
+      "version": "publishedVersion",
+      "is_accepted": true,
+      "is_published": true,
+      "raw_source_name": "2019 International Conference on Robotics and Automation (ICRA)",
+      "raw_type": "proceedings-article"
+    },
+    "type": "article",
+    "indexed_in": [
+      "arxiv",
+      "crossref"
+    ],
+    "open_access": {
+      "is_oa": true,
+      "oa_status": "green",
+      "oa_url": "https://arxiv.org/pdf/1809.06267",
+      "any_repository_has_fulltext": true
+    },
+    "authorships": [
+      {
+        "author_position": "first",
+        "author": {
+          "id": null,
+          "display_name": "Hongzhuo Liang",
+          "orcid": null
+        },
+        "institutions": [
+          {
+            "id": "https://openalex.org/I159176309",
+            "display_name": "Universit\u00e4t Hamburg",
+            "ror": "https://ror.org/00g30e956",
+            "country_code": "DE",
+            "type": "education",
+            "lineage": [
+              "https://openalex.org/I159176309"
+            ]
+          }
+        ],
+        "countries": [
+          "DE"
+        ],
+        "is_corresponding": true,
+        "raw_author_name": "Hongzhuo Liang",
+        "raw_affiliation_strings": [
+          "TAMS (Technical Aspects of Multimodal Systems), Universit\u00e4t Hamburg"
+        ],
+        "affiliations": [
+          {
+            "raw_affiliation_string": "TAMS (Technical Aspects of Multimodal Systems), Universit\u00e4t Hamburg",
+            "institution_ids": [
+              "https://openalex.org/I159176309"
+            ]
+          }
+        ]
+      },
+      {
+        "author_position": "middle",
+        "author": {
+          "id": null,
+          "display_name": "Xiaojian Ma",
+          "orcid": null
+        },
+        "institutions": [
+          {
+            "id": "https://openalex.org/I99065089",
+            "display_name": "Tsinghua University",
+            "ror": "https://ror.org/03cve4549",
+            "country_code": "CN",
+            "type": "education",
+            "lineage": [
+              "https://openalex.org/I99065089"
+            ]
+          }
+        ],
+        "countries": [
+          "CN"
+        ],
+        "is_corresponding": false,
+        "raw_author_name": "Xiaojian Ma",
+        "raw_affiliation_strings": [
+          "Tsinghua National Laboratory for Information Science and Technology (TNList), State Key Lab on Intelligent Technology and Systems, Tsinghua University"
+        ],
+        "affiliations": [
+          {
+            "raw_affiliation_string": "Tsinghua National Laboratory for Information Science and Technology (TNList), State Key Lab on Intelligent Technology and Systems, Tsinghua University",
+            "institution_ids": [
+              "https://openalex.org/I99065089"
+            ]
+          }
+        ]
+      },
+      {
+        "author_position": "middle",
+        "author": {
+          "id": null,
+          "display_name": "Shuang Li",
+          "orcid": null
+        },
+        "institutions": [
+          {
+            "id": "https://openalex.org/I159176309",
+            "display_name": "Universit\u00e4t Hamburg",
+            "ror": "https://ror.org/00g30e956",
+            "country_code": "DE",
+            "type": "education",
+            "lineage": [
+              "https://openalex.org/I159176309"
+            ]
+          }
+        ],
+        "countries": [
+          "DE"
+        ],
+        "is_corresponding": false,
+        "raw_author_name": "Shuang Li",
+        "raw_affiliation_strings": [
+          "TAMS (Technical Aspects of Multimodal Systems), Universit\u00e4t Hamburg"
+        ],
+        "affiliations": [
+          {
+            "raw_affiliation_string": "TAMS (Technical Aspects of Multimodal Systems), Universit\u00e4t Hamburg",
+            "institution_ids": [
+              "https://openalex.org/I159176309"
+            ]
+          }
+        ]
+      },
+      {
+        "author_position": "middle",
+        "author": {
+          "id": null,
+          "display_name": "Michael Gorner",
+          "orcid": null
+        },
+        "institutions": [
+          {
+            "id": "https://openalex.org/I159176309",
+            "display_name": "Universit\u00e4t Hamburg",
+            "ror": "https://ror.org/00g30e956",
+            "country_code": "DE",
+            "type": "education",
+            "lineage": [
+              "https://openalex.org/I159176309"
+            ]
+          }
+        ],
+        "countries": [
+          "DE"
+        ],
+        "is_corresponding": false,
+        "raw_author_name": "Michael Gorner",
+        "raw_affiliation_strings": [
+          "TAMS (Technical Aspects of Multimodal Systems), Universit\u00e4t Hamburg"
+        ],
+        "affiliations": [
+          {
+            "raw_affiliation_string": "TAMS (Technical Aspects of Multimodal Systems), Universit\u00e4t Hamburg",
+            "institution_ids": [
+              "https://openalex.org/I159176309"
+            ]
+          }
+        ]
+      },
+      {
+        "author_position": "middle",
+        "author": {
+          "id": null,
+          "display_name": "Song Tang",
+          "orcid": null
+        },
+        "institutions": [
+          {
+            "id": "https://openalex.org/I159176309",
+            "display_name": "Universit\u00e4t Hamburg",
+            "ror": "https://ror.org/00g30e956",
+            "country_code": "DE",
+            "type": "education",
+            "lineage": [
+              "https://openalex.org/I159176309"
+            ]
+          }
+        ],
+        "countries": [
+          "DE"
+        ],
+        "is_corresponding": false,
+        "raw_author_name": "Song Tang",
+        "raw_affiliation_strings": [
+          "TAMS (Technical Aspects of Multimodal Systems), Universit\u00e4t Hamburg"
+        ],
+        "affiliations": [
+          {
+            "raw_affiliation_string": "TAMS (Technical Aspects of Multimodal Systems), Universit\u00e4t Hamburg",
+            "institution_ids": [
+              "https://openalex.org/I159176309"
+            ]
+          }
+        ]
+      },
+      {
+        "author_position": "middle",
+        "author": {
+          "id": null,
+          "display_name": "Bin Fang",
+          "orcid": null
+        },
+        "institutions": [
+          {
+            "id": "https://openalex.org/I99065089",
+            "display_name": "Tsinghua University",
+            "ror": "https://ror.org/03cve4549",
+            "country_code": "CN",
+            "type": "education",
+            "lineage": [
+              "https://openalex.org/I99065089"
+            ]
+          }
+        ],
+        "countries": [
+          "CN"
+        ],
+        "is_corresponding": false,
+        "raw_author_name": "Bin Fang",
+        "raw_affiliation_strings": [
+          "Tsinghua National Laboratory for Information Science and Technology (TNList), State Key Lab on Intelligent Technology and Systems, Tsinghua University"
+        ],
+        "affiliations": [
+          {
+            "raw_affiliation_string": "Tsinghua National Laboratory for Information Science and Technology (TNList), State Key Lab on Intelligent Technology and Systems, Tsinghua University",
+            "institution_ids": [
+              "https://openalex.org/I99065089"
+            ]
+          }
+        ]
+      },
+      {
+        "author_position": "middle",
+        "author": {
+          "id": null,
+          "display_name": "Fuchun Sun",
+          "orcid": null
+        },
+        "institutions": [
+          {
+            "id": "https://openalex.org/I99065089",
+            "display_name": "Tsinghua University",
+            "ror": "https://ror.org/03cve4549",
+            "country_code": "CN",
+            "type": "education",
+            "lineage": [
+              "https://openalex.org/I99065089"
+            ]
+          }
+        ],
+        "countries": [
+          "CN"
+        ],
+        "is_corresponding": false,
+        "raw_author_name": "Fuchun Sun",
+        "raw_affiliation_strings": [
+          "Tsinghua National Laboratory for Information Science and Technology (TNList), State Key Lab on Intelligent Technology and Systems, Tsinghua University"
+        ],
+        "affiliations": [
+          {
+            "raw_affiliation_string": "Tsinghua National Laboratory for Information Science and Technology (TNList), State Key Lab on Intelligent Technology and Systems, Tsinghua University",
+            "institution_ids": [
+              "https://openalex.org/I99065089"
+            ]
+          }
+        ]
+      },
+      {
+        "author_position": "last",
+        "author": {
+          "id": null,
+          "display_name": "Jianwei Zhang",
+          "orcid": null
+        },
+        "institutions": [
+          {
+            "id": "https://openalex.org/I159176309",
+            "display_name": "Universit\u00e4t Hamburg",
+            "ror": "https://ror.org/00g30e956",
+            "country_code": "DE",
+            "type": "education",
+            "lineage": [
+              "https://openalex.org/I159176309"
+            ]
+          }
+        ],
+        "countries": [
+          "DE"
+        ],
+        "is_corresponding": false,
+        "raw_author_name": "Jianwei Zhang",
+        "raw_affiliation_strings": [
+          "TAMS (Technical Aspects of Multimodal Systems), Universit\u00e4t Hamburg"
+        ],
+        "affiliations": [
+          {
+            "raw_affiliation_string": "TAMS (Technical Aspects of Multimodal Systems), Universit\u00e4t Hamburg",
+            "institution_ids": [
+              "https://openalex.org/I159176309"
+            ]
+          }
+        ]
+      }
+    ],
+    "institutions": [],
+    "countries_distinct_count": 2,
+    "institutions_distinct_count": 8,
+    "corresponding_author_ids": [],
+    "corresponding_institution_ids": [
+      "https://openalex.org/I159176309"
+    ],
+    "apc_list": null,
+    "apc_paid": null,
+    "fwci": 21.9003,
+    "has_fulltext": false,
+    "cited_by_count": 325,
+    "citation_normalized_percentile": {
+      "value": 0.99709066,
+      "is_in_top_1_percent": true,
+      "is_in_top_10_percent": true
+    },
+    "cited_by_percentile_year": {
+      "min": 94,
+      "max": 100
+    },
+    "biblio": {
+      "volume": null,
+      "issue": null,
+      "first_page": "3629",
+      "last_page": "3635"
+    },
+    "is_retracted": false,
+    "is_paratext": false,
+    "is_xpac": false,
+    "primary_topic": {
+      "id": "https://openalex.org/T10653",
+      "display_name": "Robot Manipulation and Learning",
+      "score": 0.9998999834060669,
+      "subfield": {
+        "id": "https://openalex.org/subfields/2207",
+        "display_name": "Control and Systems Engineering"
+      },
+      "field": {
+        "id": "https://openalex.org/fields/22",
+        "display_name": "Engineering"
+      },
+      "domain": {
+        "id": "https://openalex.org/domains/3",
+        "display_name": "Physical Sciences"
+      }
+    },
+    "topics": [
+      {
+        "id": "https://openalex.org/T10653",
+        "display_name": "Robot Manipulation and Learning",
+        "score": 0.9998999834060669,
+        "subfield": {
+          "id": "https://openalex.org/subfields/2207",
+          "display_name": "Control and Systems Engineering"
+        },
+        "field": {
+          "id": "https://openalex.org/fields/22",
+          "display_name": "Engineering"
+        },
+        "domain": {
+          "id": "https://openalex.org/domains/3",
+          "display_name": "Physical Sciences"
+        }
+      },
+      {
+        "id": "https://openalex.org/T11398",
+        "display_name": "Hand Gesture Recognition Systems",
+        "score": 0.9896000027656555,
+        "subfield": {
+          "id": "https://openalex.org/subfields/1709",
+          "display_name": "Human-Computer Interaction"
+        },
+        "field": {
+          "id": "https://openalex.org/fields/17",
+          "display_name": "Computer Science"
+        },
+        "domain": {
+          "id": "https://openalex.org/domains/3",
+          "display_name": "Physical Sciences"
+        }
+      },
+      {
+        "id": "https://openalex.org/T10812",
+        "display_name": "Human Pose and Action Recognition",
+        "score": 0.9879000186920166,
+        "subfield": {
+          "id": "https://openalex.org/subfields/1707",
+          "display_name": "Computer Vision and Pattern Recognition"
+        },
+        "field": {
+          "id": "https://openalex.org/fields/17",
+          "display_name": "Computer Science"
+        },
+        "domain": {
+          "id": "https://openalex.org/domains/3",
+          "display_name": "Physical Sciences"
+        }
+      }
+    ],
+    "keywords": [
+      {
+        "id": "https://openalex.org/keywords/grasp",
+        "display_name": "GRASP",
+        "score": 0.9702000021934509
+      },
+      {
+        "id": "https://openalex.org/keywords/point-cloud",
+        "display_name": "Point cloud",
+        "score": 0.7773000001907349
+      },
+      {
+        "id": "https://openalex.org/keywords/object",
+        "display_name": "Object (grammar)",
+        "score": 0.6273999810218811
+      },
+      {
+        "id": "https://openalex.org/keywords/set",
+        "display_name": "Set (abstract data type)",
+        "score": 0.5249000191688538
+      },
+      {
+        "id": "https://openalex.org/keywords/process",
+        "display_name": "Process (computing)",
+        "score": 0.5055999755859375
+      },
+      {
+        "id": "https://openalex.org/keywords/robot",
+        "display_name": "Robot",
+        "score": 0.5020999908447266
+      },
+      {
+        "id": "https://openalex.org/keywords/point",
+        "display_name": "Point (geometry)",
+        "score": 0.49070000648498535
+      }
+    ],
+    "concepts": [
+      {
+        "id": "https://openalex.org/C171268870",
+        "wikidata": "https://www.wikidata.org/wiki/Q1486676",
+        "display_name": "GRASP",
+        "level": 2,
+        "score": 0.9702000021934509
+      },
+      {
+        "id": "https://openalex.org/C131979681",
+        "wikidata": "https://www.wikidata.org/wiki/Q1899648",
+        "display_name": "Point cloud",
+        "level": 2,
+        "score": 0.7773000001907349
+      },
+      {
+        "id": "https://openalex.org/C41008148",
+        "wikidata": "https://www.wikidata.org/wiki/Q21198",
+        "display_name": "Computer science",
+        "level": 0,
+        "score": 0.6500999927520752
+      },
+      {
+        "id": "https://openalex.org/C154945302",
+        "wikidata": "https://www.wikidata.org/wiki/Q11660",
+        "display_name": "Artificial intelligence",
+        "level": 1,
+        "score": 0.6370999813079834
+      },
+      {
+        "id": "https://openalex.org/C2781238097",
+        "wikidata": "https://www.wikidata.org/wiki/Q175026",
+        "display_name": "Object (grammar)",
+        "level": 2,
+        "score": 0.6273999810218811
+      },
+      {
+        "id": "https://openalex.org/C31972630",
+        "wikidata": "https://www.wikidata.org/wiki/Q844240",
+        "display_name": "Computer vision",
+        "level": 1,
+        "score": 0.5622000098228455
+      },
+      {
+        "id": "https://openalex.org/C177264268",
+        "wikidata": "https://www.wikidata.org/wiki/Q1514741",
+        "display_name": "Set (abstract data type)",
+        "level": 2,
+        "score": 0.5249000191688538
+      },
+      {
+        "id": "https://openalex.org/C98045186",
+        "wikidata": "https://www.wikidata.org/wiki/Q205663",
+        "display_name": "Process (computing)",
+        "level": 2,
+        "score": 0.5055999755859375
+      },
+      {
+        "id": "https://openalex.org/C90509273",
+        "wikidata": "https://www.wikidata.org/wiki/Q11012",
+        "display_name": "Robot",
+        "level": 2,
+        "score": 0.5020999908447266
+      },
+      {
+        "id": "https://openalex.org/C28719098",
+        "wikidata": "https://www.wikidata.org/wiki/Q44946",
+        "display_name": "Point (geometry)",
+        "level": 2,
+        "score": 0.49070000648498535
+      },
+      {
+        "id": "https://openalex.org/C2775960376",
+        "wikidata": "https://www.wikidata.org/wiki/Q1435859",
+        "display_name": "Grippers",
+        "level": 2,
+        "score": 0.46639999747276306
+      },
+      {
+        "id": "https://openalex.org/C132094186",
+        "wikidata": "https://www.wikidata.org/wiki/Q641585",
+        "display_name": "Clutter",
+        "level": 3,
+        "score": 0.4510999917984009
+      },
+      {
+        "id": "https://openalex.org/C81363708",
+        "wikidata": "https://www.wikidata.org/wiki/Q17084460",
+        "display_name": "Convolutional neural network",
+        "level": 2,
+        "score": 0.4431999921798706
+      },
+      {
+        "id": "https://openalex.org/C79974875",
+        "wikidata": "https://www.wikidata.org/wiki/Q483639",
+        "display_name": "Cloud computing",
+        "level": 2,
+        "score": 0.39100000262260437
+      },
+      {
+        "id": "https://openalex.org/C45374587",
+        "wikidata": "https://www.wikidata.org/wiki/Q12525525",
+        "display_name": "Computation",
+        "level": 2,
+        "score": 0.26829999685287476
+      },
+      {
+        "id": "https://openalex.org/C50644808",
+        "wikidata": "https://www.wikidata.org/wiki/Q192776",
+        "display_name": "Artificial neural network",
+        "level": 2,
+        "score": 0.2678000032901764
+      },
+      {
+        "id": "https://openalex.org/C58489278",
+        "wikidata": "https://www.wikidata.org/wiki/Q1172284",
+        "display_name": "Data set",
+        "level": 2,
+        "score": 0.25609999895095825
+      }
+    ],
+    "mesh": [],
+    "locations_count": 2,
+    "locations": [
+      {
+        "id": "doi:10.1109/icra.2019.8794435",
+        "is_oa": false,
+        "landing_page_url": "https://doi.org/10.1109/icra.2019.8794435",
+        "pdf_url": null,
+        "source": null,
+        "license": null,
+        "license_id": null,
+        "version": "publishedVersion",
+        "is_accepted": true,
+        "is_published": true,
+        "raw_source_name": "2019 International Conference on Robotics and Automation (ICRA)",
+        "raw_type": "proceedings-article"
+      },
+      {
+        "id": "pmh:oai:arXiv.org:1809.06267",
+        "is_oa": true,
+        "landing_page_url": "http://arxiv.org/abs/1809.06267",
+        "pdf_url": "https://arxiv.org/pdf/1809.06267",
+        "source": {
+          "id": "https://openalex.org/S4306400194",
+          "display_name": "arXiv (Cornell University)",
+          "issn_l": null,
+          "issn": null,
+          "is_oa": true,
+          "is_in_doaj": false,
+          "is_core": false,
+          "host_organization": "https://openalex.org/I205783295",
+          "host_organization_name": "Cornell University",
+          "host_organization_lineage": [
+            "https://openalex.org/I205783295"
+          ],
+          "host_organization_lineage_names": [],
+          "type": "repository"
+        },
+        "license": null,
+        "license_id": null,
+        "version": "submittedVersion",
+        "is_accepted": false,
+        "is_published": false,
+        "raw_source_name": null,
+        "raw_type": "text"
+      }
+    ],
+    "best_oa_location": {
+      "id": "pmh:oai:arXiv.org:1809.06267",
+      "is_oa": true,
+      "landing_page_url": "http://arxiv.org/abs/1809.06267",
+      "pdf_url": "https://arxiv.org/pdf/1809.06267",
+      "source": {
+        "id": "https://openalex.org/S4306400194",
+        "display_name": "arXiv (Cornell University)",
+        "issn_l": null,
+        "issn": null,
+        "is_oa": true,
+        "is_in_doaj": false,
+        "is_core": false,
+        "host_organization": "https://openalex.org/I205783295",
+        "host_organization_name": "Cornell University",
+        "host_organization_lineage": [
+          "https://openalex.org/I205783295"
+        ],
+        "host_organization_lineage_names": [],
+        "type": "repository"
+      },
+      "license": null,
+      "license_id": null,
+      "version": "submittedVersion",
+      "is_accepted": false,
+      "is_published": false,
+      "raw_source_name": null,
+      "raw_type": "text"
+    },
+    "sustainable_development_goals": [],
+    "awards": [],
+    "funders": [],
+    "has_content": {
+      "grobid_xml": false,
+      "pdf": false
+    },
+    "content_urls": null,
+    "referenced_works_count": 27,
+    "referenced_works": [
+      "https://openalex.org/W1505952289",
+      "https://openalex.org/W1964523947",
+      "https://openalex.org/W1969868017",
+      "https://openalex.org/W1999156278",
+      "https://openalex.org/W2036637075",
+      "https://openalex.org/W2140173255",
+      "https://openalex.org/W2150690761",
+      "https://openalex.org/W2205950488",
+      "https://openalex.org/W2229637417",
+      "https://openalex.org/W2414685554",
+      "https://openalex.org/W2415243675",
+      "https://openalex.org/W2524140598",
+      "https://openalex.org/W2555618208",
+      "https://openalex.org/W2556802233",
+      "https://openalex.org/W2600030077",
+      "https://openalex.org/W2734686976",
+      "https://openalex.org/W2736534894",
+      "https://openalex.org/W2772804864",
+      "https://openalex.org/W2962722175",
+      "https://openalex.org/W2962737955",
+      "https://openalex.org/W2963678509",
+      "https://openalex.org/W2963719584",
+      "https://openalex.org/W2963727135",
+      "https://openalex.org/W6631190155",
+      "https://openalex.org/W6674330103",
+      "https://openalex.org/W6763422710",
+      "https://openalex.org/W6921724737"
+    ],
+    "related_works": [],
+    "abstract_inverted_index": {
+      "In": [
+        0
+      ],
+      "this": [
+        1
+      ],
+      "paper,": [
+        2
+      ],
+      "we": [
+        3,
+        107
+      ],
+      "propose": [
+        4
+      ],
+      "an": [
+        5
+      ],
+      "end-to-end": [
+        6
+      ],
+      "grasp": [
+        7,
+        18,
+        28,
+        63,
+        74,
+        111
+      ],
+      "evaluation": [
+        8,
+        29,
+        75
+      ],
+      "model": [
+        9,
+        132,
+        154
+      ],
+      "to": [
+        10,
+        26,
+        157
+      ],
+      "address": [
+        11
+      ],
+      "the": [
+        12,
+        22,
+        53,
+        60,
+        66,
+        79,
+        84,
+        88,
+        91,
+        95,
+        121,
+        130
+      ],
+      "challenging": [
+        13
+      ],
+      "problem": [
+        14
+      ],
+      "of": [
+        15,
+        83,
+        129
+      ],
+      "localizing": [
+        16
+      ],
+      "robot": [
+        17
+      ],
+      "configurations": [
+        19
+      ],
+      "directly": [
+        20,
+        51
+      ],
+      "from": [
+        21
+      ],
+      "point": [
+        23,
+        55,
+        68,
+        96,
+        116
+      ],
+      "cloud.": [
+        24
+      ],
+      "Compared": [
+        25
+      ],
+      "recent": [
+        27
+      ],
+      "metrics": [
+        30
+      ],
+      "that": [
+        31,
+        57,
+        151
+      ],
+      "are": [
+        32,
+        167
+      ],
+      "based": [
+        33
+      ],
+      "on": [
+        34,
+        140,
+        144
+      ],
+      "handcrafted": [
+        35
+      ],
+      "depth": [
+        36
+      ],
+      "features": [
+        37
+      ],
+      "and": [
+        38,
+        49,
+        90,
+        118,
+        139,
+        147,
+        160,
+        165
+      ],
+      "a": [
+        39,
+        109
+      ],
+      "convolutional": [
+        40
+      ],
+      "neural": [
+        41
+      ],
+      "network": [
+        42,
+        76
+      ],
+      "(CNN),": [
+        43
+      ],
+      "our": [
+        44,
+        72,
+        104,
+        152
+      ],
+      "proposed": [
+        45,
+        73,
+        105,
+        131,
+        153
+      ],
+      "PointNetGPD": [
+        46
+      ],
+      "is": [
+        47,
+        98,
+        133
+      ],
+      "lightweight": [
+        48
+      ],
+      "can": [
+        50,
+        77
+      ],
+      "process": [
+        52
+      ],
+      "3D": [
+        54
+      ],
+      "cloud": [
+        56,
+        69,
+        97,
+        117
+      ],
+      "locates": [
+        58
+      ],
+      "within": [
+        59
+      ],
+      "gripper": [
+        61,
+        89
+      ],
+      "for": [
+        62,
+        125
+      ],
+      "evaluation.": [
+        64
+      ],
+      "Taking": [
+        65
+      ],
+      "raw": [
+        67
+      ],
+      "as": [
+        70
+      ],
+      "input,": [
+        71
+      ],
+      "capture": [
+        78
+      ],
+      "complex": [
+        80
+      ],
+      "geometric": [
+        81
+      ],
+      "structure": [
+        82
+      ],
+      "contact": [
+        85
+      ],
+      "area": [
+        86
+      ],
+      "between": [
+        87
+      ],
+      "object": [
+        92,
+        123,
+        145
+      ],
+      "even": [
+        93
+      ],
+      "if": [
+        94
+      ],
+      "very": [
+        99
+      ],
+      "sparse.": [
+        100
+      ],
+      "To": [
+        101
+      ],
+      "further": [
+        102
+      ],
+      "improve": [
+        103
+      ],
+      "model,": [
+        106
+      ],
+      "generate": [
+        108
+      ],
+      "large-scale": [
+        110
+      ],
+      "dataset": [
+        112
+      ],
+      "with": [
+        113,
+        120
+      ],
+      "350k": [
+        114
+      ],
+      "real": [
+        115
+      ],
+      "grasps": [
+        119
+      ],
+      "YCB": [
+        122
+      ],
+      "set": [
+        124
+      ],
+      "training.": [
+        126
+      ],
+      "The": [
+        127
+      ],
+      "performance": [
+        128
+      ],
+      "quantitatively": [
+        134
+      ],
+      "measured": [
+        135
+      ],
+      "both": [
+        136
+      ],
+      "in": [
+        137
+      ],
+      "simulation": [
+        138
+      ],
+      "robotic": [
+        141
+      ],
+      "hardware.": [
+        142
+      ],
+      "Experiments": [
+        143
+      ],
+      "grasping": [
+        146
+      ],
+      "clutter": [
+        148
+      ],
+      "removal": [
+        149
+      ],
+      "show": [
+        150
+      ],
+      "generalizes": [
+        155
+      ],
+      "well": [
+        156
+      ],
+      "novel": [
+        158
+      ],
+      "objects": [
+        159
+      ],
+      "outperforms": [
+        161
+      ],
+      "state-of-the-art": [
+        162
+      ],
+      "methods.": [
+        163
+      ],
+      "Code": [
+        164
+      ],
+      "video": [
+        166
+      ],
+      "available": [
+        168
+      ],
+      "at": [
+        169
+      ],
+      "https://lianghongzhuo.github.io/PointNetGPD.": [
+        170
+      ]
+    },
+    "counts_by_year": [
+      {
+        "year": 2026,
+        "cited_by_count": 3
+      },
+      {
+        "year": 2025,
+        "cited_by_count": 72
+      },
+      {
+        "year": 2024,
+        "cited_by_count": 59
+      },
+      {
+        "year": 2023,
+        "cited_by_count": 61
+      },
+      {
+        "year": 2022,
+        "cited_by_count": 53
+      },
+      {
+        "year": 2021,
+        "cited_by_count": 53
+      },
+      {
+        "year": 2020,
+        "cited_by_count": 22
+      },
+      {
+        "year": 2019,
+        "cited_by_count": 2
+      }
+    ],
+    "updated_date": "2026-04-24T08:23:43.765630",
+    "created_date": "2018-09-27T00:00:00"
+  }
+]

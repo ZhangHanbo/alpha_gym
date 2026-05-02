@@ -1,0 +1,2510 @@
+[
+  {
+    "paperId": "d89a1cd530f83f399a0d522215c751c2ca0f3ffd",
+    "externalIds": {
+      "DBLP": "conf/rss/ShawAP23",
+      "ArXiv": "2309.06440",
+      "DOI": "10.15607/RSS.2023.XIX.089",
+      "CorpusId": 259327055
+    },
+    "url": "https://www.semanticscholar.org/paper/d89a1cd530f83f399a0d522215c751c2ca0f3ffd",
+    "title": "LEAP Hand: Low-Cost, Efficient, and Anthropomorphic Hand for Robot Learning",
+    "venue": "Robotics: Science and Systems",
+    "year": 2023,
+    "citationCount": 194,
+    "openAccessPdf": {
+      "url": "https://doi.org/10.15607/rss.2023.xix.089",
+      "status": "BRONZE",
+      "license": null,
+      "disclaimer": "Notice: Paper or abstract available at https://arxiv.org/abs/2309.06440, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+    },
+    "publicationDate": "2023-07-10",
+    "authors": [
+      {
+        "authorId": "2072761493",
+        "name": "Kenneth Shaw"
+      },
+      {
+        "authorId": "2107063491",
+        "name": "Ananye Agarwal"
+      },
+      {
+        "authorId": "2004879394",
+        "name": "Deepak Pathak"
+      }
+    ],
+    "abstract": "Dexterous manipulation has been a long-standing challenge in robotics. While machine learning techniques have shown some promise, results have largely been currently limited to simulation. This can be mostly attributed to the lack of suitable hardware. In this paper, we present LEAP Hand, a low-cost dexterous and anthropomorphic hand for machine learning research. In contrast to previous hands, LEAP Hand has a novel kinematic structure that allows maximal dexterity regardless of finger pose. LEAP Hand is low-cost and can be assembled in 4 hours at a cost of 2000 USD from readily available parts. It is capable of consistently exerting large torques over long durations of time. We show that LEAP Hand can be used to perform several manipulation tasks in the real world -- from visual teleoperation to learning from passive video data and sim2real. LEAP Hand significantly outperforms its closest competitor Allegro Hand in all our experiments while being 1/8th of the cost. We release detailed assembly instructions, the Sim2Real pipeline and a development platform with useful APIs on our website at https://leap-hand.github.io/"
+  },
+  {
+    "paperId": "253b41369d003952874c6a47a6038277b165cfa0",
+    "externalIds": {
+      "DBLP": "journals/corr/abs-2304-08488",
+      "ArXiv": "2304.08488",
+      "DOI": "10.1109/CVPR52729.2023.01324",
+      "CorpusId": 258180471
+    },
+    "url": "https://www.semanticscholar.org/paper/253b41369d003952874c6a47a6038277b165cfa0",
+    "title": "Affordances from Human Videos as a Versatile Representation for Robotics",
+    "venue": "Computer Vision and Pattern Recognition",
+    "year": 2023,
+    "citationCount": 300,
+    "openAccessPdf": {
+      "url": "https://arxiv.org/pdf/2304.08488",
+      "status": "GREEN",
+      "license": null,
+      "disclaimer": "Notice: Paper or abstract available at https://arxiv.org/abs/2304.08488, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+    },
+    "publicationDate": "2023-04-17",
+    "authors": [
+      {
+        "authorId": "8527563",
+        "name": "Shikhar Bahl"
+      },
+      {
+        "authorId": "35509365",
+        "name": "R. Mendonca"
+      },
+      {
+        "authorId": "2108435457",
+        "name": "Lili Chen"
+      },
+      {
+        "authorId": "10680632",
+        "name": "Unnat Jain"
+      },
+      {
+        "authorId": "2004879394",
+        "name": "Deepak Pathak"
+      }
+    ],
+    "abstract": "Building a robot that can understand and learn to interact by watching humans has inspired several vision problems. However, despite some successful results on static datasets, it remains unclear how current models can be used on a robot directly. In this paper, we aim to bridge this gap by leveraging videos of human interactions in an environment centric manner. Utilizing internet videos of human behavior, we train a visual affordance model that estimates where and how in the scene a human is likely to interact. The structure of these behavioral affordances directly enables the robot to perform many complex tasks. We show how to seamlessly integrate our affordance model with four robot learning paradigms including offline imitation learning, exploration, goal-conditioned learning, and action parameterization for reinforcement learning. We show the efficacy of our approach, which we call Vision-Robotics Bridge (VRB) across 4 real world environments, over 10 different tasks, and 2 robotic platforms operating in the wild."
+  },
+  {
+    "paperId": "6aca520f9a226235062649eeb12928b51c69b90a",
+    "externalIds": {
+      "ArXiv": "2303.12538",
+      "DBLP": "conf/cvpr/YeL0MBSTL23",
+      "DOI": "10.1109/CVPR52729.2023.02153",
+      "CorpusId": 257663466
+    },
+    "url": "https://www.semanticscholar.org/paper/6aca520f9a226235062649eeb12928b51c69b90a",
+    "title": "Affordance Diffusion: Synthesizing Hand-Object Interactions",
+    "venue": "Computer Vision and Pattern Recognition",
+    "year": 2023,
+    "citationCount": 116,
+    "openAccessPdf": {
+      "url": "https://arxiv.org/pdf/2303.12538",
+      "status": "GREEN",
+      "license": null,
+      "disclaimer": "Notice: Paper or abstract available at https://arxiv.org/abs/2303.12538, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+    },
+    "publicationDate": "2023-03-21",
+    "authors": [
+      {
+        "authorId": "9653518",
+        "name": "Yufei Ye"
+      },
+      {
+        "authorId": "2108125179",
+        "name": "Xueting Li"
+      },
+      {
+        "authorId": "2117767136",
+        "name": "Abhi Gupta"
+      },
+      {
+        "authorId": "24817039",
+        "name": "Shalini De Mello"
+      },
+      {
+        "authorId": "2238841",
+        "name": "Stan Birchfield"
+      },
+      {
+        "authorId": "2112626470",
+        "name": "Jiaming Song"
+      },
+      {
+        "authorId": "2757335",
+        "name": "Shubham Tulsiani"
+      },
+      {
+        "authorId": "2391885",
+        "name": "Sifei Liu"
+      }
+    ],
+    "abstract": "Recent successes in image synthesis are powered by large-scale diffusion models. However, most methods are currently limited to either text- or image-conditioned generation for synthesizing an entire image, texture transfer or inserting objects into a user-specified region. In contrast, in this work we focus on synthesizing complex interactions (i.e., an articulated hand) with a given object. Given an RGB image of an object, we aim to hallucinate plausible images of a human hand interacting with it. We propose a two-step generative approach: a LayoutNet that samples an articulation-agnostic hand-object-interaction layout, and a ContentNet that synthesizes images of a hand grasping the object given the predicted layout. Both are built on top of a large-scale pretrained diffusion model to make use of its latent representation. Compared to baselines, the proposed method is shown to generalize better to novel objects and perform surprisingly well on out-of-distribution in-the-wild scenes of portable-sized objects. The resulting system allows us to predict descriptive affordance information, such as hand articulation and approaching orientation."
+  },
+  {
+    "paperId": "ba38c19d132ec29a40e64bd3734bf4d6b0059637",
+    "externalIds": {
+      "DBLP": "journals/corr/abs-2303-10880",
+      "ArXiv": "2303.10880",
+      "DOI": "10.48550/arXiv.2303.10880",
+      "CorpusId": 257631785
+    },
+    "url": "https://www.semanticscholar.org/paper/ba38c19d132ec29a40e64bd3734bf4d6b0059637",
+    "title": "Rotating without Seeing: Towards In-hand Dexterity through Touch",
+    "venue": "Robotics: Science and Systems",
+    "year": 2023,
+    "citationCount": 138,
+    "openAccessPdf": {
+      "url": "http://arxiv.org/pdf/2303.10880",
+      "status": "CLOSED",
+      "license": null,
+      "disclaimer": "Notice: Paper or abstract available at https://arxiv.org/abs/2303.10880, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+    },
+    "publicationDate": "2023-03-20",
+    "authors": [
+      {
+        "authorId": "1693997019",
+        "name": "Zhao-Heng Yin"
+      },
+      {
+        "authorId": "2175672218",
+        "name": "Binghao Huang"
+      },
+      {
+        "authorId": "12701031",
+        "name": "Yuzhe Qin"
+      },
+      {
+        "authorId": "2287417243",
+        "name": "Qifeng Chen"
+      },
+      {
+        "authorId": "2145748143",
+        "name": "Xiaolong Wang"
+      }
+    ],
+    "abstract": "Tactile information plays a critical role in human dexterity. It reveals useful contact information that may not be inferred directly from vision. In fact, humans can even perform in-hand dexterous manipulation without using vision. Can we enable the same ability for the multi-finger robot hand? In this paper, we present Touch Dexterity, a new system that can perform in-hand object rotation using only touching without seeing the object. Instead of relying on precise tactile sensing in a small region, we introduce a new system design using dense binary force sensors (touch or no touch) overlaying one side of the whole robot hand (palm, finger links, fingertips). Such a design is low-cost, giving a larger coverage of the object, and minimizing the Sim2Real gap at the same time. We train an in-hand rotation policy using Reinforcement Learning on diverse objects in simulation. Relying on touch-only sensing, we can directly deploy the policy in a real robot hand and rotate novel objects that are not presented in training. Extensive ablations are performed on how tactile information help in-hand manipulation.Our project is available at https://touchdexterity.github.io."
+  },
+  {
+    "paperId": "d9655f9686f8afc13a69814c7bf0cab3d4899ab5",
+    "externalIds": {
+      "DBLP": "conf/cvpr/XuWZLSSWGWCLYW23",
+      "ArXiv": "2303.00938",
+      "DOI": "10.1109/CVPR52729.2023.00459",
+      "CorpusId": 257280140
+    },
+    "url": "https://www.semanticscholar.org/paper/d9655f9686f8afc13a69814c7bf0cab3d4899ab5",
+    "title": "UniDexGrasp: Universal Robotic Dexterous Grasping via Learning Diverse Proposal Generation and Goal-Conditioned Policy",
+    "venue": "Computer Vision and Pattern Recognition",
+    "year": 2023,
+    "citationCount": 196,
+    "openAccessPdf": {
+      "url": "https://arxiv.org/pdf/2303.00938",
+      "status": "GREEN",
+      "license": null,
+      "disclaimer": "Notice: Paper or abstract available at https://arxiv.org/abs/2303.00938, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+    },
+    "publicationDate": "2023-03-02",
+    "authors": [
+      {
+        "authorId": "2351665438",
+        "name": "Yinzhen Xu"
+      },
+      {
+        "authorId": "51451566",
+        "name": "Weikang Wan"
+      },
+      {
+        "authorId": "2128685598",
+        "name": "Jialiang Zhang"
+      },
+      {
+        "authorId": "2210402298",
+        "name": "Haoran Liu"
+      },
+      {
+        "authorId": "2210266649",
+        "name": "Zikang Shan"
+      },
+      {
+        "authorId": "2110770528",
+        "name": "Hao Shen"
+      },
+      {
+        "authorId": "2233306422",
+        "name": "Ruicheng Wang"
+      },
+      {
+        "authorId": "2144742582",
+        "name": "Haoran Geng"
+      },
+      {
+        "authorId": "1693059352",
+        "name": "Yijia Weng"
+      },
+      {
+        "authorId": "2108327763",
+        "name": "Jiayi Chen"
+      },
+      {
+        "authorId": "2110032600",
+        "name": "Tengyu Liu"
+      },
+      {
+        "authorId": "2027660032",
+        "name": "Li Yi"
+      },
+      {
+        "authorId": "2125571",
+        "name": "He Wang"
+      }
+    ],
+    "abstract": "In this work, we tackle the problem of learning universal robotic dexterous grasping from a point cloud observation under a table-top setting. The goal is to grasp and lift up objects in high-quality and diverse ways and generalize across hundreds of categories and even the unseen. Inspired by successful pipelines used in parallel gripper grasping, we split the task into two stages: 1) grasp proposal (pose) generation and 2) goal-conditioned grasp execution. For the first stage, we propose a novel probabilistic model of grasp pose conditioned on the point cloud observation that factorizes rotation from translation and articulation. Trained on our synthesized large-scale dexterous grasp dataset, this model enables us to sample diverse and high-quality dexterous grasp poses for the object point cloud. For the second stage, we propose to replace the motion planning used in parallel gripper grasping with a goal-conditioned grasp policy, due to the complexity involved in dexterous grasping execution. Note that it is very challenging to learn this highly generalizable grasp policy that only takes realistic inputs without oracle states. We thus propose several important innovations, including state canonicalization, object curriculum, and teacher-student distillation. In-tegrating the two stages, our final pipeline becomes the first to achieve universal generalization for dexterous grasping, demonstrating an average success rate of more than 60% on thousands of object instances, which significantly out-performs all baselines, meanwhile showing only a minimal generalization gap."
+  },
+  {
+    "paperId": "5ba2a2ab5c5569056b3a9c520706d75421cb41f2",
+    "externalIds": {
+      "DBLP": "journals/corr/abs-2212-04498",
+      "ArXiv": "2212.04498",
+      "DOI": "10.48550/arXiv.2212.04498",
+      "CorpusId": 254408735
+    },
+    "url": "https://www.semanticscholar.org/paper/5ba2a2ab5c5569056b3a9c520706d75421cb41f2",
+    "title": "VideoDex: Learning Dexterity from Internet Videos",
+    "venue": "Conference on Robot Learning",
+    "year": 2022,
+    "citationCount": 147,
+    "openAccessPdf": {
+      "url": "https://arxiv.org/pdf/2212.04498",
+      "status": "GREEN",
+      "license": null,
+      "disclaimer": "Notice: Paper or abstract available at https://arxiv.org/abs/2212.04498, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+    },
+    "publicationDate": "2022-12-08",
+    "authors": [
+      {
+        "authorId": "2072761493",
+        "name": "Kenneth Shaw"
+      },
+      {
+        "authorId": "8527563",
+        "name": "Shikhar Bahl"
+      },
+      {
+        "authorId": "38236002",
+        "name": "Deepak Pathak"
+      }
+    ],
+    "abstract": "To build general robotic agents that can operate in many environments, it is often imperative for the robot to collect experience in the real world. However, this is often not feasible due to safety, time, and hardware restrictions. We thus propose leveraging the next best thing as real-world experience: internet videos of humans using their hands. Visual priors, such as visual features, are often learned from videos, but we believe that more information from videos can be utilized as a stronger prior. We build a learning algorithm, VideoDex, that leverages visual, action, and physical priors from human video datasets to guide robot behavior. These actions and physical priors in the neural network dictate the typical human behavior for a particular robot task. We test our approach on a robot arm and dexterous hand-based system and show strong results on various manipulation tasks, outperforming various state-of-the-art methods. Videos at https://video-dex.github.io"
+  },
+  {
+    "paperId": "039cac821166586d4e9bebf1070941f3939e0d71",
+    "externalIds": {
+      "DBLP": "journals/corr/abs-2212-03238",
+      "ArXiv": "2212.03238",
+      "DOI": "10.48550/arXiv.2212.03238",
+      "CorpusId": 254192949
+    },
+    "url": "https://www.semanticscholar.org/paper/039cac821166586d4e9bebf1070941f3939e0d71",
+    "title": "Walk These Ways: Tuning Robot Control for Generalization with Multiplicity of Behavior",
+    "venue": "Conference on Robot Learning",
+    "year": 2022,
+    "citationCount": 278,
+    "openAccessPdf": {
+      "url": "https://arxiv.org/pdf/2212.03238",
+      "status": "GREEN",
+      "license": null,
+      "disclaimer": "Notice: Paper or abstract available at https://arxiv.org/abs/2212.03238, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+    },
+    "publicationDate": "2022-12-06",
+    "authors": [
+      {
+        "authorId": "122979319",
+        "name": "G. Margolis"
+      }
+    ],
+    "abstract": "Learned locomotion policies can rapidly adapt to diverse environments similar to those experienced during training but lack a mechanism for fast tuning when they fail in an out-of-distribution test environment. This necessitates a slow and iterative cycle of reward and environment redesign to achieve good performance on a new task. As an alternative, we propose learning a single policy that encodes a structured family of locomotion strategies that solve training tasks in different ways, resulting in Multiplicity of Behavior (MoB). Different strategies generalize differently and can be chosen in real-time for new tasks or environments, bypassing the need for time-consuming retraining. We release a fast, robust open-source MoB locomotion controller, Walk These Ways, that can execute diverse gaits with variable footswing, posture, and speed, unlocking diverse downstream tasks: crouching, hopping, high-speed running, stair traversal, bracing against shoves, rhythmic dance, and more. Video and code release: https://gmargo11.github.io/walk-these-ways/"
+  },
+  {
+    "paperId": "13faff2cbdc6d5ff98b940c9a2d7256ea862c798",
+    "externalIds": {
+      "DBLP": "journals/corr/abs-2211-09423",
+      "ArXiv": "2211.09423",
+      "DOI": "10.48550/arXiv.2211.09423",
+      "CorpusId": 253581559
+    },
+    "url": "https://www.semanticscholar.org/paper/13faff2cbdc6d5ff98b940c9a2d7256ea862c798",
+    "title": "DexPoint: Generalizable Point Cloud Reinforcement Learning for Sim-to-Real Dexterous Manipulation",
+    "venue": "Conference on Robot Learning",
+    "year": 2022,
+    "citationCount": 119,
+    "openAccessPdf": {
+      "url": "https://arxiv.org/pdf/2211.09423",
+      "status": "GREEN",
+      "license": null,
+      "disclaimer": "Notice: Paper or abstract available at https://arxiv.org/abs/2211.09423, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+    },
+    "publicationDate": "2022-11-17",
+    "authors": [
+      {
+        "authorId": "12701031",
+        "name": "Yuzhe Qin"
+      },
+      {
+        "authorId": "2175672218",
+        "name": "Binghao Huang"
+      },
+      {
+        "authorId": "1693997019",
+        "name": "Zhao-Heng Yin"
+      },
+      {
+        "authorId": "2087042750",
+        "name": "Hao Su"
+      },
+      {
+        "authorId": "122024152",
+        "name": "Xiaolong Wang"
+      }
+    ],
+    "abstract": "We propose a sim-to-real framework for dexterous manipulation which can generalize to new objects of the same category in the real world. The key of our framework is to train the manipulation policy with point cloud inputs and dexterous hands. We propose two new techniques to enable joint learning on multiple objects and sim-to-real generalization: (i) using imagined hand point clouds as augmented inputs; and (ii) designing novel contact-based rewards. We empirically evaluate our method using an Allegro Hand to grasp novel objects in both simulation and real world. To the best of our knowledge, this is the first policy learning-based framework that achieves such generalization results with dexterous hands. Our project page is available at https://yzqin.github.io/dexpoint"
+  },
+  {
+    "paperId": "c25933713708bca9a7a2c1379e9783c88a3afdd3",
+    "externalIds": {
+      "ArXiv": "2211.07638",
+      "DBLP": "journals/corr/abs-2211-07638",
+      "DOI": "10.48550/arXiv.2211.07638",
+      "CorpusId": 252733339
+    },
+    "url": "https://www.semanticscholar.org/paper/c25933713708bca9a7a2c1379e9783c88a3afdd3",
+    "title": "Legged Locomotion in Challenging Terrains using Egocentric Vision",
+    "venue": "Conference on Robot Learning",
+    "year": 2022,
+    "citationCount": 296,
+    "openAccessPdf": {
+      "url": "https://arxiv.org/pdf/2211.07638",
+      "status": "GREEN",
+      "license": null,
+      "disclaimer": "Notice: Paper or abstract available at https://arxiv.org/abs/2211.07638, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+    },
+    "publicationDate": "2022-11-14",
+    "authors": [
+      {
+        "authorId": "2107063491",
+        "name": "Ananye Agarwal"
+      },
+      {
+        "authorId": "2118069675",
+        "name": "Ashish Kumar"
+      },
+      {
+        "authorId": "143751119",
+        "name": "Jitendra Malik"
+      },
+      {
+        "authorId": "2004879394",
+        "name": "Deepak Pathak"
+      }
+    ],
+    "abstract": "Animals are capable of precise and agile locomotion using vision. Replicating this ability has been a long-standing goal in robotics. The traditional approach has been to decompose this problem into elevation mapping and foothold planning phases. The elevation mapping, however, is susceptible to failure and large noise artifacts, requires specialized hardware, and is biologically implausible. In this paper, we present the first end-to-end locomotion system capable of traversing stairs, curbs, stepping stones, and gaps. We show this result on a medium-sized quadruped robot using a single front-facing depth camera. The small size of the robot necessitates discovering specialized gait patterns not seen elsewhere. The egocentric camera requires the policy to remember past information to estimate the terrain under its hind feet. We train our policy in simulation. Training has two phases - first, we train a policy using reinforcement learning with a cheap-to-compute variant of depth image and then in phase 2 distill it into the final policy that uses depth using supervised learning. The resulting policy transfers to the real world and is able to run in real-time on the limited compute of the robot. It can traverse a large variety of terrain while being robust to perturbations like pushes, slippery surfaces, and rocky terrain. Videos are at https://vision-locomotion.github.io"
+  },
+  {
+    "paperId": "c14a5239ab4e8dd2964169450e727a6b089671a2",
+    "externalIds": {
+      "DBLP": "journals/corr/abs-2210-13702",
+      "ArXiv": "2210.13702",
+      "DOI": "10.1109/ICRA48891.2023.10160216",
+      "CorpusId": 253107794
+    },
+    "url": "https://www.semanticscholar.org/paper/c14a5239ab4e8dd2964169450e727a6b089671a2",
+    "title": "DeXtreme: Transfer of Agile In-hand Manipulation from Simulation to Reality",
+    "venue": "IEEE International Conference on Robotics and Automation",
+    "year": 2022,
+    "citationCount": 220,
+    "openAccessPdf": {
+      "url": "https://arxiv.org/pdf/2210.13702",
+      "status": "GREEN",
+      "license": null,
+      "disclaimer": "Notice: Paper or abstract available at https://arxiv.org/abs/2210.13702, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+    },
+    "publicationDate": "2022-10-25",
+    "authors": [
+      {
+        "authorId": "34653454",
+        "name": "Ankur Handa"
+      },
+      {
+        "authorId": "2061149217",
+        "name": "Arthur Allshire"
+      },
+      {
+        "authorId": "79875630",
+        "name": "Viktor Makoviychuk"
+      },
+      {
+        "authorId": "90219258",
+        "name": "Aleksei Petrenko"
+      },
+      {
+        "authorId": "81452558",
+        "name": "Ritvik Singh"
+      },
+      {
+        "authorId": "2108367188",
+        "name": "Jason Jingzhou Liu"
+      },
+      {
+        "authorId": "2026863982",
+        "name": "Denys Makoviichuk"
+      },
+      {
+        "authorId": "2423933",
+        "name": "Karl Van Wyk"
+      },
+      {
+        "authorId": "2382152713",
+        "name": "Alexander Zhurkevich"
+      },
+      {
+        "authorId": "32469503",
+        "name": "Balakumar Sundaralingam"
+      },
+      {
+        "authorId": "5046361",
+        "name": "Yashraj S. Narang"
+      },
+      {
+        "authorId": "52529783",
+        "name": "Jean-Francois Lafleche"
+      },
+      {
+        "authorId": "145197953",
+        "name": "D. Fox"
+      },
+      {
+        "authorId": "82261827",
+        "name": "Gavriel State"
+      }
+    ],
+    "abstract": "Recent work has demonstrated the ability of deep reinforcement learning (RL) algorithms to learn complex robotic behaviours in simulation, including in the domain of multi-fingered manipulation. However, such models can be challenging to transfer to the real world due to the gap between simulation and reality. In this paper, we present our techniques to train a) a policy that can perform robust dexterous manipulation on an anthropomorphic robot hand and b) a robust pose estimator suitable for providing reliable real-time information on the state of the object being manipulated. Our policies are trained to adapt to a wide range of conditions in simulation. Consequently, our vision-based policies significantly outperform the best vision policies in the literature on the same reorientation task and are competitive with policies that are given privileged state information via motion capture systems. Our work reaffirms the possibilities of sim-to-real transfer for dexterous manipulation in diverse kinds of hardware and simulator setups, and in our case, with the Allegro Hand and Isaac Gym GPU-based simulation. Furthermore, it opens up possibilities for researchers to achieve such results with commonly-available, affordable robot hands and cameras. Videos of the resulting policy and supplementary information, including experiments and demos, can be found on the website."
+  },
+  {
+    "paperId": "256b0c58a8a1c58c9c3f408876de7558084e50c6",
+    "externalIds": {
+      "DBLP": "conf/corl/ChenWC0MGF22",
+      "ArXiv": "2210.13638",
+      "DOI": "10.48550/arXiv.2210.13638",
+      "CorpusId": 253107735
+    },
+    "url": "https://www.semanticscholar.org/paper/256b0c58a8a1c58c9c3f408876de7558084e50c6",
+    "title": "Learning Robust Real-World Dexterous Grasping Policies via Implicit Shape Augmentation",
+    "venue": "Conference on Robot Learning",
+    "year": 2022,
+    "citationCount": 40,
+    "openAccessPdf": {
+      "url": "http://arxiv.org/pdf/2210.13638",
+      "status": "GREEN",
+      "license": null,
+      "disclaimer": "Notice: Paper or abstract available at https://arxiv.org/abs/2210.13638, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+    },
+    "publicationDate": "2022-10-24",
+    "authors": [
+      {
+        "authorId": "100975264",
+        "name": "Zoey Chen"
+      },
+      {
+        "authorId": "2423933",
+        "name": "Karl Van Wyk"
+      },
+      {
+        "authorId": "2820136",
+        "name": "Yu-Wei Chao"
+      },
+      {
+        "authorId": "2150080732",
+        "name": "Wei Yang"
+      },
+      {
+        "authorId": "3040583",
+        "name": "A. Mousavian"
+      },
+      {
+        "authorId": "144150274",
+        "name": "Abhishek Gupta"
+      },
+      {
+        "authorId": "145197953",
+        "name": "D. Fox"
+      }
+    ],
+    "abstract": "Dexterous robotic hands have the capability to interact with a wide variety of household objects to perform tasks like grasping. However, learning robust real world grasping policies for arbitrary objects has proven challenging due to the difficulty of generating high quality training data. In this work, we propose a learning system (ISAGrasp) for leveraging a small number of human demonstrations to bootstrap the generation of a much larger dataset containing successful grasps on a variety of novel objects. Our key insight is to use a correspondence-aware implicit generative model to deform object meshes and demonstrated human grasps in order to generate a diverse dataset of novel objects and successful grasps for supervised learning, while maintaining semantic realism. We use this dataset to train a robust grasping policy in simulation which can be deployed in the real world. We demonstrate grasping performance with a four-fingered Allegro hand in both simulation and the real world, and show this method can handle entirely new semantic classes and achieve a 79% success rate on grasping unseen objects in the real world."
+  },
+  {
+    "paperId": "8ff58061ad2fd6bd47d56c3a757db83f76044e5b",
+    "externalIds": {
+      "DBLP": "journals/corr/abs-2210-04887",
+      "ArXiv": "2210.04887",
+      "DOI": "10.48550/arXiv.2210.04887",
+      "CorpusId": 252781034
+    },
+    "url": "https://www.semanticscholar.org/paper/8ff58061ad2fd6bd47d56c3a757db83f76044e5b",
+    "title": "In-Hand Object Rotation via Rapid Motor Adaptation",
+    "venue": "Conference on Robot Learning",
+    "year": 2022,
+    "citationCount": 172,
+    "openAccessPdf": {
+      "url": "http://arxiv.org/pdf/2210.04887",
+      "status": "GREEN",
+      "license": null,
+      "disclaimer": "Notice: Paper or abstract available at https://arxiv.org/abs/2210.04887, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+    },
+    "publicationDate": "2022-10-10",
+    "authors": [
+      {
+        "authorId": "7217794",
+        "name": "Haozhi Qi"
+      },
+      {
+        "authorId": "2118069675",
+        "name": "Ashish Kumar"
+      },
+      {
+        "authorId": "35159852",
+        "name": "R. Calandra"
+      },
+      {
+        "authorId": "1959069289",
+        "name": "Yinsong Ma"
+      },
+      {
+        "authorId": "153652147",
+        "name": "J. Malik"
+      }
+    ],
+    "abstract": "Generalized in-hand manipulation has long been an unsolved challenge of robotics. As a small step towards this grand goal, we demonstrate how to design and learn a simple adaptive controller to achieve in-hand object rotation using only fingertips. The controller is trained entirely in simulation on only cylindrical objects, which then - without any fine-tuning - can be directly deployed to a real robot hand to rotate dozens of objects with diverse sizes, shapes, and weights over the z-axis. This is achieved via rapid online adaptation of the controller to the object properties using only proprioception history. Furthermore, natural and stable finger gaits automatically emerge from training the control policy via reinforcement learning. Code and more videos are available at https://haozhi.io/hora"
+  },
+  {
+    "paperId": "bdf99df7839c02abf7253e33e67caafa21eda5fd",
+    "externalIds": {
+      "ArXiv": "2210.02697",
+      "DBLP": "conf/icra/WangZCXLLW23",
+      "DOI": "10.1109/ICRA48891.2023.10160982",
+      "CorpusId": 252734719
+    },
+    "url": "https://www.semanticscholar.org/paper/bdf99df7839c02abf7253e33e67caafa21eda5fd",
+    "title": "DexGraspNet: A Large-Scale Robotic Dexterous Grasp Dataset for General Objects Based on Simulation",
+    "venue": "IEEE International Conference on Robotics and Automation",
+    "year": 2022,
+    "citationCount": 216,
+    "openAccessPdf": {
+      "url": "http://arxiv.org/pdf/2210.02697",
+      "status": "GREEN",
+      "license": null,
+      "disclaimer": "Notice: Paper or abstract available at https://arxiv.org/abs/2210.02697, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+    },
+    "publicationDate": "2022-10-06",
+    "authors": [
+      {
+        "authorId": "2233306422",
+        "name": "Ruicheng Wang"
+      },
+      {
+        "authorId": "2128685598",
+        "name": "Jialiang Zhang"
+      },
+      {
+        "authorId": "2136206598",
+        "name": "Jiayi Chen"
+      },
+      {
+        "authorId": null,
+        "name": "Yinzhen Xu"
+      },
+      {
+        "authorId": "2145015272",
+        "name": "Puhao Li"
+      },
+      {
+        "authorId": "2110032600",
+        "name": "Tengyu Liu"
+      },
+      {
+        "authorId": "2149699067",
+        "name": "He Wang"
+      }
+    ],
+    "abstract": "Robotic dexterous grasping is the first step to enable human-like dexterous object manipulation and thus a crucial robotic technology. However, dexterous grasping is much more under-explored than object grasping with parallel grippers, partially due to the lack of a large-scale dataset. In this work, we present a large-scale robotic dexterous grasp dataset, DexGraspNet, generated by our proposed highly efficient synthesis method that can be generally applied to any dexterous hand. Our method leverages a deeply accelerated differentiable force closure estimator and thus can efficiently and robustly synthesize stable and diverse grasps on a large scale. We choose ShadowHand and generate 1.32 million grasps for 5355 objects, covering more than 133 object categories and containing more than 200 diverse grasps for each object instance, with all grasps having been validated by the Isaac Gym simulator. Compared to the previous dataset from Liu et al. generated by GraspIt!, our dataset has not only more objects and grasps, but also higher diversity and quality. Via performing cross-dataset experiments, we show that training several algorithms of dexterous grasp synthesis on our dataset significantly outperforms training on the previous one. To access our data and code, including code for human and Allegro grasp synthesis, please visit our project page: https://pku-epic.github.io/DexGraspNet/."
+  },
+  {
+    "paperId": "cf4b91c46ee20764689e52b657e9cba2ddd2fc28",
+    "externalIds": {
+      "DBLP": "conf/icra/LiLLGZYH23",
+      "ArXiv": "2210.00722",
+      "DOI": "10.1109/ICRA48891.2023.10160667",
+      "CorpusId": 252683942
+    },
+    "url": "https://www.semanticscholar.org/paper/cf4b91c46ee20764689e52b657e9cba2ddd2fc28",
+    "title": "GenDexGrasp: Generalizable Dexterous Grasping",
+    "venue": "IEEE International Conference on Robotics and Automation",
+    "year": 2022,
+    "citationCount": 106,
+    "openAccessPdf": {
+      "url": "https://arxiv.org/pdf/2210.00722",
+      "status": "GREEN",
+      "license": null,
+      "disclaimer": "Notice: Paper or abstract available at https://arxiv.org/abs/2210.00722, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+    },
+    "publicationDate": "2022-10-03",
+    "authors": [
+      {
+        "authorId": "2145015272",
+        "name": "Puhao Li"
+      },
+      {
+        "authorId": "2110032600",
+        "name": "Tengyu Liu"
+      },
+      {
+        "authorId": "2136545867",
+        "name": "Yuyang Li"
+      },
+      {
+        "authorId": "2067506505",
+        "name": "Yiran Geng"
+      },
+      {
+        "authorId": "2290017516",
+        "name": "Yixin Zhu"
+      },
+      {
+        "authorId": "47796324",
+        "name": "Yaodong Yang"
+      },
+      {
+        "authorId": "1713084",
+        "name": "Siyuan Huang"
+      }
+    ],
+    "abstract": "Generating dexterous grasping has been a long-standing and challenging robotic task. Despite recent progress, existing methods primarily suffer from two issues. First, most prior art focuses on a specific type of robot hand, lacking generalizable capability of handling unseen ones. Second, prior arts oftentimes fail to rapidly generate diverse grasps with a high success rate. To jointly tackle these challenges with a unified solution, we propose the GenDexGrasp, a novel hand-agnostic grasping algorithm for generalizable grasping. GenDexGrasp is trained on our proposed large-scale multi-hand grasping dataset MultiDex synthesized with force closure optimization. By leveraging the contact map as a hand-agnostic intermediate representation, GenDexGrasp efficiently generates diverse and plausible grasping poses with a high success rate and can transfer among diverse multi-fingered robotic hands. Compared with previous methods, GenDexGrasp achieves a three-way trade-off among success rate, inference speed, and diversity."
+  },
+  {
+    "paperId": "0db2a2e78ff0ff1829223d887ee4e691c46ae7b3",
+    "externalIds": {
+      "DBLP": "journals/corr/abs-2209-11221",
+      "ArXiv": "2209.11221",
+      "DOI": "10.1109/ICRA48891.2023.10161147",
+      "CorpusId": 252438885
+    },
+    "url": "https://www.semanticscholar.org/paper/0db2a2e78ff0ff1829223d887ee4e691c46ae7b3",
+    "title": "Learning Dexterous Manipulation from Exemplar Object Trajectories and Pre-Grasps",
+    "venue": "IEEE International Conference on Robotics and Automation",
+    "year": 2022,
+    "citationCount": 58,
+    "openAccessPdf": {
+      "url": "https://arxiv.org/pdf/2209.11221",
+      "status": "GREEN",
+      "license": null,
+      "disclaimer": "Notice: Paper or abstract available at https://arxiv.org/abs/2209.11221, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+    },
+    "publicationDate": "2022-09-22",
+    "authors": [
+      {
+        "authorId": "36076404",
+        "name": "S. Dasari"
+      },
+      {
+        "authorId": "2117767136",
+        "name": "Abhi Gupta"
+      },
+      {
+        "authorId": "2109446216",
+        "name": "Vikash Kumar"
+      }
+    ],
+    "abstract": "Learning diverse dexterous manipulation behaviors with assorted objects remains an open grand challenge. While policy learning methods offer a powerful avenue to attack this problem, these approaches require extensive per-task engineering and algorithmic tuning. This paper seeks to escape these constraints, by developing a Pre-Grasp informed Dexterous Manipulation (PGDM) framework that generates diverse dexter-ous manipulation behaviors, without any task-specific reasoning or hyper-parameter tuning. At the core of PGDM is a well known robotics construct, pre-grasps (i.e. the hand-pose preparing for object interaction). This simple primitive is enough to induce efficient exploration strategies for acquiring complex dexterous manipulation behaviors. To exhaustively verify these claims, we introduce TCDM, a benchmark of 50 diverse manipulation tasks defined over multiple objects and dexterous manipulators. Tasks for TCDM are defined automatically using exemplar object trajectories from diverse sources (animators, human behaviors, etc.), without any per-task engineering and/or supervision. Our experiments validate that PGDM's exploration strategy, induced by a surprisingly simple ingredient (single pre-grasp pose), matches the performance of prior methods, which require expensive per-task feature/reward engineering, expert supervision, and hyper-parameter tuning. For animated visualizations, trained policies, and project code, please refer to https://pregrasps.github.io/."
+  },
+  {
+    "paperId": "7547d7dc24c30498ba5c899bef1fef273d857b28",
+    "externalIds": {
+      "DBLP": "conf/corl/HadjivelichkovZ22",
+      "ArXiv": "2209.07147",
+      "DOI": "10.48550/arXiv.2209.07147",
+      "CorpusId": 252280731
+    },
+    "url": "https://www.semanticscholar.org/paper/7547d7dc24c30498ba5c899bef1fef273d857b28",
+    "title": "One-Shot Transfer of Affordance Regions? AffCorrs!",
+    "venue": "Conference on Robot Learning",
+    "year": 2022,
+    "citationCount": 52,
+    "openAccessPdf": {
+      "url": "http://arxiv.org/pdf/2209.07147",
+      "status": "GREEN",
+      "license": null,
+      "disclaimer": "Notice: Paper or abstract available at https://arxiv.org/abs/2209.07147, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+    },
+    "publicationDate": "2022-09-15",
+    "authors": [
+      {
+        "authorId": "2106699983",
+        "name": "Denis Hadjivelichkov"
+      },
+      {
+        "authorId": "2184931188",
+        "name": "Sicelukwanda Zwane"
+      },
+      {
+        "authorId": "2261881",
+        "name": "M. Deisenroth"
+      },
+      {
+        "authorId": "3377447",
+        "name": "L. Agapito"
+      },
+      {
+        "authorId": "1704541",
+        "name": "D. Kanoulas"
+      }
+    ],
+    "abstract": "In this work, we tackle one-shot visual search of object parts. Given a single reference image of an object with annotated affordance regions, we segment semantically corresponding parts within a target scene. We propose AffCorrs, an unsupervised model that combines the properties of pre-trained DINO-ViT's image descriptors and cyclic correspondences. We use AffCorrs to find corresponding affordances both for intra- and inter-class one-shot part segmentation. This task is more difficult than supervised alternatives, but enables future work such as learning affordances via imitation and assisted teleoperation."
+  },
+  {
+    "paperId": "1e2bae2f616428c10cfc54d2d416fc2ddec431fc",
+    "externalIds": {
+      "DBLP": "journals/corr/abs-2208-12250",
+      "ArXiv": "2208.12250",
+      "DOI": "10.48550/arXiv.2208.12250",
+      "CorpusId": 251800225
+    },
+    "url": "https://www.semanticscholar.org/paper/1e2bae2f616428c10cfc54d2d416fc2ddec431fc",
+    "title": "Grasp'D: Differentiable Contact-rich Grasp Synthesis for Multi-fingered Hands",
+    "venue": "European Conference on Computer Vision",
+    "year": 2022,
+    "citationCount": 98,
+    "openAccessPdf": {
+      "url": "http://arxiv.org/pdf/2208.12250",
+      "status": "GREEN",
+      "license": null,
+      "disclaimer": "Notice: Paper or abstract available at https://arxiv.org/abs/2208.12250, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+    },
+    "publicationDate": "2022-08-25",
+    "authors": [
+      {
+        "authorId": "1782348078",
+        "name": "Dylan Turpin"
+      },
+      {
+        "authorId": "2108908463",
+        "name": "Liquang Wang"
+      },
+      {
+        "authorId": "6014852",
+        "name": "Eric Heiden"
+      },
+      {
+        "authorId": "1965873910",
+        "name": "Yun-Chun Chen"
+      },
+      {
+        "authorId": "46637939",
+        "name": "M. Macklin"
+      },
+      {
+        "authorId": "2381485",
+        "name": "Stavros Tsogkas"
+      },
+      {
+        "authorId": "1779136",
+        "name": "S. Dickinson"
+      },
+      {
+        "authorId": "1873736",
+        "name": "Animesh Garg"
+      }
+    ],
+    "abstract": "The study of hand-object interaction requires generating viable grasp poses for high-dimensional multi-finger models, often relying on analytic grasp synthesis which tends to produce brittle and unnatural results. This paper presents Grasp'D, an approach for grasp synthesis with a differentiable contact simulation from both known models as well as visual inputs. We use gradient-based methods as an alternative to sampling-based grasp synthesis, which fails without simplifying assumptions, such as pre-specified contact locations and eigengrasps. Such assumptions limit grasp discovery and, in particular, exclude high-contact power grasps. In contrast, our simulation-based approach allows for stable, efficient, physically realistic, high-contact grasp synthesis, even for gripper morphologies with high-degrees of freedom. We identify and address challenges in making grasp simulation amenable to gradient-based optimization, such as non-smooth object surface geometry, contact sparsity, and a rugged optimization landscape. Grasp'D compares favorably to analytic grasp synthesis on human and robotic hand models, and resultant grasps achieve over 4x denser contact, leading to significantly higher grasp stability. Video and code available at https://graspd-eccv22.github.io/."
+  },
+  {
+    "paperId": "821652026a20d9af2dfe8063c07af3e440877ae6",
+    "externalIds": {
+      "DBLP": "journals/corr/abs-2207-05053",
+      "ArXiv": "2207.05053",
+      "DOI": "10.1109/LRA.2023.3261745",
+      "CorpusId": 250425804
+    },
+    "url": "https://www.semanticscholar.org/paper/821652026a20d9af2dfe8063c07af3e440877ae6",
+    "title": "Learning Continuous Grasping Function With a Dexterous Hand From Human Demonstrations",
+    "venue": "IEEE Robotics and Automation Letters",
+    "year": 2022,
+    "citationCount": 75,
+    "openAccessPdf": {
+      "url": "http://arxiv.org/pdf/2207.05053",
+      "status": "GREEN",
+      "license": null,
+      "disclaimer": "Notice: Paper or abstract available at https://arxiv.org/abs/2207.05053, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+    },
+    "publicationDate": "2022-07-11",
+    "authors": [
+      {
+        "authorId": "2153258399",
+        "name": "Jianglong Ye"
+      },
+      {
+        "authorId": "2110144663",
+        "name": "Jiashun Wang"
+      },
+      {
+        "authorId": "2175672218",
+        "name": "Binghao Huang"
+      },
+      {
+        "authorId": "12701031",
+        "name": "Yuzhe Qin"
+      },
+      {
+        "authorId": "2145748143",
+        "name": "Xiaolong Wang"
+      }
+    ],
+    "abstract": "We propose to learn to generate grasping motion for manipulation with a dexterous hand using implicit functions. With continuous time inputs, the model can generate a continuous and smooth grasping plan. We name the proposed model Continuous Grasping Function (CGF). CGF is learned via generative modeling with a Conditional Variational Autoencoder using 3D human demonstrations. We will first convert the large-scale human-object interaction trajectories to robot demonstrations via motion retargeting, and then use these demonstrations to train CGF. During inference, we perform sampling with CGF to generate different grasping plans in the simulator and select the successful ones to transfer to the real robot. By training on diverse human data, our CGF allows generalization to manipulate multiple objects. Compared to previous planning algorithms, CGF is more efficient and achieves significant improvement on success rate when transferred to grasping with the real Allegro Hand."
+  },
+  {
+    "paperId": "35ddd30024c4390d8e8f363d1a1e8c0e74654643",
+    "externalIds": {
+      "ArXiv": "2204.13662",
+      "DBLP": "conf/cvpr/FanTTKKBH23",
+      "DOI": "10.1109/CVPR52729.2023.01244",
+      "CorpusId": 258298390
+    },
+    "url": "https://www.semanticscholar.org/paper/35ddd30024c4390d8e8f363d1a1e8c0e74654643",
+    "title": "ARCTIC: A Dataset for Dexterous Bimanual Hand-Object Manipulation",
+    "venue": "Computer Vision and Pattern Recognition",
+    "year": 2022,
+    "citationCount": 298,
+    "openAccessPdf": {
+      "url": "https://www.research-collection.ethz.ch/bitstream/20.500.11850/642263/4/Fan_ARCTIC_A_Dataset_for_Dexterous_Bimanual_Hand-Object_Manipulation_CVPR_2023_paper.pdf",
+      "status": "GREEN",
+      "license": "other-oa",
+      "disclaimer": "Notice: Paper or abstract available at https://arxiv.org/abs/2204.13662, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+    },
+    "publicationDate": "2022-04-28",
+    "authors": [
+      {
+        "authorId": "27678755",
+        "name": "Zicong Fan"
+      },
+      {
+        "authorId": "48693082",
+        "name": "Omid Taheri"
+      },
+      {
+        "authorId": "1940674",
+        "name": "Dimitrios Tzionas"
+      },
+      {
+        "authorId": "51131930",
+        "name": "Muhammed Kocabas"
+      },
+      {
+        "authorId": "35090707",
+        "name": "Manuel Kaufmann"
+      },
+      {
+        "authorId": "2105795",
+        "name": "Michael J. Black"
+      },
+      {
+        "authorId": "1466533438",
+        "name": "Otmar Hilliges"
+      }
+    ],
+    "abstract": "Humans intuitively understand that inanimate objects do not move by themselves, but that state changes are typically caused by human manipulation (e.g., the opening of a book). This is not yet the case for machines. In part this is because there exist no datasets with ground-truth 3D annotations for the study of physically consistent and synchronised motion of hands and articulated objects. To this end, we introduce ARCTIC - a dataset of two hands that dexterously manipulate objects, containing 2 .1M video frames paired with accurate 3D hand and object meshes and detailed, dynamic contact information. It contains bi-manual articulation of objects such as scissors or laptops, where hand poses and object states evolve jointly in time. We propose two novel articulated hand-object interaction tasks: (1) Consistent motion reconstruction: Given a monocular video, the goal is to reconstruct two hands and articulated objects in 3D, so that their motions are spatio-temporally consistent. (2) Interaction field estimation: Dense relative hand-object distances must be estimated from images. We introduce two baselines ArcticNet and InterField, respectively and evaluate them qualitatively and quantitatively on ARCTIC. Our code and data are available at https://arctic.is.tue.mpg.de."
+  },
+  {
+    "paperId": "11d8aa488878e3612918421456c196fa858d7a30",
+    "externalIds": {
+      "DOI": "10.1037/dev0001354",
+      "CorpusId": 247854548,
+      "PubMed": "35357864"
+    },
+    "url": "https://www.semanticscholar.org/paper/11d8aa488878e3612918421456c196fa858d7a30",
+    "title": "Fine motor skills during early childhood predict visuospatial deductive reasoning in adolescence.",
+    "venue": "Developmental Psychology",
+    "year": 2022,
+    "citationCount": 15,
+    "openAccessPdf": {
+      "url": "",
+      "status": null,
+      "license": null,
+      "disclaimer": "Notice: Paper or abstract available at https://api.unpaywall.org/v2/10.1037/dev0001354?email=<INSERT_YOUR_EMAIL> or https://doi.org/10.1037/dev0001354, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+    },
+    "publicationDate": "2022-03-31",
+    "authors": [
+      {
+        "authorId": "51938091",
+        "name": "Robert A. Cortes"
+      },
+      {
+        "authorId": "123308729",
+        "name": "Adam E. Green"
+      },
+      {
+        "authorId": "46516655",
+        "name": "R. Barr"
+      },
+      {
+        "authorId": "34854243",
+        "name": "R. Ryan"
+      }
+    ],
+    "abstract": "Extensive evidence and theory suggest that the development of motor skills during infancy and early childhood initiates a \"developmental cascade\" for cognitive abilities, such as reading and math. Motor skills are closely connected with the development of spatial cognition, an ability that supports deductive reasoning. Despite the linkage between motor skills and spatial cognition, and spatial cognition with deductive reasoning, no research has explored the developmental connection between early motor skills and reasoning ability, a plausible pathway through which the developmental cascade operates. Drawing data from the 1970 British Cohort Study (N = 1,233; 95% British, 5% other race/ethnicity; 54% male, 46% female; 7% low income, 80% middle income, 12% high income), this study investigated whether there was a relationship between gross and fine motor skills in infancy (22 months of age) and early childhood (42 months of age) and visuospatial deductive reasoning in adolescence (at 10 and 16 years of age). Results indicated that fine but not gross motor skills during early childhood positively predicted reasoning in adolescence. Critically, the fine motor-reasoning association mediated the previously observed link between early fine motor skills and adolescent reading and math ability. These results deepen our understanding of developmental cascade theory and mental model theory by identifying visuospatial reasoning (i.e., mental modeling) as a potential mechanism through which motor skills initiate cognitive development and academic success in reading and math. These findings also highlight the importance of early intervention programs targeting motor skills and illuminate the impact of those interventions on later cognitive and academic skills. (PsycInfo Database Record (c) 2022 APA, all rights reserved)."
+  },
+  {
+    "paperId": "c35831b0adef60e4497815fae077ff31137c73e1",
+    "externalIds": {
+      "ArXiv": "2203.13251",
+      "DBLP": "journals/corr/abs-2203-13251",
+      "DOI": "10.1109/ICRA48891.2023.10160275",
+      "CorpusId": 247627963
+    },
+    "url": "https://www.semanticscholar.org/paper/c35831b0adef60e4497815fae077ff31137c73e1",
+    "title": "Dexterous Imitation Made Easy: A Learning-Based Framework for Efficient Dexterous Manipulation",
+    "venue": "IEEE International Conference on Robotics and Automation",
+    "year": 2022,
+    "citationCount": 140,
+    "openAccessPdf": {
+      "url": "https://arxiv.org/pdf/2203.13251",
+      "status": "GREEN",
+      "license": null,
+      "disclaimer": "Notice: Paper or abstract available at https://arxiv.org/abs/2203.13251, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+    },
+    "publicationDate": "2022-03-24",
+    "authors": [
+      {
+        "authorId": "2144825236",
+        "name": "Sridhar Pandian Arunachalam"
+      },
+      {
+        "authorId": "2159712500",
+        "name": "S. Silwal"
+      },
+      {
+        "authorId": "2153473632",
+        "name": "Ben Evans"
+      },
+      {
+        "authorId": "34026610",
+        "name": "Lerrel Pinto"
+      }
+    ],
+    "abstract": "Optimizing behaviors for dexterous manipulation has been a longstanding challenge in robotics, with a variety of methods from model-based control to model-free reinforcement learning having been previously explored in literature. Such prior work often require extensive trial-and-error training along with task-specific tuning of reward functions, which makes applying dexterous manipulation for general purpose problems quite impractical. A sample-efficient and practical alternate to trial-and-error learning is imitation learning. However, collecting and learning from demonstrations in dexterous manipulation is quite challenging due to the high-dimensional action-space involved with multi-finger control. In this work, we propose \u2018Dexterous Imitation Made Easy\u2019 (DIME) a new imitation learning framework for dexterous manipulation. DIME only requires a single RGB camera that observes a human operator to teleoperate a robotic hand. Once demonstrations are collected, DIME employs state-of-the-art imitation learning methods to train dexterous manipulation policies. On real robot benchmarks we demonstrate that DIME can be used to solve complex, in-hand manipulation tasks such as \u2018flipping\u2019, \u2018spinning\u2019, and \u2018rotating\u2019 objects with just 30 demonstrations and no additional robot training. Our code, pre-collected demonstrations, and robot videos are publicly available at: https://nyu-robot-learning.github.io/dime."
+  },
+  {
+    "paperId": "5da5c2167a85ecb5d1ea22656ae36fdf995df0f2",
+    "externalIds": {
+      "DBLP": "journals/corr/abs-2201-08117",
+      "ArXiv": "2201.08117",
+      "DOI": "10.1126/scirobotics.abk2822",
+      "CorpusId": 246063414,
+      "PubMed": "35044798"
+    },
+    "url": "https://www.semanticscholar.org/paper/5da5c2167a85ecb5d1ea22656ae36fdf995df0f2",
+    "title": "Learning robust perceptive locomotion for quadrupedal robots in the wild",
+    "venue": "Science Robotics",
+    "year": 2022,
+    "citationCount": 1022,
+    "openAccessPdf": {
+      "url": "https://www.research-collection.ethz.ch/bitstream/20.500.11850/527252/1/wild_anymal.pdf",
+      "status": "GREEN",
+      "license": "other-oa",
+      "disclaimer": "Notice: Paper or abstract available at https://arxiv.org/abs/2201.08117, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+    },
+    "publicationDate": "2022-01-19",
+    "authors": [
+      {
+        "authorId": "1825794582",
+        "name": "Takahiro Miki"
+      },
+      {
+        "authorId": null,
+        "name": "Joonho Lee"
+      },
+      {
+        "authorId": "1707297",
+        "name": "Jemin Hwangbo"
+      },
+      {
+        "authorId": "7153704",
+        "name": "Lorenz Wellhausen"
+      },
+      {
+        "authorId": "145231047",
+        "name": "V. Koltun"
+      },
+      {
+        "authorId": "14349870",
+        "name": "Marco Hutter"
+      }
+    ],
+    "abstract": "Legged robots that can operate autonomously in remote and hazardous environments will greatly increase opportunities for exploration into underexplored areas. Exteroceptive perception is crucial for fast and energy-efficient locomotion: Perceiving the terrain before making contact with it enables planning and adaptation of the gait ahead of time to maintain speed and stability. However, using exteroceptive perception robustly for locomotion has remained a grand challenge in robotics. Snow, vegetation, and water visually appear as obstacles on which the robot cannot step or are missing altogether due to high reflectance. In addition, depth perception can degrade due to difficult lighting, dust, fog, reflective or transparent surfaces, sensor occlusion, and more. For this reason, the most robust and general solutions to legged locomotion to date rely solely on proprioception. This severely limits locomotion speed because the robot has to physically feel out the terrain before adapting its gait accordingly. Here, we present a robust and general solution to integrating exteroceptive and proprioceptive perception for legged locomotion. We leverage an attention-based recurrent encoder that integrates proprioceptive and exteroceptive input. The encoder is trained end to end and learns to seamlessly combine the different perception modalities without resorting to heuristics. The result is a legged locomotion controller with high robustness and speed. The controller was tested in a variety of challenging natural and urban environments over multiple seasons and completed an hour-long hike in the Alps in the time recommended for human hikers. Description A legged locomotion controller achieves high robustness and speed in the wild by combining multimodal information."
+  },
+  {
+    "paperId": "86b42cac364985919987789795be7c3a577ee3de",
+    "externalIds": {
+      "DBLP": "journals/corr/abs-2201-02605",
+      "ArXiv": "2201.02605",
+      "DOI": "10.1007/978-3-031-20077-9_21",
+      "CorpusId": 245827815
+    },
+    "url": "https://www.semanticscholar.org/paper/86b42cac364985919987789795be7c3a577ee3de",
+    "title": "Detecting Twenty-thousand Classes using Image-level Supervision",
+    "venue": "European Conference on Computer Vision",
+    "year": 2022,
+    "citationCount": 834,
+    "openAccessPdf": {
+      "url": "",
+      "status": "CLOSED",
+      "license": null,
+      "disclaimer": "Notice: Paper or abstract available at https://arxiv.org/abs/2201.02605, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+    },
+    "publicationDate": "2022-01-07",
+    "authors": [
+      {
+        "authorId": "1390555183",
+        "name": "Xingyi Zhou"
+      },
+      {
+        "authorId": "3102850",
+        "name": "Rohit Girdhar"
+      },
+      {
+        "authorId": "2319608",
+        "name": "Armand Joulin"
+      },
+      {
+        "authorId": "2149323814",
+        "name": "Phillip Krahenbuhl"
+      },
+      {
+        "authorId": "1806773",
+        "name": "Ishan Misra"
+      }
+    ],
+    "abstract": "Current object detectors are limited in vocabulary size due to the small scale of detection datasets. Image classifiers, on the other hand, reason about much larger vocabularies, as their datasets are larger and easier to collect. We propose Detic, which simply trains the classifiers of a detector on image classification data and thus expands the vocabulary of detectors to tens of thousands of concepts. Unlike prior work, Detic does not need complex assignment schemes to assign image labels to boxes based on model predictions, making it much easier to implement and compatible with a range of detection architectures and backbones. Our results show that Detic yields excellent detectors even for classes without box annotations. It outperforms prior work on both open-vocabulary and long-tail detection benchmarks. Detic provides a gain of 2.4 mAP for all classes and 8.3 mAP for novel classes on the open-vocabulary LVIS benchmark. On the standard LVIS benchmark, Detic obtains 41.7 mAP when evaluated on all classes, or only rare classes, hence closing the gap in performance for object categories with few samples. For the first time, we train a detector with all the twenty-one-thousand classes of the ImageNet dataset and show that it generalizes to new datasets without finetuning. Code is available at \\url{https://github.com/facebookresearch/Detic}."
+  },
+  {
+    "paperId": "e77c484af99fc1eb3d3c36699ac81822e98cb74d",
+    "externalIds": {
+      "DBLP": "conf/cvpr/LuddeckeE22",
+      "ArXiv": "2112.10003",
+      "DOI": "10.1109/CVPR52688.2022.00695",
+      "CorpusId": 247794227
+    },
+    "url": "https://www.semanticscholar.org/paper/e77c484af99fc1eb3d3c36699ac81822e98cb74d",
+    "title": "Image Segmentation Using Text and Image Prompts",
+    "venue": "Computer Vision and Pattern Recognition",
+    "year": 2021,
+    "citationCount": 737,
+    "openAccessPdf": {
+      "url": "https://arxiv.org/pdf/2112.10003",
+      "status": "GREEN",
+      "license": null,
+      "disclaimer": "Notice: Paper or abstract available at https://arxiv.org/abs/2112.10003, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+    },
+    "publicationDate": "2021-12-18",
+    "authors": [
+      {
+        "authorId": "73235537",
+        "name": "Timo L\u00fcddecke"
+      },
+      {
+        "authorId": "1746183",
+        "name": "Alexander S. Ecker"
+      }
+    ],
+    "abstract": "Image segmentation is usually addressed by training a model for a fixed set of object classes. Incorporating additional classes or more complex queries later is expensive as it requires re-training the model on a dataset that encompasses these expressions. Here we propose a system that can generate image segmentations based on arbitrary prompts at test time. A prompt can be either a text or an image. This approach enables us to create a unified model (trained once) for three common segmentation tasks, which come with distinct challenges: referring expression segmentation, zero-shot segmentation and one-shot segmentation. We build upon the CLIP model as a backbone which we extend with a transformer-based decoder that enables dense prediction. After training on an extended version of the PhraseCut dataset, our system generates a binary segmentation map for an image based on a free-text prompt or on an additional image expressing the query. We analyze different variants of the latter image-based prompts in detail. This novel hybrid input allows for dynamic adaptation not only to the three segmentation tasks mentioned above, but to any binary segmentation task where a text or image query can be formulated. Finally, we find our system to adapt well to generalized queries involving affordances or properties. Code is available at https://eckerlab.org/code/CLIPSeg"
+  },
+  {
+    "paperId": "69ee9b3a915951cc84b74599a3a2699a66d4004f",
+    "externalIds": {
+      "DBLP": "conf/corl/ShridharMF21",
+      "ArXiv": "2109.12098",
+      "CorpusId": 237396838
+    },
+    "url": "https://www.semanticscholar.org/paper/69ee9b3a915951cc84b74599a3a2699a66d4004f",
+    "title": "CLIPort: What and Where Pathways for Robotic Manipulation",
+    "venue": "Conference on Robot Learning",
+    "year": 2021,
+    "citationCount": 882,
+    "openAccessPdf": {
+      "url": "",
+      "status": null,
+      "license": null,
+      "disclaimer": "Notice: Paper or abstract available at https://arxiv.org/abs/2109.12098, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+    },
+    "publicationDate": "2021-09-24",
+    "authors": [
+      {
+        "authorId": "33516562",
+        "name": "Mohit Shridhar"
+      },
+      {
+        "authorId": "2033958",
+        "name": "Lucas Manuelli"
+      },
+      {
+        "authorId": "145197953",
+        "name": "D. Fox"
+      }
+    ],
+    "abstract": "How can we imbue robots with the ability to manipulate objects precisely but also to reason about them in terms of abstract concepts? Recent works in manipulation have shown that end-to-end networks can learn dexterous skills that require precise spatial reasoning, but these methods often fail to generalize to new goals or quickly learn transferable concepts across tasks. In parallel, there has been great progress in learning generalizable semantic representations for vision and language by training on large-scale internet data, however these representations lack the spatial understanding necessary for fine-grained manipulation. To this end, we propose a framework that combines the best of both worlds: a two-stream architecture with semantic and spatial pathways for vision-based manipulation. Specifically, we present CLIPort, a language-conditioned imitation-learning agent that combines the broad semantic understanding (what) of CLIP [1] with the spatial precision (where) of Transporter [2]. Our end-to-end framework is capable of solving a variety of language-specified tabletop tasks from packing unseen objects to folding cloths, all without any explicit representations of object poses, instance segmentations, memory, symbolic states, or syntactic structures. Experiments in simulated and real-world settings show that our approach is data efficient in few-shot settings and generalizes effectively to seen and unseen semantic concepts. We even learn one multi-task policy for 10 simulated and 9 real-world tasks that is better or comparable to single-task policies."
+  },
+  {
+    "paperId": "49142e3e381c0dc7fee0049ea41d2ef02c0340d7",
+    "externalIds": {
+      "DBLP": "conf/nips/MakoviychukWGLS21",
+      "ArXiv": "2108.10470",
+      "CorpusId": 237277983
+    },
+    "url": "https://www.semanticscholar.org/paper/49142e3e381c0dc7fee0049ea41d2ef02c0340d7",
+    "title": "Isaac Gym: High Performance GPU-Based Physics Simulation For Robot Learning",
+    "venue": "NeurIPS Datasets and Benchmarks",
+    "year": 2021,
+    "citationCount": 1671,
+    "openAccessPdf": {
+      "url": "",
+      "status": null,
+      "license": null,
+      "disclaimer": "Notice: Paper or abstract available at https://arxiv.org/abs/2108.10470, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+    },
+    "publicationDate": "2021-08-24",
+    "authors": [
+      {
+        "authorId": "79875630",
+        "name": "Viktor Makoviychuk"
+      },
+      {
+        "authorId": "144275374",
+        "name": "Lukasz Wawrzyniak"
+      },
+      {
+        "authorId": "2029890590",
+        "name": "Yunrong Guo"
+      },
+      {
+        "authorId": "2149495306",
+        "name": "Michelle Lu"
+      },
+      {
+        "authorId": "1899226",
+        "name": "Kier Storey"
+      },
+      {
+        "authorId": "46637939",
+        "name": "M. Macklin"
+      },
+      {
+        "authorId": "71054073",
+        "name": "David Hoeller"
+      },
+      {
+        "authorId": "2113243810",
+        "name": "N. Rudin"
+      },
+      {
+        "authorId": "2061149217",
+        "name": "Arthur Allshire"
+      },
+      {
+        "authorId": "34653454",
+        "name": "Ankur Handa"
+      },
+      {
+        "authorId": "82261827",
+        "name": "Gavriel State"
+      }
+    ],
+    "abstract": "Isaac Gym offers a high performance learning platform to train policies for wide variety of robotics tasks directly on GPU. Both physics simulation and the neural network policy training reside on GPU and communicate by directly passing data from physics buffers to PyTorch tensors without ever going through any CPU bottlenecks. This leads to blazing fast training times for complex robotics tasks on a single GPU with 2-3 orders of magnitude improvements compared to conventional RL training that uses a CPU based simulator and GPU for neural networks. We host the results and videos at \\url{https://sites.google.com/view/isaacgym-nvidia} and isaac gym can be downloaded at \\url{https://developer.nvidia.com/isaac-gym}."
+  },
+  {
+    "paperId": "b95b3d49086ec84df6d81075fbaf502292046132",
+    "externalIds": {
+      "DBLP": "conf/iccvw/RongSJ21",
+      "ArXiv": "2108.06428",
+      "DOI": "10.1109/ICCVW54120.2021.00201",
+      "CorpusId": 237091854
+    },
+    "url": "https://www.semanticscholar.org/paper/b95b3d49086ec84df6d81075fbaf502292046132",
+    "title": "FrankMocap: A Monocular 3D Whole-Body Pose Estimation System via Regression and Integration",
+    "venue": "2021 IEEE/CVF International Conference on Computer Vision Workshops (ICCVW)",
+    "year": 2021,
+    "citationCount": 246,
+    "openAccessPdf": {
+      "url": "https://arxiv.org/pdf/2108.06428",
+      "status": "GREEN",
+      "license": null,
+      "disclaimer": "Notice: Paper or abstract available at https://arxiv.org/abs/2108.06428, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+    },
+    "publicationDate": "2021-08-13",
+    "authors": [
+      {
+        "authorId": "2024429307",
+        "name": "Yu Rong"
+      },
+      {
+        "authorId": "40505733",
+        "name": "Takaaki Shiratori"
+      },
+      {
+        "authorId": "7996087",
+        "name": "H. Joo"
+      }
+    ],
+    "abstract": "3D human pose estimation can facilitate various applications, such as assistive technologies and AR/VR. Most existing monocular 3D pose estimation approaches only focus on a single body part, neglecting the fact that the essential nuance of human motion is conveyed through a concert of subtle movements of face, hands, and body. In this paper, we present FrankMocap, a fast and accurate whole-body 3D pose estimation system that can produce 3D face, hands, and body simultaneously from in-the-wild monocular images. The idea of FrankMocap is its modular design: We first run 3D pose regression methods for face, hands, and body independently, followed by composing the regression outputs via an integration module. The separate regression modules allow us to take full advantage of their state-of-the-art performances without compromising the original accuracy and reliability in practice. We develop three different integration modules that trade off between latency and accuracy. All of them are capable of providing simple yet effective solutions to unify the separate outputs into seamless whole-body pose estimation results. We quantitatively and qualitatively demonstrate that our modularized system outperforms both the optimization-based and end-to-end methods of estimating whole-body pose."
+  },
+  {
+    "paperId": "93230bed6246400949ac514df46fc1c56af80ec2",
+    "externalIds": {
+      "DBLP": "conf/eccv/QinWLJYFW22",
+      "ArXiv": "2108.05877",
+      "DOI": "10.1007/978-3-031-19842-7_33",
+      "CorpusId": 236986915
+    },
+    "url": "https://www.semanticscholar.org/paper/93230bed6246400949ac514df46fc1c56af80ec2",
+    "title": "DexMV: Imitation Learning for Dexterous Manipulation from Human Videos",
+    "venue": "European Conference on Computer Vision",
+    "year": 2021,
+    "citationCount": 292,
+    "openAccessPdf": {
+      "url": "",
+      "status": "CLOSED",
+      "license": null,
+      "disclaimer": "Notice: Paper or abstract available at https://arxiv.org/abs/2108.05877, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+    },
+    "publicationDate": "2021-08-12",
+    "authors": [
+      {
+        "authorId": "12701031",
+        "name": "Yuzhe Qin"
+      },
+      {
+        "authorId": "31609618",
+        "name": "Yueh-Hua Wu"
+      },
+      {
+        "authorId": "2119051505",
+        "name": "Shaowei Liu"
+      },
+      {
+        "authorId": "2152630535",
+        "name": "Hanwen Jiang"
+      },
+      {
+        "authorId": "143955842",
+        "name": "Ruihan Yang"
+      },
+      {
+        "authorId": "46956309",
+        "name": "Yang Fu"
+      },
+      {
+        "authorId": "122024152",
+        "name": "Xiaolong Wang"
+      }
+    ],
+    "abstract": ". While significant progress has been made on understanding hand-object interactions in computer vision, it is still very challenging for robots to perform complex dexterous manipulation. In this paper, we propose a new platform and pipeline DexMV ( Dex terous M anipulation from V ideos) for imitation learning. We design a platform with: (i) a simulation system for complex dexterous manipulation tasks with a multi-finger robot hand and (ii) a computer vision system to record large-scale demonstrations of a human hand conducting the same tasks. In our novel pipeline, we extract 3D hand and object poses from videos, and propose a novel demonstration translation method to convert human motion to robot demonstrations. We then apply and benchmark multiple imitation learning algorithms with the demonstrations. We show that the demonstrations can indeed improve robot learning by a large margin and solve the complex tasks which reinforcement learning alone cannot solve. More details can be found in the project page."
+  },
+  {
+    "paperId": "1ca5ff6555d9fc634d3858d1fda9b3de2a91b13a",
+    "externalIds": {
+      "DBLP": "conf/rss/KumarFPM21",
+      "ArXiv": "2107.04034",
+      "DOI": "10.15607/RSS.2021.XVII.011",
+      "CorpusId": 235650916
+    },
+    "url": "https://www.semanticscholar.org/paper/1ca5ff6555d9fc634d3858d1fda9b3de2a91b13a",
+    "title": "RMA: Rapid Motor Adaptation for Legged Robots",
+    "venue": "Robotics: Science and Systems",
+    "year": 2021,
+    "citationCount": 834,
+    "openAccessPdf": {
+      "url": "https://doi.org/10.15607/rss.2021.xvii.011",
+      "status": "BRONZE",
+      "license": null,
+      "disclaimer": "Notice: Paper or abstract available at https://arxiv.org/abs/2107.04034, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+    },
+    "publicationDate": "2021-07-08",
+    "authors": [
+      {
+        "authorId": "2118069675",
+        "name": "Ashish Kumar"
+      },
+      {
+        "authorId": "89704471",
+        "name": "Zipeng Fu"
+      },
+      {
+        "authorId": "2004879394",
+        "name": "Deepak Pathak"
+      },
+      {
+        "authorId": "143751119",
+        "name": "Jitendra Malik"
+      }
+    ],
+    "abstract": "Successful real-world deployment of legged robots would require them to adapt in real-time to unseen scenarios like changing terrains, changing payloads, wear and tear. This paper presents Rapid Motor Adaptation (RMA) algorithm to solve this problem of real-time online adaptation in quadruped robots. RMA consists of two components: a base policy and an adaptation module. The combination of these components enables the robot to adapt to novel situations in fractions of a second. RMA is trained completely in simulation without using any domain knowledge like reference trajectories or predefined foot trajectory generators and is deployed on the A1 robot without any fine-tuning. We train RMA on a varied terrain generator using bioenergetics-inspired rewards and deploy it on a variety of difficult terrains including rocky, slippery, deformable surfaces in environments with grass, long vegetation, concrete, pebbles, stairs, sand, etc. RMA shows state-of-the-art performance across diverse real-world as well as simulation experiments. Video results at https://ashish-kmr.github.io/rma-legged-robots/"
+  },
+  {
+    "paperId": "7a004509ef2212fbd7e887f842b3cc4d84d48397",
+    "externalIds": {
+      "DBLP": "journals/corr/abs-2104-07267",
+      "ArXiv": "2104.07267",
+      "DOI": "10.1109/CVPR46437.2021.00152",
+      "CorpusId": 233240869
+    },
+    "url": "https://www.semanticscholar.org/paper/7a004509ef2212fbd7e887f842b3cc4d84d48397",
+    "title": "ContactOpt: Optimizing Contact to Improve Grasps",
+    "venue": "Computer Vision and Pattern Recognition",
+    "year": 2021,
+    "citationCount": 177,
+    "openAccessPdf": {
+      "url": "https://arxiv.org/pdf/2104.07267",
+      "status": "GREEN",
+      "license": null,
+      "disclaimer": "Notice: Paper or abstract available at https://arxiv.org/abs/2104.07267, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+    },
+    "publicationDate": "2021-04-15",
+    "authors": [
+      {
+        "authorId": "1932187242",
+        "name": "Patrick Grady"
+      },
+      {
+        "authorId": "34974549",
+        "name": "Chengcheng Tang"
+      },
+      {
+        "authorId": "10478143",
+        "name": "Christopher D. Twigg"
+      },
+      {
+        "authorId": "144193843",
+        "name": "Minh Vo"
+      },
+      {
+        "authorId": "2928511",
+        "name": "Samarth Brahmbhatt"
+      },
+      {
+        "authorId": "4677411",
+        "name": "Charles C. Kemp"
+      }
+    ],
+    "abstract": "Physical contact between hands and objects plays a critical role in human grasps. We show that optimizing the pose of a hand to achieve expected contact with an object can improve hand poses inferred via image-based methods. Given a hand mesh and an object mesh, a deep model trained on ground truth contact data infers desirable contact across the surfaces of the meshes. Then, ContactOpt efficiently optimizes the pose of the hand to achieve desirable contact using a differentiable contact model. Notably, our contact model encourages mesh interpenetration to approximate deformable soft tissue in the hand. In our evaluations, our methods result in grasps that better match ground truth contact, have lower kinematic error, and are significantly preferred by human participants. Code and models are available online1."
+  },
+  {
+    "paperId": "5f6e334abecb5f6e0ec34c2c38b13f4aa8913bce",
+    "externalIds": {
+      "ArXiv": "2009.01439",
+      "DBLP": "conf/icra/MandikalG21",
+      "DOI": "10.1109/ICRA48506.2021.9561802",
+      "CorpusId": 233439776
+    },
+    "url": "https://www.semanticscholar.org/paper/5f6e334abecb5f6e0ec34c2c38b13f4aa8913bce",
+    "title": "Learning Dexterous Grasping with Object-Centric Visual Affordances",
+    "venue": "IEEE International Conference on Robotics and Automation",
+    "year": 2020,
+    "citationCount": 165,
+    "openAccessPdf": {
+      "url": "https://arxiv.org/pdf/2009.01439",
+      "status": "GREEN",
+      "license": null,
+      "disclaimer": "Notice: Paper or abstract available at https://arxiv.org/abs/2009.01439, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+    },
+    "publicationDate": "2020-09-03",
+    "authors": [
+      {
+        "authorId": "51126291",
+        "name": "Priyanka Mandikal"
+      },
+      {
+        "authorId": "1794409",
+        "name": "K. Grauman"
+      }
+    ],
+    "abstract": "Dexterous robotic hands are appealing for their agility and human-like morphology, yet their high degree of freedom makes learning to manipulate challenging. We introduce an approach for learning dexterous grasping. Our key idea is to embed an object-centric visual affordance model within a deep reinforcement learning loop to learn grasping policies that favor the same object regions favored by people. Unlike traditional approaches that learn from human demonstration trajectories (e.g., hand joint sequences captured with a glove), the proposed prior is object-centric and image-based, allowing the agent to anticipate useful affordance regions for objects unseen during policy learning. We demonstrate our idea with a 30-DoF five-fingered robotic hand simulator on 40 objects from two datasets, where it successfully and efficiently learns policies for stable functional grasps. Our affordance-guided policies are significantly more effective, generalize better to novel objects, train 3\u00d7 faster than the baselines, and are more robust to noisy sensor readings and actuation. Our work offers a step towards manipulation agents that learn by watching how people use objects, without requiring state and action information about the human body. Project website with videos: http://vision.cs.utexas.edu/projects/graff-dexterous-affordance-grasp."
+  },
+  {
+    "paperId": "0808f356856bf8db3f5f24645dadc8e169fd14d2",
+    "externalIds": {
+      "DBLP": "journals/corr/abs-2008-11200",
+      "MAG": "3081268564",
+      "ArXiv": "2008.11200",
+      "DOI": "10.1007/978-3-030-58548-8_34",
+      "CorpusId": 221245720
+    },
+    "url": "https://www.semanticscholar.org/paper/0808f356856bf8db3f5f24645dadc8e169fd14d2",
+    "title": "GRAB: A Dataset of Whole-Body Human Grasping of Objects",
+    "venue": "European Conference on Computer Vision",
+    "year": 2020,
+    "citationCount": 518,
+    "openAccessPdf": {
+      "url": "",
+      "status": "CLOSED",
+      "license": null,
+      "disclaimer": "Notice: Paper or abstract available at https://arxiv.org/abs/2008.11200, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+    },
+    "publicationDate": "2020-08-25",
+    "authors": [
+      {
+        "authorId": "48693082",
+        "name": "Omid Taheri"
+      },
+      {
+        "authorId": "2066023556",
+        "name": "N. Ghorbani"
+      },
+      {
+        "authorId": "2105795",
+        "name": "Michael J. Black"
+      },
+      {
+        "authorId": "1940674",
+        "name": "Dimitrios Tzionas"
+      }
+    ],
+    "abstract": "Training computers to understand, model, and synthesize human grasping requires a rich dataset containing complex 3D object shapes, detailed contact information, hand pose and shape, and the 3D body motion over time. While \"grasping\" is commonly thought of as a single hand stably lifting an object, we capture the motion of the entire body and adopt the generalized notion of \"whole-body grasps\". Thus, we collect a new dataset, called GRAB (GRasping Actions with Bodies), of whole-body grasps, containing full 3D shape and pose sequences of 10 subjects interacting with 51 everyday objects of varying shape and size. Given MoCap markers, we fit the full 3D body shape and pose, including the articulated face and hands, as well as the 3D object pose. This gives detailed 3D meshes over time, from which we compute contact between the body and object. This is a unique dataset, that goes well beyond existing ones for modeling and understanding how humans grasp and manipulate objects, how their full body is involved, and how interaction varies with the task. We illustrate the practical value of GRAB with an example application; we train GrabNet, a conditional generative network, to predict 3D hand grasps for unseen 3D object shapes. The dataset and code are available for research purposes at this https URL."
+  },
+  {
+    "paperId": "0272b14dd471fe7b81df703af1b71d7600b77215",
+    "externalIds": {
+      "MAG": "3034786558",
+      "DBLP": "journals/corr/abs-2006-09359",
+      "ArXiv": "2006.09359",
+      "CorpusId": 219708452
+    },
+    "url": "https://www.semanticscholar.org/paper/0272b14dd471fe7b81df703af1b71d7600b77215",
+    "title": "Accelerating Online Reinforcement Learning with Offline Datasets",
+    "venue": "arXiv.org",
+    "year": 2020,
+    "citationCount": 788,
+    "openAccessPdf": {
+      "url": "",
+      "status": null,
+      "license": null,
+      "disclaimer": "Notice: Paper or abstract available at https://arxiv.org/abs/2006.09359, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+    },
+    "publicationDate": "2020-06-16",
+    "authors": [
+      {
+        "authorId": "3422774",
+        "name": "Ashvin Nair"
+      },
+      {
+        "authorId": "35904540",
+        "name": "Murtaza Dalal"
+      },
+      {
+        "authorId": "2129458064",
+        "name": "Abhishek Gupta"
+      },
+      {
+        "authorId": "1736651",
+        "name": "S. Levine"
+      }
+    ],
+    "abstract": "Reinforcement learning provides an appealing formalism for learning control policies from experience. However, the classic active formulation of reinforcement learning necessitates a lengthy active exploration process for each behavior, making it difficult to apply in real-world settings. If we can instead allow reinforcement learning to effectively use previously collected data to aid the online learning process, where the data could be expert demonstrations or more generally any prior experience, we could make reinforcement learning a substantially more practical tool. While a number of recent methods have sought to learn offline from previously collected data, it remains exceptionally difficult to train a policy with offline data and improve it further with online reinforcement learning. In this paper we systematically analyze why this problem is so challenging, and propose a novel algorithm that combines sample-efficient dynamic programming with maximum likelihood policy updates, providing a simple and effective framework that is able to leverage large amounts of offline data and then quickly perform online fine-tuning of reinforcement learning policies. We show that our method enables rapid learning of skills with a combination of prior demonstration data and online experience across a suite of difficult dexterous manipulation and benchmark tasks."
+  },
+  {
+    "paperId": "28db20a81eec74a50204686c3cf796c42a020d2e",
+    "externalIds": {
+      "ArXiv": "2006.04779",
+      "DBLP": "journals/corr/abs-2006-04779",
+      "MAG": "3102848167",
+      "CorpusId": 219530894
+    },
+    "url": "https://www.semanticscholar.org/paper/28db20a81eec74a50204686c3cf796c42a020d2e",
+    "title": "Conservative Q-Learning for Offline Reinforcement Learning",
+    "venue": "Neural Information Processing Systems",
+    "year": 2020,
+    "citationCount": 2444,
+    "openAccessPdf": {
+      "url": "",
+      "status": null,
+      "license": null,
+      "disclaimer": "Notice: Paper or abstract available at https://arxiv.org/abs/2006.04779, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+    },
+    "publicationDate": "2020-06-08",
+    "authors": [
+      {
+        "authorId": "1488785534",
+        "name": "Aviral Kumar"
+      },
+      {
+        "authorId": "35499972",
+        "name": "Aurick Zhou"
+      },
+      {
+        "authorId": "145499435",
+        "name": "G. Tucker"
+      },
+      {
+        "authorId": "1736651",
+        "name": "S. Levine"
+      }
+    ],
+    "abstract": "Effectively leveraging large, previously collected datasets in reinforcement learning (RL) is a key challenge for large-scale real-world applications. Offline RL algorithms promise to learn effective policies from previously-collected, static datasets without further interaction. However, in practice, offline RL presents a major challenge, and standard off-policy RL methods can fail due to overestimation of values induced by the distributional shift between the dataset and the learned policy, especially when training on complex and multi-modal data distributions. In this paper, we propose conservative Q-learning (CQL), which aims to address these limitations by learning a conservative Q-function such that the expected value of a policy under this Q-function lower-bounds its true value. We theoretically show that CQL produces a lower bound on the value of the current policy and that it can be incorporated into a policy learning procedure with theoretical improvement guarantees. In practice, CQL augments the standard Bellman error objective with a simple Q-value regularizer which is straightforward to implement on top of existing deep Q-learning and actor-critic implementations. On both discrete and continuous control domains, we show that CQL substantially outperforms existing offline RL methods, often learning policies that attain 2-5 times higher final return, especially when learning from complex and multi-modal data distributions."
+  },
+  {
+    "paperId": "320b227027030fc291de2896fc3c6da49d7614be",
+    "externalIds": {
+      "DBLP": "journals/corr/abs-1910-07113",
+      "MAG": "2981030070",
+      "ArXiv": "1910.07113",
+      "CorpusId": 204734323
+    },
+    "url": "https://www.semanticscholar.org/paper/320b227027030fc291de2896fc3c6da49d7614be",
+    "title": "Solving Rubik's Cube with a Robot Hand",
+    "venue": "arXiv.org",
+    "year": 2019,
+    "citationCount": 1436,
+    "openAccessPdf": {
+      "url": "",
+      "status": null,
+      "license": null,
+      "disclaimer": "Notice: Paper or abstract available at https://arxiv.org/abs/1910.07113, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+    },
+    "publicationDate": "2019-10-16",
+    "authors": [
+      {
+        "authorId": "51139888",
+        "name": "OpenAI"
+      },
+      {
+        "authorId": "2258629",
+        "name": "Ilge Akkaya"
+      },
+      {
+        "authorId": "2206490",
+        "name": "Marcin Andrychowicz"
+      },
+      {
+        "authorId": "36045639",
+        "name": "Maciek Chociej"
+      },
+      {
+        "authorId": "1380985420",
+        "name": "Ma-teusz Litwin"
+      },
+      {
+        "authorId": "39593364",
+        "name": "Bob McGrew"
+      },
+      {
+        "authorId": "6817951",
+        "name": "Arthur Petron"
+      },
+      {
+        "authorId": "34800652",
+        "name": "A. Paino"
+      },
+      {
+        "authorId": "3407285",
+        "name": "Matthias Plappert"
+      },
+      {
+        "authorId": "2059171221",
+        "name": "Glenn Powell"
+      },
+      {
+        "authorId": "1380603785",
+        "name": "Raphael Ribas"
+      },
+      {
+        "authorId": "2113526509",
+        "name": "Jonas Schneider"
+      },
+      {
+        "authorId": "145950540",
+        "name": "N. Tezak"
+      },
+      {
+        "authorId": "2065005836",
+        "name": "Jerry Tworek"
+      },
+      {
+        "authorId": "2930640",
+        "name": "Peter Welinder"
+      },
+      {
+        "authorId": "2065741038",
+        "name": "Lilian Weng"
+      },
+      {
+        "authorId": "153930486",
+        "name": "Qiming Yuan"
+      },
+      {
+        "authorId": "2563432",
+        "name": "Wojciech Zaremba"
+      },
+      {
+        "authorId": "2152836492",
+        "name": "Lei M. Zhang"
+      }
+    ],
+    "abstract": "We demonstrate that models trained only in simulation can be used to solve a manipulation problem of unprecedented complexity on a real robot. This is made possible by two key components: a novel algorithm, which we call automatic domain randomization (ADR) and a robot platform built for machine learning. ADR automatically generates a distribution over randomized environments of ever-increasing difficulty. Control policies and vision state estimators trained with ADR exhibit vastly improved sim2real transfer. For control policies, memory-augmented models trained on an ADR-generated distribution of environments show clear signs of emergent meta-learning at test time. The combination of ADR with our custom robot platform allows us to solve a Rubik's cube with a humanoid robot hand, which involves both control and state estimation problems. Videos summarizing our results are available: this https URL"
+  },
+  {
+    "paperId": "d413f75610ad07557f54e8145289b22cfa988e5b",
+    "externalIds": {
+      "DBLP": "conf/icra/HandaWYLCWBRF20",
+      "ArXiv": "1910.03135",
+      "MAG": "2979924746",
+      "DOI": "10.1109/ICRA40945.2020.9197124",
+      "CorpusId": 203902675
+    },
+    "url": "https://www.semanticscholar.org/paper/d413f75610ad07557f54e8145289b22cfa988e5b",
+    "title": "DexPilot: Vision-Based Teleoperation of Dexterous Robotic Hand-Arm System",
+    "venue": "IEEE International Conference on Robotics and Automation",
+    "year": 2019,
+    "citationCount": 280,
+    "openAccessPdf": {
+      "url": "https://arxiv.org/pdf/1910.03135",
+      "status": "GREEN",
+      "license": null,
+      "disclaimer": "Notice: Paper or abstract available at https://arxiv.org/abs/1910.03135, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+    },
+    "publicationDate": "2019-10-07",
+    "authors": [
+      {
+        "authorId": "34653454",
+        "name": "Ankur Handa"
+      },
+      {
+        "authorId": "2423933",
+        "name": "Karl Van Wyk"
+      },
+      {
+        "authorId": "2150080732",
+        "name": "Wei Yang"
+      },
+      {
+        "authorId": "6454541",
+        "name": "Jacky Liang"
+      },
+      {
+        "authorId": "2820136",
+        "name": "Yu-Wei Chao"
+      },
+      {
+        "authorId": "46937375",
+        "name": "Qian Wan"
+      },
+      {
+        "authorId": "2238841",
+        "name": "Stan Birchfield"
+      },
+      {
+        "authorId": "13693897",
+        "name": "Nathan D. Ratliff"
+      },
+      {
+        "authorId": "145197953",
+        "name": "D. Fox"
+      }
+    ],
+    "abstract": "Teleoperation offers the possibility of imparting robotic systems with sophisticated reasoning skills, intuition, and creativity to perform tasks. However, teleoperation solutions for high degree-of-actuation (DoA), multi-fingered robots are generally cost-prohibitive, while low-cost offerings usually offer reduced degrees of control. Herein, a low-cost, depth-based teleoperation system, DexPilot, was developed that allows for complete control over the full 23 DoA robotic system by merely observing the bare human hand. DexPilot enabled operators to solve a variety of complex manipulation tasks that go beyond simple pick-and-place operations and performance was measured through speed and reliability metrics. DexPilot cost-effectively enables the production of high dimensional, multi-modality, state-action data that can be leveraged in the future to learn sensorimotor policies for challenging manipulation tasks. The videos of the experiments can be found at https://sites.google.com/view/dex-pilot."
+  },
+  {
+    "paperId": "7a450675968d31b8363e21fb5d5b72474c128076",
+    "externalIds": {
+      "ArXiv": "1909.11652",
+      "DBLP": "journals/corr/abs-1909-11652",
+      "MAG": "2975909688",
+      "CorpusId": 202750286
+    },
+    "url": "https://www.semanticscholar.org/paper/7a450675968d31b8363e21fb5d5b72474c128076",
+    "title": "Deep Dynamics Models for Learning Dexterous Manipulation",
+    "venue": "Conference on Robot Learning",
+    "year": 2019,
+    "citationCount": 464,
+    "openAccessPdf": {
+      "url": "",
+      "status": null,
+      "license": null,
+      "disclaimer": "Notice: Paper or abstract available at https://arxiv.org/abs/1909.11652, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+    },
+    "publicationDate": "2019-09-25",
+    "authors": [
+      {
+        "authorId": "3195183",
+        "name": "Anusha Nagabandi"
+      },
+      {
+        "authorId": "70162540",
+        "name": "K. Konolige"
+      },
+      {
+        "authorId": "1736651",
+        "name": "S. Levine"
+      },
+      {
+        "authorId": "2109446216",
+        "name": "Vikash Kumar"
+      }
+    ],
+    "abstract": "Dexterous multi-fingered hands can provide robots with the ability to flexibly perform a wide range of manipulation skills. However, many of the more complex behaviors are also notoriously difficult to control: Performing in-hand object manipulation, executing finger gaits to move objects, and exhibiting precise fine motor skills such as writing, all require finely balancing contact forces, breaking and reestablishing contacts repeatedly, and maintaining control of unactuated objects. Learning-based techniques provide the appealing possibility of acquiring these skills directly from data, but current learning approaches either require large amounts of data and produce task-specific policies, or they have not yet been shown to scale up to more complex and realistic tasks requiring fine motor skills. In this work, we demonstrate that our method of online planning with deep dynamics models (PDDM) addresses both of these limitations; we show that improvements in learned dynamics models, together with improvements in online model-predictive control, can indeed enable efficient and effective learning of flexible contact-rich dexterous manipulation skills -- and that too, on a 24-DoF anthropomorphic hand in the real world, using just 4 hours of purely real-world data to learn to simultaneously coordinate multiple free-floating objects. Videos can be found at this https URL"
+  },
+  {
+    "paperId": "28e1db22e72be9d4fbfa830f31c471a69eab2d86",
+    "externalIds": {
+      "MAG": "2973857456",
+      "ArXiv": "1909.04349",
+      "DBLP": "journals/corr/abs-1909-04349",
+      "DOI": "10.1109/ICCV.2019.00090",
+      "CorpusId": 202542436
+    },
+    "url": "https://www.semanticscholar.org/paper/28e1db22e72be9d4fbfa830f31c471a69eab2d86",
+    "title": "FreiHAND: A Dataset for Markerless Capture of Hand Pose and Shape From Single RGB Images",
+    "venue": "IEEE International Conference on Computer Vision",
+    "year": 2019,
+    "citationCount": 492,
+    "openAccessPdf": {
+      "url": "https://arxiv.org/pdf/1909.04349",
+      "status": "GREEN",
+      "license": null,
+      "disclaimer": "Notice: Paper or abstract available at https://arxiv.org/abs/1909.04349, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+    },
+    "publicationDate": "2019-09-10",
+    "authors": [
+      {
+        "authorId": "92484534",
+        "name": "Christiane Zimmermann"
+      },
+      {
+        "authorId": "39686979",
+        "name": "Duygu Ceylan"
+      },
+      {
+        "authorId": "1768964",
+        "name": "Jimei Yang"
+      },
+      {
+        "authorId": "145160921",
+        "name": "Bryan C. Russell"
+      },
+      {
+        "authorId": "49965376",
+        "name": "Max Argus"
+      },
+      {
+        "authorId": "1710872",
+        "name": "T. Brox"
+      }
+    ],
+    "abstract": "Estimating 3D hand pose from single RGB images is a highly ambiguous problem that relies on an unbiased training dataset. In this paper, we analyze cross-dataset generalization when training on existing datasets. We find that approaches perform well on the datasets they are trained on, but do not generalize to other datasets or in-the-wild scenarios. As a consequence, we introduce the first large-scale, multi-view hand dataset that is accompanied by both 3D hand pose and shape annotations. For annotating this real-world dataset, we propose an iterative, semi-automated `human-in-the-loop' approach, which includes hand fitting optimization to infer both the 3D pose and shape for each sample. We show that methods trained on our dataset consistently perform well when tested on other datasets. Moreover, the dataset allows us to train a network that predicts the full articulated hand shape from a single RGB image. The evaluation set can serve as a benchmark for articulated hand shape estimation."
+  },
+  {
+    "paperId": "64d08969fe43a80172bb4151a45dc031d2119022",
+    "externalIds": {
+      "MAG": "2980216391",
+      "DBLP": "journals/corr/abs-1904-06830",
+      "ArXiv": "1904.06830",
+      "DOI": "10.1109/CVPR.2019.00891",
+      "CorpusId": 118643835
+    },
+    "url": "https://www.semanticscholar.org/paper/64d08969fe43a80172bb4151a45dc031d2119022",
+    "title": "ContactDB: Analyzing and Predicting Grasp Contact via Thermal Imaging",
+    "venue": "Computer Vision and Pattern Recognition",
+    "year": 2019,
+    "citationCount": 262,
+    "openAccessPdf": {
+      "url": "https://arxiv.org/pdf/1904.06830",
+      "status": "GREEN",
+      "license": null,
+      "disclaimer": "Notice: Paper or abstract available at https://arxiv.org/abs/1904.06830, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+    },
+    "publicationDate": "2019-04-15",
+    "authors": [
+      {
+        "authorId": "2928511",
+        "name": "Samarth Brahmbhatt"
+      },
+      {
+        "authorId": "29826379",
+        "name": "Cusuh Ham"
+      },
+      {
+        "authorId": "4677411",
+        "name": "Charles C. Kemp"
+      },
+      {
+        "authorId": "48966748",
+        "name": "James Hays"
+      }
+    ],
+    "abstract": "Grasping and manipulating objects is an important human skill. Since hand-object contact is fundamental to grasping, capturing it can lead to important insights. However, observing contact through external sensors is challenging because of occlusion and the complexity of the human hand. We present ContactDB, a novel dataset of contact maps for household objects that captures the rich hand-object contact that occurs during grasping, enabled by use of a thermal camera. Participants in our study grasped 3D printed objects with a post-grasp functional intent. ContactDB includes 3750 3D meshes of 50 household objects textured with contact maps and 375K frames of synchronized RGB-D+thermal images. To the best of our knowledge, this is the first large-scale dataset that records detailed contact maps for human grasps. Analysis of this data shows the influence of functional intent and object size on grasping, the tendency to touch/avoid \u2018active areas\u2019, and the high frequency of palm and proximal finger contact. Finally, we train state-of-the art image translation and 3D convolution algorithms to predict diverse contact patterns from object shape. Data, code and models are available at https://contactdb.cc.gatech.edu."
+  },
+  {
+    "paperId": "ecec948a0305f103adda5852cc59ba8edc8dd562",
+    "externalIds": {
+      "MAG": "3003177118",
+      "DBLP": "journals/corr/abs-1904-03754",
+      "ArXiv": "1904.03754",
+      "DOI": "10.1109/IROS40897.2019.8967960",
+      "CorpusId": 102352660
+    },
+    "url": "https://www.semanticscholar.org/paper/ecec948a0305f103adda5852cc59ba8edc8dd562",
+    "title": "ContactGrasp: Functional Multi-finger Grasp Synthesis from Contact",
+    "venue": "IEEE/RJS International Conference on Intelligent RObots and Systems",
+    "year": 2019,
+    "citationCount": 157,
+    "openAccessPdf": {
+      "url": "http://arxiv.org/pdf/1904.03754",
+      "status": "GREEN",
+      "license": null,
+      "disclaimer": "Notice: Paper or abstract available at https://arxiv.org/abs/1904.03754, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+    },
+    "publicationDate": "2019-04-07",
+    "authors": [
+      {
+        "authorId": "2928511",
+        "name": "Samarth Brahmbhatt"
+      },
+      {
+        "authorId": "34653454",
+        "name": "Ankur Handa"
+      },
+      {
+        "authorId": "48966748",
+        "name": "James Hays"
+      },
+      {
+        "authorId": "145197953",
+        "name": "D. Fox"
+      }
+    ],
+    "abstract": "Grasping and manipulating objects is an important human skill. Since most objects are designed to be manipulated by human hands, anthropomorphic hands can enable richer human-robot interaction. Desirable grasps are not only stable, but also functional: they enable post-grasp actions with the object. However, functional grasp synthesis for high degree-of-freedom anthropomorphic hands from object shape alone is challenging. We present ContactGrasp, a framework for functional grasp synthesis from object shape and contact on the object surface. Contact can be manually specified or obtained through demonstrations. Our contact representation is object-centric and allows functional grasp synthesis even for hand models different than the one used for demonstration. Using a dataset of contact demonstrations from humans grasping diverse household objects, we synthesize functional grasps for three hand models and two functional intents. The project webpage is https://contactdb.cc.gatech.edu/contactgrasp.html."
+  },
+  {
+    "paperId": "d37a34c204a8beefcaef4dddddb7a90c16e973d4",
+    "externalIds": {
+      "MAG": "2990747716",
+      "DBLP": "journals/ijrr/OpenAI20",
+      "ArXiv": "1808.00177",
+      "DOI": "10.1177/0278364919887447",
+      "CorpusId": 51894399
+    },
+    "url": "https://www.semanticscholar.org/paper/d37a34c204a8beefcaef4dddddb7a90c16e973d4",
+    "title": "Learning dexterous in-hand manipulation",
+    "venue": "Int. J. Robotics Res.",
+    "year": 2018,
+    "citationCount": 2137,
+    "openAccessPdf": {
+      "url": "https://journals.sagepub.com/doi/pdf/10.1177/0278364919887447",
+      "status": "HYBRID",
+      "license": "CCBYNC",
+      "disclaimer": "Notice: Paper or abstract available at https://arxiv.org/abs/1808.00177, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+    },
+    "publicationDate": "2018-08-01",
+    "authors": [
+      {
+        "authorId": "2206490",
+        "name": "Marcin Andrychowicz"
+      },
+      {
+        "authorId": "40566201",
+        "name": "Bowen Baker"
+      },
+      {
+        "authorId": "36045639",
+        "name": "Maciek Chociej"
+      },
+      {
+        "authorId": "1944541",
+        "name": "R. J\u00f3zefowicz"
+      },
+      {
+        "authorId": "39593364",
+        "name": "Bob McGrew"
+      },
+      {
+        "authorId": "2713380",
+        "name": "J. Pachocki"
+      },
+      {
+        "authorId": "6817951",
+        "name": "Arthur Petron"
+      },
+      {
+        "authorId": "3407285",
+        "name": "Matthias Plappert"
+      },
+      {
+        "authorId": "2059171221",
+        "name": "Glenn Powell"
+      },
+      {
+        "authorId": "2064770039",
+        "name": "Alex Ray"
+      },
+      {
+        "authorId": "2113526509",
+        "name": "Jonas Schneider"
+      },
+      {
+        "authorId": "2700360",
+        "name": "Szymon Sidor"
+      },
+      {
+        "authorId": "2052880384",
+        "name": "Joshua Tobin"
+      },
+      {
+        "authorId": "2930640",
+        "name": "Peter Welinder"
+      },
+      {
+        "authorId": "2065741038",
+        "name": "Lilian Weng"
+      },
+      {
+        "authorId": "2563432",
+        "name": "Wojciech Zaremba"
+      }
+    ],
+    "abstract": "We use reinforcement learning (RL) to learn dexterous in-hand manipulation policies that can perform vision-based object reorientation on a physical Shadow Dexterous Hand. The training is performed in a simulated environment in which we randomize many of the physical properties of the system such as friction coefficients and an object\u2019s appearance. Our policies transfer to the physical robot despite being trained entirely in simulation. Our method does not rely on any human demonstrations, but many behaviors found in human manipulation emerge naturally, including finger gaiting, multi-finger coordination, and the controlled use of gravity. Our results were obtained using the same distributed RL system that was used to train OpenAI Five. We also include a video of our results: https://youtu.be/jwSbzNHGflM."
+  },
+  {
+    "paperId": "e010ba3ff5744604cdbfe44a733e2a98649ee907",
+    "externalIds": {
+      "MAG": "2963411833",
+      "DBLP": "conf/rss/RajeswaranKGVST18",
+      "ArXiv": "1709.10087",
+      "DOI": "10.15607/RSS.2018.XIV.049",
+      "CorpusId": 4780901
+    },
+    "url": "https://www.semanticscholar.org/paper/e010ba3ff5744604cdbfe44a733e2a98649ee907",
+    "title": "Learning Complex Dexterous Manipulation with Deep Reinforcement Learning and Demonstrations",
+    "venue": "Robotics: Science and Systems",
+    "year": 2017,
+    "citationCount": 1332,
+    "openAccessPdf": {
+      "url": "https://doi.org/10.15607/rss.2018.xiv.049",
+      "status": "BRONZE",
+      "license": null,
+      "disclaimer": "Notice: Paper or abstract available at https://arxiv.org/abs/1709.10087, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+    },
+    "publicationDate": "2017-09-28",
+    "authors": [
+      {
+        "authorId": "19275599",
+        "name": "A. Rajeswaran"
+      },
+      {
+        "authorId": "2109446216",
+        "name": "Vikash Kumar"
+      },
+      {
+        "authorId": "2129458064",
+        "name": "Abhishek Gupta"
+      },
+      {
+        "authorId": "47971768",
+        "name": "John Schulman"
+      },
+      {
+        "authorId": "144832491",
+        "name": "E. Todorov"
+      },
+      {
+        "authorId": "1736651",
+        "name": "S. Levine"
+      }
+    ],
+    "abstract": "Dexterous multi-fingered hands are extremely versatile and provide a generic way to perform multiple tasks in human-centric environments. However, effectively controlling them remains challenging due to their high dimensionality and large number of potential contacts. Deep reinforcement learning (DRL) provides a model-agnostic approach to control complex dynamical systems, but has not been shown to scale to high-dimensional dexterous manipulation. Furthermore, deployment of DRL on physical systems remains challenging due to sample inefficiency. Thus, the success of DRL in robotics has thus far been limited to simpler manipulators and tasks. In this work, we show that model-free DRL with natural policy gradients can effectively scale up to complex manipulation tasks with a high-dimensional 24-DoF hand, and solve them from scratch in simulated experiments. Furthermore, with the use of a small number of human demonstrations, the sample complexity can be significantly reduced, and enable learning within the equivalent of a few hours of robot experience. We demonstrate successful policies for multiple complex tasks: object relocation, in-hand manipulation, tool use, and door opening."
+  },
+  {
+    "paperId": "b68811a9b5cafe4795a11c1048541750068b7ad0",
+    "externalIds": {
+      "MAG": "2949901290",
+      "ArXiv": "1706.04261",
+      "DBLP": "conf/iccv/GoyalKMMWKHFYMH17",
+      "DOI": "10.1109/ICCV.2017.622",
+      "CorpusId": 834612
+    },
+    "url": "https://www.semanticscholar.org/paper/b68811a9b5cafe4795a11c1048541750068b7ad0",
+    "title": "The \u201cSomething Something\u201d Video Database for Learning and Evaluating Visual Common Sense",
+    "venue": "IEEE International Conference on Computer Vision",
+    "year": 2017,
+    "citationCount": 1897,
+    "openAccessPdf": {
+      "url": "https://arxiv.org/pdf/1706.04261",
+      "status": "GREEN",
+      "license": null,
+      "disclaimer": "Notice: Paper or abstract available at https://arxiv.org/abs/1706.04261, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+    },
+    "publicationDate": "2017-06-13",
+    "authors": [
+      {
+        "authorId": "38962424",
+        "name": "Raghav Goyal"
+      },
+      {
+        "authorId": "3127597",
+        "name": "Samira Ebrahimi Kahou"
+      },
+      {
+        "authorId": "1748421",
+        "name": "Vincent Michalski"
+      },
+      {
+        "authorId": "2273472082",
+        "name": "Joanna Materzynska"
+      },
+      {
+        "authorId": "12929417",
+        "name": "S. Westphal"
+      },
+      {
+        "authorId": "2233986",
+        "name": "Heuna Kim"
+      },
+      {
+        "authorId": "7241984",
+        "name": "V. Haenel"
+      },
+      {
+        "authorId": "1848689",
+        "name": "Ingo Fr\u00fcnd"
+      },
+      {
+        "authorId": "3203897",
+        "name": "P. Yianilos"
+      },
+      {
+        "authorId": "1414405239",
+        "name": "Moritz Mueller-Freitag"
+      },
+      {
+        "authorId": "2069898274",
+        "name": "F. Hoppe"
+      },
+      {
+        "authorId": "2020614",
+        "name": "Christian Thurau"
+      },
+      {
+        "authorId": "2443288",
+        "name": "Ingo Bax"
+      },
+      {
+        "authorId": "1710604",
+        "name": "R. Memisevic"
+      }
+    ],
+    "abstract": "Neural networks trained on datasets such as ImageNet have led to major advances in visual object classification. One obstacle that prevents networks from reasoning more deeply about complex scenes and situations, and from integrating visual knowledge with natural language, like humans do, is their lack of common sense knowledge about the physical world. Videos, unlike still images, contain a wealth of detailed information about the physical world. However, most labelled video datasets represent high-level concepts rather than detailed physical aspects about actions and scenes. In this work, we describe our ongoing collection of the \u201csomething-something\u201d database of video prediction tasks whose solutions require a common sense understanding of the depicted situation. The database currently contains more than 100,000 videos across 174 classes, which are defined as caption-templates. We also describe the challenges in crowd-sourcing this data at scale."
+  },
+  {
+    "paperId": "8e2263f4d56a92d6c81830a17c7314e51f12cfba",
+    "externalIds": {
+      "MAG": "2801910602",
+      "DOI": "10.1017/9781316661239",
+      "CorpusId": 116025510
+    },
+    "url": "https://www.semanticscholar.org/paper/8e2263f4d56a92d6c81830a17c7314e51f12cfba",
+    "title": "Modern Robotics",
+    "venue": "",
+    "year": 2017,
+    "citationCount": 1052,
+    "openAccessPdf": {
+      "url": "",
+      "status": "CLOSED",
+      "license": null,
+      "disclaimer": "Notice: Paper or abstract available at https://api.unpaywall.org/v2/10.1017/9781316661239?email=<INSERT_YOUR_EMAIL> or https://doi.org/10.1017/9781316661239, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+    },
+    "publicationDate": "2017-05-25",
+    "authors": [
+      {
+        "authorId": "34878233",
+        "name": "K. Lynch"
+      },
+      {
+        "authorId": "1704395",
+        "name": "F. Park"
+      }
+    ],
+    "abstract": "This introduction to robotics offers a distinct and unified perspective of the mechanics, planning and control of robots. Ideal for self-learning, or for courses, as it assumes only freshman-level physics, ordinary differential equations, linear algebra and a little bit of computing background. Modern Robotics presents the state-of-the-art, screw-theoretic techniques capturing the most salient physical features of a robot in an intuitive geometrical way. With numerous exercises at the end of each chapter, accompanying software written to reinforce the concepts in the book and video lectures aimed at changing the classroom experience, this is the go-to textbook for learning about this fascinating subject."
+  },
+  {
+    "paperId": "2caaa691b15a19633f74a1dbcce90dfc1ebf90d2",
+    "externalIds": {
+      "MAG": "2215879978",
+      "DOI": "10.1111/desc.12370",
+      "CorpusId": 14535102,
+      "PubMed": "26689742"
+    },
+    "url": "https://www.semanticscholar.org/paper/2caaa691b15a19633f74a1dbcce90dfc1ebf90d2",
+    "title": "Motor training at 3 months affects object exploration 12 months later.",
+    "venue": "Developmental Science",
+    "year": 2016,
+    "citationCount": 115,
+    "openAccessPdf": {
+      "url": "https://europepmc.org/articles/pmc4916043?pdf=render",
+      "status": "GREEN",
+      "license": null,
+      "disclaimer": "Notice: The following paper fields have been elided by the publisher: {'abstract'}. Paper or abstract available at https://api.unpaywall.org/v2/10.1111/desc.12370?email=<INSERT_YOUR_EMAIL> or https://doi.org/10.1111/desc.12370, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+    },
+    "publicationDate": "2016-11-01",
+    "authors": [
+      {
+        "authorId": "4595343",
+        "name": "Klaus Libertus"
+      },
+      {
+        "authorId": "2014379",
+        "name": "A. Joh"
+      },
+      {
+        "authorId": "50283591",
+        "name": "A. Needham"
+      }
+    ],
+    "abstract": null
+  },
+  {
+    "paperId": "5dd4f495fc2c71d056835424247abfa76feddc6a",
+    "externalIds": {
+      "MAG": "600399566",
+      "DOI": "10.1016/s0166-4115(08)x6064-9",
+      "CorpusId": 60153390
+    },
+    "url": "https://www.semanticscholar.org/paper/5dd4f495fc2c71d056835424247abfa76feddc6a",
+    "title": "The Grasping Hand",
+    "venue": "The Grasping Hand",
+    "year": 2011,
+    "citationCount": 107,
+    "openAccessPdf": {
+      "url": "",
+      "status": "CLOSED",
+      "license": null,
+      "disclaimer": "Notice: Paper or abstract available at https://api.unpaywall.org/v2/10.1016/s0166-4115(08)x6064-9?email=<INSERT_YOUR_EMAIL> or https://doi.org/10.1016/s0166-4115(08)x6064-9, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+    },
+    "publicationDate": "2011-07-11",
+    "authors": [
+      {
+        "authorId": "2154341",
+        "name": "C. MacKenzie"
+      },
+      {
+        "authorId": "1832699",
+        "name": "T. Iberall"
+      }
+    ],
+    "abstract": "Part I. What is Prehension? Part II. The Phases of Prehension. Part III. Constraints and Phases. Appendices. References. Author Index. Subject Index."
+  },
+  {
+    "paperId": "037f7c63962b20ad3ab47aa4b16c9f7484a91528",
+    "externalIds": {
+      "DBLP": "conf/icar/MaD11",
+      "MAG": "2003329174",
+      "DOI": "10.1109/ICAR.2011.6088576",
+      "CorpusId": 7642700
+    },
+    "url": "https://www.semanticscholar.org/paper/037f7c63962b20ad3ab47aa4b16c9f7484a91528",
+    "title": "On dexterity and dexterous manipulation",
+    "venue": "International Conference on Advanced Robotics",
+    "year": 2011,
+    "citationCount": 168,
+    "openAccessPdf": {
+      "url": "",
+      "status": "CLOSED",
+      "license": null,
+      "disclaimer": "Notice: The following paper fields have been elided by the publisher: {'abstract'}. Paper or abstract available at https://api.unpaywall.org/v2/10.1109/ICAR.2011.6088576?email=<INSERT_YOUR_EMAIL> or https://doi.org/10.1109/ICAR.2011.6088576, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+    },
+    "publicationDate": "2011-06-20",
+    "authors": [
+      {
+        "authorId": "3287045",
+        "name": "Raymond R. Ma"
+      },
+      {
+        "authorId": "1797110",
+        "name": "A. Dollar"
+      }
+    ],
+    "abstract": null
+  },
+  {
+    "paperId": "f8a6a7812615d9cdd3e79fc178c2859edd9a2754",
+    "externalIds": {
+      "DBLP": "conf/humanoids/BerensonS08",
+      "MAG": "2111516378",
+      "DOI": "10.1109/ICHR.2008.4755944",
+      "CorpusId": 567464
+    },
+    "url": "https://www.semanticscholar.org/paper/f8a6a7812615d9cdd3e79fc178c2859edd9a2754",
+    "title": "Grasp synthesis in cluttered environments for dexterous hands",
+    "venue": "IEEE-RAS International Conference on Humanoid Robots",
+    "year": 2008,
+    "citationCount": 97,
+    "openAccessPdf": {
+      "url": "http://www.ri.cmu.edu/pub_files/pub4/berenson_dmitry_2008_2/berenson_dmitry_2008_2.pdf",
+      "status": "GREEN",
+      "license": null,
+      "disclaimer": "Notice: The following paper fields have been elided by the publisher: {'abstract'}. Paper or abstract available at https://api.unpaywall.org/v2/10.1109/ICHR.2008.4755944?email=<INSERT_YOUR_EMAIL> or https://doi.org/10.1109/ICHR.2008.4755944, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+    },
+    "publicationDate": "2008-12-01",
+    "authors": [
+      {
+        "authorId": "1747706",
+        "name": "D. Berenson"
+      },
+      {
+        "authorId": "1752197",
+        "name": "S. Srinivasa"
+      }
+    ],
+    "abstract": null
+  },
+  {
+    "paperId": "e420d30555e0f751fdff3735bc7be3d98021aae2",
+    "externalIds": {
+      "MAG": "1510186039",
+      "DBLP": "journals/ram/MillerA04",
+      "DOI": "10.1109/MRA.2004.1371616",
+      "CorpusId": 14828034
+    },
+    "url": "https://www.semanticscholar.org/paper/e420d30555e0f751fdff3735bc7be3d98021aae2",
+    "title": "Graspit! A versatile simulator for robotic grasping",
+    "venue": "IEEE robotics & automation magazine",
+    "year": 2004,
+    "citationCount": 1245,
+    "openAccessPdf": {
+      "url": "",
+      "status": "CLOSED",
+      "license": null,
+      "disclaimer": "Notice: The following paper fields have been elided by the publisher: {'abstract'}. Paper or abstract available at https://api.unpaywall.org/v2/10.1109/MRA.2004.1371616?email=<INSERT_YOUR_EMAIL> or https://doi.org/10.1109/MRA.2004.1371616, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+    },
+    "publicationDate": "2004-12-27",
+    "authors": [
+      {
+        "authorId": "8762716",
+        "name": "Andrew T. Miller"
+      },
+      {
+        "authorId": "2193888",
+        "name": "P. Allen"
+      }
+    ],
+    "abstract": null
+  },
+  {
+    "paperId": "7d7a9fbc6cf043484ae553cbfe3b7fb560a3733b",
+    "externalIds": {
+      "MAG": "2008660103",
+      "DOI": "10.5014/AJOT.34.7.437",
+      "CorpusId": 35761164,
+      "PubMed": "6446851"
+    },
+    "url": "https://www.semanticscholar.org/paper/7d7a9fbc6cf043484ae553cbfe3b7fb560a3733b",
+    "title": "Patterns of static prehension in normal hands.",
+    "venue": "American Journal of Occupational Therapy",
+    "year": 1980,
+    "citationCount": 269,
+    "openAccessPdf": {
+      "url": "http://ajot.aota.org/data/journals/ajot/930589/437.pdf",
+      "status": "BRONZE",
+      "license": null,
+      "disclaimer": "Notice: The following paper fields have been elided by the publisher: {'abstract'}. Paper or abstract available at https://api.unpaywall.org/v2/10.5014/AJOT.34.7.437?email=<INSERT_YOUR_EMAIL> or https://doi.org/10.5014/AJOT.34.7.437, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+    },
+    "publicationDate": "1980-07-01",
+    "authors": [
+      {
+        "authorId": "48699085",
+        "name": "N. Kamakura"
+      },
+      {
+        "authorId": "20373055",
+        "name": "M. Matsuo"
+      },
+      {
+        "authorId": "2072774055",
+        "name": "H. Ishii"
+      },
+      {
+        "authorId": "3597431",
+        "name": "F. Mitsuboshi"
+      },
+      {
+        "authorId": "152767609",
+        "name": "Y. Miura"
+      }
+    ],
+    "abstract": null
+  },
+  {
+    "paperId": "35856b65cf9c1bc1217da979dfb152cbf4963b11",
+    "externalIds": {
+      "DOI": "10.1111/j.1755-3768.1962.tb04533.x",
+      "CorpusId": 221436918
+    },
+    "url": "https://www.semanticscholar.org/paper/35856b65cf9c1bc1217da979dfb152cbf4963b11",
+    "title": "Object",
+    "venue": "Definitions",
+    "year": 1962,
+    "citationCount": 301,
+    "openAccessPdf": {
+      "url": "",
+      "status": "CLOSED",
+      "license": null,
+      "disclaimer": "Notice: Paper or abstract available at https://api.unpaywall.org/v2/10.1111/j.1755-3768.1962.tb04533.x?email=<INSERT_YOUR_EMAIL> or https://doi.org/10.1111/j.1755-3768.1962.tb04533.x, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+    },
+    "publicationDate": "1962-07-01",
+    "authors": [
+      {
+        "authorId": "2074863916",
+        "name": "Emmanuel Guigon"
+      }
+    ],
+    "abstract": "A sign stands for something to the idea which it produces, or modifies. Or, it is a vehicle conveying into the mind something from without. That for which it stands is called its Object; that which it conveys, its Meaning; and the idea to which it gives rise, its Interpretant. The object of representation can be nothing but a representation of which the first representation is the interpretant. But an endless series of representations, each representing the one behind it, may be conceived to have an absolute object at its limit."
+  },
+  {
+    "paperId": "352dfb69093870f45777ea2abee23c63d8d406c9",
+    "externalIds": {
+      "DBLP": "journals/corr/abs-2211-11744",
+      "DOI": "10.48550/arXiv.2211.11744",
+      "CorpusId": 265444964
+    },
+    "url": "https://www.semanticscholar.org/paper/352dfb69093870f45777ea2abee23c63d8d406c9",
+    "title": "Visual Dexterity: In-hand Dexterous Manipulation from Depth",
+    "venue": "arXiv.org",
+    "year": 2022,
+    "citationCount": 51,
+    "openAccessPdf": {
+      "url": "https://arxiv.org/pdf/2211.11744",
+      "status": "GREEN",
+      "license": null,
+      "disclaimer": "Notice: The following paper fields have been elided by the publisher: {'abstract'}. Paper or abstract available at https://api.unpaywall.org/v2/10.48550/arXiv.2211.11744?email=<INSERT_YOUR_EMAIL> or https://doi.org/10.48550/arXiv.2211.11744, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+    },
+    "publicationDate": null,
+    "authors": [
+      {
+        "authorId": "2288185513",
+        "name": "Tao Chen"
+      },
+      {
+        "authorId": "2120213575",
+        "name": "Megha H. Tippur"
+      },
+      {
+        "authorId": "30747052",
+        "name": "Siyang Wu"
+      },
+      {
+        "authorId": "2238455355",
+        "name": "Vikash Kumar"
+      },
+      {
+        "authorId": "145358192",
+        "name": "E. Adelson"
+      },
+      {
+        "authorId": "2257003971",
+        "name": "Pulkit Agrawal"
+      }
+    ],
+    "abstract": null
+  },
+  {
+    "paperId": "12c6f3ae8f20a1473a89b9cbb82d0f02275ea62b",
+    "externalIds": {
+      "DBLP": "conf/bmvc/MittalZT11",
+      "MAG": "2000761799",
+      "DOI": "10.5244/C.25.75",
+      "CorpusId": 8162487
+    },
+    "url": "https://www.semanticscholar.org/paper/12c6f3ae8f20a1473a89b9cbb82d0f02275ea62b",
+    "title": "Hand detection using multiple proposals",
+    "venue": "British Machine Vision Conference",
+    "year": 2011,
+    "citationCount": 291,
+    "openAccessPdf": {
+      "url": "",
+      "status": "CLOSED",
+      "license": null,
+      "disclaimer": "Notice: The following paper fields have been elided by the publisher: {'abstract'}. Paper or abstract available at https://api.unpaywall.org/v2/10.5244/C.25.75?email=<INSERT_YOUR_EMAIL> or https://doi.org/10.5244/C.25.75, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+    },
+    "publicationDate": null,
+    "authors": [
+      {
+        "authorId": "2008596",
+        "name": "Arpit Mittal"
+      },
+      {
+        "authorId": "1688869",
+        "name": "Andrew Zisserman"
+      },
+      {
+        "authorId": "143635539",
+        "name": "P. Torr"
+      }
+    ],
+    "abstract": null
+  },
+  {
+    "paperId": "6df8653fc8758d0d1534207e34000a5189abf212",
+    "externalIds": {
+      "CorpusId": 6853822
+    },
+    "url": "https://www.semanticscholar.org/paper/6df8653fc8758d0d1534207e34000a5189abf212",
+    "title": "Dexterous Grasping via Eigengrasps : A Low-dimensional Approach to a High-complexity Problem",
+    "venue": "",
+    "year": 2007,
+    "citationCount": 132,
+    "openAccessPdf": {
+      "url": "",
+      "status": null,
+      "license": null
+    },
+    "publicationDate": null,
+    "authors": [
+      {
+        "authorId": "3145951",
+        "name": "M. Ciocarlie"
+      },
+      {
+        "authorId": "2887429",
+        "name": "Corey Goldfeder"
+      },
+      {
+        "authorId": "2193888",
+        "name": "P. Allen"
+      }
+    ],
+    "abstract": null
+  },
+  {
+    "paperId": "db7c38fcbc6eb861d0419925511465769230459f",
+    "externalIds": {
+      "MAG": "2486682392",
+      "DOI": "10.1146/ANNUREV.PS.39.020188.000245",
+      "CorpusId": 146471755
+    },
+    "url": "https://www.semanticscholar.org/paper/db7c38fcbc6eb861d0419925511465769230459f",
+    "title": "Exploratory behavior in the development of perceiving, acting, and the acquiring of knowledge.",
+    "venue": "",
+    "year": 1988,
+    "citationCount": 1091,
+    "openAccessPdf": {
+      "url": "",
+      "status": "CLOSED",
+      "license": null,
+      "disclaimer": "Notice: The following paper fields have been elided by the publisher: {'abstract'}. Paper or abstract available at https://api.unpaywall.org/v2/10.1146/ANNUREV.PS.39.020188.000245?email=<INSERT_YOUR_EMAIL> or https://doi.org/10.1146/ANNUREV.PS.39.020188.000245, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+    },
+    "publicationDate": null,
+    "authors": [
+      {
+        "authorId": "144371832",
+        "name": "E. Gibson"
+      }
+    ],
+    "abstract": null
+  }
+]

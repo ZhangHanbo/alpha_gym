@@ -1,0 +1,617 @@
+\begin{thebibliography}{84}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[Zeng et~al.(2020)Zeng, Florence, Tompson, Welker, Chien, Attarian,
+  Armstrong, Krasin, Duong, Wahid, et~al.]{Zeng2020}
+Andy Zeng, Pete Florence, Jonathan Tompson, Stefan Welker, Jonathan Chien,
+  Maria Attarian, Travis Armstrong, Ivan Krasin, Dan Duong, Ayzaan Wahid,
+  et~al.
+\newblock Transporter networks: Rearranging the visual world for robotic
+  manipulation.
+\newblock In \emph{Conference on Robot Learning (CoRL)}, 2020.
+
+\bibitem[Shridhar et~al.(2021)Shridhar, Manuelli, and Fox]{Shridhar2021}
+Mohit Shridhar, Lucas Manuelli, and Dieter Fox.
+\newblock {CLIPort}: What and where pathways for robotic manipulation.
+\newblock In \emph{Conference on Robot Learning (CoRL)}, 2021.
+
+\bibitem[Radford et~al.(2021)Radford, Kim, Hallacy, Ramesh, Goh, Agarwal,
+  Sastry, Askell, Mishkin, Clark, et~al.]{Radford2021}
+Alec Radford, Jong~Wook Kim, Chris Hallacy, Aditya Ramesh, Gabriel Goh,
+  Sandhini Agarwal, Girish Sastry, Amanda Askell, Pamela Mishkin, Jack Clark,
+  et~al.
+\newblock Learning transferable visual models from natural language
+  supervision.
+\newblock In \emph{International Conference on Machine Learning (ICML)}, 2021.
+
+\bibitem[Shridhar et~al.(2022)Shridhar, Manuelli, and Fox]{Shridhar2022}
+Mohit Shridhar, Lucas Manuelli, and Dieter Fox.
+\newblock Perceiver-actor: A multi-task transformer for robotic manipulation.
+\newblock In \emph{Conference on Robot Learning (CoRL)}, 2022.
+
+\bibitem[Goyal et~al.(2023)Goyal, Xu, Guo, Blukis, Chao, and Fox]{Goyal2023}
+Ankit Goyal, Jie Xu, Yijie Guo, Valts Blukis, Yu-Wei Chao, and Dieter Fox.
+\newblock {RVT}: Robotic view transformer for 3d object manipulation.
+\newblock In \emph{Conference on Robot Learning (CoRL)}, 2023.
+
+\bibitem[Goyal et~al.(2024)Goyal, Blukis, Xu, Guo, Chao, and Fox]{Goyal2024}
+Ankit Goyal, Valts Blukis, Jie Xu, Yijie Guo, Yu-Wei Chao, and Dieter Fox.
+\newblock {RVT-2}: Learning precise manipulation from few demonstrations.
+\newblock \emph{arXiv preprint arXiv:2406.08545}, 2024.
+
+\bibitem[Qi et~al.(2017{\natexlab{a}})Qi, Su, Mo, and Guibas]{Qi2017}
+Charles~R. Qi, Hao Su, Kaichun Mo, and Leonidas~J. Guibas.
+\newblock {PointNet}: Deep learning on point sets for 3{D} classification and
+  segmentation.
+\newblock In \emph{Conference on Computer Vision and Pattern Recognition
+  (CVPR)}, 2017{\natexlab{a}}.
+
+\bibitem[Qi et~al.(2017{\natexlab{b}})Qi, Yi, Su, and Guibas]{Qi2017b}
+Charles~R. Qi, Li~Yi, Hao Su, and Leonidas~J. Guibas.
+\newblock {PointNet++}: Deep hierarchical feature learning on point sets in a
+  metric space.
+\newblock In \emph{Advances in Neural Information Processing Systems
+  (NeurIPS)}, 2017{\natexlab{b}}.
+
+\bibitem[Simeonov et~al.(2022)Simeonov, Du, Tagliasacchi, Tenenbaum, Rodriguez,
+  Agrawal, and Sitzmann]{Simeonov2022}
+Anthony Simeonov, Yilun Du, Andrea Tagliasacchi, Joshua~B. Tenenbaum, Alberto
+  Rodriguez, Pulkit Agrawal, and Vincent Sitzmann.
+\newblock Neural descriptor fields: {SE(3)}-equivariant object representations
+  for manipulation.
+\newblock In \emph{International Conference on Robotics and Automation (ICRA)},
+  2022.
+
+\bibitem[Pan et~al.(2023)Pan, Okorn, Zhang, Eisner, and Held]{Pan2023}
+Chuer Pan, Brian Okorn, Harry Zhang, Ben Eisner, and David Held.
+\newblock {TAX-Pose}: Task-specific cross-pose estimation for robot
+  manipulation.
+\newblock In \emph{Conference on Robot Learning (CoRL)}, 2023.
+
+\bibitem[Mildenhall et~al.(2021)Mildenhall, Srinivasan, Tancik, Barron,
+  Ramamoorthi, and Ng]{Mildenhall2021}
+Ben Mildenhall, Pratul~P. Srinivasan, Matthew Tancik, Jonathan~T. Barron, Ravi
+  Ramamoorthi, and Ren Ng.
+\newblock {NeRF}: Representing scenes as neural radiance fields for view
+  synthesis.
+\newblock \emph{Communications of the ACM}, 65\penalty0 (1):\penalty0 99--106,
+  2021.
+
+\bibitem[Wan et~al.(2023)Wan, Wang, Chen, Li, Wu, and Dong]{Wan2023}
+Muhao Wan, Yating Wang, Guangyan Chen, Boyu Li, Ruihai Wu, and Hao Dong.
+\newblock {GNFactor}: Multi-task real robot learning with generalizable neural
+  feature fields.
+\newblock In \emph{Conference on Robot Learning (CoRL)}, 2023.
+
+\bibitem[Kerr et~al.(2023)Kerr, Kim, Goldberg, Kanazawa, and Tancik]{Kerr2023}
+Justin Kerr, Chung~Min Kim, Ken Goldberg, Angjoo Kanazawa, and Matthew Tancik.
+\newblock {LERF}: Language embedded radiance fields.
+\newblock In \emph{International Conference on Computer Vision (ICCV)}, 2023.
+
+\bibitem[Ze et~al.(2024)Ze, Zhang, Zhang, Hu, Wang, and Xu]{Ze2024}
+Yanjie Ze, Gu~Zhang, Kangning Zhang, Chenyuan Hu, Muhan Wang, and Huazhe Xu.
+\newblock 3{D} diffusion policy: Generalizable visuomotor policy learning via
+  simple 3{D} representations.
+\newblock In \emph{Robotics: Science and Systems (RSS)}, 2024.
+
+\bibitem[Gervet et~al.(2023)Gervet, Xian, Gkanatsios, and
+  Fragkiadaki]{Gervet2023}
+Theophile Gervet, Zhou Xian, Nikolaos Gkanatsios, and Katerina Fragkiadaki.
+\newblock {Act3D}: 3{D} feature field transformers for multi-task robotic
+  manipulation.
+\newblock In \emph{Conference on Robot Learning (CoRL)}, 2023.
+
+\bibitem[Wang et~al.(2024{\natexlab{a}})Wang, Fang, Fang, and Lu]{Wang2024rise}
+Chenxi Wang, Hongjie Fang, Hao-Shu Fang, and Cewu Lu.
+\newblock {RISE}: 3{D} perception makes real-world robot imitation simple and
+  effective.
+\newblock In \emph{Conference on Robot Learning (CoRL)}, 2024{\natexlab{a}}.
+
+\bibitem[Wang et~al.(2024{\natexlab{b}})Wang, Yin, Huang, Chen, Wu, Mao, Liu,
+  Dong, Li, and Song]{Wang2024genDP}
+Yixuan Wang, Guang Yin, Binghao Huang, Ying-Cong Chen, Ruihai Wu, Ziyue Mao,
+  Zeyi Liu, Hao Dong, Yunzhu Li, and Shuran Song.
+\newblock {GenDP}: 3{D} semantic fields for category-level generalizable
+  diffusion policy.
+\newblock \emph{arXiv preprint arXiv:2410.17488}, 2024{\natexlab{b}}.
+
+\bibitem[Wang et~al.(2023{\natexlab{a}})Wang, Li, Zhang, Driggs-Campbell, Wu,
+  Fei-Fei, and Li]{Wang2023d3fields}
+Yixuan Wang, Zhuoran Li, Mingtong Zhang, Katherine Driggs-Campbell, Jiajun Wu,
+  Li~Fei-Fei, and Yunzhu Li.
+\newblock D{$^3$}fields: Dynamic 3{D} descriptor fields for zero-shot
+  generalizable rearrangement.
+\newblock \emph{arXiv preprint arXiv:2309.16118}, 2023{\natexlab{a}}.
+
+\bibitem[Ding et~al.(2024)Ding, Xie, Xu, Geng, Wang, Zhu, Wang, and
+  Li]{Wan2024}
+Runyu Ding, Yuqi Xie, Chaoyi Xu, Haoran Geng, He~Wang, Yixin Zhu, Feiyue Wang,
+  and Yi~Li.
+\newblock {GROOT}: Learning to follow instructions by watching gameplay videos.
+\newblock \emph{arXiv preprint arXiv:2310.08235}, 2024.
+
+\bibitem[Eisner et~al.(2022)Eisner, Zhang, and Held]{Eisner2022}
+Ben Eisner, Harry Zhang, and David Held.
+\newblock {FLOWBOT3D}: Learning 3{D} articulation flow to manipulate
+  articulated objects.
+\newblock In \emph{Robotics: Science and Systems (RSS)}, 2022.
+
+\bibitem[Fuchs et~al.(2020)Fuchs, Worrall, Fischer, and Welling]{Fuchs2020}
+Fabian Fuchs, Daniel Worrall, Volker Fischer, and Max Welling.
+\newblock {SE(3)}-transformers: 3{D} roto-translation equivariant attention
+  networks.
+\newblock In \emph{Advances in Neural Information Processing Systems
+  (NeurIPS)}, 2020.
+
+\bibitem[Thomas et~al.(2018)Thomas, Cohen, Brehmer, Szlam, and
+  Welling]{Thomas2018}
+Nathanael Thomas, Taco Cohen, Joey Brehmer, Arthur Szlam, and Max Welling.
+\newblock Tensor field networks: Rotation- and translation-equivariant neural
+  networks for 3{D} point clouds.
+\newblock In \emph{arXiv preprint arXiv:1802.08219}, 2018.
+
+\bibitem[Deng et~al.(2021)Deng, Litany, Duan, Poulenard, Tagliasacchi, and
+  Guibas]{Deng2021}
+Congyue Deng, Or~Litany, Yueqi Duan, Adrien Poulenard, Andrea Tagliasacchi, and
+  Leonidas~J. Guibas.
+\newblock Vector neurons: A general framework for {SO(3)}-equivariant networks.
+\newblock In \emph{International Conference on Computer Vision (ICCV)}, 2021.
+
+\bibitem[Satorras et~al.(2021)Satorras, Hoogeboom, and Welling]{Satorras2021}
+Victor~Garcia Satorras, Emiel Hoogeboom, and Max Welling.
+\newblock {E(n)} equivariant graph neural networks.
+\newblock In \emph{International Conference on Machine Learning (ICML)}, 2021.
+
+\bibitem[Simeonov et~al.(2023)Simeonov, Du, Yen-Chen, Rodriguez, Kaelbling,
+  Lozano-Perez, and Agrawal]{Simeonov2023}
+Anthony Simeonov, Yilun Du, Lin Yen-Chen, Alberto Rodriguez, Leslie~Pack
+  Kaelbling, Tomas Lozano-Perez, and Pulkit Agrawal.
+\newblock Shelving, stacking, hanging: Relational pose diffusion for
+  multi-modal rearrangement.
+\newblock In \emph{Conference on Robot Learning (CoRL)}, 2023.
+
+\bibitem[Urain et~al.(2023)Urain, Funk, Peters, and Chalvatzaki]{Urain2023}
+Julen Urain, Niklas Funk, Jan Peters, and Georgia Chalvatzaki.
+\newblock {SE(3)}-{DiffusionFields}: Learning smooth cost functions for joint
+  grasp and motion optimization through diffusion.
+\newblock In \emph{International Conference on Robotics and Automation (ICRA)},
+  2023.
+
+\bibitem[Fang et~al.(2023)Fang, Wang, Fang, Gou, Liu, Yan, Liu, Xie, and
+  Lu]{Fang2020}
+Hao-Shu Fang, Chenxi Wang, Hongjie Fang, Minghao Gou, Jirong Liu, Hengxu Yan,
+  Wenhai Liu, Yichen Xie, and Cewu Lu.
+\newblock {AnyGrasp}: Robust and efficient grasp perception in spatial and
+  temporal domains.
+\newblock \emph{IEEE Transactions on Robotics}, 39\penalty0 (5), 2023.
+
+\bibitem[Wang et~al.(2024{\natexlab{c}})Wang, Hart, Surovik, Kelestemur, Huang,
+  Zhao, Yeatman, Wang, Walters, and Platt]{Yang2024}
+Dian Wang, Stephen Hart, David Surovik, Tarik Kelestemur, Haojie Huang, Haibo
+  Zhao, Mark Yeatman, Jiuguang Wang, Robin Walters, and Robert Platt.
+\newblock {EquiBot}: {SIM(3)}-equivariant diffusion policy with adaptable
+  invariant feature fields.
+\newblock \emph{arXiv preprint arXiv:2407.01479}, 2024{\natexlab{c}}.
+
+\bibitem[Chi et~al.(2023)Chi, Feng, Du, Xu, Cousineau, Burchfiel, and
+  Song]{Chi2023}
+Cheng Chi, Siyuan Feng, Yilun Du, Zhenjia Xu, Eric Cousineau, Benjamin
+  Burchfiel, and Shuran Song.
+\newblock Diffusion policy: Visuomotor policy learning via action diffusion.
+\newblock In \emph{Robotics: Science and Systems (RSS)}, 2023.
+
+\bibitem[Wang et~al.(2024{\natexlab{d}})Wang, Jia, Zhu, Walters, and
+  Platt]{Wang2024equi}
+Dian Wang, Mingxi Jia, Xupeng Zhu, Robin Walters, and Robert Platt.
+\newblock Equivariant diffusion policy.
+\newblock \emph{arXiv preprint arXiv:2407.01812}, 2024{\natexlab{d}}.
+
+\bibitem[Wang et~al.(2022)Wang, Walters, and Platt]{Wang2022so2}
+Dian Wang, Robin Walters, and Robert Platt.
+\newblock {SO(2)}-equivariant reinforcement learning.
+\newblock In \emph{International Conference on Learning Representations
+  (ICLR)}, 2022.
+
+\bibitem[Tie et~al.(2024)Tie, Chen, Wu, Deng, Zeng, Zhu, Wang, and
+  Dong]{Liu2024etseed}
+Chenrui Tie, Yue Chen, Ruihai Wu, Yuhong Deng, Jia Zeng, Yixin Zhu, He~Wang,
+  and Hao Dong.
+\newblock {ET-SEED}: Efficient trajectory-level {SE(3)} equivariant diffusion
+  policy.
+\newblock \emph{arXiv preprint arXiv:2411.03990}, 2024.
+
+\bibitem[Florence et~al.(2022)Florence, Lynch, Zeng, Ramirez, Wahid, Downs,
+  Wong, Lee, Mordatch, and Tompson]{Florence2022}
+Pete Florence, Corey Lynch, Andy Zeng, Oscar Ramirez, Ayzaan Wahid, Laura
+  Downs, Adrian Wong, Johnny Lee, Igor Mordatch, and Jonathan Tompson.
+\newblock Implicit behavioral cloning.
+\newblock In \emph{Conference on Robot Learning (CoRL)}, 2022.
+
+\bibitem[Ho et~al.(2020)Ho, Jain, and Abbeel]{Ho2020}
+Jonathan Ho, Ajay Jain, and Pieter Abbeel.
+\newblock Denoising diffusion probabilistic models.
+\newblock In \emph{Advances in Neural Information Processing Systems
+  (NeurIPS)}, 2020.
+
+\bibitem[Song et~al.(2021)Song, Sohl-Dickstein, Kingma, Kumar, Ermon, and
+  Poole]{Song2021}
+Yang Song, Jascha Sohl-Dickstein, Diederik~P. Kingma, Abhishek Kumar, Stefano
+  Ermon, and Ben Poole.
+\newblock Score-based generative modeling through stochastic differential
+  equations.
+\newblock In \emph{International Conference on Learning Representations
+  (ICLR)}, 2021.
+
+\bibitem[Chi et~al.(2024)Chi, Xu, Pan, Cousineau, Burchfiel, Feng, Tedrake, and
+  Song]{Chi2024}
+Cheng Chi, Zhenjia Xu, Chuer Pan, Eric Cousineau, Benjamin Burchfiel, Siyuan
+  Feng, Russ Tedrake, and Shuran Song.
+\newblock Universal manipulation interface: In-the-wild robot teaching without
+  in-the-wild robots.
+\newblock \emph{arXiv preprint arXiv:2402.10329}, 2024.
+
+\bibitem[Reuss et~al.(2023)Reuss, Li, Jia, and Lioutikov]{Reuss2023}
+Moritz Reuss, Maximilian Li, Xiaogang Jia, and Rudolf Lioutikov.
+\newblock {BESO}: Expert demonstrations are all you need for goal-conditioned
+  policy learning via diffusion.
+\newblock In \emph{Robotics: Science and Systems (RSS)}, 2023.
+
+\bibitem[Xian et~al.(2023)Xian, Gkanatsios, Gervet, Ke, and
+  Fragkiadaki]{Xian2023}
+Zhou Xian, Nikolaos Gkanatsios, Theophile Gervet, Tsung-Wei Ke, and Katerina
+  Fragkiadaki.
+\newblock {ChainedDiffuser}: Unifying trajectory diffusion and keypose
+  prediction for robotic manipulation.
+\newblock In \emph{International Conference on Learning Representations
+  (ICLR)}, 2023.
+
+\bibitem[Reuss et~al.(2024)Reuss, Yagmurlu, Wenzel, and Lioutikov]{Reuss2024}
+Moritz Reuss, {\"O}mer~Erdinc Yagmurlu, Fabian Wenzel, and Rudolf Lioutikov.
+\newblock Multimodal diffusion transformer: Learning versatile behavior from
+  multimodal goals.
+\newblock In \emph{Robotics: Science and Systems (RSS)}, 2024.
+
+\bibitem[Liu et~al.(2023)Liu, Zhu, Gao, Feng, Liu, Zhu, and Stone]{Liu2023}
+Bo~Liu, Yifeng Zhu, Chongkai Gao, Yihao Feng, Qiang Liu, Yuke Zhu, and Peter
+  Stone.
+\newblock {LIBERO}: Benchmarking knowledge transfer for lifelong robot
+  learning.
+\newblock In \emph{Advances in Neural Information Processing Systems
+  (NeurIPS)}, 2023.
+
+\bibitem[Lipman et~al.(2023)Lipman, Chen, Ben-Hamu, Nickel, and Le]{Lipman2023}
+Yaron Lipman, Ricky T.~Q. Chen, Heli Ben-Hamu, Maximilian Nickel, and Matthew
+  Le.
+\newblock Flow matching for generative modeling.
+\newblock In \emph{International Conference on Learning Representations
+  (ICLR)}, 2023.
+
+\bibitem[Albergo et~al.(2023)Albergo, Boffi, and Vanden-Eijnden]{Albergo2023}
+Michael~Samuel Albergo, Nicholas~M. Boffi, and Eric Vanden-Eijnden.
+\newblock Stochastic interpolants: A unifying framework for flows and
+  diffusions.
+\newblock In \emph{International Conference on Learning Representations
+  (ICLR)}, 2023.
+
+\bibitem[Black et~al.(2024)Black, Brown, Driess, Esmail, Equi, Finn, Fusai,
+  Groom, Hausman, Ichter, et~al.]{Black2024}
+Kevin Black, Noah Brown, Danny Driess, Adnan Esmail, Michael Equi, Chelsea
+  Finn, Niccolo Fusai, Lachy Groom, Karol Hausman, Brian Ichter, et~al.
+\newblock $\pi_0$: A vision-language-action flow model for general robot
+  control.
+\newblock \emph{arXiv preprint arXiv:2410.24164}, 2024.
+
+\bibitem[Janner et~al.(2022)Janner, Du, Tenenbaum, and Levine]{Janner2022}
+Michael Janner, Yilun Du, Joshua Tenenbaum, and Sergey Levine.
+\newblock Planning with diffusion models.
+\newblock In \emph{International Conference on Machine Learning (ICML)}, 2022.
+
+\bibitem[Prasad et~al.(2024)Prasad, Rahnama, and Nagabandi]{Prasad2024}
+Gautam Prasad, Doby Rahnama, and Adam Nagabandi.
+\newblock Consistency policy: Accelerated visuomotor policies via consistency
+  distillation.
+\newblock \emph{arXiv preprint arXiv:2405.07503}, 2024.
+
+\bibitem[Ahn et~al.(2022)Ahn, Brohan, Brown, Chebotar, Cortes, David, Finn, Fu,
+  Gopalakrishnan, Hausman, et~al.]{Ahn2022}
+Michael Ahn, Anthony Brohan, Noah Brown, Yevgen Chebotar, Omar Cortes, Byron
+  David, Chelsea Finn, Chuyuan Fu, Keerthana Gopalakrishnan, Karol Hausman,
+  et~al.
+\newblock Do as {I} can, not as {I} say: Grounding language in robotic
+  affordances.
+\newblock \emph{arXiv preprint arXiv:2204.01691}, 2022.
+
+\bibitem[Huang et~al.(2022)Huang, Abbeel, Pathak, and Mordatch]{Huang2022}
+Wenlong Huang, Pieter Abbeel, Deepak Pathak, and Igor Mordatch.
+\newblock Inner monologue: Embodied reasoning through planning with language
+  models.
+\newblock In \emph{Conference on Robot Learning (CoRL)}, 2022.
+
+\bibitem[Brohan et~al.(2022)Brohan, Brown, Carbajal, Chebotar, Dabis, Finn,
+  Gopalakrishnan, Hausman, Herzog, Hsu, et~al.]{Brohan2022}
+Anthony Brohan, Noah Brown, Justice Carbajal, Yevgen Chebotar, Joseph Dabis,
+  Chelsea Finn, Keerthana Gopalakrishnan, Karol Hausman, Alex Herzog, Jasmine
+  Hsu, et~al.
+\newblock {RT-1}: Robotics transformer for real-world control at scale.
+\newblock \emph{arXiv preprint arXiv:2212.06817}, 2022.
+
+\bibitem[Brohan et~al.(2023)Brohan, Brown, Carbajal, Chebotar, Chen,
+  Choromanski, Ding, Driess, Dubey, Finn, et~al.]{Brohan2023}
+Anthony Brohan, Noah Brown, Justice Carbajal, Yevgen Chebotar, Xi~Chen,
+  Krzysztof Choromanski, Tianli Ding, Danny Driess, Avinava Dubey, Chelsea
+  Finn, et~al.
+\newblock {RT-2}: Vision-language-action models transfer web knowledge to
+  robotic control.
+\newblock \emph{arXiv preprint arXiv:2307.15818}, 2023.
+
+\bibitem[Driess et~al.(2023)Driess, Xia, Sajjadi, Lynch, Chowdhery, Ichter,
+  Wahid, Tompson, Vuong, Yu, et~al.]{Driess2023}
+Danny Driess, Fei Xia, Mehdi S.~M. Sajjadi, Corey Lynch, Aakanksha Chowdhery,
+  Brian Ichter, Ayzaan Wahid, Jonathan Tompson, Quan Vuong, Tianhe Yu, et~al.
+\newblock {PaLM-E}: An embodied multimodal language model.
+\newblock In \emph{International Conference on Machine Learning (ICML)}, 2023.
+
+\bibitem[Ghosh et~al.(2024)Ghosh, Walke, Pertsch, Black, Mees, Dasari, Hejna,
+  Xu, Luo, Kreiman, et~al.]{Ghosh2024}
+Dibya Ghosh, Homer Walke, Karl Pertsch, Kevin Black, Oier Mees, Sudeep Dasari,
+  Joey Hejna, Charles Xu, Jianlan Luo, Tobias Kreiman, et~al.
+\newblock Octo: An open-source generalist robot policy.
+\newblock In \emph{Robotics: Science and Systems (RSS)}, 2024.
+
+\bibitem[Padalkar et~al.(2024)Padalkar, Pooley, Jain, Bewley, Herzog, Irpan,
+  Khazatsky, Rai, Singh, Brohan, et~al.]{Padalkar2024}
+Abhishek Padalkar, Acorn Pooley, Ajinkya Jain, Alex Bewley, Alex Herzog, Alex
+  Irpan, Alexander Khazatsky, Anant Rai, Anikait Singh, Anthony Brohan, et~al.
+\newblock Open {X}-embodiment: Robotic learning datasets and {RT-X} models.
+\newblock In \emph{International Conference on Robotics and Automation (ICRA)},
+  2024.
+
+\bibitem[Kim et~al.(2024)Kim, Pertsch, Karamcheti, Xiao, Balakrishna, Nair,
+  Rafailov, Foster, Lam, Sanketi, et~al.]{Kim2024}
+Moo~Jin Kim, Karl Pertsch, Siddharth Karamcheti, Ted Xiao, Ashwin Balakrishna,
+  Suraj Nair, Rafael Rafailov, Ethan Foster, Grace Lam, Pannag Sanketi, et~al.
+\newblock {OpenVLA}: An open-source vision-language-action model.
+\newblock \emph{arXiv preprint arXiv:2406.09246}, 2024.
+
+\bibitem[Li et~al.(2024)Li, Liu, Zhang, Yu, Xu, Wu, Cheang, Jing, Zhang, Liu,
+  et~al.]{Li2024}
+Xinghang Li, Minghuan Liu, Hanbo Zhang, Cunjun Yu, Jie Xu, Hongtao Wu, Chilam
+  Cheang, Ya~Jing, Weinan Zhang, Huaping Liu, et~al.
+\newblock {RoboFlamingo}: Vision-language models as effective visual imitation
+  learners.
+\newblock In \emph{International Conference on Learning Representations
+  (ICLR)}, 2024.
+
+\bibitem[Doshi et~al.(2024)Doshi, Walke, Mees, Dasari, and Levine]{Doshi2024}
+Rohan Doshi, Homer Walke, Oier Mees, Sudeep Dasari, and Sergey Levine.
+\newblock Scaling cross-embodied learning: One policy for manipulation,
+  navigation, locomotion and aviation.
+\newblock In \emph{Conference on Robot Learning (CoRL)}, 2024.
+
+\bibitem[Bharadhwaj et~al.(2024)Bharadhwaj, Vakil, Sharma, Gupta, Tulsiani, and
+  Kumar]{Bharadhwaj2023}
+Homanga Bharadhwaj, Jay Vakil, Mohit Sharma, Abhinav Gupta, Shubham Tulsiani,
+  and Vikash Kumar.
+\newblock {RoboAgent}: Generalization and efficiency in robot manipulation via
+  semantic augmentations and action chunking.
+\newblock In \emph{International Conference on Robotics and Automation (ICRA)},
+  2024.
+
+\bibitem[Zhen et~al.(2024)Zhen, Qiu, Chen, Yang, Yan, Du, Hong, and
+  Gan]{Zhen2024}
+Haoyu Zhen, Xiaowen Qiu, Peihao Chen, Jincheng Yang, Xin Yan, Yilun Du, Yining
+  Hong, and Chuang Gan.
+\newblock 3{D}-{VLA}: A 3{D} vision-language-action generative world model.
+\newblock \emph{arXiv preprint arXiv:2403.09631}, 2024.
+
+\bibitem[Wu et~al.(2024)Wu, Jing, Cheang, Chen, Xu, Li, Liu, Li, and
+  Kong]{Wu2024}
+Hongtao Wu, Ya~Jing, Chilam Cheang, Guangzeng Chen, Jiafeng Xu, Xinghang Li,
+  Minghuan Liu, Hang Li, and Tao Kong.
+\newblock {GR-1}: Unleashing large-scale video generative pre-training for
+  visual robot manipulation.
+\newblock In \emph{International Conference on Learning Representations
+  (ICLR)}, 2024.
+
+\bibitem[Zhao et~al.(2023)Zhao, Kumar, Levine, and Finn]{Zhao2023}
+Tony~Z. Zhao, Vikash Kumar, Sergey Levine, and Chelsea Finn.
+\newblock Learning fine-grained bimanual manipulation with low-cost hardware.
+\newblock In \emph{Robotics: Science and Systems (RSS)}, 2023.
+
+\bibitem[Muratore et~al.(2022)Muratore, Gruner, Wiese, B{\"o}lling, Gienger,
+  and Peters]{Muratore2022}
+Fabio Muratore, Theo Gruner, Florian Wiese, Boris B{\"o}lling, Michael Gienger,
+  and Jan Peters.
+\newblock Robot learning from randomized simulations: A review.
+\newblock \emph{Frontiers in Robotics and AI}, 9, 2022.
+
+\bibitem[OpenAI et~al.(2020)OpenAI, Andrychowicz, Baker, Chociej, Jozefowicz,
+  McGrew, Pachocki, Petron, Plappert, Powell, et~al.]{Andrychowicz2020}
+OpenAI, Marcin Andrychowicz, Bowen Baker, Maciek Chociej, Rafal Jozefowicz, Bob
+  McGrew, Jakub Pachocki, Arthur Petron, Matthias Plappert, Glenn Powell,
+  et~al.
+\newblock Learning dexterous in-hand manipulation.
+\newblock \emph{The International Journal of Robotics Research}, 39\penalty0
+  (1):\penalty0 3--20, 2020.
+
+\bibitem[Tobin et~al.(2017)Tobin, Fong, Ray, Schneider, Zaremba, and
+  Abbeel]{Tobin2017}
+Josh Tobin, Rachel Fong, Alex Ray, Jonas Schneider, Wojciech Zaremba, and
+  Pieter Abbeel.
+\newblock Domain randomization for transferring deep neural networks from
+  simulation to the real world.
+\newblock In \emph{International Conference on Intelligent Robots and Systems
+  (IROS)}, 2017.
+
+\bibitem[Sadeghi and Levine(2017)]{Sadeghi2017}
+Fereshteh Sadeghi and Sergey Levine.
+\newblock {CAD2RL}: Real single-image flight without a single real image.
+\newblock In \emph{Robotics: Science and Systems (RSS)}, 2017.
+
+\bibitem[Mehta et~al.(2020)Mehta, Diaz, Golemo, Pal, and Paull]{Mehta2020}
+Bhairav Mehta, Manfred Diaz, Florian Golemo, Christopher~J. Pal, and Liam
+  Paull.
+\newblock Active domain randomization.
+\newblock In \emph{Conference on Robot Learning (CoRL)}, 2020.
+
+\bibitem[Hansen et~al.(2021)Hansen, Jangir, Sun, Aleny\`a, Abbeel, Efros,
+  Pinto, and Wang]{Hansen2021}
+Nicklas Hansen, Rishabh Jangir, Yu~Sun, Guillem Aleny\`a, Pieter Abbeel,
+  Alexei~A. Efros, Lerrel Pinto, and Xiaolong Wang.
+\newblock Self-supervised policy adaptation during deployment.
+\newblock In \emph{International Conference on Learning Representations
+  (ICLR)}, 2021.
+
+\bibitem[Peng et~al.(2018)Peng, Andrychowicz, Zaremba, and Abbeel]{Peng2018}
+Xue~Bin Peng, Marcin Andrychowicz, Wojciech Zaremba, and Pieter Abbeel.
+\newblock Sim-to-real transfer of robotic control with dynamics randomization.
+\newblock In \emph{International Conference on Robotics and Automation (ICRA)},
+  2018.
+
+\bibitem[Akkaya et~al.(2019)Akkaya, Andrychowicz, Chociej, Litwin, McGrew,
+  Petron, Paino, Plappert, Powell, Ribas, et~al.]{Akkaya2019}
+Ilge Akkaya, Marcin Andrychowicz, Maciek Chociej, Mateusz Litwin, Bob McGrew,
+  Arthur Petron, Alex Paino, Matthias Plappert, Glenn Powell, Raphael Ribas,
+  et~al.
+\newblock Solving {R}ubik's cube with a robot hand.
+\newblock \emph{arXiv preprint arXiv:1910.07113}, 2019.
+
+\bibitem[Chebotar et~al.(2019)Chebotar, Handa, Makoviychuk, Macklin, Issac,
+  Ratliff, and Fox]{Chebotar2019}
+Yevgen Chebotar, Ankur Handa, Viktor Makoviychuk, Miles Macklin, Jan Issac,
+  Nathan Ratliff, and Dieter Fox.
+\newblock Closing the sim-to-real loop: Adapting simulation randomization with
+  real world experience.
+\newblock In \emph{International Conference on Robotics and Automation (ICRA)},
+  2019.
+
+\bibitem[Wulfmeier et~al.(2023)Wulfmeier, Byravan, Lampe, Springenberg,
+  Abdolmaleki, Hertweck, Lampe, Moran, Riedmiller, and Heess]{Wulfmeier2023}
+Markus Wulfmeier, Arunkumar Byravan, Thomas Lampe, Jost~Tobias Springenberg,
+  Abbas Abdolmaleki, Tim Hertweck, Tom Lampe, Ben Moran, Martin Riedmiller, and
+  Nicolas Heess.
+\newblock Datadriven simulation for robot learning.
+\newblock In \emph{International Conference on Robotics and Automation (ICRA)},
+  2023.
+
+\bibitem[Makoviychuk et~al.(2021)Makoviychuk, Wawrzyniak, Guo, Lu, Storey,
+  Macklin, Hoeller, Rudin, Allshire, Handa, and State]{Makoviychuk2021}
+Viktor Makoviychuk, Lukasz Wawrzyniak, Yunrong Guo, Michelle Lu, Kier Storey,
+  Miles Macklin, David Hoeller, Nikita Rudin, Arthur Allshire, Ankur Handa, and
+  Gavriel State.
+\newblock {Isaac Gym}: High performance {GPU}-based physics simulation for
+  robot learning.
+\newblock In \emph{Advances in Neural Information Processing Systems (NeurIPS),
+  Datasets and Benchmarks Track}, 2021.
+
+\bibitem[Torne et~al.(2024)Torne, Simeonov, Li, Chan, Chen, Gupta, and
+  Agrawal]{Torne2024}
+Marcel Torne, Anthony Simeonov, Zechu Li, April Chan, Tao Chen, Abhishek Gupta,
+  and Pulkit Agrawal.
+\newblock Reconciling reality through simulation: A real-to-sim-to-real
+  approach for robust manipulation.
+\newblock In \emph{Robotics: Science and Systems (RSS)}, 2024.
+
+\bibitem[Zhao et~al.(2020)Zhao, Queralta, and Westerlund]{Zhao2020sim2real}
+Wenshuai Zhao, Jorge~Pe{\~n}a Queralta, and Tomi Westerlund.
+\newblock Sim-to-real transfer in deep reinforcement learning for robotics: A
+  survey.
+\newblock In \emph{IEEE Symposium Series on Computational Intelligence (SSCI)},
+  2020.
+
+\bibitem[James et~al.(2020)James, Ma, Arrojo, and Davison]{James2020}
+Stephen James, Zicong Ma, David~Rovick Arrojo, and Andrew~J. Davison.
+\newblock {RLBench}: The robot learning benchmark \& learning environment.
+\newblock \emph{IEEE Robotics and Automation Letters}, 5\penalty0 (2):\penalty0
+  3019--3026, 2020.
+
+\bibitem[Yu et~al.(2020)Yu, Quillen, He, Julian, Hausman, Finn, and
+  Levine]{Yu2020}
+Tianhe Yu, Deirdre Quillen, Zhanpeng He, Ryan Julian, Karol Hausman, Chelsea
+  Finn, and Sergey Levine.
+\newblock {Meta-World}: A benchmark and evaluation for multi-task and meta
+  reinforcement learning.
+\newblock In \emph{Conference on Robot Learning (CoRL)}, 2020.
+
+\bibitem[Mandlekar et~al.(2021)Mandlekar, Xu, Wong, Nasiriany, Wang, Kulkarni,
+  Fei-Fei, Savarese, Zhu, and Mart\'in-Mart\'in]{Mandlekar2021}
+Ajay Mandlekar, Danfei Xu, Josiah Wong, Soroush Nasiriany, Chen Wang, Rohun
+  Kulkarni, Li~Fei-Fei, Silvio Savarese, Yuke Zhu, and Roberto
+  Mart\'in-Mart\'in.
+\newblock What matters in learning from offline human demonstrations for robot
+  manipulation.
+\newblock \emph{arXiv preprint arXiv:2108.03298}, 2021.
+
+\bibitem[Wang et~al.(2023{\natexlab{b}})Wang, Fan, Sun, Zhang, Fei-Fei, Xu,
+  Zhu, and Anandkumar]{Wang2023}
+Chen Wang, Linxi Fan, Jiankai Sun, Ruohan Zhang, Li~Fei-Fei, Danfei Xu, Yuke
+  Zhu, and Anima Anandkumar.
+\newblock {MimicGen}: A data generation system for scalable robot learning
+  using human demonstrations.
+\newblock In \emph{Conference on Robot Learning (CoRL)}, 2023{\natexlab{b}}.
+
+\bibitem[Gu et~al.(2023)Gu, Xiang, Li, Ling, Liu, Mu, Tang, Tian, Wei, Yao,
+  et~al.]{Gu2023}
+Jiayuan Gu, Fanbo Xiang, Xuanlin Li, Zhan Ling, Xiqiaing Liu, Tongzhou Mu, Yihe
+  Tang, Stone Tian, Xinyue Wei, Yunchao Yao, et~al.
+\newblock {ManiSkill2}: A unified benchmark for generalizable manipulation
+  skills.
+\newblock In \emph{International Conference on Learning Representations
+  (ICLR)}, 2023.
+
+\bibitem[Mu et~al.(2024)Mu, Xiang, Tian, Gu, Li, Liu, Li, Tang, Wei, Huang,
+  et~al.]{Mu2024}
+Tongzhou Mu, Fanbo Xiang, Stone Tian, Jiayuan Gu, Xuanlin Li, Xiqiang Liu,
+  Zhiqiang Li, Yihe Tang, Xinyue Wei, Zhiao Huang, et~al.
+\newblock {ManiSkill3}: Gpu parallelized robotics simulation and rendering for
+  generalizable embodied ai.
+\newblock \emph{arXiv preprint arXiv:2410.00425}, 2024.
+
+\bibitem[Nasiriany et~al.(2024)Nasiriany, Maddukuri, Zhang, Parikh, Lo, Joshi,
+  Mandlekar, and Zhu]{Nasiriany2024}
+Soroush Nasiriany, Abhiram Maddukuri, Lance Zhang, Adeet Parikh, Aaron Lo,
+  Abhishek Joshi, Ajay Mandlekar, and Yuke Zhu.
+\newblock {RoboCasa}: Large-scale simulation of everyday tasks for generalist
+  robots.
+\newblock In \emph{Robotics: Science and Systems (RSS)}, 2024.
+
+\bibitem[Heo et~al.(2023)Heo, Lee, Lee, and Lim]{Heo2023}
+Minho Heo, Youngwoon Lee, Doohyun Lee, and Joseph~J. Lim.
+\newblock {FurnitureBench}: Reproducible real-world benchmark for long-horizon
+  complex manipulation.
+\newblock In \emph{Robotics: Science and Systems (RSS)}, 2023.
+
+\bibitem[{Lightwheel AI}(2025)]{Lightwheel2025}
+{Lightwheel AI}.
+\newblock {RoboFinals-100}: A benchmark suite for generalist robot manipulation
+  evaluation in {Isaac Lab-Arena}.
+\newblock \emph{Technical Report, Lightwheel AI in collaboration with NVIDIA},
+  2025.
+
+\bibitem[Li et~al.(2023)Li, Zhang, Wong, Gokmen, Srivastava,
+  Mart{\'i}n-Mart{\'i}n, Wang, Levine, Lingelbach, Sun, et~al.]{Li2023}
+Chengshu Li, Ruohan Zhang, Josiah Wong, Cem Gokmen, Sanjana Srivastava, Roberto
+  Mart{\'i}n-Mart{\'i}n, Chen Wang, Gabrael Levine, Michael Lingelbach, Jiankai
+  Sun, et~al.
+\newblock {BEHAVIOR-1K}: A human-centered embodied {AI} benchmark with 1000
+  everyday activities and realistic simulation.
+\newblock In \emph{Conference on Robot Learning (CoRL)}, 2023.
+
+\bibitem[AI(2024)]{Lightwheel2024}
+Lightwheel AI.
+\newblock {Lightwheel Arena}: A scalable simulation platform for humanoid and
+  manipulation robot evaluation.
+\newblock \emph{Technical Report, Lightwheel AI}, 2024.
+
+\bibitem[Ke et~al.(2023)Ke, Xu, Pari, Karamcheti, and Pinto]{Ke2023}
+Tsung-Wei Ke, Charles Xu, Jyothish Pari, Siddharth Karamcheti, and Lerrel
+  Pinto.
+\newblock {GELLO}: A general, low-cost, and intuitive teleoperation framework
+  for robot manipulators.
+\newblock \emph{arXiv preprint arXiv:2309.13037}, 2023.
+
+\end{thebibliography}

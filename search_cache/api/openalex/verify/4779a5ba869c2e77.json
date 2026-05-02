@@ -1,0 +1,935 @@
+[
+  {
+    "id": "https://openalex.org/W4286750543",
+    "doi": "https://doi.org/10.48550/arxiv.2207.10457",
+    "title": "A Survey of Robotic Harvesting Systems and Enabling Technologies",
+    "display_name": "A Survey of Robotic Harvesting Systems and Enabling Technologies",
+    "publication_year": 2022,
+    "publication_date": "2022-07-21",
+    "ids": {
+      "openalex": "https://openalex.org/W4286750543",
+      "doi": "https://doi.org/10.48550/arxiv.2207.10457"
+    },
+    "language": "en",
+    "primary_location": {
+      "id": "pmh:oai:arXiv.org:2207.10457",
+      "is_oa": true,
+      "landing_page_url": "http://arxiv.org/abs/2207.10457",
+      "pdf_url": "https://arxiv.org/pdf/2207.10457",
+      "source": {
+        "id": "https://openalex.org/S4306400194",
+        "display_name": "arXiv (Cornell University)",
+        "issn_l": null,
+        "issn": null,
+        "is_oa": true,
+        "is_in_doaj": false,
+        "is_core": false,
+        "host_organization": "https://openalex.org/I205783295",
+        "host_organization_name": "Cornell University",
+        "host_organization_lineage": [
+          "https://openalex.org/I205783295"
+        ],
+        "host_organization_lineage_names": [],
+        "type": "repository"
+      },
+      "license": null,
+      "license_id": null,
+      "version": "submittedVersion",
+      "is_accepted": false,
+      "is_published": false,
+      "raw_source_name": null,
+      "raw_type": "text"
+    },
+    "type": "preprint",
+    "indexed_in": [
+      "arxiv",
+      "datacite"
+    ],
+    "open_access": {
+      "is_oa": true,
+      "oa_status": "green",
+      "oa_url": "https://arxiv.org/pdf/2207.10457",
+      "any_repository_has_fulltext": true
+    },
+    "authorships": [
+      {
+        "author_position": "first",
+        "author": {
+          "id": "https://openalex.org/A5021363703",
+          "display_name": "\u039b\u03b5\u03c9\u03bd\u03af\u03b4\u03b1\u03c2 \u0394\u03c1\u03bf\u03cd\u03ba\u03b1\u03c2",
+          "orcid": "https://orcid.org/0000-0002-3075-5602"
+        },
+        "institutions": [],
+        "countries": [],
+        "is_corresponding": true,
+        "raw_author_name": "Droukas, Leonidas",
+        "raw_affiliation_strings": [],
+        "affiliations": []
+      },
+      {
+        "author_position": "middle",
+        "author": {
+          "id": "https://openalex.org/A5079421769",
+          "display_name": "Zoe Doulgeri",
+          "orcid": "https://orcid.org/0000-0003-2188-9358"
+        },
+        "institutions": [],
+        "countries": [],
+        "is_corresponding": false,
+        "raw_author_name": "Doulgeri, Zoe",
+        "raw_affiliation_strings": [],
+        "affiliations": []
+      },
+      {
+        "author_position": "middle",
+        "author": {
+          "id": "https://openalex.org/A5041629110",
+          "display_name": "Nikolaos Tsakiridis",
+          "orcid": "https://orcid.org/0000-0002-1904-9029"
+        },
+        "institutions": [],
+        "countries": [],
+        "is_corresponding": false,
+        "raw_author_name": "Tsakiridis, Nikolaos L.",
+        "raw_affiliation_strings": [],
+        "affiliations": []
+      },
+      {
+        "author_position": "middle",
+        "author": {
+          "id": "https://openalex.org/A5042729931",
+          "display_name": "Dimitra Triantafyllou",
+          "orcid": "https://orcid.org/0000-0001-9424-2200"
+        },
+        "institutions": [],
+        "countries": [],
+        "is_corresponding": false,
+        "raw_author_name": "Triantafyllou, Dimitra",
+        "raw_affiliation_strings": [],
+        "affiliations": []
+      },
+      {
+        "author_position": "middle",
+        "author": {
+          "id": "https://openalex.org/A5047739426",
+          "display_name": "Ioannis Kleitsiotis",
+          "orcid": null
+        },
+        "institutions": [],
+        "countries": [],
+        "is_corresponding": false,
+        "raw_author_name": "Kleitsiotis, Ioannis",
+        "raw_affiliation_strings": [],
+        "affiliations": []
+      },
+      {
+        "author_position": "middle",
+        "author": {
+          "id": "https://openalex.org/A5009024599",
+          "display_name": "Ioannis Mariolis",
+          "orcid": "https://orcid.org/0000-0002-9507-5026"
+        },
+        "institutions": [],
+        "countries": [],
+        "is_corresponding": false,
+        "raw_author_name": "Mariolis, Ioannis",
+        "raw_affiliation_strings": [],
+        "affiliations": []
+      },
+      {
+        "author_position": "middle",
+        "author": {
+          "id": "https://openalex.org/A5000523843",
+          "display_name": "Dimitrios Giakoumis",
+          "orcid": "https://orcid.org/0000-0003-1844-186X"
+        },
+        "institutions": [],
+        "countries": [],
+        "is_corresponding": false,
+        "raw_author_name": "Giakoumis, Dimitrios",
+        "raw_affiliation_strings": [],
+        "affiliations": []
+      },
+      {
+        "author_position": "middle",
+        "author": {
+          "id": "https://openalex.org/A5087452615",
+          "display_name": "Dimitrios Tzovaras",
+          "orcid": "https://orcid.org/0000-0001-6915-6722"
+        },
+        "institutions": [],
+        "countries": [],
+        "is_corresponding": false,
+        "raw_author_name": "Tzovaras, Dimitrios",
+        "raw_affiliation_strings": [],
+        "affiliations": []
+      },
+      {
+        "author_position": "middle",
+        "author": {
+          "id": "https://openalex.org/A5051577803",
+          "display_name": "Dimitrios Kater\u0131s",
+          "orcid": "https://orcid.org/0000-0002-5731-9472"
+        },
+        "institutions": [],
+        "countries": [],
+        "is_corresponding": false,
+        "raw_author_name": "Kateris, Dimitrios",
+        "raw_affiliation_strings": [],
+        "affiliations": []
+      },
+      {
+        "author_position": "last",
+        "author": {
+          "id": "https://openalex.org/A5073592501",
+          "display_name": "Dionysis Bochtis",
+          "orcid": "https://orcid.org/0000-0002-7058-5986"
+        },
+        "institutions": [],
+        "countries": [],
+        "is_corresponding": false,
+        "raw_author_name": "Bochtis, Dionysis",
+        "raw_affiliation_strings": [],
+        "affiliations": []
+      }
+    ],
+    "institutions": [],
+    "countries_distinct_count": 0,
+    "institutions_distinct_count": 10,
+    "corresponding_author_ids": [
+      "https://openalex.org/A5021363703"
+    ],
+    "corresponding_institution_ids": [],
+    "apc_list": null,
+    "apc_paid": null,
+    "fwci": null,
+    "has_fulltext": false,
+    "cited_by_count": 1,
+    "citation_normalized_percentile": null,
+    "cited_by_percentile_year": null,
+    "biblio": {
+      "volume": null,
+      "issue": null,
+      "first_page": null,
+      "last_page": null
+    },
+    "is_retracted": false,
+    "is_paratext": false,
+    "is_xpac": false,
+    "primary_topic": {
+      "id": "https://openalex.org/T13341",
+      "display_name": "Belt Conveyor Systems Engineering",
+      "score": 0.9714999794960022,
+      "subfield": {
+        "id": "https://openalex.org/subfields/2210",
+        "display_name": "Mechanical Engineering"
+      },
+      "field": {
+        "id": "https://openalex.org/fields/22",
+        "display_name": "Engineering"
+      },
+      "domain": {
+        "id": "https://openalex.org/domains/3",
+        "display_name": "Physical Sciences"
+      }
+    },
+    "topics": [
+      {
+        "id": "https://openalex.org/T13341",
+        "display_name": "Belt Conveyor Systems Engineering",
+        "score": 0.9714999794960022,
+        "subfield": {
+          "id": "https://openalex.org/subfields/2210",
+          "display_name": "Mechanical Engineering"
+        },
+        "field": {
+          "id": "https://openalex.org/fields/22",
+          "display_name": "Engineering"
+        },
+        "domain": {
+          "id": "https://openalex.org/domains/3",
+          "display_name": "Physical Sciences"
+        }
+      },
+      {
+        "id": "https://openalex.org/T10586",
+        "display_name": "Robotic Path Planning Algorithms",
+        "score": 0.9513000249862671,
+        "subfield": {
+          "id": "https://openalex.org/subfields/1707",
+          "display_name": "Computer Vision and Pattern Recognition"
+        },
+        "field": {
+          "id": "https://openalex.org/fields/17",
+          "display_name": "Computer Science"
+        },
+        "domain": {
+          "id": "https://openalex.org/domains/3",
+          "display_name": "Physical Sciences"
+        }
+      },
+      {
+        "id": "https://openalex.org/T12784",
+        "display_name": "Modular Robots and Swarm Intelligence",
+        "score": 0.9476000070571899,
+        "subfield": {
+          "id": "https://openalex.org/subfields/2210",
+          "display_name": "Mechanical Engineering"
+        },
+        "field": {
+          "id": "https://openalex.org/fields/22",
+          "display_name": "Engineering"
+        },
+        "domain": {
+          "id": "https://openalex.org/domains/3",
+          "display_name": "Physical Sciences"
+        }
+      }
+    ],
+    "keywords": [
+      {
+        "id": "https://openalex.org/keywords/computer-science",
+        "display_name": "Computer science",
+        "score": 0.46359485387802124
+      },
+      {
+        "id": "https://openalex.org/keywords/human\u2013computer-interaction",
+        "display_name": "Human\u2013computer interaction",
+        "score": 0.3852687478065491
+      },
+      {
+        "id": "https://openalex.org/keywords/systems-engineering",
+        "display_name": "Systems engineering",
+        "score": 0.3795733153820038
+      },
+      {
+        "id": "https://openalex.org/keywords/engineering",
+        "display_name": "Engineering",
+        "score": 0.30328869819641113
+      }
+    ],
+    "concepts": [
+      {
+        "id": "https://openalex.org/C41008148",
+        "wikidata": "https://www.wikidata.org/wiki/Q21198",
+        "display_name": "Computer science",
+        "level": 0,
+        "score": 0.46359485387802124
+      },
+      {
+        "id": "https://openalex.org/C107457646",
+        "wikidata": "https://www.wikidata.org/wiki/Q207434",
+        "display_name": "Human\u2013computer interaction",
+        "level": 1,
+        "score": 0.3852687478065491
+      },
+      {
+        "id": "https://openalex.org/C201995342",
+        "wikidata": "https://www.wikidata.org/wiki/Q682496",
+        "display_name": "Systems engineering",
+        "level": 1,
+        "score": 0.3795733153820038
+      },
+      {
+        "id": "https://openalex.org/C127413603",
+        "wikidata": "https://www.wikidata.org/wiki/Q11023",
+        "display_name": "Engineering",
+        "level": 0,
+        "score": 0.30328869819641113
+      }
+    ],
+    "mesh": [],
+    "locations_count": 2,
+    "locations": [
+      {
+        "id": "pmh:oai:arXiv.org:2207.10457",
+        "is_oa": true,
+        "landing_page_url": "http://arxiv.org/abs/2207.10457",
+        "pdf_url": "https://arxiv.org/pdf/2207.10457",
+        "source": {
+          "id": "https://openalex.org/S4306400194",
+          "display_name": "arXiv (Cornell University)",
+          "issn_l": null,
+          "issn": null,
+          "is_oa": true,
+          "is_in_doaj": false,
+          "is_core": false,
+          "host_organization": "https://openalex.org/I205783295",
+          "host_organization_name": "Cornell University",
+          "host_organization_lineage": [
+            "https://openalex.org/I205783295"
+          ],
+          "host_organization_lineage_names": [],
+          "type": "repository"
+        },
+        "license": null,
+        "license_id": null,
+        "version": "submittedVersion",
+        "is_accepted": false,
+        "is_published": false,
+        "raw_source_name": null,
+        "raw_type": "text"
+      },
+      {
+        "id": "doi:10.48550/arxiv.2207.10457",
+        "is_oa": true,
+        "landing_page_url": "https://doi.org/10.48550/arxiv.2207.10457",
+        "pdf_url": null,
+        "source": {
+          "id": "https://openalex.org/S4306400194",
+          "display_name": "arXiv (Cornell University)",
+          "issn_l": null,
+          "issn": null,
+          "is_oa": true,
+          "is_in_doaj": false,
+          "is_core": false,
+          "host_organization": "https://openalex.org/I205783295",
+          "host_organization_name": "Cornell University",
+          "host_organization_lineage": [
+            "https://openalex.org/I205783295"
+          ],
+          "host_organization_lineage_names": [],
+          "type": "repository"
+        },
+        "license": "cc-by",
+        "license_id": "https://openalex.org/licenses/cc-by",
+        "version": null,
+        "is_accepted": false,
+        "is_published": null,
+        "raw_source_name": null,
+        "raw_type": "article-journal"
+      }
+    ],
+    "best_oa_location": {
+      "id": "pmh:oai:arXiv.org:2207.10457",
+      "is_oa": true,
+      "landing_page_url": "http://arxiv.org/abs/2207.10457",
+      "pdf_url": "https://arxiv.org/pdf/2207.10457",
+      "source": {
+        "id": "https://openalex.org/S4306400194",
+        "display_name": "arXiv (Cornell University)",
+        "issn_l": null,
+        "issn": null,
+        "is_oa": true,
+        "is_in_doaj": false,
+        "is_core": false,
+        "host_organization": "https://openalex.org/I205783295",
+        "host_organization_name": "Cornell University",
+        "host_organization_lineage": [
+          "https://openalex.org/I205783295"
+        ],
+        "host_organization_lineage_names": [],
+        "type": "repository"
+      },
+      "license": null,
+      "license_id": null,
+      "version": "submittedVersion",
+      "is_accepted": false,
+      "is_published": false,
+      "raw_source_name": null,
+      "raw_type": "text"
+    },
+    "sustainable_development_goals": [
+      {
+        "id": "https://metadata.un.org/sdg/2",
+        "display_name": "Zero hunger",
+        "score": 0.7300000190734863
+      }
+    ],
+    "awards": [],
+    "funders": [],
+    "has_content": {
+      "grobid_xml": false,
+      "pdf": false
+    },
+    "content_urls": null,
+    "referenced_works_count": 0,
+    "referenced_works": [],
+    "related_works": [
+      "https://openalex.org/W4391375266",
+      "https://openalex.org/W2748952813",
+      "https://openalex.org/W2390279801",
+      "https://openalex.org/W2358668433",
+      "https://openalex.org/W2376932109",
+      "https://openalex.org/W2001405890",
+      "https://openalex.org/W2382290278",
+      "https://openalex.org/W2478288626",
+      "https://openalex.org/W4391913857",
+      "https://openalex.org/W2350741829"
+    ],
+    "abstract_inverted_index": {
+      "This": [
+        0,
+        107
+      ],
+      "paper": [
+        1,
+        108
+      ],
+      "presents": [
+        2
+      ],
+      "a": [
+        3,
+        96,
+        99,
+        170
+      ],
+      "comprehensive": [
+        4
+      ],
+      "review": [
+        5
+      ],
+      "of": [
+        6,
+        34,
+        39,
+        95,
+        112
+      ],
+      "ground": [
+        7
+      ],
+      "agricultural": [
+        8,
+        90,
+        122
+      ],
+      "robotic": [
+        9,
+        67,
+        91,
+        101,
+        136,
+        156,
+        167
+      ],
+      "systems": [
+        10,
+        168
+      ],
+      "and": [
+        11,
+        21,
+        24,
+        46,
+        59,
+        72,
+        84,
+        103,
+        115,
+        154,
+        162
+      ],
+      "applications": [
+        12
+      ],
+      "with": [
+        13,
+        144
+      ],
+      "special": [
+        14
+      ],
+      "focus": [
+        15
+      ],
+      "on": [
+        16
+      ],
+      "harvesting": [
+        17,
+        89,
+        165
+      ],
+      "that": [
+        18,
+        173
+      ],
+      "span": [
+        19
+      ],
+      "research": [
+        20,
+        82,
+        171
+      ],
+      "commercial": [
+        22,
+        85
+      ],
+      "products": [
+        23
+      ],
+      "results,": [
+        25
+      ],
+      "as": [
+        26,
+        28
+      ],
+      "well": [
+        27
+      ],
+      "their": [
+        29,
+        47
+      ],
+      "enabling": [
+        30
+      ],
+      "technologies.": [
+        31
+      ],
+      "The": [
+        32,
+        87
+      ],
+      "majority": [
+        33
+      ],
+      "literature": [
+        35
+      ],
+      "concerns": [
+        36
+      ],
+      "the": [
+        37,
+        77,
+        135
+      ],
+      "development": [
+        38,
+        111
+      ],
+      "crop": [
+        40
+      ],
+      "detection,": [
+        41
+      ],
+      "field": [
+        42
+      ],
+      "navigation": [
+        43
+      ],
+      "via": [
+        44,
+        166
+      ],
+      "vision": [
+        45,
+        128
+      ],
+      "related": [
+        48
+      ],
+      "challenges.": [
+        49
+      ],
+      "Health": [
+        50
+      ],
+      "monitoring,": [
+        51
+      ],
+      "yield": [
+        52
+      ],
+      "estimation,": [
+        53
+      ],
+      "water": [
+        54
+      ],
+      "status": [
+        55
+      ],
+      "inspection,": [
+        56
+      ],
+      "seed": [
+        57
+      ],
+      "planting": [
+        58
+      ],
+      "weed": [
+        60
+      ],
+      "removal": [
+        61
+      ],
+      "are": [
+        62,
+        75
+      ],
+      "frequently": [
+        63
+      ],
+      "encountered": [
+        64
+      ],
+      "tasks.": [
+        65
+      ],
+      "Regarding": [
+        66
+      ],
+      "harvesting,": [
+        68
+      ],
+      "apples,": [
+        69
+      ],
+      "strawberries,": [
+        70
+      ],
+      "tomatoes": [
+        71
+      ],
+      "sweet": [
+        73
+      ],
+      "peppers": [
+        74
+      ],
+      "mainly": [
+        76
+      ],
+      "crops": [
+        78
+      ],
+      "considered": [
+        79
+      ],
+      "in": [
+        80
+      ],
+      "publications,": [
+        81
+      ],
+      "projects": [
+        83
+      ],
+      "products.": [
+        86
+      ],
+      "reported": [
+        88,
+        110
+      ],
+      "solutions,": [
+        92
+      ],
+      "typically": [
+        93,
+        117
+      ],
+      "consist": [
+        94
+      ],
+      "mobile": [
+        97
+      ],
+      "platform,": [
+        98
+      ],
+      "single": [
+        100
+      ],
+      "arm/manipulator": [
+        102
+      ],
+      "various": [
+        104
+      ],
+      "navigation/vision": [
+        105
+      ],
+      "systems.": [
+        106
+      ],
+      "reviews": [
+        109
+      ],
+      "specific": [
+        113
+      ],
+      "functionalities": [
+        114
+      ],
+      "hardware,": [
+        116
+      ],
+      "required": [
+        118
+      ],
+      "by": [
+        119
+      ],
+      "an": [
+        120
+      ],
+      "operating": [
+        121
+      ],
+      "robot": [
+        123
+      ],
+      "harvester;": [
+        124
+      ],
+      "they": [
+        125
+      ],
+      "include": [
+        126
+      ],
+      "(a)": [
+        127
+      ],
+      "systems,": [
+        129
+      ],
+      "(b)": [
+        130
+      ],
+      "motion": [
+        131
+      ],
+      "planning/navigation": [
+        132
+      ],
+      "methodologies": [
+        133
+      ],
+      "(for": [
+        134
+      ],
+      "platform": [
+        137
+      ],
+      "and/or": [
+        138
+      ],
+      "arm),": [
+        139
+      ],
+      "(c)": [
+        140
+      ],
+      "Human-Robot-Interaction": [
+        141
+      ],
+      "(HRI)": [
+        142
+      ],
+      "strategies": [
+        143,
+        153
+      ],
+      "3D": [
+        145
+      ],
+      "visualization,": [
+        146
+      ],
+      "(d)": [
+        147
+      ],
+      "system": [
+        148
+      ],
+      "operation": [
+        149
+      ],
+      "planning": [
+        150
+      ],
+      "&amp;": [
+        151
+      ],
+      "grasping": [
+        152
+      ],
+      "(e)": [
+        155
+      ],
+      "end-effector/gripper": [
+        157
+      ],
+      "design.": [
+        158
+      ],
+      "Clearly,": [
+        159
+      ],
+      "automated": [
+        160
+      ],
+      "agriculture": [
+        161
+      ],
+      "specifically": [
+        163
+      ],
+      "autonomous": [
+        164
+      ],
+      "is": [
+        169
+      ],
+      "area": [
+        172
+      ],
+      "remains": [
+        174
+      ],
+      "wide": [
+        175
+      ],
+      "open,": [
+        176
+      ],
+      "offering": [
+        177
+      ],
+      "several": [
+        178
+      ],
+      "challenges": [
+        179
+      ],
+      "where": [
+        180
+      ],
+      "new": [
+        181
+      ],
+      "contributions": [
+        182
+      ],
+      "can": [
+        183
+      ],
+      "be": [
+        184
+      ],
+      "made.": [
+        185
+      ]
+    },
+    "counts_by_year": [
+      {
+        "year": 2025,
+        "cited_by_count": 1
+      }
+    ],
+    "updated_date": "2026-03-20T23:20:44.827607",
+    "created_date": "2025-10-10T00:00:00"
+  }
+]

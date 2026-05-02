@@ -1,0 +1,126 @@
+search:
+  max_rounds: 4
+  queries_per_round: 5
+  max_papers: 250
+  min_citations: 3
+  max_pages_per_query: 3
+  backend: claude+arxiv+s2
+  enable_claude_search: false
+  relevance_stop_ratio: 0.3
+  cited_by_pages: 2
+  min_citations_per_year: 5.0
+  recent_grace_months: 3
+  citation_chase_papers: 50
+  claude_papers_per_query: 15
+  results_per_source: 10
+  backward_search_papers: 5
+  forward_search_papers: 3
+  forward_search_min_relevance: 0.7
+review:
+  max_themes: 8
+  read_batch_size: 12
+  max_new_ideas_per_paper: 3
+  max_transitions: 20
+  max_reorgs_per_read: 2
+  thresholds:
+    pilot_yield: 0.05
+  saturation:
+    min_papers_per_theme: 4
+    novelty_threshold: 0.2
+    relevance_threshold: 0.15
+    consecutive_saturated: 2
+models:
+  haiku: claude-haiku-4-5-20251001
+  sonnet: claude-sonnet-4-6
+  opus: claude-opus-4-6
+llm:
+  default_timeout: 7200
+  cache_enabled: true
+  cache_dir: search_cache/claude
+api:
+  cache_dir: search_cache/api
+  cache_ttl_days: 7
+  rate_limit_sleep: 0.5
+  user_agent: AlphaReview/0.1 (research agent)
+  openalex_email: alpha_review@example.com
+  semantic_scholar:
+    search_limit: 20
+    references_limit: 100
+    citations_limit: 100
+    api_key: ''
+  arxiv:
+    max_results: 20
+  openalex:
+    search_limit: 20
+  unified:
+    limit_per_source: 15
+convergence:
+  budgets:
+    scope: 3
+    read: 10
+scope:
+  pilot_queries: 3
+  pilot_max_papers: 30
+  pilot_backend: claude
+read:
+  abstract_truncation: 300
+  max_authors_shown: 5
+write:
+  draft_truncation: 5000
+  max_limitations: 5
+  max_future_directions: 5
+formulation:
+  enabled: true
+  revise_threshold: 4
+  max_papers_per_theme: 5
+  max_revisions: 1
+takeaways:
+  enabled: true
+  purpose_summary: "Inform the design of risegym \u2014 a simulation platform for\
+    \ dexterous manipulation \u2014 by mapping existing benchmarks, datasets, learning\
+    \ methods, and sim-to-real pipelines across hands and simulators."
+filter:
+  keyword_enabled: false
+  keyword_primary_weight: 3
+  keyword_secondary_weight: 1
+  keyword_rescue_threshold: 3
+  keyword_primary:
+  - - dexterous
+  keyword_secondary:
+  - - grasping
+    - grasp
+  - - sim-to-real
+    - sim2real
+  - - reinforcement learning
+    - RL
+  - - imitation learning
+  - - robotic hand
+  - - multi-finger
+    - multifinger
+  graph_enabled: false
+  graph_rescue_threshold: 3
+  graph_score_weight: 2
+  tfidf_enabled: false
+  tfidf_rescue_threshold: 0.6
+  tfidf_score_weight: 3.0
+prompt_models:
+  scope_clarify: opus
+  scope_validate: sonnet
+  search_queries: sonnet
+  search_claude: sonnet
+  read_screen: haiku
+  read_extract: haiku
+  read_reflect: sonnet
+  write_section: sonnet
+  write_review: sonnet
+  formulation_draft: sonnet
+  formulation_critique: sonnet
+embedding_service:
+  enabled: true
+  host: 127.0.0.1
+  port: 8765
+  cache_dir: search_cache
+  startup_timeout: 180
+shared_cache:
+  enabled: true
+  db_path: search_cache/papers.db

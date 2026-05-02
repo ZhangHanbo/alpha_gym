@@ -1,0 +1,2177 @@
+[
+  {
+    "id": "https://openalex.org/W7117079045",
+    "doi": null,
+    "title": "Kinematics-Aware Diffusion Policy with Consistent 3D Observation and Action Space for Whole-Arm Robotic Manipulation",
+    "display_name": "Kinematics-Aware Diffusion Policy with Consistent 3D Observation and Action Space for Whole-Arm Robotic Manipulation",
+    "publication_year": 2025,
+    "publication_date": "2025-12-19",
+    "ids": {
+      "openalex": "https://openalex.org/W7117079045"
+    },
+    "language": null,
+    "primary_location": {
+      "id": "pmh:oai:arXiv.org:2512.17568",
+      "is_oa": true,
+      "landing_page_url": "http://arxiv.org/abs/2512.17568",
+      "pdf_url": "https://arxiv.org/pdf/2512.17568",
+      "source": {
+        "id": "https://openalex.org/S4393918464",
+        "display_name": "ArXiv.org",
+        "issn_l": "2331-8422",
+        "issn": [
+          "2331-8422"
+        ],
+        "is_oa": true,
+        "is_in_doaj": false,
+        "is_core": false,
+        "host_organization": null,
+        "host_organization_name": null,
+        "host_organization_lineage": [],
+        "host_organization_lineage_names": [],
+        "type": "repository"
+      },
+      "license": null,
+      "license_id": null,
+      "version": "submittedVersion",
+      "is_accepted": false,
+      "is_published": false,
+      "raw_source_name": null,
+      "raw_type": "text"
+    },
+    "type": "article",
+    "indexed_in": [
+      "arxiv"
+    ],
+    "open_access": {
+      "is_oa": true,
+      "oa_status": "green",
+      "oa_url": "https://arxiv.org/pdf/2512.17568",
+      "any_repository_has_fulltext": true
+    },
+    "authorships": [
+      {
+        "author_position": "first",
+        "author": {
+          "id": "https://openalex.org/A5063536734",
+          "display_name": "Kangchen Lv",
+          "orcid": "https://orcid.org/0000-0001-5748-7372"
+        },
+        "institutions": [],
+        "countries": [],
+        "is_corresponding": true,
+        "raw_author_name": "Lv, Kangchen",
+        "raw_affiliation_strings": [],
+        "affiliations": []
+      },
+      {
+        "author_position": "middle",
+        "author": {
+          "id": "https://openalex.org/A5049774090",
+          "display_name": "Mingrui Yu",
+          "orcid": "https://orcid.org/0000-0002-8928-8121"
+        },
+        "institutions": [],
+        "countries": [],
+        "is_corresponding": false,
+        "raw_author_name": "Yu, Mingrui",
+        "raw_affiliation_strings": [],
+        "affiliations": []
+      },
+      {
+        "author_position": "middle",
+        "author": {
+          "id": "https://openalex.org/A5101278792",
+          "display_name": "Yongyi Jia",
+          "orcid": null
+        },
+        "institutions": [],
+        "countries": [],
+        "is_corresponding": false,
+        "raw_author_name": "Jia, Yongyi",
+        "raw_affiliation_strings": [],
+        "affiliations": []
+      },
+      {
+        "author_position": "middle",
+        "author": {
+          "id": "https://openalex.org/A5121087656",
+          "display_name": "Chenyu Zhang",
+          "orcid": null
+        },
+        "institutions": [],
+        "countries": [],
+        "is_corresponding": false,
+        "raw_author_name": "Zhang, Chenyu",
+        "raw_affiliation_strings": [],
+        "affiliations": []
+      },
+      {
+        "author_position": "last",
+        "author": {
+          "id": "https://openalex.org/A5121094206",
+          "display_name": "XIANG LI",
+          "orcid": null
+        },
+        "institutions": [],
+        "countries": [],
+        "is_corresponding": false,
+        "raw_author_name": "Li, Xiang",
+        "raw_affiliation_strings": [],
+        "affiliations": []
+      }
+    ],
+    "institutions": [],
+    "countries_distinct_count": 0,
+    "institutions_distinct_count": 5,
+    "corresponding_author_ids": [
+      "https://openalex.org/A5063536734"
+    ],
+    "corresponding_institution_ids": [],
+    "apc_list": null,
+    "apc_paid": null,
+    "fwci": 0.0,
+    "has_fulltext": false,
+    "cited_by_count": 0,
+    "citation_normalized_percentile": {
+      "value": 0.63187611,
+      "is_in_top_1_percent": false,
+      "is_in_top_10_percent": false
+    },
+    "cited_by_percentile_year": null,
+    "biblio": {
+      "volume": null,
+      "issue": null,
+      "first_page": null,
+      "last_page": null
+    },
+    "is_retracted": false,
+    "is_paratext": false,
+    "is_xpac": false,
+    "primary_topic": {
+      "id": "https://openalex.org/T10653",
+      "display_name": "Robot Manipulation and Learning",
+      "score": 0.7250000238418579,
+      "subfield": {
+        "id": "https://openalex.org/subfields/2207",
+        "display_name": "Control and Systems Engineering"
+      },
+      "field": {
+        "id": "https://openalex.org/fields/22",
+        "display_name": "Engineering"
+      },
+      "domain": {
+        "id": "https://openalex.org/domains/3",
+        "display_name": "Physical Sciences"
+      }
+    },
+    "topics": [
+      {
+        "id": "https://openalex.org/T10653",
+        "display_name": "Robot Manipulation and Learning",
+        "score": 0.7250000238418579,
+        "subfield": {
+          "id": "https://openalex.org/subfields/2207",
+          "display_name": "Control and Systems Engineering"
+        },
+        "field": {
+          "id": "https://openalex.org/fields/22",
+          "display_name": "Engineering"
+        },
+        "domain": {
+          "id": "https://openalex.org/domains/3",
+          "display_name": "Physical Sciences"
+        }
+      },
+      {
+        "id": "https://openalex.org/T10982",
+        "display_name": "Motor Control and Adaptation",
+        "score": 0.08510000258684158,
+        "subfield": {
+          "id": "https://openalex.org/subfields/2805",
+          "display_name": "Cognitive Neuroscience"
+        },
+        "field": {
+          "id": "https://openalex.org/fields/28",
+          "display_name": "Neuroscience"
+        },
+        "domain": {
+          "id": "https://openalex.org/domains/1",
+          "display_name": "Life Sciences"
+        }
+      },
+      {
+        "id": "https://openalex.org/T10462",
+        "display_name": "Reinforcement Learning in Robotics",
+        "score": 0.07800000160932541,
+        "subfield": {
+          "id": "https://openalex.org/subfields/1702",
+          "display_name": "Artificial Intelligence"
+        },
+        "field": {
+          "id": "https://openalex.org/fields/17",
+          "display_name": "Computer Science"
+        },
+        "domain": {
+          "id": "https://openalex.org/domains/3",
+          "display_name": "Physical Sciences"
+        }
+      }
+    ],
+    "keywords": [
+      {
+        "id": "https://openalex.org/keywords/kinematics",
+        "display_name": "Kinematics",
+        "score": 0.699999988079071
+      },
+      {
+        "id": "https://openalex.org/keywords/inverse-kinematics",
+        "display_name": "Inverse kinematics",
+        "score": 0.6155999898910522
+      },
+      {
+        "id": "https://openalex.org/keywords/solver",
+        "display_name": "Solver",
+        "score": 0.5583000183105469
+      },
+      {
+        "id": "https://openalex.org/keywords/generalization",
+        "display_name": "Generalization",
+        "score": 0.5540000200271606
+      },
+      {
+        "id": "https://openalex.org/keywords/generalizability-theory",
+        "display_name": "Generalizability theory",
+        "score": 0.484499990940094
+      },
+      {
+        "id": "https://openalex.org/keywords/representation",
+        "display_name": "Representation (politics)",
+        "score": 0.4580000042915344
+      },
+      {
+        "id": "https://openalex.org/keywords/action",
+        "display_name": "Action (physics)",
+        "score": 0.4487999975681305
+      },
+      {
+        "id": "https://openalex.org/keywords/task",
+        "display_name": "Task (project management)",
+        "score": 0.4235000014305115
+      },
+      {
+        "id": "https://openalex.org/keywords/robot",
+        "display_name": "Robot",
+        "score": 0.42329999804496765
+      }
+    ],
+    "concepts": [
+      {
+        "id": "https://openalex.org/C39920418",
+        "wikidata": "https://www.wikidata.org/wiki/Q11476",
+        "display_name": "Kinematics",
+        "level": 2,
+        "score": 0.699999988079071
+      },
+      {
+        "id": "https://openalex.org/C41008148",
+        "wikidata": "https://www.wikidata.org/wiki/Q21198",
+        "display_name": "Computer science",
+        "level": 0,
+        "score": 0.6212000250816345
+      },
+      {
+        "id": "https://openalex.org/C17816587",
+        "wikidata": "https://www.wikidata.org/wiki/Q1501872",
+        "display_name": "Inverse kinematics",
+        "level": 3,
+        "score": 0.6155999898910522
+      },
+      {
+        "id": "https://openalex.org/C2778770139",
+        "wikidata": "https://www.wikidata.org/wiki/Q1966904",
+        "display_name": "Solver",
+        "level": 2,
+        "score": 0.5583000183105469
+      },
+      {
+        "id": "https://openalex.org/C177148314",
+        "wikidata": "https://www.wikidata.org/wiki/Q170084",
+        "display_name": "Generalization",
+        "level": 2,
+        "score": 0.5540000200271606
+      },
+      {
+        "id": "https://openalex.org/C27158222",
+        "wikidata": "https://www.wikidata.org/wiki/Q5532422",
+        "display_name": "Generalizability theory",
+        "level": 2,
+        "score": 0.484499990940094
+      },
+      {
+        "id": "https://openalex.org/C154945302",
+        "wikidata": "https://www.wikidata.org/wiki/Q11660",
+        "display_name": "Artificial intelligence",
+        "level": 1,
+        "score": 0.4747999906539917
+      },
+      {
+        "id": "https://openalex.org/C2776359362",
+        "wikidata": "https://www.wikidata.org/wiki/Q2145286",
+        "display_name": "Representation (politics)",
+        "level": 3,
+        "score": 0.4580000042915344
+      },
+      {
+        "id": "https://openalex.org/C2780791683",
+        "wikidata": "https://www.wikidata.org/wiki/Q846785",
+        "display_name": "Action (physics)",
+        "level": 2,
+        "score": 0.4487999975681305
+      },
+      {
+        "id": "https://openalex.org/C2780451532",
+        "wikidata": "https://www.wikidata.org/wiki/Q759676",
+        "display_name": "Task (project management)",
+        "level": 2,
+        "score": 0.4235000014305115
+      },
+      {
+        "id": "https://openalex.org/C90509273",
+        "wikidata": "https://www.wikidata.org/wiki/Q11012",
+        "display_name": "Robot",
+        "level": 2,
+        "score": 0.42329999804496765
+      },
+      {
+        "id": "https://openalex.org/C177264268",
+        "wikidata": "https://www.wikidata.org/wiki/Q1514741",
+        "display_name": "Set (abstract data type)",
+        "level": 2,
+        "score": 0.41819998621940613
+      },
+      {
+        "id": "https://openalex.org/C97541855",
+        "wikidata": "https://www.wikidata.org/wiki/Q830687",
+        "display_name": "Reinforcement learning",
+        "level": 2,
+        "score": 0.4047999978065491
+      },
+      {
+        "id": "https://openalex.org/C2778572836",
+        "wikidata": "https://www.wikidata.org/wiki/Q380933",
+        "display_name": "Space (punctuation)",
+        "level": 2,
+        "score": 0.39430001378059387
+      },
+      {
+        "id": "https://openalex.org/C47446073",
+        "wikidata": "https://www.wikidata.org/wiki/Q5165890",
+        "display_name": "Control theory (sociology)",
+        "level": 3,
+        "score": 0.37869998812675476
+      },
+      {
+        "id": "https://openalex.org/C28719098",
+        "wikidata": "https://www.wikidata.org/wiki/Q44946",
+        "display_name": "Point (geometry)",
+        "level": 2,
+        "score": 0.33000001311302185
+      },
+      {
+        "id": "https://openalex.org/C49937458",
+        "wikidata": "https://www.wikidata.org/wiki/Q2599292",
+        "display_name": "Probabilistic logic",
+        "level": 2,
+        "score": 0.3172999918460846
+      },
+      {
+        "id": "https://openalex.org/C74222875",
+        "wikidata": "https://www.wikidata.org/wiki/Q16000312",
+        "display_name": "Robot kinematics",
+        "level": 4,
+        "score": 0.31139999628067017
+      },
+      {
+        "id": "https://openalex.org/C131979681",
+        "wikidata": "https://www.wikidata.org/wiki/Q1899648",
+        "display_name": "Point cloud",
+        "level": 2,
+        "score": 0.3109999895095825
+      },
+      {
+        "id": "https://openalex.org/C13662910",
+        "wikidata": "https://www.wikidata.org/wiki/Q193139",
+        "display_name": "Trajectory",
+        "level": 2,
+        "score": 0.303600013256073
+      },
+      {
+        "id": "https://openalex.org/C34413123",
+        "wikidata": "https://www.wikidata.org/wiki/Q170978",
+        "display_name": "Robotics",
+        "level": 3,
+        "score": 0.3012999892234802
+      },
+      {
+        "id": "https://openalex.org/C126388530",
+        "wikidata": "https://www.wikidata.org/wiki/Q1131737",
+        "display_name": "Imitation",
+        "level": 2,
+        "score": 0.29739999771118164
+      },
+      {
+        "id": "https://openalex.org/C44154836",
+        "wikidata": "https://www.wikidata.org/wiki/Q45045",
+        "display_name": "Simulation",
+        "level": 1,
+        "score": 0.2939000129699707
+      },
+      {
+        "id": "https://openalex.org/C31972630",
+        "wikidata": "https://www.wikidata.org/wiki/Q844240",
+        "display_name": "Computer vision",
+        "level": 1,
+        "score": 0.2921000123023987
+      },
+      {
+        "id": "https://openalex.org/C150415221",
+        "wikidata": "https://www.wikidata.org/wiki/Q40687",
+        "display_name": "Robotic arm",
+        "level": 2,
+        "score": 0.2809000015258789
+      },
+      {
+        "id": "https://openalex.org/C195065555",
+        "wikidata": "https://www.wikidata.org/wiki/Q214881",
+        "display_name": "Curvature",
+        "level": 2,
+        "score": 0.27900001406669617
+      },
+      {
+        "id": "https://openalex.org/C63479239",
+        "wikidata": "https://www.wikidata.org/wiki/Q7353546",
+        "display_name": "Robustness (evolution)",
+        "level": 3,
+        "score": 0.26109999418258667
+      },
+      {
+        "id": "https://openalex.org/C133731056",
+        "wikidata": "https://www.wikidata.org/wiki/Q4917288",
+        "display_name": "Control engineering",
+        "level": 1,
+        "score": 0.25699999928474426
+      },
+      {
+        "id": "https://openalex.org/C2780864053",
+        "wikidata": "https://www.wikidata.org/wiki/Q5147495",
+        "display_name": "Collision avoidance",
+        "level": 3,
+        "score": 0.2526000142097473
+      }
+    ],
+    "mesh": [],
+    "locations_count": 1,
+    "locations": [
+      {
+        "id": "pmh:oai:arXiv.org:2512.17568",
+        "is_oa": true,
+        "landing_page_url": "http://arxiv.org/abs/2512.17568",
+        "pdf_url": "https://arxiv.org/pdf/2512.17568",
+        "source": {
+          "id": "https://openalex.org/S4393918464",
+          "display_name": "ArXiv.org",
+          "issn_l": "2331-8422",
+          "issn": [
+            "2331-8422"
+          ],
+          "is_oa": true,
+          "is_in_doaj": false,
+          "is_core": false,
+          "host_organization": null,
+          "host_organization_name": null,
+          "host_organization_lineage": [],
+          "host_organization_lineage_names": [],
+          "type": "repository"
+        },
+        "license": null,
+        "license_id": null,
+        "version": "submittedVersion",
+        "is_accepted": false,
+        "is_published": false,
+        "raw_source_name": null,
+        "raw_type": "text"
+      }
+    ],
+    "best_oa_location": {
+      "id": "pmh:oai:arXiv.org:2512.17568",
+      "is_oa": true,
+      "landing_page_url": "http://arxiv.org/abs/2512.17568",
+      "pdf_url": "https://arxiv.org/pdf/2512.17568",
+      "source": {
+        "id": "https://openalex.org/S4393918464",
+        "display_name": "ArXiv.org",
+        "issn_l": "2331-8422",
+        "issn": [
+          "2331-8422"
+        ],
+        "is_oa": true,
+        "is_in_doaj": false,
+        "is_core": false,
+        "host_organization": null,
+        "host_organization_name": null,
+        "host_organization_lineage": [],
+        "host_organization_lineage_names": [],
+        "type": "repository"
+      },
+      "license": null,
+      "license_id": null,
+      "version": "submittedVersion",
+      "is_accepted": false,
+      "is_published": false,
+      "raw_source_name": null,
+      "raw_type": "text"
+    },
+    "sustainable_development_goals": [],
+    "awards": [],
+    "funders": [],
+    "has_content": {
+      "grobid_xml": false,
+      "pdf": false
+    },
+    "content_urls": null,
+    "referenced_works_count": 0,
+    "referenced_works": [],
+    "related_works": [],
+    "abstract_inverted_index": {
+      "Whole-body": [
+        0
+      ],
+      "control": [
+        1
+      ],
+      "of": [
+        2,
+        7,
+        68,
+        131,
+        181,
+        213
+      ],
+      "robotic": [
+        3
+      ],
+      "manipulators": [
+        4
+      ],
+      "with": [
+        5,
+        106,
+        140
+      ],
+      "awareness": [
+        6
+      ],
+      "full-arm": [
+        8
+      ],
+      "kinematics": [
+        9,
+        170,
+        196
+      ],
+      "is": [
+        10,
+        42,
+        87
+      ],
+      "crucial": [
+        11
+      ],
+      "for": [
+        12,
+        39,
+        198
+      ],
+      "many": [
+        13
+      ],
+      "manipulation": [
+        14,
+        41,
+        222
+      ],
+      "scenarios": [
+        15
+      ],
+      "involving": [
+        16
+      ],
+      "body": [
+        17
+      ],
+      "collision": [
+        18
+      ],
+      "avoidance": [
+        19
+      ],
+      "or": [
+        20
+      ],
+      "body-object": [
+        21
+      ],
+      "interactions,": [
+        22
+      ],
+      "which": [
+        23,
+        86
+      ],
+      "makes": [
+        24
+      ],
+      "it": [
+        25
+      ],
+      "insufficient": [
+        26
+      ],
+      "to": [
+        27,
+        43,
+        79,
+        89,
+        176,
+        217
+      ],
+      "consider": [
+        28
+      ],
+      "only": [
+        29
+      ],
+      "the": [
+        30,
+        47,
+        52,
+        55,
+        66,
+        77,
+        82,
+        116,
+        135,
+        141,
+        151,
+        164,
+        173,
+        178
+      ],
+      "end-effector": [
+        31
+      ],
+      "poses": [
+        32
+      ],
+      "in": [
+        33,
+        46,
+        73,
+        115,
+        220
+      ],
+      "policy": [
+        34,
+        69,
+        78,
+        223
+      ],
+      "learning.": [
+        35,
+        224
+      ],
+      "The": [
+        36,
+        184
+      ],
+      "typical": [
+        37
+      ],
+      "approach": [
+        38,
+        215
+      ],
+      "whole-arm": [
+        40
+      ],
+      "learn": [
+        44,
+        90
+      ],
+      "actions": [
+        45,
+        127
+      ],
+      "robot's": [
+        48
+      ],
+      "joint": [
+        49,
+        56,
+        185
+      ],
+      "space.": [
+        50,
+        119
+      ],
+      "However,": [
+        51
+      ],
+      "unalignment": [
+        53
+      ],
+      "between": [
+        54
+      ],
+      "space": [
+        57,
+        61,
+        75
+      ],
+      "and": [
+        58,
+        110,
+        126,
+        155,
+        201,
+        209
+      ],
+      "actual": [
+        59
+      ],
+      "task": [
+        60,
+        74
+      ],
+      "(i.e.,": [
+        62
+      ],
+      "3D": [
+        63,
+        118,
+        132,
+        142
+      ],
+      "space)": [
+        64
+      ],
+      "increases": [
+        65
+      ],
+      "complexity": [
+        67
+      ],
+      "learning,": [
+        70
+      ],
+      "as": [
+        71
+      ],
+      "generalization": [
+        72
+      ],
+      "requires": [
+        76
+      ],
+      "intrinsically": [
+        80
+      ],
+      "understand": [
+        81
+      ],
+      "non-linear": [
+        83
+      ],
+      "arm": [
+        84,
+        136
+      ],
+      "kinematics,": [
+        85
+      ],
+      "difficult": [
+        88
+      ],
+      "from": [
+        91
+      ],
+      "limited": [
+        92
+      ],
+      "demonstrations.": [
+        93
+      ],
+      "To": [
+        94
+      ],
+      "address": [
+        95
+      ],
+      "this": [
+        96,
+        98
+      ],
+      "issue,": [
+        97
+      ],
+      "letter": [
+        99
+      ],
+      "proposes": [
+        100
+      ],
+      "a": [
+        101,
+        129
+      ],
+      "kinematics-aware": [
+        102
+      ],
+      "imitation": [
+        103
+      ],
+      "learning": [
+        104
+      ],
+      "framework": [
+        105
+      ],
+      "consistent": [
+        107,
+        148
+      ],
+      "task,": [
+        108
+      ],
+      "observation,": [
+        109
+      ],
+      "action": [
+        111
+      ],
+      "spaces,": [
+        112
+      ],
+      "all": [
+        113
+      ],
+      "represented": [
+        114
+      ],
+      "same": [
+        117
+      ],
+      "Specifically,": [
+        120
+      ],
+      "we": [
+        121,
+        167
+      ],
+      "represent": [
+        122
+      ],
+      "both": [
+        123
+      ],
+      "robot": [
+        124
+      ],
+      "states": [
+        125
+      ],
+      "using": [
+        128
+      ],
+      "set": [
+        130
+      ],
+      "points": [
+        133
+      ],
+      "on": [
+        134
+      ],
+      "body,": [
+        137
+      ],
+      "naturally": [
+        138
+      ],
+      "aligned": [
+        139
+      ],
+      "point": [
+        143
+      ],
+      "cloud": [
+        144
+      ],
+      "observations.": [
+        145
+      ],
+      "This": [
+        146
+      ],
+      "spatially": [
+        147
+      ],
+      "representation": [
+        149
+      ],
+      "improves": [
+        150
+      ],
+      "policy's": [
+        152
+      ],
+      "sample": [
+        153
+      ],
+      "efficiency": [
+        154
+      ],
+      "spatial": [
+        156,
+        211
+      ],
+      "generalizability": [
+        157,
+        212
+      ],
+      "while": [
+        158
+      ],
+      "enabling": [
+        159
+      ],
+      "full-body": [
+        160
+      ],
+      "control.": [
+        161
+      ],
+      "Built": [
+        162
+      ],
+      "upon": [
+        163
+      ],
+      "diffusion": [
+        165,
+        174
+      ],
+      "policy,": [
+        166
+      ],
+      "further": [
+        168
+      ],
+      "incorporate": [
+        169
+      ],
+      "priors": [
+        171
+      ],
+      "into": [
+        172
+      ],
+      "processes": [
+        175
+      ],
+      "guarantee": [
+        177
+      ],
+      "kinematic": [
+        179
+      ],
+      "feasibility": [
+        180
+      ],
+      "output": [
+        182
+      ],
+      "actions.": [
+        183
+      ],
+      "angle": [
+        186
+      ],
+      "commands": [
+        187
+      ],
+      "are": [
+        188
+      ],
+      "finally": [
+        189
+      ],
+      "calculated": [
+        190
+      ],
+      "through": [
+        191
+      ],
+      "an": [
+        192
+      ],
+      "optimization-based": [
+        193
+      ],
+      "whole-body": [
+        194
+      ],
+      "inverse": [
+        195
+      ],
+      "solver": [
+        197
+      ],
+      "execution.": [
+        199
+      ],
+      "Simulation": [
+        200
+      ],
+      "real-world": [
+        202
+      ],
+      "experimental": [
+        203
+      ],
+      "results": [
+        204
+      ],
+      "demonstrate": [
+        205
+      ],
+      "higher": [
+        206
+      ],
+      "success": [
+        207
+      ],
+      "rates": [
+        208
+      ],
+      "stronger": [
+        210
+      ],
+      "our": [
+        214
+      ],
+      "compared": [
+        216
+      ],
+      "existing": [
+        218
+      ],
+      "methods": [
+        219
+      ],
+      "body-aware": [
+        221
+      ]
+    },
+    "counts_by_year": [],
+    "updated_date": "2026-02-10T06:17:13.238206",
+    "created_date": "2025-12-23T00:00:00"
+  },
+  {
+    "id": "https://openalex.org/W7116926980",
+    "doi": "https://doi.org/10.48550/arxiv.2512.17568",
+    "title": "Kinematics-Aware Diffusion Policy with Consistent 3D Observation and Action Space for Whole-Arm Robotic Manipulation",
+    "display_name": "Kinematics-Aware Diffusion Policy with Consistent 3D Observation and Action Space for Whole-Arm Robotic Manipulation",
+    "publication_year": 2025,
+    "publication_date": "2025-12-19",
+    "ids": {
+      "openalex": "https://openalex.org/W7116926980",
+      "doi": "https://doi.org/10.48550/arxiv.2512.17568"
+    },
+    "language": null,
+    "primary_location": {
+      "id": "doi:10.48550/arxiv.2512.17568",
+      "is_oa": true,
+      "landing_page_url": "https://doi.org/10.48550/arxiv.2512.17568",
+      "pdf_url": null,
+      "source": {
+        "id": "https://openalex.org/S4306400194",
+        "display_name": "arXiv (Cornell University)",
+        "issn_l": null,
+        "issn": null,
+        "is_oa": true,
+        "is_in_doaj": false,
+        "is_core": false,
+        "host_organization": "https://openalex.org/I205783295",
+        "host_organization_name": "Cornell University",
+        "host_organization_lineage": [
+          "https://openalex.org/I205783295"
+        ],
+        "host_organization_lineage_names": [],
+        "type": "repository"
+      },
+      "license": "cc-by",
+      "license_id": "https://openalex.org/licenses/cc-by",
+      "version": null,
+      "is_accepted": false,
+      "is_published": false,
+      "raw_source_name": null,
+      "raw_type": "article"
+    },
+    "type": "preprint",
+    "indexed_in": [
+      "datacite"
+    ],
+    "open_access": {
+      "is_oa": true,
+      "oa_status": "green",
+      "oa_url": "https://doi.org/10.48550/arxiv.2512.17568",
+      "any_repository_has_fulltext": true
+    },
+    "authorships": [
+      {
+        "author_position": "first",
+        "author": {
+          "id": "https://openalex.org/A5063536734",
+          "display_name": "Kangchen Lv",
+          "orcid": "https://orcid.org/0000-0001-5748-7372"
+        },
+        "institutions": [],
+        "countries": [],
+        "is_corresponding": true,
+        "raw_author_name": "Lv, Kangchen",
+        "raw_affiliation_strings": [],
+        "affiliations": []
+      },
+      {
+        "author_position": "middle",
+        "author": {
+          "id": "https://openalex.org/A5049774090",
+          "display_name": "Mingrui Yu",
+          "orcid": "https://orcid.org/0000-0002-8928-8121"
+        },
+        "institutions": [],
+        "countries": [],
+        "is_corresponding": false,
+        "raw_author_name": "Yu, Mingrui",
+        "raw_affiliation_strings": [],
+        "affiliations": []
+      },
+      {
+        "author_position": "middle",
+        "author": {
+          "id": "https://openalex.org/A5101278792",
+          "display_name": "Yongyi Jia",
+          "orcid": null
+        },
+        "institutions": [],
+        "countries": [],
+        "is_corresponding": false,
+        "raw_author_name": "Jia, Yongyi",
+        "raw_affiliation_strings": [],
+        "affiliations": []
+      },
+      {
+        "author_position": "middle",
+        "author": {
+          "id": "https://openalex.org/A5121087656",
+          "display_name": "Chenyu Zhang",
+          "orcid": null
+        },
+        "institutions": [],
+        "countries": [],
+        "is_corresponding": false,
+        "raw_author_name": "Zhang, Chenyu",
+        "raw_affiliation_strings": [],
+        "affiliations": []
+      },
+      {
+        "author_position": "last",
+        "author": {
+          "id": "https://openalex.org/A5121094206",
+          "display_name": "XIANG LI",
+          "orcid": null
+        },
+        "institutions": [],
+        "countries": [],
+        "is_corresponding": false,
+        "raw_author_name": "Li, Xiang",
+        "raw_affiliation_strings": [],
+        "affiliations": []
+      }
+    ],
+    "institutions": [],
+    "countries_distinct_count": 0,
+    "institutions_distinct_count": 5,
+    "corresponding_author_ids": [
+      "https://openalex.org/A5063536734"
+    ],
+    "corresponding_institution_ids": [],
+    "apc_list": null,
+    "apc_paid": null,
+    "fwci": null,
+    "has_fulltext": false,
+    "cited_by_count": 0,
+    "citation_normalized_percentile": null,
+    "cited_by_percentile_year": null,
+    "biblio": {
+      "volume": null,
+      "issue": null,
+      "first_page": null,
+      "last_page": null
+    },
+    "is_retracted": false,
+    "is_paratext": false,
+    "is_xpac": false,
+    "primary_topic": {
+      "id": "https://openalex.org/T10653",
+      "display_name": "Robot Manipulation and Learning",
+      "score": 0.7250000238418579,
+      "subfield": {
+        "id": "https://openalex.org/subfields/2207",
+        "display_name": "Control and Systems Engineering"
+      },
+      "field": {
+        "id": "https://openalex.org/fields/22",
+        "display_name": "Engineering"
+      },
+      "domain": {
+        "id": "https://openalex.org/domains/3",
+        "display_name": "Physical Sciences"
+      }
+    },
+    "topics": [
+      {
+        "id": "https://openalex.org/T10653",
+        "display_name": "Robot Manipulation and Learning",
+        "score": 0.7250000238418579,
+        "subfield": {
+          "id": "https://openalex.org/subfields/2207",
+          "display_name": "Control and Systems Engineering"
+        },
+        "field": {
+          "id": "https://openalex.org/fields/22",
+          "display_name": "Engineering"
+        },
+        "domain": {
+          "id": "https://openalex.org/domains/3",
+          "display_name": "Physical Sciences"
+        }
+      },
+      {
+        "id": "https://openalex.org/T10982",
+        "display_name": "Motor Control and Adaptation",
+        "score": 0.08510000258684158,
+        "subfield": {
+          "id": "https://openalex.org/subfields/2805",
+          "display_name": "Cognitive Neuroscience"
+        },
+        "field": {
+          "id": "https://openalex.org/fields/28",
+          "display_name": "Neuroscience"
+        },
+        "domain": {
+          "id": "https://openalex.org/domains/1",
+          "display_name": "Life Sciences"
+        }
+      },
+      {
+        "id": "https://openalex.org/T10462",
+        "display_name": "Reinforcement Learning in Robotics",
+        "score": 0.07800000160932541,
+        "subfield": {
+          "id": "https://openalex.org/subfields/1702",
+          "display_name": "Artificial Intelligence"
+        },
+        "field": {
+          "id": "https://openalex.org/fields/17",
+          "display_name": "Computer Science"
+        },
+        "domain": {
+          "id": "https://openalex.org/domains/3",
+          "display_name": "Physical Sciences"
+        }
+      }
+    ],
+    "keywords": [
+      {
+        "id": "https://openalex.org/keywords/kinematics",
+        "display_name": "Kinematics",
+        "score": 0.699999988079071
+      },
+      {
+        "id": "https://openalex.org/keywords/inverse-kinematics",
+        "display_name": "Inverse kinematics",
+        "score": 0.6155999898910522
+      },
+      {
+        "id": "https://openalex.org/keywords/solver",
+        "display_name": "Solver",
+        "score": 0.5583000183105469
+      },
+      {
+        "id": "https://openalex.org/keywords/generalization",
+        "display_name": "Generalization",
+        "score": 0.5540000200271606
+      },
+      {
+        "id": "https://openalex.org/keywords/generalizability-theory",
+        "display_name": "Generalizability theory",
+        "score": 0.484499990940094
+      },
+      {
+        "id": "https://openalex.org/keywords/representation",
+        "display_name": "Representation (politics)",
+        "score": 0.4580000042915344
+      },
+      {
+        "id": "https://openalex.org/keywords/action",
+        "display_name": "Action (physics)",
+        "score": 0.4487999975681305
+      },
+      {
+        "id": "https://openalex.org/keywords/task",
+        "display_name": "Task (project management)",
+        "score": 0.4235000014305115
+      },
+      {
+        "id": "https://openalex.org/keywords/robot",
+        "display_name": "Robot",
+        "score": 0.42329999804496765
+      }
+    ],
+    "concepts": [
+      {
+        "id": "https://openalex.org/C39920418",
+        "wikidata": "https://www.wikidata.org/wiki/Q11476",
+        "display_name": "Kinematics",
+        "level": 2,
+        "score": 0.699999988079071
+      },
+      {
+        "id": "https://openalex.org/C41008148",
+        "wikidata": "https://www.wikidata.org/wiki/Q21198",
+        "display_name": "Computer science",
+        "level": 0,
+        "score": 0.6212000250816345
+      },
+      {
+        "id": "https://openalex.org/C17816587",
+        "wikidata": "https://www.wikidata.org/wiki/Q1501872",
+        "display_name": "Inverse kinematics",
+        "level": 3,
+        "score": 0.6155999898910522
+      },
+      {
+        "id": "https://openalex.org/C2778770139",
+        "wikidata": "https://www.wikidata.org/wiki/Q1966904",
+        "display_name": "Solver",
+        "level": 2,
+        "score": 0.5583000183105469
+      },
+      {
+        "id": "https://openalex.org/C177148314",
+        "wikidata": "https://www.wikidata.org/wiki/Q170084",
+        "display_name": "Generalization",
+        "level": 2,
+        "score": 0.5540000200271606
+      },
+      {
+        "id": "https://openalex.org/C27158222",
+        "wikidata": "https://www.wikidata.org/wiki/Q5532422",
+        "display_name": "Generalizability theory",
+        "level": 2,
+        "score": 0.484499990940094
+      },
+      {
+        "id": "https://openalex.org/C154945302",
+        "wikidata": "https://www.wikidata.org/wiki/Q11660",
+        "display_name": "Artificial intelligence",
+        "level": 1,
+        "score": 0.4747999906539917
+      },
+      {
+        "id": "https://openalex.org/C2776359362",
+        "wikidata": "https://www.wikidata.org/wiki/Q2145286",
+        "display_name": "Representation (politics)",
+        "level": 3,
+        "score": 0.4580000042915344
+      },
+      {
+        "id": "https://openalex.org/C2780791683",
+        "wikidata": "https://www.wikidata.org/wiki/Q846785",
+        "display_name": "Action (physics)",
+        "level": 2,
+        "score": 0.4487999975681305
+      },
+      {
+        "id": "https://openalex.org/C2780451532",
+        "wikidata": "https://www.wikidata.org/wiki/Q759676",
+        "display_name": "Task (project management)",
+        "level": 2,
+        "score": 0.4235000014305115
+      },
+      {
+        "id": "https://openalex.org/C90509273",
+        "wikidata": "https://www.wikidata.org/wiki/Q11012",
+        "display_name": "Robot",
+        "level": 2,
+        "score": 0.42329999804496765
+      },
+      {
+        "id": "https://openalex.org/C177264268",
+        "wikidata": "https://www.wikidata.org/wiki/Q1514741",
+        "display_name": "Set (abstract data type)",
+        "level": 2,
+        "score": 0.41819998621940613
+      },
+      {
+        "id": "https://openalex.org/C97541855",
+        "wikidata": "https://www.wikidata.org/wiki/Q830687",
+        "display_name": "Reinforcement learning",
+        "level": 2,
+        "score": 0.4047999978065491
+      },
+      {
+        "id": "https://openalex.org/C2778572836",
+        "wikidata": "https://www.wikidata.org/wiki/Q380933",
+        "display_name": "Space (punctuation)",
+        "level": 2,
+        "score": 0.39430001378059387
+      },
+      {
+        "id": "https://openalex.org/C47446073",
+        "wikidata": "https://www.wikidata.org/wiki/Q5165890",
+        "display_name": "Control theory (sociology)",
+        "level": 3,
+        "score": 0.37869998812675476
+      },
+      {
+        "id": "https://openalex.org/C28719098",
+        "wikidata": "https://www.wikidata.org/wiki/Q44946",
+        "display_name": "Point (geometry)",
+        "level": 2,
+        "score": 0.33000001311302185
+      },
+      {
+        "id": "https://openalex.org/C49937458",
+        "wikidata": "https://www.wikidata.org/wiki/Q2599292",
+        "display_name": "Probabilistic logic",
+        "level": 2,
+        "score": 0.3172999918460846
+      },
+      {
+        "id": "https://openalex.org/C74222875",
+        "wikidata": "https://www.wikidata.org/wiki/Q16000312",
+        "display_name": "Robot kinematics",
+        "level": 4,
+        "score": 0.31139999628067017
+      },
+      {
+        "id": "https://openalex.org/C131979681",
+        "wikidata": "https://www.wikidata.org/wiki/Q1899648",
+        "display_name": "Point cloud",
+        "level": 2,
+        "score": 0.3109999895095825
+      },
+      {
+        "id": "https://openalex.org/C13662910",
+        "wikidata": "https://www.wikidata.org/wiki/Q193139",
+        "display_name": "Trajectory",
+        "level": 2,
+        "score": 0.303600013256073
+      },
+      {
+        "id": "https://openalex.org/C34413123",
+        "wikidata": "https://www.wikidata.org/wiki/Q170978",
+        "display_name": "Robotics",
+        "level": 3,
+        "score": 0.3012999892234802
+      },
+      {
+        "id": "https://openalex.org/C126388530",
+        "wikidata": "https://www.wikidata.org/wiki/Q1131737",
+        "display_name": "Imitation",
+        "level": 2,
+        "score": 0.29739999771118164
+      },
+      {
+        "id": "https://openalex.org/C44154836",
+        "wikidata": "https://www.wikidata.org/wiki/Q45045",
+        "display_name": "Simulation",
+        "level": 1,
+        "score": 0.2939000129699707
+      },
+      {
+        "id": "https://openalex.org/C31972630",
+        "wikidata": "https://www.wikidata.org/wiki/Q844240",
+        "display_name": "Computer vision",
+        "level": 1,
+        "score": 0.2921000123023987
+      },
+      {
+        "id": "https://openalex.org/C150415221",
+        "wikidata": "https://www.wikidata.org/wiki/Q40687",
+        "display_name": "Robotic arm",
+        "level": 2,
+        "score": 0.2809000015258789
+      },
+      {
+        "id": "https://openalex.org/C195065555",
+        "wikidata": "https://www.wikidata.org/wiki/Q214881",
+        "display_name": "Curvature",
+        "level": 2,
+        "score": 0.27900001406669617
+      },
+      {
+        "id": "https://openalex.org/C63479239",
+        "wikidata": "https://www.wikidata.org/wiki/Q7353546",
+        "display_name": "Robustness (evolution)",
+        "level": 3,
+        "score": 0.26109999418258667
+      },
+      {
+        "id": "https://openalex.org/C133731056",
+        "wikidata": "https://www.wikidata.org/wiki/Q4917288",
+        "display_name": "Control engineering",
+        "level": 1,
+        "score": 0.25699999928474426
+      },
+      {
+        "id": "https://openalex.org/C2780864053",
+        "wikidata": "https://www.wikidata.org/wiki/Q5147495",
+        "display_name": "Collision avoidance",
+        "level": 3,
+        "score": 0.2526000142097473
+      }
+    ],
+    "mesh": [],
+    "locations_count": 1,
+    "locations": [
+      {
+        "id": "doi:10.48550/arxiv.2512.17568",
+        "is_oa": true,
+        "landing_page_url": "https://doi.org/10.48550/arxiv.2512.17568",
+        "pdf_url": null,
+        "source": {
+          "id": "https://openalex.org/S4306400194",
+          "display_name": "arXiv (Cornell University)",
+          "issn_l": null,
+          "issn": null,
+          "is_oa": true,
+          "is_in_doaj": false,
+          "is_core": false,
+          "host_organization": "https://openalex.org/I205783295",
+          "host_organization_name": "Cornell University",
+          "host_organization_lineage": [
+            "https://openalex.org/I205783295"
+          ],
+          "host_organization_lineage_names": [],
+          "type": "repository"
+        },
+        "license": "cc-by",
+        "license_id": "https://openalex.org/licenses/cc-by",
+        "version": null,
+        "is_accepted": false,
+        "is_published": null,
+        "raw_source_name": null,
+        "raw_type": "article"
+      }
+    ],
+    "best_oa_location": {
+      "id": "doi:10.48550/arxiv.2512.17568",
+      "is_oa": true,
+      "landing_page_url": "https://doi.org/10.48550/arxiv.2512.17568",
+      "pdf_url": null,
+      "source": {
+        "id": "https://openalex.org/S4306400194",
+        "display_name": "arXiv (Cornell University)",
+        "issn_l": null,
+        "issn": null,
+        "is_oa": true,
+        "is_in_doaj": false,
+        "is_core": false,
+        "host_organization": "https://openalex.org/I205783295",
+        "host_organization_name": "Cornell University",
+        "host_organization_lineage": [
+          "https://openalex.org/I205783295"
+        ],
+        "host_organization_lineage_names": [],
+        "type": "repository"
+      },
+      "license": "cc-by",
+      "license_id": "https://openalex.org/licenses/cc-by",
+      "version": null,
+      "is_accepted": false,
+      "is_published": false,
+      "raw_source_name": null,
+      "raw_type": "article"
+    },
+    "sustainable_development_goals": [],
+    "awards": [],
+    "funders": [],
+    "has_content": {
+      "grobid_xml": false,
+      "pdf": false
+    },
+    "content_urls": null,
+    "referenced_works_count": 0,
+    "referenced_works": [],
+    "related_works": [],
+    "abstract_inverted_index": {
+      "Whole-body": [
+        0
+      ],
+      "control": [
+        1
+      ],
+      "of": [
+        2,
+        7,
+        68,
+        131,
+        181,
+        213
+      ],
+      "robotic": [
+        3
+      ],
+      "manipulators": [
+        4
+      ],
+      "with": [
+        5,
+        106,
+        140
+      ],
+      "awareness": [
+        6
+      ],
+      "full-arm": [
+        8
+      ],
+      "kinematics": [
+        9,
+        170,
+        196
+      ],
+      "is": [
+        10,
+        42,
+        87
+      ],
+      "crucial": [
+        11
+      ],
+      "for": [
+        12,
+        39,
+        198
+      ],
+      "many": [
+        13
+      ],
+      "manipulation": [
+        14,
+        41,
+        222
+      ],
+      "scenarios": [
+        15
+      ],
+      "involving": [
+        16
+      ],
+      "body": [
+        17
+      ],
+      "collision": [
+        18
+      ],
+      "avoidance": [
+        19
+      ],
+      "or": [
+        20
+      ],
+      "body-object": [
+        21
+      ],
+      "interactions,": [
+        22
+      ],
+      "which": [
+        23,
+        86
+      ],
+      "makes": [
+        24
+      ],
+      "it": [
+        25
+      ],
+      "insufficient": [
+        26
+      ],
+      "to": [
+        27,
+        43,
+        79,
+        89,
+        176,
+        217
+      ],
+      "consider": [
+        28
+      ],
+      "only": [
+        29
+      ],
+      "the": [
+        30,
+        47,
+        52,
+        55,
+        66,
+        77,
+        82,
+        116,
+        135,
+        141,
+        151,
+        164,
+        173,
+        178
+      ],
+      "end-effector": [
+        31
+      ],
+      "poses": [
+        32
+      ],
+      "in": [
+        33,
+        46,
+        73,
+        115,
+        220
+      ],
+      "policy": [
+        34,
+        69,
+        78,
+        223
+      ],
+      "learning.": [
+        35,
+        224
+      ],
+      "The": [
+        36,
+        184
+      ],
+      "typical": [
+        37
+      ],
+      "approach": [
+        38,
+        215
+      ],
+      "whole-arm": [
+        40
+      ],
+      "learn": [
+        44,
+        90
+      ],
+      "actions": [
+        45,
+        127
+      ],
+      "robot's": [
+        48
+      ],
+      "joint": [
+        49,
+        56,
+        185
+      ],
+      "space.": [
+        50,
+        119
+      ],
+      "However,": [
+        51
+      ],
+      "unalignment": [
+        53
+      ],
+      "between": [
+        54
+      ],
+      "space": [
+        57,
+        61,
+        75
+      ],
+      "and": [
+        58,
+        110,
+        126,
+        155,
+        201,
+        209
+      ],
+      "actual": [
+        59
+      ],
+      "task": [
+        60,
+        74
+      ],
+      "(i.e.,": [
+        62
+      ],
+      "3D": [
+        63,
+        118,
+        132,
+        142
+      ],
+      "space)": [
+        64
+      ],
+      "increases": [
+        65
+      ],
+      "complexity": [
+        67
+      ],
+      "learning,": [
+        70
+      ],
+      "as": [
+        71
+      ],
+      "generalization": [
+        72
+      ],
+      "requires": [
+        76
+      ],
+      "intrinsically": [
+        80
+      ],
+      "understand": [
+        81
+      ],
+      "non-linear": [
+        83
+      ],
+      "arm": [
+        84,
+        136
+      ],
+      "kinematics,": [
+        85
+      ],
+      "difficult": [
+        88
+      ],
+      "from": [
+        91
+      ],
+      "limited": [
+        92
+      ],
+      "demonstrations.": [
+        93
+      ],
+      "To": [
+        94
+      ],
+      "address": [
+        95
+      ],
+      "this": [
+        96,
+        98
+      ],
+      "issue,": [
+        97
+      ],
+      "letter": [
+        99
+      ],
+      "proposes": [
+        100
+      ],
+      "a": [
+        101,
+        129
+      ],
+      "kinematics-aware": [
+        102
+      ],
+      "imitation": [
+        103
+      ],
+      "learning": [
+        104
+      ],
+      "framework": [
+        105
+      ],
+      "consistent": [
+        107,
+        148
+      ],
+      "task,": [
+        108
+      ],
+      "observation,": [
+        109
+      ],
+      "action": [
+        111
+      ],
+      "spaces,": [
+        112
+      ],
+      "all": [
+        113
+      ],
+      "represented": [
+        114
+      ],
+      "same": [
+        117
+      ],
+      "Specifically,": [
+        120
+      ],
+      "we": [
+        121,
+        167
+      ],
+      "represent": [
+        122
+      ],
+      "both": [
+        123
+      ],
+      "robot": [
+        124
+      ],
+      "states": [
+        125
+      ],
+      "using": [
+        128
+      ],
+      "set": [
+        130
+      ],
+      "points": [
+        133
+      ],
+      "on": [
+        134
+      ],
+      "body,": [
+        137
+      ],
+      "naturally": [
+        138
+      ],
+      "aligned": [
+        139
+      ],
+      "point": [
+        143
+      ],
+      "cloud": [
+        144
+      ],
+      "observations.": [
+        145
+      ],
+      "This": [
+        146
+      ],
+      "spatially": [
+        147
+      ],
+      "representation": [
+        149
+      ],
+      "improves": [
+        150
+      ],
+      "policy's": [
+        152
+      ],
+      "sample": [
+        153
+      ],
+      "efficiency": [
+        154
+      ],
+      "spatial": [
+        156,
+        211
+      ],
+      "generalizability": [
+        157,
+        212
+      ],
+      "while": [
+        158
+      ],
+      "enabling": [
+        159
+      ],
+      "full-body": [
+        160
+      ],
+      "control.": [
+        161
+      ],
+      "Built": [
+        162
+      ],
+      "upon": [
+        163
+      ],
+      "diffusion": [
+        165,
+        174
+      ],
+      "policy,": [
+        166
+      ],
+      "further": [
+        168
+      ],
+      "incorporate": [
+        169
+      ],
+      "priors": [
+        171
+      ],
+      "into": [
+        172
+      ],
+      "processes": [
+        175
+      ],
+      "guarantee": [
+        177
+      ],
+      "kinematic": [
+        179
+      ],
+      "feasibility": [
+        180
+      ],
+      "output": [
+        182
+      ],
+      "actions.": [
+        183
+      ],
+      "angle": [
+        186
+      ],
+      "commands": [
+        187
+      ],
+      "are": [
+        188
+      ],
+      "finally": [
+        189
+      ],
+      "calculated": [
+        190
+      ],
+      "through": [
+        191
+      ],
+      "an": [
+        192
+      ],
+      "optimization-based": [
+        193
+      ],
+      "whole-body": [
+        194
+      ],
+      "inverse": [
+        195
+      ],
+      "solver": [
+        197
+      ],
+      "execution.": [
+        199
+      ],
+      "Simulation": [
+        200
+      ],
+      "real-world": [
+        202
+      ],
+      "experimental": [
+        203
+      ],
+      "results": [
+        204
+      ],
+      "demonstrate": [
+        205
+      ],
+      "higher": [
+        206
+      ],
+      "success": [
+        207
+      ],
+      "rates": [
+        208
+      ],
+      "stronger": [
+        210
+      ],
+      "our": [
+        214
+      ],
+      "compared": [
+        216
+      ],
+      "existing": [
+        218
+      ],
+      "methods": [
+        219
+      ],
+      "body-aware": [
+        221
+      ]
+    },
+    "counts_by_year": [],
+    "updated_date": "2025-12-23T23:15:37.779995",
+    "created_date": "2025-12-23T00:00:00"
+  }
+]

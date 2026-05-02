@@ -1,0 +1,790 @@
+[
+  {
+    "id": "https://openalex.org/W4416159324",
+    "doi": "https://doi.org/10.48550/arxiv.2511.07418",
+    "title": "Lightning Grasp: High Performance Procedural Grasp Synthesis with Contact Fields",
+    "display_name": "Lightning Grasp: High Performance Procedural Grasp Synthesis with Contact Fields",
+    "publication_year": 2025,
+    "publication_date": "2025-11-10",
+    "ids": {
+      "openalex": "https://openalex.org/W4416159324",
+      "doi": "https://doi.org/10.48550/arxiv.2511.07418"
+    },
+    "language": null,
+    "primary_location": {
+      "id": "pmh:oai:arXiv.org:2511.07418",
+      "is_oa": true,
+      "landing_page_url": "http://arxiv.org/abs/2511.07418",
+      "pdf_url": "https://arxiv.org/pdf/2511.07418",
+      "source": {
+        "id": "https://openalex.org/S4393918464",
+        "display_name": "ArXiv.org",
+        "issn_l": "2331-8422",
+        "issn": [
+          "2331-8422"
+        ],
+        "is_oa": true,
+        "is_in_doaj": false,
+        "is_core": false,
+        "host_organization": null,
+        "host_organization_name": null,
+        "host_organization_lineage": [],
+        "host_organization_lineage_names": [],
+        "type": "repository"
+      },
+      "license": null,
+      "license_id": null,
+      "version": "submittedVersion",
+      "is_accepted": false,
+      "is_published": false,
+      "raw_source_name": null,
+      "raw_type": "text"
+    },
+    "type": "preprint",
+    "indexed_in": [
+      "arxiv",
+      "datacite"
+    ],
+    "open_access": {
+      "is_oa": true,
+      "oa_status": "green",
+      "oa_url": "https://arxiv.org/pdf/2511.07418",
+      "any_repository_has_fulltext": true
+    },
+    "authorships": [
+      {
+        "author_position": "first",
+        "author": {
+          "id": "https://openalex.org/A5094077398",
+          "display_name": "Zhao-Heng Yin",
+          "orcid": null
+        },
+        "institutions": [],
+        "countries": [],
+        "is_corresponding": true,
+        "raw_author_name": "Yin, Zhao-Heng",
+        "raw_affiliation_strings": [],
+        "affiliations": []
+      },
+      {
+        "author_position": "last",
+        "author": {
+          "id": "https://openalex.org/A5049349154",
+          "display_name": "Pieter Abbeel",
+          "orcid": null
+        },
+        "institutions": [],
+        "countries": [],
+        "is_corresponding": false,
+        "raw_author_name": "Abbeel, Pieter",
+        "raw_affiliation_strings": [],
+        "affiliations": []
+      }
+    ],
+    "institutions": [],
+    "countries_distinct_count": 0,
+    "institutions_distinct_count": 2,
+    "corresponding_author_ids": [
+      "https://openalex.org/A5094077398"
+    ],
+    "corresponding_institution_ids": [],
+    "apc_list": null,
+    "apc_paid": null,
+    "fwci": null,
+    "has_fulltext": false,
+    "cited_by_count": 0,
+    "citation_normalized_percentile": null,
+    "cited_by_percentile_year": null,
+    "biblio": {
+      "volume": null,
+      "issue": null,
+      "first_page": null,
+      "last_page": null
+    },
+    "is_retracted": false,
+    "is_paratext": false,
+    "is_xpac": false,
+    "primary_topic": {
+      "id": "https://openalex.org/T10653",
+      "display_name": "Robot Manipulation and Learning",
+      "score": 0.9653000235557556,
+      "subfield": {
+        "id": "https://openalex.org/subfields/2207",
+        "display_name": "Control and Systems Engineering"
+      },
+      "field": {
+        "id": "https://openalex.org/fields/22",
+        "display_name": "Engineering"
+      },
+      "domain": {
+        "id": "https://openalex.org/domains/3",
+        "display_name": "Physical Sciences"
+      }
+    },
+    "topics": [
+      {
+        "id": "https://openalex.org/T10653",
+        "display_name": "Robot Manipulation and Learning",
+        "score": 0.9653000235557556,
+        "subfield": {
+          "id": "https://openalex.org/subfields/2207",
+          "display_name": "Control and Systems Engineering"
+        },
+        "field": {
+          "id": "https://openalex.org/fields/22",
+          "display_name": "Engineering"
+        },
+        "domain": {
+          "id": "https://openalex.org/domains/3",
+          "display_name": "Physical Sciences"
+        }
+      },
+      {
+        "id": "https://openalex.org/T12290",
+        "display_name": "Human Motion and Animation",
+        "score": 0.01730000041425228,
+        "subfield": {
+          "id": "https://openalex.org/subfields/2207",
+          "display_name": "Control and Systems Engineering"
+        },
+        "field": {
+          "id": "https://openalex.org/fields/22",
+          "display_name": "Engineering"
+        },
+        "domain": {
+          "id": "https://openalex.org/domains/3",
+          "display_name": "Physical Sciences"
+        }
+      },
+      {
+        "id": "https://openalex.org/T10982",
+        "display_name": "Motor Control and Adaptation",
+        "score": 0.0019000000320374966,
+        "subfield": {
+          "id": "https://openalex.org/subfields/2805",
+          "display_name": "Cognitive Neuroscience"
+        },
+        "field": {
+          "id": "https://openalex.org/fields/28",
+          "display_name": "Neuroscience"
+        },
+        "domain": {
+          "id": "https://openalex.org/domains/1",
+          "display_name": "Life Sciences"
+        }
+      }
+    ],
+    "keywords": [
+      {
+        "id": "https://openalex.org/keywords/grasp",
+        "display_name": "GRASP",
+        "score": 0.9041000008583069
+      },
+      {
+        "id": "https://openalex.org/keywords/robotics",
+        "display_name": "Robotics",
+        "score": 0.656499981880188
+      },
+      {
+        "id": "https://openalex.org/keywords/grippers",
+        "display_name": "Grippers",
+        "score": 0.5310999751091003
+      },
+      {
+        "id": "https://openalex.org/keywords/decoupling",
+        "display_name": "Decoupling (probability)",
+        "score": 0.5181999802589417
+      },
+      {
+        "id": "https://openalex.org/keywords/computation",
+        "display_name": "Computation",
+        "score": 0.5088000297546387
+      },
+      {
+        "id": "https://openalex.org/keywords/abstraction",
+        "display_name": "Abstraction",
+        "score": 0.5044000148773193
+      },
+      {
+        "id": "https://openalex.org/keywords/process",
+        "display_name": "Process (computing)",
+        "score": 0.49459999799728394
+      },
+      {
+        "id": "https://openalex.org/keywords/key",
+        "display_name": "Key (lock)",
+        "score": 0.4537000060081482
+      }
+    ],
+    "concepts": [
+      {
+        "id": "https://openalex.org/C171268870",
+        "wikidata": "https://www.wikidata.org/wiki/Q1486676",
+        "display_name": "GRASP",
+        "level": 2,
+        "score": 0.9041000008583069
+      },
+      {
+        "id": "https://openalex.org/C34413123",
+        "wikidata": "https://www.wikidata.org/wiki/Q170978",
+        "display_name": "Robotics",
+        "level": 3,
+        "score": 0.656499981880188
+      },
+      {
+        "id": "https://openalex.org/C41008148",
+        "wikidata": "https://www.wikidata.org/wiki/Q21198",
+        "display_name": "Computer science",
+        "level": 0,
+        "score": 0.5777000188827515
+      },
+      {
+        "id": "https://openalex.org/C154945302",
+        "wikidata": "https://www.wikidata.org/wiki/Q11660",
+        "display_name": "Artificial intelligence",
+        "level": 1,
+        "score": 0.5681999921798706
+      },
+      {
+        "id": "https://openalex.org/C2775960376",
+        "wikidata": "https://www.wikidata.org/wiki/Q1435859",
+        "display_name": "Grippers",
+        "level": 2,
+        "score": 0.5310999751091003
+      },
+      {
+        "id": "https://openalex.org/C205606062",
+        "wikidata": "https://www.wikidata.org/wiki/Q5249645",
+        "display_name": "Decoupling (probability)",
+        "level": 2,
+        "score": 0.5181999802589417
+      },
+      {
+        "id": "https://openalex.org/C45374587",
+        "wikidata": "https://www.wikidata.org/wiki/Q12525525",
+        "display_name": "Computation",
+        "level": 2,
+        "score": 0.5088000297546387
+      },
+      {
+        "id": "https://openalex.org/C124304363",
+        "wikidata": "https://www.wikidata.org/wiki/Q673661",
+        "display_name": "Abstraction",
+        "level": 2,
+        "score": 0.5044000148773193
+      },
+      {
+        "id": "https://openalex.org/C98045186",
+        "wikidata": "https://www.wikidata.org/wiki/Q205663",
+        "display_name": "Process (computing)",
+        "level": 2,
+        "score": 0.49459999799728394
+      },
+      {
+        "id": "https://openalex.org/C26517878",
+        "wikidata": "https://www.wikidata.org/wiki/Q228039",
+        "display_name": "Key (lock)",
+        "level": 2,
+        "score": 0.4537000060081482
+      },
+      {
+        "id": "https://openalex.org/C90509273",
+        "wikidata": "https://www.wikidata.org/wiki/Q11012",
+        "display_name": "Robot",
+        "level": 2,
+        "score": 0.4480000138282776
+      },
+      {
+        "id": "https://openalex.org/C127413603",
+        "wikidata": "https://www.wikidata.org/wiki/Q11023",
+        "display_name": "Engineering",
+        "level": 0,
+        "score": 0.3684999942779541
+      },
+      {
+        "id": "https://openalex.org/C2164484",
+        "wikidata": "https://www.wikidata.org/wiki/Q5170150",
+        "display_name": "Core (optical fiber)",
+        "level": 2,
+        "score": 0.3411000072956085
+      },
+      {
+        "id": "https://openalex.org/C186370098",
+        "wikidata": "https://www.wikidata.org/wiki/Q442787",
+        "display_name": "Energy (signal processing)",
+        "level": 2,
+        "score": 0.3240000009536743
+      },
+      {
+        "id": "https://openalex.org/C150415221",
+        "wikidata": "https://www.wikidata.org/wiki/Q40687",
+        "display_name": "Robotic arm",
+        "level": 2,
+        "score": 0.303600013256073
+      },
+      {
+        "id": "https://openalex.org/C2988191880",
+        "wikidata": "https://www.wikidata.org/wiki/Q40687",
+        "display_name": "Robotic hand",
+        "level": 3,
+        "score": 0.29019999504089355
+      },
+      {
+        "id": "https://openalex.org/C133731056",
+        "wikidata": "https://www.wikidata.org/wiki/Q4917288",
+        "display_name": "Control engineering",
+        "level": 1,
+        "score": 0.28690001368522644
+      },
+      {
+        "id": "https://openalex.org/C113843644",
+        "wikidata": "https://www.wikidata.org/wiki/Q901882",
+        "display_name": "Interface (matter)",
+        "level": 4,
+        "score": 0.2678999900817871
+      },
+      {
+        "id": "https://openalex.org/C9652623",
+        "wikidata": "https://www.wikidata.org/wiki/Q190109",
+        "display_name": "Field (mathematics)",
+        "level": 2,
+        "score": 0.2669000029563904
+      },
+      {
+        "id": "https://openalex.org/C107457646",
+        "wikidata": "https://www.wikidata.org/wiki/Q207434",
+        "display_name": "Human\u2013computer interaction",
+        "level": 1,
+        "score": 0.26260000467300415
+      },
+      {
+        "id": "https://openalex.org/C69398868",
+        "wikidata": "https://www.wikidata.org/wiki/Q129052",
+        "display_name": "Lightning (connector)",
+        "level": 3,
+        "score": 0.2621999979019165
+      }
+    ],
+    "mesh": [],
+    "locations_count": 2,
+    "locations": [
+      {
+        "id": "pmh:oai:arXiv.org:2511.07418",
+        "is_oa": true,
+        "landing_page_url": "http://arxiv.org/abs/2511.07418",
+        "pdf_url": "https://arxiv.org/pdf/2511.07418",
+        "source": {
+          "id": "https://openalex.org/S4393918464",
+          "display_name": "ArXiv.org",
+          "issn_l": "2331-8422",
+          "issn": [
+            "2331-8422"
+          ],
+          "is_oa": true,
+          "is_in_doaj": false,
+          "is_core": false,
+          "host_organization": null,
+          "host_organization_name": null,
+          "host_organization_lineage": [],
+          "host_organization_lineage_names": [],
+          "type": "repository"
+        },
+        "license": null,
+        "license_id": null,
+        "version": "submittedVersion",
+        "is_accepted": false,
+        "is_published": false,
+        "raw_source_name": null,
+        "raw_type": "text"
+      },
+      {
+        "id": "doi:10.48550/arxiv.2511.07418",
+        "is_oa": true,
+        "landing_page_url": "https://doi.org/10.48550/arxiv.2511.07418",
+        "pdf_url": null,
+        "source": {
+          "id": "https://openalex.org/S4306400194",
+          "display_name": "arXiv (Cornell University)",
+          "issn_l": null,
+          "issn": null,
+          "is_oa": true,
+          "is_in_doaj": false,
+          "is_core": false,
+          "host_organization": "https://openalex.org/I205783295",
+          "host_organization_name": "Cornell University",
+          "host_organization_lineage": [
+            "https://openalex.org/I205783295"
+          ],
+          "host_organization_lineage_names": [],
+          "type": "repository"
+        },
+        "license": null,
+        "license_id": null,
+        "version": null,
+        "is_accepted": false,
+        "is_published": null,
+        "raw_source_name": null,
+        "raw_type": "article"
+      }
+    ],
+    "best_oa_location": {
+      "id": "pmh:oai:arXiv.org:2511.07418",
+      "is_oa": true,
+      "landing_page_url": "http://arxiv.org/abs/2511.07418",
+      "pdf_url": "https://arxiv.org/pdf/2511.07418",
+      "source": {
+        "id": "https://openalex.org/S4393918464",
+        "display_name": "ArXiv.org",
+        "issn_l": "2331-8422",
+        "issn": [
+          "2331-8422"
+        ],
+        "is_oa": true,
+        "is_in_doaj": false,
+        "is_core": false,
+        "host_organization": null,
+        "host_organization_name": null,
+        "host_organization_lineage": [],
+        "host_organization_lineage_names": [],
+        "type": "repository"
+      },
+      "license": null,
+      "license_id": null,
+      "version": "submittedVersion",
+      "is_accepted": false,
+      "is_published": false,
+      "raw_source_name": null,
+      "raw_type": "text"
+    },
+    "sustainable_development_goals": [],
+    "awards": [],
+    "funders": [],
+    "has_content": {
+      "pdf": false,
+      "grobid_xml": false
+    },
+    "content_urls": null,
+    "referenced_works_count": 0,
+    "referenced_works": [],
+    "related_works": [],
+    "abstract_inverted_index": {
+      "Despite": [
+        0
+      ],
+      "years": [
+        1
+      ],
+      "of": [
+        2,
+        53
+      ],
+      "research,": [
+        3
+      ],
+      "real-time": [
+        4
+      ],
+      "diverse": [
+        5
+      ],
+      "grasp": [
+        6,
+        29,
+        42
+      ],
+      "synthesis": [
+        7,
+        30
+      ],
+      "for": [
+        8,
+        44,
+        60
+      ],
+      "dexterous": [
+        9
+      ],
+      "hands": [
+        10
+      ],
+      "remains": [
+        11
+      ],
+      "an": [
+        12
+      ],
+      "unsolved": [
+        13
+      ],
+      "core": [
+        14
+      ],
+      "challenge": [
+        15
+      ],
+      "in": [
+        16,
+        115
+      ],
+      "robotics": [
+        17
+      ],
+      "and": [
+        18,
+        65
+      ],
+      "computer": [
+        19
+      ],
+      "graphics.": [
+        20
+      ],
+      "We": [
+        21,
+        107
+      ],
+      "present": [
+        22
+      ],
+      "Lightning": [
+        23
+      ],
+      "Grasp,": [
+        24
+      ],
+      "a": [
+        25,
+        73,
+        85,
+        101
+      ],
+      "novel": [
+        26
+      ],
+      "high-performance": [
+        27
+      ],
+      "procedural": [
+        28,
+        102
+      ],
+      "algorithm": [
+        31
+      ],
+      "that": [
+        32
+      ],
+      "achieves": [
+        33
+      ],
+      "orders-of-magnitude": [
+        34
+      ],
+      "speedups": [
+        35
+      ],
+      "over": [
+        36
+      ],
+      "state-of-the-art": [
+        37
+      ],
+      "approaches,": [
+        38,
+        55
+      ],
+      "while": [
+        39
+      ],
+      "enabling": [
+        40,
+        100
+      ],
+      "unsupervised": [
+        41
+      ],
+      "generation": [
+        43
+      ],
+      "irregular,": [
+        45
+      ],
+      "tool-like": [
+        46
+      ],
+      "objects.": [
+        47
+      ],
+      "The": [
+        48
+      ],
+      "method": [
+        49
+      ],
+      "avoids": [
+        50
+      ],
+      "many": [
+        51
+      ],
+      "limitations": [
+        52
+      ],
+      "prior": [
+        54
+      ],
+      "such": [
+        56
+      ],
+      "as": [
+        57
+      ],
+      "the": [
+        58,
+        81,
+        91,
+        97
+      ],
+      "need": [
+        59
+      ],
+      "carefully": [
+        61
+      ],
+      "tuned": [
+        62
+      ],
+      "energy": [
+        63
+      ],
+      "functions": [
+        64
+      ],
+      "sensitive": [
+        66
+      ],
+      "initialization.": [
+        67
+      ],
+      "This": [
+        68,
+        94
+      ],
+      "breakthrough": [
+        69
+      ],
+      "is": [
+        70
+      ],
+      "driven": [
+        71
+      ],
+      "by": [
+        72
+      ],
+      "key": [
+        74
+      ],
+      "insight:": [
+        75
+      ],
+      "decoupling": [
+        76
+      ],
+      "complex": [
+        77
+      ],
+      "geometric": [
+        78
+      ],
+      "computation": [
+        79
+      ],
+      "from": [
+        80
+      ],
+      "search": [
+        82,
+        103
+      ],
+      "process": [
+        83
+      ],
+      "via": [
+        84
+      ],
+      "simple,": [
+        86
+      ],
+      "efficient": [
+        87
+      ],
+      "data": [
+        88
+      ],
+      "structure": [
+        89
+      ],
+      "-": [
+        90
+      ],
+      "Contact": [
+        92
+      ],
+      "Field.": [
+        93
+      ],
+      "abstraction": [
+        95
+      ],
+      "collapses": [
+        96
+      ],
+      "problem": [
+        98
+      ],
+      "complexity,": [
+        99
+      ],
+      "at": [
+        104
+      ],
+      "unprecedented": [
+        105
+      ],
+      "speeds.": [
+        106
+      ],
+      "open-source": [
+        108
+      ],
+      "our": [
+        109
+      ],
+      "system": [
+        110
+      ],
+      "to": [
+        111
+      ],
+      "propel": [
+        112
+      ],
+      "further": [
+        113
+      ],
+      "innovation": [
+        114
+      ],
+      "robotic": [
+        116
+      ],
+      "manipulation.": [
+        117
+      ]
+    },
+    "counts_by_year": [],
+    "updated_date": "2026-03-07T16:01:11.037858",
+    "created_date": "2025-11-12T00:00:00"
+  }
+]
