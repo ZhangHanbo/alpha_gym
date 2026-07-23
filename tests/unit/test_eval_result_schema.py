@@ -1,6 +1,6 @@
 """EvalResult dataclass + JSON aggregation."""
 
-from risegym.evaluation.runner import EvalResult, _build_report
+from alpha_gym.evaluation.runner import EvalResult, _build_report
 
 
 def _ok_row(task_id="object_centric.franka_tabletop", sr=1.0,

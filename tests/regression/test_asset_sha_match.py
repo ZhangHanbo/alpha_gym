@@ -6,7 +6,7 @@ against renames in upstream repos.
 
 import pytest
 
-from risegym.assets.registry import all_records, resolve
+from alpha_gym.assets.registry import all_records, resolve
 
 
 def test_submodule_assets_resolve():

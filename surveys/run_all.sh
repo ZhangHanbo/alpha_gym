@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# Launches the 4 risegym alpha_review surveys in waves of 2. Total wall-clock 6-10 h.
-# Output: /home/zhb/projects/risegym/surveys/<name>/  (PDF, BibTeX, SQLite, logs)
+# Launches the 4 alpha_gym alpha_review surveys in waves of 2. Total wall-clock 6-10 h.
+# Output: /home/zhb/external/projects/alpha_gym/surveys/<name>/  (PDF, BibTeX, SQLite, logs)
 
 set -uo pipefail
 
-SURVEY_ROOT="/home/zhb/projects/risegym/surveys"
-CFG="${SURVEY_ROOT}/risegym_survey.yaml"
+SURVEY_ROOT="/home/zhb/external/projects/alpha_gym/surveys"
+CFG="${SURVEY_ROOT}/alpha_gym_survey.yaml"
 ALPHA_REVIEW="/home/zhb/anaconda3/envs/alpha_research/bin/alpha-review"
 
 # Always clear the contaminated PYTHONPATH from the user's arobot env.

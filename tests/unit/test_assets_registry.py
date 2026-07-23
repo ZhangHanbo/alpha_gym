@@ -1,6 +1,6 @@
 """Asset registry sanity tests."""
 
-from risegym.assets.registry import AssetRecord, all_records, register, resolve
+from alpha_gym.assets.registry import AssetRecord, all_records, register, resolve
 
 
 def test_default_records_present():

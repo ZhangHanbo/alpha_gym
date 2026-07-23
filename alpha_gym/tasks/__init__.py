@@ -1,0 +1,53 @@
+"""Per-direction task suites.
+
+Each subpackage corresponds to a research direction:
+  - dexterous       : dexterous-hand grasping
+  - object_centric  : object-centric manipulation + sim2real
+  - articulated     : interactive articulated object modeling
+  - mobile          : long-horizon mobile manipulation
+
+Use `alpha_gym.tasks.list()` to see registered task ids and `make(task_id)`
+to instantiate the (TaskSpec, SimBackend) pair.
+"""
+
+from alpha_gym.tasks._spec import ResetSpec, SuccessSpec, TaskSpec, make_backend
+
+REGISTRY: dict = {}
+
+
+def register(spec: TaskSpec) -> None:
+    if spec.task_id in REGISTRY:
+        raise ValueError(f"task already registered: {spec.task_id}")
+    REGISTRY[spec.task_id] = spec
+
+
+def list_tasks() -> list:
+    return sorted(REGISTRY)
+
+
+def get(task_id: str) -> TaskSpec:
+    if task_id not in REGISTRY:
+        raise KeyError(f"unknown task {task_id!r}; known: {list_tasks()}")
+    return REGISTRY[task_id]
+
+
+def make(task_id: str):
+    """Return (spec, backend) for the named task."""
+    spec = get(task_id)
+    backend = make_backend(spec)
+    return spec, backend
+
+
+# Eager-import direction packages so their `register()` calls run.
+from alpha_gym.tasks import articulated, dexterous, long_horizon, mobile, object_centric  # noqa: E402, F401
+
+__all__ = [
+    "REGISTRY",
+    "ResetSpec",
+    "SuccessSpec",
+    "TaskSpec",
+    "get",
+    "list_tasks",
+    "make",
+    "register",
+]

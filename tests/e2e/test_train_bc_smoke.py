@@ -3,15 +3,15 @@
 import numpy as np
 import pytest
 
-from risegym.policies.dataset_io import Episode, RisegymDataset
+from alpha_gym.policies.dataset_io import Episode, AlphaGymDataset
 
 
 @pytest.mark.e2e
 def test_train_bc_round_trip(tmp_path):
     pytest.importorskip("torch")
-    from risegym.policies.train_bc import train
+    from alpha_gym.policies.train_bc import train
 
-    ds = RisegymDataset(root=tmp_path / "ds")
+    ds = AlphaGymDataset(root=tmp_path / "ds")
     rng = np.random.default_rng(42)
     for i in range(3):
         T = 8
@@ -30,7 +30,7 @@ def test_train_bc_round_trip(tmp_path):
     assert ckpt.exists()
 
     # Load back via the eval runner's BC loader
-    from risegym.evaluation.runner import load_policy
+    from alpha_gym.evaluation.runner import load_policy
     policy_fn, label = load_policy(f"bc:{ckpt}")
     assert label.startswith("bc:")
     obs = {"qpos": np.zeros(7, dtype=np.float32)}

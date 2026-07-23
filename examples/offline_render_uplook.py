@@ -9,7 +9,7 @@ Usage:
     python examples/offline_render_uplook.py
 """
 
-from risegym.uplook_env import UplookEnv
+from alpha_gym.uplook_env import UplookEnv
 
 
 def main():

@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-# Ensure the repo root is on PYTHONPATH for ``import risegym`` regardless
+# Ensure the repo root is on PYTHONPATH for ``import alpha_gym`` regardless
 # of where pytest is invoked from. Tests run with the user's ``maniskill``
 # env, where the system PYTHONPATH may point at unrelated site-packages.
 _REPO_ROOT = Path(__file__).resolve().parents[1]

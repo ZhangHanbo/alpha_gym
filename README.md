@@ -1,4 +1,4 @@
-# risegym
+# alpha_gym
 
 Multi-sim robotics research framework targeting four directions:
 **dexterous grasping**, **object-centric manipulation + sim2real**,
@@ -12,14 +12,14 @@ Built around three real-robot embodiments — **Franka Panda**,
 ## Architecture
 
 ```
-risegym/
+alpha_gym/
 ├── third_party/          # vetted upstream repos (git submodules)
 │   ├── ManiSkill          haosulab/ManiSkill (Apache-2.0)
 │   ├── LEAP_Hand_Sim      leap-hand/LEAP_Hand_Sim (MIT)
 │   ├── LIBERO             Lifelong-Robot-Learning/LIBERO (MIT)
 │   ├── RoboCasa           robocasa/robocasa (MIT)
 │   └── stretch_mujoco     hello-robot/stretch_mujoco (Apache-2.0)
-├── risegym/
+├── alpha_gym/
 │   ├── sim_adapters/     SimBackend ABC + ManiSkill / IsaacLab / PyBullet
 │   ├── embodiments/      Franka / LEAP / Stretch specs (cross-sim)
 │   ├── tasks/            TaskSpec schema + per-direction suites
@@ -37,49 +37,49 @@ risegym/
 
 ```bash
 # 1. Clone with submodules
-git clone <this-repo> risegym
-cd risegym
+git clone <this-repo> alpha_gym
+cd alpha_gym
 git submodule update --init --recursive
 
 # 2. Two conda envs (because alpha_review needs Python 3.12 and ManiSkill needs 3.10)
 #    a. Survey env (alpha_research) — already set up if you have alpha_review installed.
 #    b. Sim env:
-conda activate maniskill        # or: conda create -n risegym python=3.10
+conda activate maniskill        # or: conda create -n alpha_gym python=3.10
 PYTHONPATH= pip install -e ".[dev,pybullet]"
 
 # 3. Verify
 PYTHONPATH= pytest -q tests/    # all 14+ tests should pass
 
 # 4. Eval matrix (zero-policy smoke; will report 0% success with status=ok)
-PYTHONPATH= python -m risegym.evaluation.runner --episodes 1
+PYTHONPATH= python -m alpha_gym.evaluation.runner --episodes 1
 ```
 
 > **PYTHONPATH gotcha:** the user's shell sets `PYTHONPATH` to the `arobot`
-> conda env's site-packages. Always prefix `PYTHONPATH=` when running risegym
+> conda env's site-packages. Always prefix `PYTHONPATH=` when running alpha_gym
 > in the `maniskill` env, or unset it in your shell.
 
 ## Adding a new sim backend
 
-1. Subclass `risegym.sim_adapters.base.SimBackend` in a new file under
-   `risegym/sim_adapters/<name>_backend.py`.
+1. Subclass `alpha_gym.sim_adapters.base.SimBackend` in a new file under
+   `alpha_gym/sim_adapters/<name>_backend.py`.
 2. Implement the ~10 abstract methods. Use lazy imports for any heavy deps
-   so an uninstalled backend never breaks `import risegym`.
+   so an uninstalled backend never breaks `import alpha_gym`.
 3. Add a `tests/sim_adapters/test_<name>.py` with `pytest.importorskip` for
    the optional dep.
 
 ## Adding a new robot
 
-1. Add a Python factory under `risegym/embodiments/<name>.py` returning an
+1. Add a Python factory under `alpha_gym/embodiments/<name>.py` returning an
    `EmbodimentSpec`. The `urdf_path` should resolve into `third_party/`.
-2. Register it in `risegym/embodiments/__init__.py::REGISTRY`.
+2. Register it in `alpha_gym/embodiments/__init__.py::REGISTRY`.
 
 ## Adding a new task
 
 1. Add the upstream repo to `third_party/` via `git submodule add`, after
    recording its license + maintenance status in
    `docs/REPO_INTEGRATION.md`.
-2. Add a Python module under `risegym/tasks/<direction>/<name>.py` defining
-   a `TaskSpec` and calling `risegym.tasks.register(SPEC)`.
+2. Add a Python module under `alpha_gym/tasks/<direction>/<name>.py` defining
+   a `TaskSpec` and calling `alpha_gym.tasks.register(SPEC)`.
 3. Add a smoke test under `tests/tasks/test_<direction>.py`.
 
 ## Status by milestone

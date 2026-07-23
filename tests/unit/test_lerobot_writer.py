@@ -6,10 +6,10 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from risegym.policies.dataset_io import (
+from alpha_gym.policies.dataset_io import (
     CODEBASE_VERSION,
     Episode,
-    RisegymDataset,
+    AlphaGymDataset,
 )
 
 
@@ -29,7 +29,7 @@ def _make_episode(T: int = 4, qdim: int = 7, adim: int = 8, ep_idx: int = 0) -> 
 
 
 def test_roundtrip_two_episodes(tmp_dataset_root: Path):
-    ds = RisegymDataset(root=tmp_dataset_root)
+    ds = AlphaGymDataset(root=tmp_dataset_root)
     ds.add(_make_episode(ep_idx=0))
     ds.add(_make_episode(ep_idx=1))
     ds.meta["robot_type"] = "panda"
@@ -50,7 +50,7 @@ def test_roundtrip_two_episodes(tmp_dataset_root: Path):
     assert info["robot_type"] == "panda"
 
     # Roundtrip
-    loaded = RisegymDataset.load(tmp_dataset_root)
+    loaded = AlphaGymDataset.load(tmp_dataset_root)
     assert len(loaded.episodes) == 2
     np.testing.assert_allclose(loaded.episodes[0].qpos, ds.episodes[0].qpos)
     np.testing.assert_allclose(loaded.episodes[1].action, ds.episodes[1].action)
@@ -59,7 +59,7 @@ def test_roundtrip_two_episodes(tmp_dataset_root: Path):
 
 
 def test_episodes_jsonl_one_line_per_ep(tmp_dataset_root: Path):
-    ds = RisegymDataset(root=tmp_dataset_root)
+    ds = AlphaGymDataset(root=tmp_dataset_root)
     for i in range(3):
         ds.add(_make_episode(ep_idx=i))
     ds.save()
@@ -72,7 +72,7 @@ def test_episodes_jsonl_one_line_per_ep(tmp_dataset_root: Path):
 
 
 def test_tasks_jsonl_dedups(tmp_dataset_root: Path):
-    ds = RisegymDataset(root=tmp_dataset_root)
+    ds = AlphaGymDataset(root=tmp_dataset_root)
     e1 = _make_episode(ep_idx=0); e1.task_id = "A"; e1.language_instruction = "do A"
     e2 = _make_episode(ep_idx=1); e2.task_id = "A"; e2.language_instruction = "do A"
     e3 = _make_episode(ep_idx=2); e3.task_id = "B"; e3.language_instruction = "do B"

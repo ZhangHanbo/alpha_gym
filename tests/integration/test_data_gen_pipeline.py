@@ -7,9 +7,9 @@ backend, then runs the Recorder + validator + LeRobot writer pipeline.
 import numpy as np
 import pytest
 
-from risegym.data_gen.recorder import Recorder
-from risegym.data_gen.generators import Generator
-from risegym.policies.dataset_io import Episode, RisegymDataset
+from alpha_gym.data_gen.recorder import Recorder
+from alpha_gym.data_gen.generators import Generator
+from alpha_gym.policies.dataset_io import Episode, AlphaGymDataset
 
 
 class _StubGen:
@@ -43,7 +43,7 @@ def test_recorder_writes_lerobot_layout(tmp_path):
                     accept_failed=False)
     assert len(ds.episodes) == 3
     # Round-trip
-    loaded = RisegymDataset.load(tmp_path / "out")
+    loaded = AlphaGymDataset.load(tmp_path / "out")
     assert len(loaded.episodes) == 3
     assert all(e.language_instruction == "grab cube" for e in loaded.episodes)
 

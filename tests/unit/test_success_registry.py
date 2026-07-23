@@ -2,7 +2,7 @@
 
 import numpy as np
 
-from risegym.tasks import success_registry
+from alpha_gym.tasks import success_registry
 
 
 def test_get_known_predicate():

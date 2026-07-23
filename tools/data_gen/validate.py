@@ -10,11 +10,11 @@ import argparse
 import sys
 from pathlib import Path
 
-from risegym.data_gen.validator import ValidationError, validate
+from alpha_gym.data_gen.validator import ValidationError, validate
 
 
 def main() -> None:
-    p = argparse.ArgumentParser(description="Validate a risegym/LeRobot v2 dataset.")
+    p = argparse.ArgumentParser(description="Validate a alpha_gym/LeRobot v2 dataset.")
     p.add_argument("--root", type=Path, required=True)
     args = p.parse_args()
 

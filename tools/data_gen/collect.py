@@ -17,11 +17,11 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 
-from risegym.data_gen import collect
+from alpha_gym.data_gen import collect
 
 
 def main() -> None:
-    p = argparse.ArgumentParser(description="risegym demonstration collector")
+    p = argparse.ArgumentParser(description="alpha_gym demonstration collector")
     p.add_argument("--task", required=True, help="registered task_id, e.g. object_centric.franka_tabletop")
     p.add_argument("--method", required=True, choices=("scripted", "teleop", "ingest"))
     p.add_argument("--out", type=Path, required=True)
@@ -42,7 +42,7 @@ def main() -> None:
     if args.method == "teleop":
         if args.driver is None:
             raise SystemExit("--method teleop requires --driver")
-        from risegym.teleop import get as get_driver
+        from alpha_gym.teleop import get as get_driver
         teleop_driver = get_driver(args.driver)()
 
     ds = collect(

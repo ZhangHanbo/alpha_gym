@@ -12,7 +12,7 @@ Usage:
 
 import numpy as np
 
-from risegym import TableEnv
+from alpha_gym import TableEnv
 
 
 def make_reach_and_grasp_fn(env: TableEnv):

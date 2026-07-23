@@ -1,6 +1,6 @@
 # Data Format
 
-risegym canonicalizes all demonstrations on **LeRobot v2** (parquet + safetensors + meta JSONs). When `lerobot` and `pyarrow` are installed we delegate to `LeRobotDataset`; otherwise the in-process backend at `risegym/policies/dataset_io.py` reads/writes the same directory layout via `pyarrow` (or NPZ as a final fallback for CI without parquet support).
+alpha_gym canonicalizes all demonstrations on **LeRobot v2** (parquet + safetensors + meta JSONs). When `lerobot` and `pyarrow` are installed we delegate to `LeRobotDataset`; otherwise the in-process backend at `alpha_gym/policies/dataset_io.py` reads/writes the same directory layout via `pyarrow` (or NPZ as a final fallback for CI without parquet support).
 
 ## Directory layout
 
@@ -82,10 +82,10 @@ One JSON object per line:
 
 | upstream | adapter | location |
 |---|---|---|
-| LIBERO HDF5 | `risegym.data_gen.adapters.libero_hdf5` | `risegym/data_gen/adapters/libero_hdf5.py` |
-| RoboCasa robomimic HDF5 | `risegym.data_gen.adapters.robocasa_hdf5` | `risegym/data_gen/adapters/robocasa_hdf5.py` |
-| RT-X / Octo RLDS | `risegym.data_gen.adapters.rlds_tfrecord` | stub (M8) |
-| DexGraspNet NPZ | `risegym.data_gen.adapters.dexgraspnet_npz` | static grasp synthesis |
+| LIBERO HDF5 | `alpha_gym.data_gen.adapters.libero_hdf5` | `alpha_gym/data_gen/adapters/libero_hdf5.py` |
+| RoboCasa robomimic HDF5 | `alpha_gym.data_gen.adapters.robocasa_hdf5` | `alpha_gym/data_gen/adapters/robocasa_hdf5.py` |
+| RT-X / Octo RLDS | `alpha_gym.data_gen.adapters.rlds_tfrecord` | stub (M8) |
+| DexGraspNet NPZ | `alpha_gym.data_gen.adapters.dexgraspnet_npz` | static grasp synthesis |
 
 Each adapter exposes:
 
@@ -99,16 +99,16 @@ read_episode(path: Path, episode_index: int) -> Episode
 `info.json` carries:
 
 ```json
-{ "codebase_version": "risegym/0.6", "fps": 30, "chunks_size": 1000, "total_episodes": 50, "total_frames": 18432 }
+{ "codebase_version": "alpha_gym/0.6", "fps": 30, "chunks_size": 1000, "total_episodes": 50, "total_frames": 18432 }
 ```
 
-When the schema changes incompatibly, bump `CODEBASE_VERSION` in `risegym/policies/dataset_io.py` and add a migration script under `tools/data_gen/migrate_<from>_<to>.py`.
+When the schema changes incompatibly, bump `CODEBASE_VERSION` in `alpha_gym/policies/dataset_io.py` and add a migration script under `tools/data_gen/migrate_<from>_<to>.py`.
 
 ## Authoring a new dataset
 
 ```python
-from risegym.policies.dataset_io import Episode, RisegymDataset
-ds = RisegymDataset(root="data/object_centric.franka_tabletop")
+from alpha_gym.policies.dataset_io import Episode, AlphaGymDataset
+ds = AlphaGymDataset(root="data/object_centric.franka_tabletop")
 ds.add(Episode(qpos=..., action=..., language_instruction="pick the cube"))
 ds.save()
 ```
@@ -116,7 +116,7 @@ ds.save()
 Or via the recorder:
 
 ```python
-from risegym.data_gen import collect
+from alpha_gym.data_gen import collect
 collect(task_id="object_centric.peg_in_hole", method="scripted",
         out="data/object_centric.peg_in_hole", n_episodes=200)
 ```

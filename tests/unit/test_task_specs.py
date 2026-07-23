@@ -7,7 +7,7 @@ each spec has the required fields.
 
 import pytest
 
-from risegym.tasks import REGISTRY, get
+from alpha_gym.tasks import REGISTRY, get
 
 
 @pytest.fixture(scope="module")

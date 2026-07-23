@@ -2,13 +2,13 @@
 
 ## Conda environments
 
-risegym uses two conda envs because alpha_review needs Python 3.12 and
+alpha_gym uses two conda envs because alpha_review needs Python 3.12 and
 ManiSkill needs Python 3.10 (and they don't compose cleanly).
 
 | Env | Python | Purpose | Required packages |
 |---|---|---|---|
 | `alpha_research` | 3.12 | running alpha_review surveys | llmutils + mediatoolkits + alpha_review (all editable) |
-| `maniskill` | 3.10 | risegym sim + tests | mani_skill 3.x + risegym editable + pytest |
+| `maniskill` | 3.10 | alpha_gym sim + tests | mani_skill 3.x + alpha_gym editable + pytest |
 
 ```bash
 # alpha_research env (already exists in user's setup)
@@ -29,12 +29,12 @@ The user's shell exports
 PYTHONPATH=/home/zhb/anaconda3/envs/arobot/lib/python3.8/site-packages:...
 ```
 which leaks Python 3.8 site-packages into every other env. Always prefix
-risegym commands with `PYTHONPATH=` to mask it:
+alpha_gym commands with `PYTHONPATH=` to mask it:
 
 ```bash
 PYTHONPATH= pytest -q tests/
-PYTHONPATH= python -m risegym.evaluation.runner --episodes 5
-PYTHONPATH= python -m risegym.policies.train_bc --dataset /tmp/demos --epochs 1
+PYTHONPATH= python -m alpha_gym.evaluation.runner --episodes 5
+PYTHONPATH= python -m alpha_gym.policies.train_bc --dataset /tmp/demos --epochs 1
 ```
 
 ## Isaac Lab

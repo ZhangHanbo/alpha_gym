@@ -10,7 +10,7 @@ Usage:
     python examples/offline_render.py
 """
 
-from risegym import ManiSkillEnv
+from alpha_gym import ManiSkillEnv
 
 
 def generate_dummy_trajectory(env: ManiSkillEnv):

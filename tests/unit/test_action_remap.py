@@ -2,7 +2,7 @@
 
 import numpy as np
 
-from risegym.sim2real import ActionRemap, franka_remap
+from alpha_gym.sim2real import ActionRemap, franka_remap
 
 
 def test_franka_remap_clips_into_limits():

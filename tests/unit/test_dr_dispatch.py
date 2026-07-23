@@ -2,7 +2,7 @@
 
 import pytest
 
-from risegym import domain_randomization as dr
+from alpha_gym import domain_randomization as dr
 
 
 class _Backend:

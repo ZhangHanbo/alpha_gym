@@ -2,8 +2,8 @@
 
 import pytest
 
-from risegym.domain_randomization import KNOWN_KEYS
-from risegym.evaluation.perturbations import (
+from alpha_gym.domain_randomization import KNOWN_KEYS
+from alpha_gym.evaluation.perturbations import (
     COLOSSEUM_AXES,
     axis_by_key,
     multi_axis_combined,

@@ -2,8 +2,8 @@
 
 import pytest
 
-from risegym.tasks import get, list_tasks
-from risegym.tasks._spec import (
+from alpha_gym.tasks import get, list_tasks
+from alpha_gym.tasks._spec import (
     BIMANUALS,
     CONTACT_RICHNESSES,
     DIRECTIONS,

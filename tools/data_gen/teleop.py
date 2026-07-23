@@ -11,13 +11,13 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 
-from risegym.policies.dataset_io import RisegymDataset
-from risegym.teleop import get as get_driver
-from risegym.teleop.recorder import record_episode
+from alpha_gym.policies.dataset_io import AlphaGymDataset
+from alpha_gym.teleop import get as get_driver
+from alpha_gym.teleop.recorder import record_episode
 
 
 def main() -> None:
-    p = argparse.ArgumentParser(description="risegym teleop recorder")
+    p = argparse.ArgumentParser(description="alpha_gym teleop recorder")
     p.add_argument("--task", required=True)
     p.add_argument("--device", required=True,
                    choices=("keyboard", "spacemouse", "quest3", "gello",
@@ -37,13 +37,13 @@ def main() -> None:
     else:
         driver = DriverCls()
 
-    from risegym.tasks._spec import make_backend
-    from risegym.tasks import get as get_spec
+    from alpha_gym.tasks._spec import make_backend
+    from alpha_gym.tasks import get as get_spec
 
     spec = get_spec(args.task)
     backend = make_backend(spec)
 
-    ds = RisegymDataset(root=args.out)
+    ds = AlphaGymDataset(root=args.out)
     try:
         for i in range(args.episodes):
             ep = record_episode(backend, driver,

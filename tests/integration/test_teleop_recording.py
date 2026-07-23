@@ -7,8 +7,8 @@ record_episode → save → load round trip emits an identically-sized dataset.
 import numpy as np
 import pytest
 
-from risegym.policies.dataset_io import Episode, RisegymDataset
-from risegym.teleop import ScriptedReplayDriver, record_episode
+from alpha_gym.policies.dataset_io import Episode, AlphaGymDataset
+from alpha_gym.teleop import ScriptedReplayDriver, record_episode
 
 
 class _StubEnv:
@@ -34,7 +34,7 @@ class _StubEnv:
 def test_record_episode_roundtrip(tmp_path):
     # Step 1: write a seed dataset.
     src = tmp_path / "seed"
-    seed_ds = RisegymDataset(root=src)
+    seed_ds = AlphaGymDataset(root=src)
     seed_ds.add(Episode(
         qpos=np.zeros((4, 7), dtype=np.float32),
         action=np.tile(np.array([0.1, 0, 0, 0, 0, 0, 0, 0], dtype=np.float32), (4, 1)),
@@ -51,6 +51,6 @@ def test_record_episode_roundtrip(tmp_path):
     assert ep.action.shape == (4, 8)
 
     # Step 3: load + verify
-    loaded = RisegymDataset.load(out)
+    loaded = AlphaGymDataset.load(out)
     assert len(loaded.episodes) == 1
     np.testing.assert_allclose(loaded.episodes[0].action, ep.action)

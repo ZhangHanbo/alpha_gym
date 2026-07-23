@@ -13,7 +13,7 @@ Usage:
 """
 
 import numpy as np
-from risegym.uplook_env import UplookEnv
+from alpha_gym.uplook_env import UplookEnv
 
 
 def make_sweep_action_fn(env: UplookEnv, n_steps: int):

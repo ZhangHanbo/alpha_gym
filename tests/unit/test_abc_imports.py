@@ -1,6 +1,6 @@
 """Verify the multi-sim abstraction imports cleanly without optional deps."""
 
-from risegym.sim_adapters import (
+from alpha_gym.sim_adapters import (
     CameraSpec,
     Controller,
     ControllerLayout,

@@ -31,7 +31,7 @@ def _make_synthetic_libero_h5(path, n_demos: int = 2, T: int = 6):
 @pytest.mark.requires_h5py
 def test_libero_adapter_reads_episode(tmp_path):
     pytest.importorskip("h5py")
-    from risegym.data_gen.adapters import libero_hdf5
+    from alpha_gym.data_gen.adapters import libero_hdf5
 
     p = tmp_path / "synth.hdf5"
     _make_synthetic_libero_h5(p, n_demos=2, T=6)
