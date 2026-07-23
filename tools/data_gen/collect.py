@@ -17,7 +17,7 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 
-from alpha_gym.data_gen import collect
+from alpha_gym.baselines.data_gen import collect
 
 
 def main() -> None:
@@ -42,7 +42,7 @@ def main() -> None:
     if args.method == "teleop":
         if args.driver is None:
             raise SystemExit("--method teleop requires --driver")
-        from alpha_gym.teleop import get as get_driver
+        from alpha_gym.baselines.teleop import get as get_driver
         teleop_driver = get_driver(args.driver)()
 
     ds = collect(

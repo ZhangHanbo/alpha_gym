@@ -1,7 +1,7 @@
 # Task Taxonomy
 
 alpha_gym tasks are classified along three orthogonal axes encoded as fields on
-`alpha_gym.tasks.TaskSpec` (see `alpha_gym/tasks/_spec.py`).
+`alpha_gym.benchmarks.TaskSpec` (see `alpha_gym/benchmarks/_spec.py`).
 
 ## Axis A: research direction
 
@@ -42,7 +42,7 @@ The eval runner filters by these axes — for example, `--filter "tier=long_hori
 ## Filtering examples
 
 ```python
-from alpha_gym.tasks import list_tasks, get
+from alpha_gym.benchmarks import list_tasks, get
 [t for t in list_tasks() if get(t).tier == "long_horizon"]
 [t for t in list_tasks() if get(t).contact_richness == "force_critical"]
 [t for t in list_tasks() if get(t).bimanual == "bimanual"]
@@ -50,10 +50,10 @@ from alpha_gym.tasks import list_tasks, get
 
 ## Adding a task
 
-1. Pick a direction subpackage under `alpha_gym/tasks/<direction>/`.
+1. Pick a direction subpackage under `alpha_gym/benchmarks/<direction>/`.
 2. Author a Python module that defines a `SPEC = TaskSpec(...)` and calls `register(SPEC)`.
 3. Set the taxonomy flags accurately. Defaults are conservative (`tier=primitive`, `language_conditioned=none`, `mobile_base=fixed`, `bimanual=single_arm`); only set the ones that apply.
 4. Add the import to the direction's `__init__.py`.
 5. Add the task_id to `tests/unit/test_task_specs.py::test_spec_fields` parametrize list.
 
-Refer to `alpha_gym/tasks/long_horizon/libero_100.py` for the most complete taxonomy example.
+Refer to `alpha_gym/benchmarks/long_horizon/libero_100.py` for the most complete taxonomy example.

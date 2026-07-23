@@ -11,7 +11,7 @@ from pathlib import Path
 
 import pytest
 
-from alpha_gym.evaluation.runner import EvalResult, _build_report
+from alpha_gym.benchmarks.evaluation.runner import EvalResult, _build_report
 
 
 def test_report_aggregation_only():
@@ -40,7 +40,7 @@ def test_report_aggregation_only():
 def test_runner_smoke(tmp_path):
     """Full run with the zero policy on one task."""
     pytest.importorskip("mani_skill")
-    from alpha_gym.evaluation import runner
+    from alpha_gym.benchmarks.evaluation import runner
 
     out_csv = tmp_path / "results.csv"
     out_json = tmp_path / "report.json"

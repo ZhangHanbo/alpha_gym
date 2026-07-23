@@ -11,9 +11,9 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 
-from alpha_gym.policies.dataset_io import AlphaGymDataset
-from alpha_gym.teleop import get as get_driver
-from alpha_gym.teleop.recorder import record_episode
+from alpha_gym.baselines.dataset_io import AlphaGymDataset
+from alpha_gym.baselines.teleop import get as get_driver
+from alpha_gym.baselines.teleop.recorder import record_episode
 
 
 def main() -> None:
@@ -37,8 +37,8 @@ def main() -> None:
     else:
         driver = DriverCls()
 
-    from alpha_gym.tasks._spec import make_backend
-    from alpha_gym.tasks import get as get_spec
+    from alpha_gym.benchmarks._spec import make_backend
+    from alpha_gym.benchmarks import get as get_spec
 
     spec = get_spec(args.task)
     backend = make_backend(spec)

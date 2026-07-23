@@ -33,8 +33,8 @@ alpha_gym commands with `PYTHONPATH=` to mask it:
 
 ```bash
 PYTHONPATH= pytest -q tests/
-PYTHONPATH= python -m alpha_gym.evaluation.runner --episodes 5
-PYTHONPATH= python -m alpha_gym.policies.train_bc --dataset /tmp/demos --epochs 1
+PYTHONPATH= python -m alpha_gym.benchmarks.evaluation.runner --episodes 5
+PYTHONPATH= python -m alpha_gym.baselines.train_bc --dataset /tmp/demos --epochs 1
 ```
 
 ## Isaac Lab

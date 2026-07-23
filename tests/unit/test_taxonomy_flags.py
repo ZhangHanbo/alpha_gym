@@ -2,8 +2,8 @@
 
 import pytest
 
-from alpha_gym.tasks import get, list_tasks
-from alpha_gym.tasks._spec import (
+from alpha_gym.benchmarks import get, list_tasks
+from alpha_gym.benchmarks._spec import (
     BIMANUALS,
     CONTACT_RICHNESSES,
     DIRECTIONS,

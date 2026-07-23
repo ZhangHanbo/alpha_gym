@@ -2,8 +2,8 @@
 
 import pytest
 
-from alpha_gym.teleop import KeyboardDriver, ScriptedReplayDriver, get
-from alpha_gym.teleop.base import TeleopDriver
+from alpha_gym.baselines.teleop import KeyboardDriver, ScriptedReplayDriver, get
+from alpha_gym.baselines.teleop.base import TeleopDriver
 
 
 def test_get_known_drivers():
@@ -35,6 +35,6 @@ def test_keyboard_no_input_returns_none():
 def test_lazy_drivers_not_imported_until_needed():
     """Hardware drivers raise on .start(), but `get(<name>)` should succeed."""
     # spacemouse should be importable as a class, even without pyspacemouse.
-    from alpha_gym.teleop.spacemouse import SpaceMouseDriver
+    from alpha_gym.baselines.teleop.spacemouse import SpaceMouseDriver
     drv = SpaceMouseDriver()
     assert drv.name == "spacemouse"

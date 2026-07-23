@@ -3,13 +3,13 @@
 import numpy as np
 import pytest
 
-from alpha_gym.policies.dataset_io import Episode, AlphaGymDataset
+from alpha_gym.baselines.dataset_io import Episode, AlphaGymDataset
 
 
 @pytest.mark.e2e
 def test_train_bc_round_trip(tmp_path):
     pytest.importorskip("torch")
-    from alpha_gym.policies.train_bc import train
+    from alpha_gym.baselines.train_bc import train
 
     ds = AlphaGymDataset(root=tmp_path / "ds")
     rng = np.random.default_rng(42)
@@ -30,7 +30,7 @@ def test_train_bc_round_trip(tmp_path):
     assert ckpt.exists()
 
     # Load back via the eval runner's BC loader
-    from alpha_gym.evaluation.runner import load_policy
+    from alpha_gym.benchmarks.evaluation.runner import load_policy
     policy_fn, label = load_policy(f"bc:{ckpt}")
     assert label.startswith("bc:")
     obs = {"qpos": np.zeros(7, dtype=np.float32)}

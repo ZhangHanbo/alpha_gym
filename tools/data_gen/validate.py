@@ -10,7 +10,7 @@ import argparse
 import sys
 from pathlib import Path
 
-from alpha_gym.data_gen.validator import ValidationError, validate
+from alpha_gym.baselines.data_gen.validator import ValidationError, validate
 
 
 def main() -> None:

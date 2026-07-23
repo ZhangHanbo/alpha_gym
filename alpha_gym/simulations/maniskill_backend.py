@@ -1,0 +1,213 @@
+"""ManiSkill3 implementation of `SimBackend`.
+
+This is the clean, general adapter. It wraps `gym.make` over a ManiSkill3
+task environment using the `EmbodimentSpec` to drive controller selection.
+Heavy Fetch-specific MPC + waypoint logic from the legacy
+`alpha_gym/envs/maniskill_env.py` is intentionally NOT carried over — that lives on
+in the legacy module for callers that still need it. Future Controllers
+(joint_pos / ee_delta_pose / waypoint_mpc) plug in via the `Controller` ABC.
+"""
+
+from __future__ import annotations
+
+from typing import Any, Dict, Mapping, Optional, Tuple
+
+import numpy as np
+
+from alpha_gym.simulations.base import (
+    ArrayLike,
+    EmbodimentSpec,
+    SimBackend,
+)
+
+_LAZY_GYM = None
+_LAZY_TORCH = None
+
+
+def _import_runtime():
+    """Lazy-import torch + gymnasium so module-level import never breaks
+    on a box without the maniskill stack."""
+    global _LAZY_GYM, _LAZY_TORCH
+    if _LAZY_GYM is None:
+        import gymnasium as gym  # noqa: WPS433
+        import torch  # noqa: WPS433
+        # ManiSkill registers its envs on import:
+        import mani_skill  # noqa: F401, WPS433
+        _LAZY_GYM = gym
+        _LAZY_TORCH = torch
+    return _LAZY_GYM, _LAZY_TORCH
+
+
+class ManiSkillBackend(SimBackend):
+    """SimBackend wrapping a single ManiSkill3 task environment.
+
+    Pass an explicit `env_id` (e.g. ``"PickCube-v1"``) and the embodiment used
+    to spawn the agent. ManiSkill resolves the URDF and controller from
+    `embodiment.name` mapped onto its `robot_uids` registry.
+    """
+
+    def __init__(
+        self,
+        *,
+        embodiment: EmbodimentSpec,
+        env_id: str = "PickCube-v1",
+        num_envs: int = 1,
+        device: str = "cpu",
+        sim_freq: int = 500,
+        control_freq: int = 20,
+        obs_mode: str = "rgb+depth+state",
+        control_mode: Optional[str] = None,
+        render_mode: str = "rgb_array",
+        sensor_configs: Optional[Mapping[str, Any]] = None,
+        sim_config: Optional[Any] = None,
+        **kwargs: Any,
+    ) -> None:
+        gym, torch = _import_runtime()
+        self._embodiment = embodiment
+        self._num_envs = num_envs
+        self._device = device
+        self._sim_freq = sim_freq
+        self._control_freq = control_freq
+        self._env_id = env_id
+        self._control_mode = control_mode or self._derive_control_mode(embodiment)
+
+        make_kwargs: Dict[str, Any] = dict(
+            obs_mode=obs_mode,
+            control_mode=self._control_mode,
+            render_mode=render_mode,
+            num_envs=num_envs,
+            sim_backend="gpu" if device.startswith("cuda") else "cpu",
+            robot_uids=embodiment.name,
+        )
+        if sensor_configs is not None:
+            make_kwargs["sensor_configs"] = dict(sensor_configs)
+        if sim_config is not None:
+            make_kwargs["sim_config"] = sim_config
+        # Pass-through any caller-provided kwargs without overriding the above:
+        for key, value in kwargs.items():
+            make_kwargs.setdefault(key, value)
+
+        self._env = gym.make(env_id, **make_kwargs)
+        self._last_obs, _ = self._env.reset()
+
+    # ── Helpers ────────────────────────────────────────────────────────────
+
+    @staticmethod
+    def _derive_control_mode(embodiment: EmbodimentSpec) -> str:
+        """Pick a sensible default ManiSkill control_mode from the embodiment."""
+        if embodiment.controller_layout is not None:
+            return embodiment.controller_layout.name
+        # Heuristic: dexterous hands prefer joint-pos; arms accept ee-delta-pose
+        if "leap" in embodiment.name or "hand" in embodiment.name:
+            return "pd_joint_pos"
+        return "pd_ee_delta_pose"
+
+    # ── SimBackend protocol ─────────────────────────────────────────────────
+
+    @property
+    def name(self) -> str:
+        return "maniskill"
+
+    @property
+    def num_envs(self) -> int:
+        return self._num_envs
+
+    @property
+    def embodiment(self) -> EmbodimentSpec:
+        return self._embodiment
+
+    def close(self) -> None:
+        try:
+            self._env.close()
+        except Exception:  # noqa: BLE001 — close errors are non-fatal
+            pass
+
+    def reset(
+        self,
+        *,
+        seed: Optional[int] = None,
+        options: Optional[Dict[str, Any]] = None,
+    ) -> Dict[str, ArrayLike]:
+        obs, _ = self._env.reset(seed=seed, options=options)
+        self._last_obs = obs
+        return obs
+
+    def step(self, action: ArrayLike) -> Tuple[
+        Dict[str, ArrayLike], ArrayLike, ArrayLike, ArrayLike, Dict[str, Any]
+    ]:
+        obs, reward, terminated, truncated, info = self._env.step(action)
+        self._last_obs = obs
+        return obs, reward, terminated, truncated, info
+
+    def render(self, *, mode: str = "rgb_array", camera: Optional[str] = None) -> ArrayLike:
+        # ManiSkill's env.render() uses the configured render_mode.
+        # `camera` selection is not directly exposed by gym.make; advanced
+        # callers should reach into `self._env.unwrapped.scene.cameras`.
+        return self._env.render()
+
+    def get_state(self) -> Dict[str, ArrayLike]:
+        unwrapped = self._env.unwrapped
+        # ManiSkill exposes scene.get_sim_state()/set_sim_state() in v3.
+        scene = getattr(unwrapped, "scene", None)
+        if scene is None or not hasattr(scene, "get_sim_state"):
+            raise NotImplementedError(
+                "Underlying ManiSkill env does not expose get_sim_state(); "
+                "consider using TaskSpec-driven save/load instead."
+            )
+        return {"sim_state": scene.get_sim_state()}
+
+    def set_state(self, state: Dict[str, ArrayLike]) -> None:
+        unwrapped = self._env.unwrapped
+        scene = getattr(unwrapped, "scene", None)
+        if scene is None or not hasattr(scene, "set_sim_state"):
+            raise NotImplementedError(
+                "Underlying ManiSkill env does not expose set_sim_state()."
+            )
+        scene.set_sim_state(state["sim_state"])
+
+    def add_actor(
+        self,
+        *,
+        urdf: Optional[str] = None,
+        mesh: Optional[str] = None,
+        primitive: Optional[Mapping[str, Any]] = None,
+        pose: Optional[np.ndarray] = None,
+        name: Optional[str] = None,
+        is_static: bool = False,
+    ) -> str:
+        # Direct scene mutation in ManiSkill happens inside the task's
+        # `_load_scene`; for runtime additions wrap your own task. Surfacing
+        # this as NotImplementedError until a concrete task asks for it.
+        raise NotImplementedError(
+            "Runtime add_actor not yet wired; subclass a ManiSkill task and "
+            "build the actor in `_load_scene` instead."
+        )
+
+    def add_articulation(
+        self,
+        *,
+        urdf: str,
+        pose: Optional[np.ndarray] = None,
+        name: Optional[str] = None,
+        fix_root: bool = False,
+    ) -> str:
+        raise NotImplementedError(
+            "Runtime add_articulation not yet wired; subclass a ManiSkill task and "
+            "load the articulation in `_load_scene` instead."
+        )
+
+    def apply_dr(self, spec: Mapping[str, Any]) -> None:
+        from alpha_gym.simulations.domain_randomization import apply  # local import keeps cycles out
+
+        apply(self, spec)
+
+    # ── Convenience accessors (not on ABC) ─────────────────────────────────
+
+    @property
+    def gym_env(self):
+        """The underlying gymnasium env, for callers needing direct access."""
+        return self._env
+
+    @property
+    def last_obs(self) -> Dict[str, ArrayLike]:
+        return self._last_obs

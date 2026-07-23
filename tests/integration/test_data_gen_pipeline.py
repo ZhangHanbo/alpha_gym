@@ -7,9 +7,9 @@ backend, then runs the Recorder + validator + LeRobot writer pipeline.
 import numpy as np
 import pytest
 
-from alpha_gym.data_gen.recorder import Recorder
-from alpha_gym.data_gen.generators import Generator
-from alpha_gym.policies.dataset_io import Episode, AlphaGymDataset
+from alpha_gym.baselines.data_gen.recorder import Recorder
+from alpha_gym.baselines.data_gen.generators import Generator
+from alpha_gym.baselines.dataset_io import Episode, AlphaGymDataset
 
 
 class _StubGen:

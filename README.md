@@ -20,14 +20,18 @@ alpha_gym/
 │   ├── RoboCasa           robocasa/robocasa (MIT)
 │   └── stretch_mujoco     hello-robot/stretch_mujoco (Apache-2.0)
 ├── alpha_gym/
-│   ├── sim_adapters/     SimBackend ABC + ManiSkill / IsaacLab / PyBullet
-│   ├── embodiments/      Franka / LEAP / Stretch specs (cross-sim)
-│   ├── tasks/            TaskSpec schema + per-direction suites
+│   ├── simulations/      SimBackend ABC + ManiSkill / IsaacLab / PyBullet adapters
+│   │   ├── embodiments/          Franka / LEAP / Stretch / … specs (cross-sim)
+│   │   ├── domain_randomization/ light/texture/dyn DR scaffold
+│   │   └── sim2real/             calibration, action remap, deploy (dry-run)
+│   ├── envs/             interactive envs: ManiSkillEnv / TableEnv / UplookEnv
+│   │   └── uplook_scenes/        saved YCB-clutter scene records (JSON)
 │   ├── assets/           registry resolves URIs → third_party/ paths
-│   ├── domain_randomization/   light/texture/dyn DR scaffold
-│   ├── sim2real/         calibration, action remap, deploy (dry-run)
-│   ├── policies/         LeRobot-shaped dataset I/O + BC reference
-│   └── evaluation/       runner emits sim×robot×task CSV
+│   ├── benchmarks/       TaskSpec schema + per-direction task suites
+│   │   └── evaluation/           runner emits sim×robot×task CSV
+│   └── baselines/        LeRobot-shaped dataset I/O + BC reference
+│       ├── data_gen/             demo-generation pipeline + format adapters
+│       └── teleop/               keyboard / spacemouse / quest3 / … drivers
 ├── surveys/              alpha_review outputs (4 directional surveys)
 ├── docs/                 design docs (REPO_INTEGRATION, BENCHMARK_TABLE, ...)
 └── tests/                pytest — sub-trees for ABC, third_party, tasks
@@ -51,7 +55,7 @@ PYTHONPATH= pip install -e ".[dev,pybullet]"
 PYTHONPATH= pytest -q tests/    # all 14+ tests should pass
 
 # 4. Eval matrix (zero-policy smoke; will report 0% success with status=ok)
-PYTHONPATH= python -m alpha_gym.evaluation.runner --episodes 1
+PYTHONPATH= python -m alpha_gym.benchmarks.evaluation.runner --episodes 1
 ```
 
 > **PYTHONPATH gotcha:** the user's shell sets `PYTHONPATH` to the `arobot`
@@ -60,27 +64,27 @@ PYTHONPATH= python -m alpha_gym.evaluation.runner --episodes 1
 
 ## Adding a new sim backend
 
-1. Subclass `alpha_gym.sim_adapters.base.SimBackend` in a new file under
-   `alpha_gym/sim_adapters/<name>_backend.py`.
+1. Subclass `alpha_gym.simulations.base.SimBackend` in a new file under
+   `alpha_gym/simulations/<name>_backend.py`.
 2. Implement the ~10 abstract methods. Use lazy imports for any heavy deps
    so an uninstalled backend never breaks `import alpha_gym`.
-3. Add a `tests/sim_adapters/test_<name>.py` with `pytest.importorskip` for
+3. Add a `tests/unit/test_<name>.py` with `pytest.importorskip` for
    the optional dep.
 
 ## Adding a new robot
 
-1. Add a Python factory under `alpha_gym/embodiments/<name>.py` returning an
+1. Add a Python factory under `alpha_gym/simulations/embodiments/<name>.py` returning an
    `EmbodimentSpec`. The `urdf_path` should resolve into `third_party/`.
-2. Register it in `alpha_gym/embodiments/__init__.py::REGISTRY`.
+2. Register it in `alpha_gym/simulations/embodiments/__init__.py::REGISTRY`.
 
 ## Adding a new task
 
 1. Add the upstream repo to `third_party/` via `git submodule add`, after
    recording its license + maintenance status in
    `docs/REPO_INTEGRATION.md`.
-2. Add a Python module under `alpha_gym/tasks/<direction>/<name>.py` defining
-   a `TaskSpec` and calling `alpha_gym.tasks.register(SPEC)`.
-3. Add a smoke test under `tests/tasks/test_<direction>.py`.
+2. Add a Python module under `alpha_gym/benchmarks/<direction>/<name>.py` defining
+   a `TaskSpec` and calling `alpha_gym.benchmarks.register(SPEC)`.
+3. Add a smoke test under `tests/unit/test_task_specs.py`.
 
 ## Status by milestone
 

@@ -7,8 +7,8 @@ record_episode → save → load round trip emits an identically-sized dataset.
 import numpy as np
 import pytest
 
-from alpha_gym.policies.dataset_io import Episode, AlphaGymDataset
-from alpha_gym.teleop import ScriptedReplayDriver, record_episode
+from alpha_gym.baselines.dataset_io import Episode, AlphaGymDataset
+from alpha_gym.baselines.teleop import ScriptedReplayDriver, record_episode
 
 
 class _StubEnv:

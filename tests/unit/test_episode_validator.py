@@ -3,8 +3,8 @@
 import numpy as np
 import pytest
 
-from alpha_gym.data_gen.validator import ValidationError, validate_episode
-from alpha_gym.policies.dataset_io import Episode
+from alpha_gym.baselines.data_gen.validator import ValidationError, validate_episode
+from alpha_gym.baselines.dataset_io import Episode
 
 
 def _ok_episode(T: int = 5, qdim: int = 7, adim: int = 8) -> Episode:

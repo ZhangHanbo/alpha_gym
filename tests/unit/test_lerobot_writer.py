@@ -6,7 +6,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from alpha_gym.policies.dataset_io import (
+from alpha_gym.baselines.dataset_io import (
     CODEBASE_VERSION,
     Episode,
     AlphaGymDataset,

@@ -24,7 +24,7 @@ def _make_synthetic_robocasa_h5(path, n_demos: int = 1, T: int = 5):
 @pytest.mark.requires_h5py
 def test_robocasa_adapter_reads_episode(tmp_path):
     pytest.importorskip("h5py")
-    from alpha_gym.data_gen.adapters import robocasa_hdf5
+    from alpha_gym.baselines.data_gen.adapters import robocasa_hdf5
 
     p = tmp_path / "rc.hdf5"
     _make_synthetic_robocasa_h5(p)

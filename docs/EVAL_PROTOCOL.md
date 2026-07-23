@@ -1,10 +1,10 @@
 # Evaluation Protocol
 
-The eval runner (`alpha_gym/evaluation/runner.py`) walks a (task × policy × split × perturbation × seed) matrix and emits a CSV row + JSON aggregate per cell.
+The eval runner (`alpha_gym/benchmarks/evaluation/runner.py`) walks a (task × policy × split × perturbation × seed) matrix and emits a CSV row + JSON aggregate per cell.
 
 ## Per-direction success predicates
 
-Every `TaskSpec.success.name` resolves to one entry in `alpha_gym/tasks/success_registry.py`. Predicates are pure functions of `(obs, info, extras)`.
+Every `TaskSpec.success.name` resolves to one entry in `alpha_gym/benchmarks/success_registry.py`. Predicates are pure functions of `(obs, info, extras)`.
 
 | direction | predicate(s) | thresholds |
 |---|---|---|
@@ -42,7 +42,7 @@ Headline metric per direction:
 
 ## Generalization splits
 
-Per-task splits live at `alpha_gym/evaluation/splits/<task_id>.json` (created on demand). Schema:
+Per-task splits live at `alpha_gym/benchmarks/evaluation/splits/<task_id>.json` (created on demand). Schema:
 
 ```json
 {
@@ -61,7 +61,7 @@ Eval CLI: `--split train | novel_object | novel_instance | novel_scene | novel_i
 
 ## COLOSSEUM perturbation suite
 
-`alpha_gym/evaluation/perturbations.py` defines 14 axes (Pumacay et al. 2024). Each axis maps to one DR key on `SimBackend.apply_dr`. Three levels per axis: `0=nominal`, `1=mid`, `2=severe`.
+`alpha_gym/benchmarks/evaluation/perturbations.py` defines 14 axes (Pumacay et al. 2024). Each axis maps to one DR key on `SimBackend.apply_dr`. Three levels per axis: `0=nominal`, `1=mid`, `2=severe`.
 
 | # | axis | DR key |
 |---|---|---|
@@ -89,16 +89,16 @@ Eval CLI:
 
 ```bash
 # Smoke matrix with zero policy
-python -m alpha_gym.evaluation.runner --tasks all --episodes 5 --perturb none \
+python -m alpha_gym.benchmarks.evaluation.runner --tasks all --episodes 5 --perturb none \
     --out /tmp/results.csv --out-report /tmp/report.json
 
 # Per-task BC eval with COLOSSEUM single-axis sweep
-python -m alpha_gym.evaluation.runner --tasks object_centric.peg_in_hole \
+python -m alpha_gym.benchmarks.evaluation.runner --tasks object_centric.peg_in_hole \
     --episodes 20 --policy bc:/tmp/bc.pt --perturb single \
     --split train --seeds 3 --out-report /tmp/peg_eval.json
 
 # Generalization: novel-object split, no perturbation
-python -m alpha_gym.evaluation.runner --tasks long_horizon.libero_100_00 \
+python -m alpha_gym.benchmarks.evaluation.runner --tasks long_horizon.libero_100_00 \
     --episodes 10 --policy bc:/tmp/libero_bc.pt --split novel_object
 ```
 
