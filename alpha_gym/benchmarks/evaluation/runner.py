@@ -183,9 +183,13 @@ def run_one(
                 action = policy(obs)
                 obs, reward, terminated, truncated, info = backend.step(action)
                 ep_steps += 1
-                # Aggregate contact force if present
-                if isinstance(obs, dict) and "max_contact_force_N" in obs:
-                    ep_max_force = max(ep_max_force, float(_scalar(obs["max_contact_force_N"])))
+                # Aggregate contact force if present (the state-projection
+                # layer writes it into info; obs kept for compatibility)
+                mcf = info.get("max_contact_force_N") if isinstance(info, dict) else None
+                if mcf is None and isinstance(obs, dict):
+                    mcf = obs.get("max_contact_force_N")
+                if mcf is not None:
+                    ep_max_force = max(ep_max_force, float(_scalar(mcf)))
                 # Long-horizon progress
                 if isinstance(info, dict) and "subtasks_completed" in info:
                     sc = np.asarray(info["subtasks_completed"]).reshape(-1)

@@ -74,6 +74,20 @@ def _first_non_none(*candidates: Any) -> Any:
     return None
 
 
+# ─── generic ─────────────────────────────────────────────────────────────
+
+
+def native_success(obs, info, extras) -> bool:
+    """The simulator's own success flag IS the task criterion.
+
+    For tasks whose upstream env already implements the intended success
+    check (e.g. ManiSkill's RotateSingleObjectInHand cumulative-rotation
+    criterion), declaring `native_success` states that explicitly instead
+    of relying on a silent fallback.
+    """
+    return bool(_get(info, "success", False))
+
+
 # ─── object_centric ──────────────────────────────────────────────────────
 
 
@@ -103,7 +117,7 @@ def object_in_target_zone(obs, info, extras) -> bool:
     extras: {distance_threshold_m: float = 0.05}
     """
     threshold = float(extras.get("distance_threshold_m", 0.05))
-    dist = _get(obs, "object_to_target_dist") or _get(info, "object_to_target_dist")
+    dist = _first_non_none(_get(obs, "object_to_target_dist"), _get(info, "object_to_target_dist"))
     if dist is None:
         return bool(_get(info, "success", False))
     return float(dist) <= threshold
@@ -113,7 +127,7 @@ def object_in_target_zone_after_navigation(obs, info, extras) -> bool:
     """Mobile pick-place: object placed AND base near final target pose."""
     obj_ok = object_in_target_zone(obs, info, extras)
     base_dist_max = float(extras.get("base_distance_threshold_m", 0.20))
-    base_dist = _get(obs, "base_to_target_dist") or _get(info, "base_to_target_dist")
+    base_dist = _first_non_none(_get(obs, "base_to_target_dist"), _get(info, "base_to_target_dist"))
     base_ok = base_dist is None or float(base_dist) <= base_dist_max
     return bool(obj_ok and base_ok)
 
@@ -125,10 +139,10 @@ def peg_inserted(obs, info, extras) -> bool:
     """
     z_thresh = float(extras.get("z_threshold_m", 0.02))
     max_force = float(extras.get("max_force_N", 50.0))
-    z = _get(obs, "peg_z_in_hole") or _get(info, "peg_z_in_hole")
+    z = _first_non_none(_get(obs, "peg_z_in_hole"), _get(info, "peg_z_in_hole"))
     if z is None:
         return bool(_get(info, "success", False))
-    f = float(_get(obs, "max_contact_force_N", 0.0) or 0.0)
+    f = float(_first_non_none(_get(obs, "max_contact_force_N"), _get(info, "max_contact_force_N"), 0.0))
     return float(z) <= z_thresh and f <= max_force
 
 
@@ -141,7 +155,7 @@ def door_open_threshold(obs, info, extras) -> bool:
     extras: {door_qpos_threshold: float = 0.5}
     """
     threshold = float(extras.get("door_qpos_threshold", 0.5))
-    qpos = _get(obs, "door_qpos") or _get(info, "door_qpos")
+    qpos = _first_non_none(_get(obs, "door_qpos"), _get(info, "door_qpos"))
     if qpos is None:
         return bool(_get(info, "success", False))
     return float(qpos) >= threshold
@@ -155,7 +169,7 @@ def cabinet_door_open_threshold(obs, info, extras) -> bool:
 def drawer_qpos_above_threshold(obs, info, extras) -> bool:
     """Prismatic drawer joint extension exceeds threshold."""
     threshold = float(extras.get("drawer_qpos_threshold", 0.30))
-    qpos = _get(obs, "drawer_qpos") or _get(info, "drawer_qpos")
+    qpos = _first_non_none(_get(obs, "drawer_qpos"), _get(info, "drawer_qpos"))
     if qpos is None:
         return bool(_get(info, "success", False))
     return float(qpos) >= threshold
@@ -163,7 +177,7 @@ def drawer_qpos_above_threshold(obs, info, extras) -> bool:
 
 def faucet_turned(obs, info, extras) -> bool:
     threshold = float(extras.get("faucet_qpos_threshold", 0.50))
-    qpos = _get(obs, "faucet_qpos") or _get(info, "faucet_qpos")
+    qpos = _first_non_none(_get(obs, "faucet_qpos"), _get(info, "faucet_qpos"))
     if qpos is None:
         return bool(_get(info, "success", False))
     return float(qpos) >= threshold
@@ -179,8 +193,8 @@ def cube_rotated_to_target_within_tol(obs, info, extras) -> bool:
     """
     tol = float(extras.get("angle_tol_rad", 0.087))   # ~5°
     drop = float(extras.get("drop_threshold_m", 0.05))
-    err = _get(obs, "rot_error_rad") or _get(info, "rot_error_rad")
-    z = _get(obs, "cube_z_in_palm") or _get(info, "cube_z_in_palm")
+    err = _first_non_none(_get(obs, "rot_error_rad"), _get(info, "rot_error_rad"))
+    z = _first_non_none(_get(obs, "cube_z_in_palm"), _get(info, "cube_z_in_palm"))
     if err is None:
         return bool(_get(info, "success", False))
     if z is not None and float(z) < -drop:
@@ -190,7 +204,7 @@ def cube_rotated_to_target_within_tol(obs, info, extras) -> bool:
 
 def force_closure_satisfied(obs, info, extras) -> bool:
     """Static grasp synthesis: contact wrench rank ≥ 4."""
-    rank = _get(obs, "contact_wrench_rank") or _get(info, "contact_wrench_rank")
+    rank = _first_non_none(_get(obs, "contact_wrench_rank"), _get(info, "contact_wrench_rank"))
     if rank is None:
         return bool(_get(info, "success", False))
     return int(rank) >= 4
@@ -203,7 +217,7 @@ def task_label_matches(obs, info, extras) -> bool:
 
 def handover_completed(obs, info, extras) -> bool:
     """Object successfully transferred to robot hand and held > N steps."""
-    held_steps = int(_get(info, "robot_held_steps", 0) or 0)
+    held_steps = int(_first_non_none(_get(info, "robot_held_steps"), 0))
     min_held = int(extras.get("min_held_steps", 30))
     return held_steps >= min_held
 
@@ -213,7 +227,7 @@ def handover_completed(obs, info, extras) -> bool:
 
 def all_subtasks_completed(obs, info, extras) -> bool:
     """Every subtask in the task graph fired in order."""
-    completed = _get(info, "subtasks_completed") or _get(obs, "subtasks_completed")
+    completed = _first_non_none(_get(info, "subtasks_completed"), _get(obs, "subtasks_completed"))
     if completed is None:
         return bool(_get(info, "success", False))
     completed = np.asarray(completed).reshape(-1)
@@ -225,6 +239,7 @@ def all_subtasks_completed(obs, info, extras) -> bool:
 
 
 for _name, _fn in [
+    ("native_success", native_success),
     ("cube_lifted_to_target", cube_lifted_to_target),
     ("object_in_target_zone", object_in_target_zone),
     ("object_in_target_zone_after_navigation", object_in_target_zone_after_navigation),

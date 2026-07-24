@@ -154,7 +154,13 @@ class PyBulletBackend(SimBackend):
         _, _, rgba, _, _ = self._p.getCameraImage(
             width, height, view, proj, physicsClientId=self._client
         )
-        return np.asarray(rgba, dtype=np.uint8).reshape(height, width, 4)[..., :3]
+        rgb = np.asarray(rgba, dtype=np.uint8).reshape(height, width, 4)[..., :3]
+        sigma = getattr(self, "_dr_rgb_sigma", 0.0)
+        if sigma > 0:
+            rng = getattr(self, "_rng", None) or np.random.default_rng(0)
+            noise = rng.normal(0.0, sigma * 255.0, size=rgb.shape)
+            rgb = np.clip(rgb.astype(np.float64) + noise, 0, 255).astype(np.uint8)
+        return rgb
 
     def get_state(self) -> Dict[str, ArrayLike]:
         n = self._p.getNumJoints(self._robot, physicsClientId=self._client)
@@ -207,10 +213,30 @@ class PyBulletBackend(SimBackend):
     ) -> str:
         return self.add_actor(urdf=urdf, pose=pose, name=name, is_static=fix_root)
 
-    def apply_dr(self, spec: Mapping[str, Any]) -> None:
+    def apply_dr(self, spec: Mapping[str, Any]):
         from alpha_gym.simulations.domain_randomization import apply
 
-        apply(self, spec)
+        return apply(self, spec, on_missing="skip")
+
+    # ── DR handlers (minimal smoke-backend support) ────────────────────────
+
+    def _dr_table_friction(self, k: Any) -> None:
+        from alpha_gym.simulations.domain_randomization import DRSkip
+
+        if not hasattr(self, "_plane"):
+            raise DRSkip("no ground plane loaded")
+        k = float(k)
+        if not hasattr(self, "_dr_plane_friction_orig"):
+            info = self._p.getDynamicsInfo(self._plane, -1, physicsClientId=self._client)
+            self._dr_plane_friction_orig = float(info[1])  # lateral friction
+        self._p.changeDynamics(
+            self._plane, -1,
+            lateralFriction=self._dr_plane_friction_orig * k,
+            physicsClientId=self._client,
+        )
+
+    def _dr_rgb_noise(self, sigma: Any) -> None:
+        self._dr_rgb_sigma = float(sigma)
 
     # ── Helpers ────────────────────────────────────────────────────────────
 

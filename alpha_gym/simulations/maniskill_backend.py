@@ -18,6 +18,7 @@ from alpha_gym.simulations.base import (
     EmbodimentSpec,
     SimBackend,
 )
+from alpha_gym.simulations.domain_randomization.maniskill import ManiSkillDRMixin
 
 _LAZY_GYM = None
 _LAZY_TORCH = None
@@ -37,12 +38,13 @@ def _import_runtime():
     return _LAZY_GYM, _LAZY_TORCH
 
 
-class ManiSkillBackend(SimBackend):
+class ManiSkillBackend(ManiSkillDRMixin, SimBackend):
     """SimBackend wrapping a single ManiSkill3 task environment.
 
-    Pass an explicit `env_id` (e.g. ``"PickCube-v1"``) and the embodiment used
-    to spawn the agent. ManiSkill resolves the URDF and controller from
-    `embodiment.name` mapped onto its `robot_uids` registry.
+    Pass an explicit `env_id` (e.g. ``"PickCube-v1"``) and the embodiment
+    used to spawn the agent; the ManiSkill registry uid comes from
+    ``embodiment.extras["maniskill_robot_uids"]``. Live domain randomization
+    is provided by `ManiSkillDRMixin` and re-applied on every reset.
     """
 
     def __init__(
@@ -148,6 +150,15 @@ class ManiSkillBackend(SimBackend):
     ) -> Dict[str, ArrayLike]:
         obs, reset_info = self._env.reset(seed=seed, options=options)
         self._last_reset_reconfigured = bool(reset_info.get("reconfigure", False))
+        # Re-apply the active DR spec: reconfiguring envs rebuild the whole
+        # scene each episode, and even persistent scenes re-place the table.
+        # The originals cache makes multiplicative axes idempotent.
+        self._dr_on_reset(seed=seed, reconfigured=self._last_reset_reconfigured)
+        if self._dr_spec:
+            from alpha_gym.simulations import domain_randomization as dr
+
+            self._dr_report = dr.apply(self, self._dr_spec, on_missing="skip")
+        obs = self._dr_postprocess_obs(obs)
         self._last_obs = obs
         return obs
 
@@ -155,6 +166,18 @@ class ManiSkillBackend(SimBackend):
         Dict[str, ArrayLike], ArrayLike, ArrayLike, ArrayLike, Dict[str, Any]
     ]:
         obs, reward, terminated, truncated, info = self._env.step(action)
+        # Enrich info with task-relevant scalars (door_qpos, cube_pose, …)
+        # so success predicates evaluate on real state instead of falling
+        # back to the env's native success flag. setdefault: never clobber
+        # ManiSkill's own keys. Scalar projection only makes sense per-env.
+        if self._num_envs == 1 and isinstance(info, dict):
+            from alpha_gym.simulations import state_projection
+
+            for key, value in state_projection.project(
+                self._env_id, self._env.unwrapped
+            ).items():
+                info.setdefault(key, value)
+        obs = self._dr_postprocess_obs(obs)
         self._last_obs = obs
         return obs, reward, terminated, truncated, info
 
@@ -215,10 +238,20 @@ class ManiSkillBackend(SimBackend):
             "load the articulation in `_load_scene` instead."
         )
 
-    def apply_dr(self, spec: Mapping[str, Any]) -> None:
-        from alpha_gym.simulations.domain_randomization import apply  # local import keeps cycles out
+    def apply_dr(self, spec: Mapping[str, Any]):
+        from alpha_gym.simulations import domain_randomization as dr
 
-        apply(self, spec)
+        self._dr_state_init()
+        # Spec REPLACEMENT semantics: obs-noise sigmas are post-processing
+        # state, so a new spec without noise axes must drop stale sigmas.
+        # (Scene mutations from absent axes stay latched until the env's own
+        # reset logic or a reconfigure restores them — documented in the
+        # mixin.)
+        self._dr_obs_noise.clear()
+        report = dr.apply(self, spec, on_missing="skip")
+        self._dr_spec = dict(spec)
+        self._dr_report = report
+        return report
 
     # ── Convenience accessors (not on ABC) ─────────────────────────────────
 

@@ -37,10 +37,19 @@ def test_report_aggregation_only():
 
 @pytest.mark.requires_maniskill
 @pytest.mark.slow
-def test_runner_smoke(tmp_path):
-    """Full run with the zero policy on one task."""
+def test_runner_smoke(tmp_path, monkeypatch):
+    """Full run with the zero policy on one task.
+
+    The task spec's camera obs is overridden to "state": eval success now
+    comes from projected info keys, and camera pipelines cannot run under
+    the software-Vulkan fallback used on headless boxes.
+    """
     pytest.importorskip("mani_skill")
+    from alpha_gym.benchmarks import get
     from alpha_gym.benchmarks.evaluation import runner
+
+    spec = get("object_centric.franka_tabletop")
+    monkeypatch.setitem(spec.sim_kwargs, "obs_mode", "state")
 
     out_csv = tmp_path / "results.csv"
     out_json = tmp_path / "report.json"
