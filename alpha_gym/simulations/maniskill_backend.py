@@ -54,6 +54,7 @@ class ManiSkillBackend(ManiSkillDRMixin, SimBackend):
         *,
         embodiment: EmbodimentSpec,
         env_id: str = "PickCube-v1",
+        scene_spec: Any | None = None,
         num_envs: int = 1,
         device: str = "cpu",
         sim_freq: int = 500,
@@ -72,6 +73,23 @@ class ManiSkillBackend(ManiSkillDRMixin, SimBackend):
         self._device = device
         self._sim_freq = sim_freq
         self._control_freq = control_freq
+        self._scene_spec = scene_spec
+        if scene_spec is not None:
+            # Owned-scene path: the generic interpreter env builds the spec.
+            from alpha_gym.scenes.interpreters.maniskill import SCENE_ENV_ID
+
+            env_id = SCENE_ENV_ID
+            kwargs.setdefault("scene_spec", scene_spec)
+            if scene_spec.robots:
+                robot = scene_spec.robots[0]
+                kwargs.setdefault("robot_base_pose", list(robot.base_pose))
+                if robot.initial_qpos == "default":
+                    if embodiment.initial_qpos is not None:
+                        kwargs.setdefault(
+                            "robot_init_qpos", np.asarray(embodiment.initial_qpos)
+                        )
+                else:
+                    kwargs.setdefault("robot_init_qpos", np.asarray(robot.initial_qpos))
         self._env_id = env_id
         self._control_mode = control_mode or self._derive_control_mode(embodiment)
         self._last_reset_reconfigured = True
@@ -158,6 +176,16 @@ class ManiSkillBackend(ManiSkillDRMixin, SimBackend):
         seed: int | None = None,
         options: dict[str, Any] | None = None,
     ) -> dict[str, ArrayLike]:
+        if self._scene_spec is not None and seed is not None:
+            # Middleware-side spawn sampling: the SAME concrete placements
+            # for the same seed on EVERY simulator (cross-sim parity).
+            from alpha_gym.scenes.spec import sample_spawns
+
+            options = dict(options or {})
+            options.setdefault(
+                "placements",
+                sample_spawns(self._scene_spec, np.random.default_rng(seed)),
+            )
         obs, reset_info = self._env.reset(seed=seed, options=options)
         self._last_reset_reconfigured = bool(reset_info.get("reconfigure", False))
         # Re-apply the active DR spec: reconfiguring envs rebuild the whole
@@ -179,14 +207,25 @@ class ManiSkillBackend(ManiSkillDRMixin, SimBackend):
         # Enrich info with task-relevant scalars (door_qpos, cube_pose, …)
         # so success predicates evaluate on real state instead of falling
         # back to the env's native success flag. setdefault: never clobber
-        # ManiSkill's own keys. Scalar projection only makes sense per-env.
+        # the env's own keys. Scalar projection only makes sense per-env.
         if self._num_envs == 1 and isinstance(info, dict):
-            from alpha_gym.simulations import state_projection
+            if self._scene_spec is not None:
+                # Owned scene: sim-agnostic declarative projection through
+                # the named-entity state API.
+                from alpha_gym.scenes import projection as scene_projection
 
-            for key, value in state_projection.project(
-                self._env_id, self._env.unwrapped
-            ).items():
-                info.setdefault(key, value)
+                for key, value in scene_projection.evaluate(
+                    self._scene_spec.task.projection, self
+                ).items():
+                    info.setdefault(key, value)
+            else:
+                # Upstream env: legacy per-env-id projector table.
+                from alpha_gym.simulations import state_projection
+
+                for key, value in state_projection.project(
+                    self._env_id, self._env.unwrapped
+                ).items():
+                    info.setdefault(key, value)
         obs = self._dr_postprocess_obs(obs)
         self._last_obs = obs
         return obs, reward, terminated, truncated, info
@@ -262,6 +301,71 @@ class ManiSkillBackend(ManiSkillDRMixin, SimBackend):
         self._dr_spec = dict(spec)
         self._dr_report = report
         return report
+
+    # ── Named-entity state API (owned SceneSpec scenes) ────────────────────
+
+    def _handles(self):
+        u = self._env.unwrapped
+        return u.scene.actors, u.scene.articulations
+
+    def entity_names(self):
+        actors, articulations = self._handles()
+        return sorted(set(actors) | set(articulations))
+
+    def _entity(self, name: str):
+        actors, articulations = self._handles()
+        obj = actors.get(name) or articulations.get(name)
+        if obj is None:
+            raise KeyError(f"no scene entity {name!r}; known: {self.entity_names()}")
+        return obj
+
+    def _articulation(self, name: str):
+        _, articulations = self._handles()
+        if name not in articulations:
+            raise KeyError(
+                f"no articulation {name!r}; known: {sorted(articulations)}"
+            )
+        return articulations[name]
+
+    def get_entity_pose(self, name: str) -> np.ndarray:
+        from alpha_gym.simulations.obs_utils import to_numpy
+
+        return to_numpy(self._entity(name).pose.raw_pose).reshape(-1)[:7].astype(np.float64)
+
+    def set_entity_pose(self, name: str, pose: np.ndarray) -> None:
+        import sapien
+
+        pose = np.asarray(pose, dtype=np.float64).reshape(7)
+        self._entity(name).set_pose(
+            sapien.Pose(p=pose[:3].tolist(), q=pose[3:].tolist())
+        )
+
+    def get_joint_qpos(self, name: str, joint: str | None = None) -> np.ndarray:
+        from alpha_gym.simulations.obs_utils import to_numpy
+
+        articulation = self._articulation(name)
+        if joint is None:
+            return to_numpy(articulation.qpos).reshape(-1)
+        jmap = articulation.active_joints_map
+        if joint not in jmap:
+            raise KeyError(f"{name!r} has no active joint {joint!r}; known: {sorted(jmap)}")
+        return float(to_numpy(jmap[joint].qpos).reshape(-1)[0])
+
+    def get_joint_open_frac(self, name: str, joint: str | None = None) -> float:
+        from alpha_gym.simulations.obs_utils import to_numpy
+
+        articulation = self._articulation(name)
+        jmap = articulation.active_joints_map
+        j = jmap[joint] if joint is not None else next(iter(jmap.values()))
+        q = float(to_numpy(j.qpos).reshape(-1)[0])
+        limits = to_numpy(j.limits).reshape(-1)
+        lo, hi = float(limits[0]), float(limits[1])
+        return (q - lo) / max(hi - lo, 1e-6)
+
+    def get_robot_qpos(self) -> np.ndarray:
+        from alpha_gym.simulations.obs_utils import to_numpy
+
+        return to_numpy(self._env.unwrapped.agent.robot.get_qpos()).reshape(-1)
 
     # ── Convenience accessors (not on ABC) ─────────────────────────────────
 

@@ -47,7 +47,7 @@ _TASK_OBJECT_ATTRS: dict[str, tuple[str, ...]] = {
     "TurnFaucet-v1": ("faucet",),
 }
 
-_INFRA_ACTOR_NAMES = {"ground", "table-workspace", "goal_site", "goal_region"}
+_INFRA_ACTOR_NAMES = {"ground", "table", "table-workspace", "goal_site", "goal_region"}
 
 
 def _is_articulation(obj: Any) -> bool:
@@ -97,8 +97,29 @@ class ManiSkillDRMixin:
 
     def _dr_task_objects(self) -> list[Any]:
         u = self._dr_u
+        # Owned SceneSpec scenes: task objects are the spec's dynamic
+        # entities, resolved by NAME — no per-env-id table needed.
+        scene_spec = getattr(self, "_scene_spec", None)
+        if scene_spec is not None:
+            objs = []
+            for entity in scene_spec.entities:
+                if entity.type == "site" or entity.body != "dynamic":
+                    continue
+                handle = u.scene.actors.get(entity.name) or u.scene.articulations.get(entity.name)
+                if handle is not None:
+                    objs.append(handle)
+            # URDF articulations (cabinets/faucets) are DR targets even when
+            # fixed-root: their joints/materials are what gets randomized.
+            for entity in scene_spec.entities:
+                if entity.type == "urdf":
+                    handle = u.scene.articulations.get(entity.name)
+                    if handle is not None and handle not in objs:
+                        objs.append(handle)
+            if not objs:
+                raise DRSkip("scene spec declares no randomizable task objects")
+            return objs
         attrs = _TASK_OBJECT_ATTRS.get(self._env_id)
-        objs: list[Any] = []
+        objs = []
         if attrs:
             for a in attrs:
                 obj = getattr(u, a, None)

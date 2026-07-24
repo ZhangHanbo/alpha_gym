@@ -63,5 +63,10 @@ def franka_spec() -> EmbodimentSpec:
         extras={
             "maniskill_robot_uids": "panda",
             "real_robot_driver": "franka_polymetis",  # placeholder for sim2real
+            # PyBullet cannot load ManiSkill's .glb-mesh URDF — use the
+            # obj-mesh variant that ships with pybullet_data.
+            "urdf_variants": {"pybullet": "pybullet_data://franka_panda/panda.urdf"},
+            # SRDF beside the ManiSkill URDF (mplib planning; see planning/).
+            "srdf_path": str(_PANDA_URDF).replace(".urdf", ".srdf"),
         },
     )

@@ -178,6 +178,36 @@ class SimBackend(ABC):
         for that key, NOT silently ignore it.
         """
 
+    # ── Named-entity state API (SceneSpec-driven scenes) ───────────────────
+    # Concrete raising defaults (not abstract): backends gain these when they
+    # implement the scene-interpreter path; legacy env_id usage doesn't need
+    # them. The sim-agnostic projection layer (alpha_gym.scenes.projection)
+    # reads ONLY this API, which is what makes success evaluation identical
+    # across simulators.
+
+    def entity_names(self) -> Sequence[str]:
+        """Names of all scene entities (actors + articulations + robots)."""
+        raise NotImplementedError(f"{type(self).__name__} has no scene state API")
+
+    def get_entity_pose(self, name: str) -> np.ndarray:
+        """(7,) [x y z qw qx qy qz] world pose of a named entity."""
+        raise NotImplementedError(f"{type(self).__name__} has no scene state API")
+
+    def set_entity_pose(self, name: str, pose: np.ndarray) -> None:
+        raise NotImplementedError(f"{type(self).__name__} has no scene state API")
+
+    def get_joint_qpos(self, name: str, joint: Optional[str] = None) -> np.ndarray:
+        """Articulation qpos — full vector, or a scalar for a named joint."""
+        raise NotImplementedError(f"{type(self).__name__} has no scene state API")
+
+    def get_joint_open_frac(self, name: str, joint: Optional[str] = None) -> float:
+        """(qpos - lower) / (upper - lower) for a named articulation joint."""
+        raise NotImplementedError(f"{type(self).__name__} has no scene state API")
+
+    def get_robot_qpos(self) -> np.ndarray:
+        """Flat robot joint positions (first/only robot)."""
+        raise NotImplementedError(f"{type(self).__name__} has no scene state API")
+
     # ── Identity / introspection ────────────────────────────────────────────
 
     @property

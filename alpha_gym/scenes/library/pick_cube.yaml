@@ -1,0 +1,40 @@
+# Owned replacement for the upstream PickCube-v1 delegation.
+# Robot base at world origin ON the table surface (z=0); cube spawns in a
+# reachable strip in front of the arm; goal is a floating site the cube
+# must be lifted to (xy within radius, z above lift threshold).
+name: pick_cube
+workspace: {table: true, ground: true}
+robots:
+  - name: arm
+    embodiment: franka
+    base_pose: [0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0]
+    initial_qpos: default
+entities:
+  - name: cube
+    type: box
+    body: dynamic
+    half_size: 0.02
+    color: [1.0, 0.1, 0.1]
+    mass: 0.06
+    spawn:
+      xy_uniform: [[0.35, -0.15], [0.55, 0.15]]
+      z: 0.02
+      yaw_uniform: true
+  - name: goal
+    type: site
+    radius: 0.02
+    color: [0.1, 1.0, 0.1]
+    spawn:
+      xy_uniform: [[0.35, -0.15], [0.55, 0.15]]
+      z_uniform: [0.15, 0.35]
+cameras:
+  - {name: base_camera, width: 640, height: 480, fov: 1.2,
+     eye: [0.9, 0.6, 0.6], target: [0.35, 0.0, 0.1]}
+task:
+  success:
+    name: cube_lifted_to_target
+    extras: {lift_threshold_m: 0.10, target_xy_radius_m: 0.05}
+  projection:
+    cube_pose: {entity: cube, attr: pos}
+    target_xy: {entity: goal, attr: pos.xy}
+    object_to_target_dist: {distance: [cube, goal]}

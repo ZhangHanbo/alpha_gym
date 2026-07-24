@@ -31,8 +31,27 @@ def get(name: str):
     return REGISTRY[name]()
 
 
+def resolve_urdf(embodiment, backend: str) -> str:
+    """Resolve the URDF file a given BACKEND should load for this robot.
+
+    Mesh-format reality forces per-sim variants: ManiSkill's URDFs reference
+    .glb visuals which PyBullet cannot load (obj/stl/dae only). Variants
+    live in ``extras["urdf_variants"] = {backend: uri_or_path}``; the
+    default ``urdf_path`` serves any backend without a variant. URI schemes
+    (pybullet_data://, maniskill_asset://, ...) resolve through the asset
+    registry.
+    """
+    variants = embodiment.extras.get("urdf_variants", {}) or {}
+    target = variants.get(backend, embodiment.urdf_path)
+    if "://" in str(target):
+        from alpha_gym.assets import registry as asset_registry
+
+        return str(asset_registry.resolve(str(target)))
+    return str(target)
+
+
 __all__ = [
-    "REGISTRY", "get",
+    "REGISTRY", "get", "resolve_urdf",
     "franka_spec", "leap_spec", "stretch_spec",
     "allegro_spec", "fetch_spec", "dual_franka_spec", "trifinger_spec",
 ]

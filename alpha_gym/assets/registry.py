@@ -1,11 +1,14 @@
 """Asset registry: URI/sha256/license/sim_format records.
 
 Resolution order for `resolve(uri)`:
-1. If the URI is `submodule://<sub>/<rel>`, return the absolute path
-   inside `third_party/<sub>/<rel>` (no download).
-2. If the URI is `file://<abs>`, return the absolute path as-is.
-3. If the URI is `http(s)://...` and the asset isn't already cached
-   under `~/.alpha_gym/cache/`, download + sha256-verify, then return the path.
+1. `submodule://<sub>/<rel>`         → `third_party/<sub>/<rel>` (no download).
+2. `file://<abs>`                    → the absolute path as-is.
+3. `partnet://<id>`                  → `~/.maniskill/data/partnet_mobility/dataset/<id>/mobility.urdf`
+                                        (downloaded via `python -m mani_skill.utils.download_asset`).
+4. `maniskill_asset://<rel>`         → `<mani_skill package>/assets/<rel>` (pip-shipped robot files).
+5. `maniskill_data://<rel>`          → `~/.maniskill/data/<rel>` (downloaded asset bundles, e.g. YCB).
+6. `pybullet_data://<rel>`           → `pybullet_data.getDataPath()/<rel>` (obj/stl robot variants).
+7. `http(s)://...`                   → download + sha256-verify into `~/.alpha_gym/cache/`.
 
 This file is the single source of truth for asset locations and licenses.
 Per the asset-registry plan, NEVER vendor-copy mesh/URDF/USD files into the
@@ -129,10 +132,59 @@ def resolve(uri_or_name: str) -> Path:
     if uri.startswith("file://"):
         return Path(uri[len("file://"):])
 
+    if uri.startswith("partnet://"):
+        model_id = uri[len("partnet://"):]
+        path = _maniskill_data_dir() / "partnet_mobility" / "dataset" / model_id / "mobility.urdf"
+        if not path.exists():
+            raise FileNotFoundError(
+                f"PartNet-Mobility model {model_id!r} not found at {path} — download with "
+                "`python -m mani_skill.utils.download_asset -y partnet_mobility_cabinet` "
+                "(or the faucet bundle)."
+            )
+        return path
+
+    if uri.startswith("maniskill_asset://"):
+        rel = uri[len("maniskill_asset://"):]
+        import mani_skill
+
+        path = Path(mani_skill.__file__).parent / "assets" / rel
+        if not path.exists():
+            raise FileNotFoundError(f"mani_skill package asset missing: {path}")
+        return path
+
+    if uri.startswith("maniskill_data://"):
+        rel = uri[len("maniskill_data://"):]
+        path = _maniskill_data_dir() / rel
+        if not path.exists():
+            raise FileNotFoundError(
+                f"ManiSkill downloaded asset missing: {path} — fetch it with "
+                "`python -m mani_skill.utils.download_asset`."
+            )
+        return path
+
+    if uri.startswith("pybullet_data://"):
+        rel = uri[len("pybullet_data://"):]
+        import pybullet_data
+
+        path = Path(pybullet_data.getDataPath()) / rel
+        if not path.exists():
+            raise FileNotFoundError(f"pybullet_data asset missing: {path}")
+        return path
+
     if uri.startswith(("http://", "https://")):
         return _fetch_http(uri, expected_sha256=record.sha256 if record else None)
 
     raise ValueError(f"Unsupported asset URI scheme: {uri}")
+
+
+def _maniskill_data_dir() -> Path:
+    """ManiSkill's download root (~/.maniskill/data unless overridden)."""
+    try:
+        from mani_skill import ASSET_DIR
+
+        return Path(ASSET_DIR)
+    except ImportError:
+        return Path.home() / ".maniskill" / "data"
 
 
 def _fetch_http(url: str, *, expected_sha256: str | None = None) -> Path:
