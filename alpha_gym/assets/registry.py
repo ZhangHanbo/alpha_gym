@@ -17,9 +17,8 @@ from __future__ import annotations
 import hashlib
 import os
 import urllib.request
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from pathlib import Path
-from typing import Dict, Optional
 
 import yaml
 
@@ -33,15 +32,15 @@ class AssetRecord:
     uri: str
     sim_format: str           # "urdf" | "usd" | "mjcf" | "mesh" | "dataset"
     license: str              # SPDX identifier or "CC-BY-4.0", "CC-BY-NC-4.0", etc.
-    sha256: Optional[str] = None
-    size_bytes: Optional[int] = None
+    sha256: str | None = None
+    size_bytes: int | None = None
     notes: str = ""
 
 
 # Default registry — extended at runtime by `register()` and serialized to
 # `assets/provenance.yaml`. Entries here are the M2.5-vetted ones surfaced
 # through the submodules; per-direction tasks may add more.
-_DEFAULT: Dict[str, AssetRecord] = {
+_DEFAULT: dict[str, AssetRecord] = {
     "panda_v2_urdf": AssetRecord(
         name="panda_v2_urdf",
         uri="submodule://ManiSkill/mani_skill/assets/robots/panda/panda_v2.urdf",
@@ -97,7 +96,7 @@ _DEFAULT: Dict[str, AssetRecord] = {
 }
 
 
-_REGISTRY: Dict[str, AssetRecord] = dict(_DEFAULT)
+_REGISTRY: dict[str, AssetRecord] = dict(_DEFAULT)
 
 
 def register(record: AssetRecord) -> None:
@@ -105,7 +104,7 @@ def register(record: AssetRecord) -> None:
     _REGISTRY[record.name] = record
 
 
-def all_records() -> Dict[str, AssetRecord]:
+def all_records() -> dict[str, AssetRecord]:
     return dict(_REGISTRY)
 
 
@@ -136,7 +135,7 @@ def resolve(uri_or_name: str) -> Path:
     raise ValueError(f"Unsupported asset URI scheme: {uri}")
 
 
-def _fetch_http(url: str, *, expected_sha256: Optional[str] = None) -> Path:
+def _fetch_http(url: str, *, expected_sha256: str | None = None) -> Path:
     CACHE_DIR.mkdir(parents=True, exist_ok=True)
     digest = hashlib.sha256(url.encode()).hexdigest()[:16]
     suffix = Path(url).suffix or ".bin"
@@ -164,7 +163,7 @@ def _hash_file(path: Path) -> str:
     return h.hexdigest()
 
 
-def write_provenance_yaml(path: Optional[Path] = None) -> Path:
+def write_provenance_yaml(path: Path | None = None) -> Path:
     """Serialize the current in-process registry to a YAML file."""
     target = Path(path) if path else REPO_ROOT / "alpha_gym" / "assets" / "provenance.yaml"
     payload = {

@@ -13,6 +13,7 @@ Usage:
 """
 
 import numpy as np
+
 from alpha_gym.envs.uplook_env import UplookEnv
 
 

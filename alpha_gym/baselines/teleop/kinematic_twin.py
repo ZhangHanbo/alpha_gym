@@ -13,8 +13,9 @@ plug in by passing a ``read_qpos`` callable that talks to the device.
 
 from __future__ import annotations
 
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
-from typing import Any, Callable, Dict, Optional, Sequence
+from typing import Any
 
 import numpy as np
 
@@ -35,11 +36,11 @@ class KinematicTwinDriver:
       the hardware-integration hook (glove SDK, leader-arm driver, …).
     """
 
-    leader_env: Optional[Any] = None
-    read_qpos: Optional[Callable[[], np.ndarray]] = None
-    joint_indices: Optional[Sequence[int]] = None  # follower action = qpos[indices]
+    leader_env: Any | None = None
+    read_qpos: Callable[[], np.ndarray] | None = None
+    joint_indices: Sequence[int] | None = None  # follower action = qpos[indices]
     scale: float = 1.0
-    action_dim: Optional[int] = None  # pad/clip target; None = as-read
+    action_dim: int | None = None  # pad/clip target; None = as-read
     name: str = "kinematic_twin"
 
     def __post_init__(self) -> None:
@@ -67,7 +68,7 @@ class KinematicTwinDriver:
         # Fall back to the leader's last observation, if it keeps one.
         return obs_to_qpos(getattr(env, "obs", None))
 
-    def step(self, obs: Dict[str, Any]) -> Optional[np.ndarray]:
+    def step(self, obs: dict[str, Any]) -> np.ndarray | None:
         qpos = self._leader_qpos()
         if qpos.size == 0:
             return None

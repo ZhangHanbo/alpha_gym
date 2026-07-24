@@ -7,7 +7,7 @@ here only to keep the registry complete.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Any, Dict, Optional
+from typing import Any
 
 import numpy as np
 
@@ -23,5 +23,5 @@ class AlohaLeaderDriver:
     def stop(self) -> None:
         pass
 
-    def step(self, obs: Dict[str, Any]) -> Optional[np.ndarray]:
+    def step(self, obs: dict[str, Any]) -> np.ndarray | None:
         raise NotImplementedError("AlohaLeaderDriver: M9 deliverable")

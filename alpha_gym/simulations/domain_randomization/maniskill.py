@@ -28,7 +28,7 @@ never mutate in place (an in-place edit leaks to the ground plane).
 from __future__ import annotations
 
 import logging
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any
 
 import numpy as np
 
@@ -38,7 +38,7 @@ log = logging.getLogger(__name__)
 
 # Task objects to randomize per env id; anything else falls back to
 # "all non-infrastructure actors in the scene".
-_TASK_OBJECT_ATTRS: Dict[str, Tuple[str, ...]] = {
+_TASK_OBJECT_ATTRS: dict[str, tuple[str, ...]] = {
     "PickCube-v1": ("cube",),
     "StackCube-v1": ("cubeA", "cubeB"),
     "PegInsertionSide-v1": ("peg",),
@@ -59,19 +59,19 @@ class ManiSkillDRMixin:
 
     # ── state (initialized lazily so the mixin needs no __init__) ──────────
 
-    _dr_spec: Optional[Dict[str, Any]] = None
+    _dr_spec: dict[str, Any] | None = None
     _dr_report: Any = None
 
     def _dr_state_init(self) -> None:
         if not hasattr(self, "_dr_originals"):
-            self._dr_originals: Dict[Tuple[str, str, int], Any] = {}
-            self._dr_obs_noise: Dict[str, float] = {}
-            self._dr_distractors: List[Any] = []
+            self._dr_originals: dict[tuple[str, str, int], Any] = {}
+            self._dr_obs_noise: dict[str, float] = {}
+            self._dr_distractors: list[Any] = []
             self._dr_spawn_counter = 0
             self._dr_rng = np.random.default_rng(0)
             self._dr_torch_gen = None
 
-    def _dr_on_reset(self, *, seed: Optional[int], reconfigured: bool) -> None:
+    def _dr_on_reset(self, *, seed: int | None, reconfigured: bool) -> None:
         """Called by the backend after every env reset, before re-apply."""
         self._dr_state_init()
         if seed is not None:
@@ -95,10 +95,10 @@ class ManiSkillDRMixin:
         if getattr(scene, "gpu_sim_enabled", False):
             raise DRSkip(f"{what} immutable after GPU sim init")
 
-    def _dr_task_objects(self) -> List[Any]:
+    def _dr_task_objects(self) -> list[Any]:
         u = self._dr_u
         attrs = _TASK_OBJECT_ATTRS.get(self._env_id)
-        objs: List[Any] = []
+        objs: list[Any] = []
         if attrs:
             for a in attrs:
                 obj = getattr(u, a, None)
@@ -126,7 +126,7 @@ class ManiSkillDRMixin:
         return self._dr_originals[key]
 
     @staticmethod
-    def _dr_entities(obj: Any) -> List[Any]:
+    def _dr_entities(obj: Any) -> list[Any]:
         """sapien entities of an Actor or all links of an Articulation."""
         if _is_articulation(obj):
             ents = []
@@ -136,7 +136,7 @@ class ManiSkillDRMixin:
         return list(obj._objs)
 
     @staticmethod
-    def _dr_bodies(obj: Any) -> List[Any]:
+    def _dr_bodies(obj: Any) -> list[Any]:
         """PhysX rigid-body components of an Actor / Articulation links."""
         if _is_articulation(obj):
             bodies = []
@@ -146,10 +146,10 @@ class ManiSkillDRMixin:
         return list(obj._bodies)
 
     @staticmethod
-    def _dr_render_materials(entity: Any) -> List[Any]:
+    def _dr_render_materials(entity: Any) -> list[Any]:
         import sapien.render as sr
 
-        mats: List[Any] = []
+        mats: list[Any] = []
         comp = entity.find_component_by_type(sr.RenderBodyComponent)
         if comp is None:
             return mats
@@ -187,7 +187,7 @@ class ManiSkillDRMixin:
         if touched == 0:
             raise DRSkip("no dynamic bodies to re-mass")
 
-    def _dr_scale_materials(self, axis: str, objs: List[Any], k: float) -> int:
+    def _dr_scale_materials(self, axis: str, objs: list[Any], k: float) -> int:
         """Clone-and-swap collision materials at original_friction × k."""
         import sapien.physx as physx
 
@@ -277,7 +277,7 @@ class ManiSkillDRMixin:
     def _dr_lighting_color(self, rgb: Any) -> None:
         self._dr_lighting_scale(1.0, tuple(float(x) for x in rgb))
 
-    def _dr_lighting_scale(self, k: float, tint: Tuple[float, float, float]) -> None:
+    def _dr_lighting_scale(self, k: float, tint: tuple[float, float, float]) -> None:
         import sapien.render as sr
 
         scene = self._dr_u.scene
@@ -386,10 +386,11 @@ class ManiSkillDRMixin:
             iio.imwrite(f.name, arr)
             return sr.RenderTexture2D(filename=f.name, srgb=True)
 
-    def _dr_apply_texture(self, axis: str, mats: List[Any], kind: str) -> int:
+    def _dr_apply_texture(self, axis: str, mats: list[Any], kind: str) -> int:
         touched = 0
         for i, mat in enumerate(mats):
-            orig_tex = self._dr_original(axis, "mat", id(mat) % (10**9) + i, lambda m=mat: m.base_color_texture)
+            orig_tex = self._dr_original(
+                axis, "mat", id(mat) % (10**9) + i, lambda m=mat: m.base_color_texture)
             if kind == "nominal":
                 mat.base_color_texture = orig_tex
             else:
@@ -399,7 +400,7 @@ class ManiSkillDRMixin:
 
     def _dr_object_texture(self, kind: Any) -> None:
         kind = str(kind)
-        mats: List[Any] = []
+        mats: list[Any] = []
         for obj in self._dr_task_objects():
             for ent in self._dr_entities(obj):
                 mats.extend(self._dr_render_materials(ent))
@@ -420,7 +421,7 @@ class ManiSkillDRMixin:
         ):
             if cand is not None and cand not in targets:
                 targets.append(cand)
-        mats: List[Any] = []
+        mats: list[Any] = []
         for obj in targets:
             for ent in self._dr_entities(obj):
                 mats.extend(self._dr_render_materials(ent))
@@ -492,7 +493,6 @@ class ManiSkillDRMixin:
             return
         try:
             import sapien
-
             from mani_skill.utils.building import actors as ms_actors
         except ImportError as exc:  # pragma: no cover
             raise DRSkip(f"builder utils unavailable: {exc}")

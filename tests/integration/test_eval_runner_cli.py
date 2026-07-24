@@ -7,7 +7,6 @@ for `make_backend`).
 
 import csv
 import json
-from pathlib import Path
 
 import pytest
 
@@ -89,9 +88,9 @@ def test_runner_smoke(tmp_path, monkeypatch):
 @pytest.mark.slow
 def test_runner_rejects_unimplemented_split(tmp_path):
     pytest.importorskip("mani_skill")
-    from alpha_gym.benchmarks.evaluation import runner
-
     import sys
+
+    from alpha_gym.benchmarks.evaluation import runner
     argv_backup = sys.argv
     try:
         sys.argv = [

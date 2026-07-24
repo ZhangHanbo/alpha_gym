@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import threading
 from dataclasses import dataclass, field
-from typing import Any, Dict, Optional
+from typing import Any
 
 import numpy as np
 
@@ -23,9 +23,9 @@ class SpaceMouseDriver:
     rotation_scale: float = 0.05
     name: str = "spacemouse"
 
-    _state: Dict[str, float] = field(default_factory=dict)
+    _state: dict[str, float] = field(default_factory=dict)
     _running: bool = False
-    _thread: Optional[threading.Thread] = None
+    _thread: threading.Thread | None = None
     _device: Any = None
 
     def _import(self):
@@ -69,7 +69,7 @@ class SpaceMouseDriver:
             except Exception:  # noqa: BLE001
                 pass
 
-    def step(self, obs: Dict[str, Any]) -> Optional[np.ndarray]:
+    def step(self, obs: dict[str, Any]) -> np.ndarray | None:
         if not self._running or not self._state:
             return None
         a = np.zeros(self.action_dim, dtype=np.float32)

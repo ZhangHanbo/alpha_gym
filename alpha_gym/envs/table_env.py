@@ -6,14 +6,12 @@ No mobile base, no head/torso — just arm + gripper.
 """
 
 import logging
-import time
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any
 
 import gymnasium as gym
+import mani_skill.envs  # noqa: F401  register envs
 import numpy as np
 from mani_skill.sensors.camera import Camera
-
-import mani_skill.envs  # noqa: F401  register envs
 
 from alpha_gym.simulations.obs_utils import depth_to_meters, to_numpy
 
@@ -33,12 +31,12 @@ class TableEnv:
         env_id: str = "PickCube-v1",
         obs_mode: str = "rgbd",
         control_mode: str = "pd_joint_pos",
-        render_mode: Optional[str] = "rgb_array",
+        render_mode: str | None = "rgb_array",
         camera_width: int = 640,
         camera_height: int = 480,
-        max_episode_steps: Optional[int] = None,
+        max_episode_steps: int | None = None,
     ):
-        kwargs: Dict[str, Any] = dict(
+        kwargs: dict[str, Any] = dict(
             id=env_id,
             obs_mode=obs_mode,
             control_mode=control_mode,
@@ -56,7 +54,7 @@ class TableEnv:
         self.obs = obs
 
         # Action slices: arm + gripper only for Panda
-        self.action_slices: Dict[str, slice] = {}
+        self.action_slices: dict[str, slice] = {}
         idx = 0
         for name in ["arm", "gripper"]:
             controller = self.agent.controller.controllers.get(name)
@@ -69,11 +67,11 @@ class TableEnv:
         self.action_dim = idx
 
         # Standing gripper target merged into build_action() when set.
-        self._gripper_target: Optional[float] = None
+        self._gripper_target: float | None = None
 
     # ── Lifecycle ────────────────────────────────────────────────────────
 
-    def reset(self, seed: Optional[int] = None):
+    def reset(self, seed: int | None = None):
         obs, info = self.env.reset(seed=seed)
         self.obs = obs
         return obs, info
@@ -95,14 +93,14 @@ class TableEnv:
             raise RuntimeError("Could not find 'base_camera' sensor.")
         return camera
 
-    def get_joint_states(self) -> Tuple[List[str], List[float]]:
+    def get_joint_states(self) -> tuple[list[str], list[float]]:
         qpos = to_numpy(self.obs["agent"]["qpos"])
         if qpos.ndim == 2:
             qpos = qpos[0]
         joint_names = [j.name for j in self.agent.robot.active_joints]
         return joint_names, qpos.tolist()
 
-    def get_arm_joint_positions(self) -> List[float]:
+    def get_arm_joint_positions(self) -> list[float]:
         names, positions = self.get_joint_states()
         name_to_pos = dict(zip(names, positions))
         return [name_to_pos[n] for n in self.agent.arm_joint_names]
@@ -131,7 +129,7 @@ class TableEnv:
         pose = camera.pose.to_transformation_matrix()
         return pose
 
-    def get_sensor_snapshot(self) -> Dict[str, Any]:
+    def get_sensor_snapshot(self) -> dict[str, Any]:
         return {
             "rgb": self.get_rgb(),
             "depth": self.get_depth(),
@@ -143,8 +141,8 @@ class TableEnv:
 
     def build_action(
         self,
-        arm: Optional[np.ndarray] = None,
-        gripper: Optional[float] = None,
+        arm: np.ndarray | None = None,
+        gripper: float | None = None,
     ) -> np.ndarray:
         """Build a full action vector from arm and gripper components.
 
@@ -192,7 +190,7 @@ class TableEnv:
         """
         import imageio
 
-        frames: List[np.ndarray] = []
+        frames: list[np.ndarray] = []
         obs = self.obs
 
         for i in range(n_steps):

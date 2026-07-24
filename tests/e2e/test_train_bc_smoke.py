@@ -3,7 +3,7 @@
 import numpy as np
 import pytest
 
-from alpha_gym.baselines.dataset_io import Episode, AlphaGymDataset
+from alpha_gym.baselines.dataset_io import AlphaGymDataset, Episode
 
 
 @pytest.mark.e2e

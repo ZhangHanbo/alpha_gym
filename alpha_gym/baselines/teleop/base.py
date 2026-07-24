@@ -6,7 +6,7 @@ so the contract is a class-based Protocol with explicit ``start`` / ``stop``.
 
 from __future__ import annotations
 
-from typing import Any, Dict, Optional, Protocol, runtime_checkable
+from typing import Any, Protocol, runtime_checkable
 
 import numpy as np
 
@@ -26,7 +26,7 @@ class TeleopDriver(Protocol):
         """Release hardware / join thread. Idempotent."""
         ...
 
-    def step(self, obs: Dict[str, Any]) -> Optional[np.ndarray]:
+    def step(self, obs: dict[str, Any]) -> np.ndarray | None:
         """Return next action (shape (action_dim,)) or None for "no command".
 
         Returning None lets recorders skip ticks where the human didn't

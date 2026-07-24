@@ -7,7 +7,8 @@ features (parallel envs, GPU sim) intentionally not supported.
 
 from __future__ import annotations
 
-from typing import Any, Dict, Mapping, Optional, Tuple
+from collections.abc import Mapping
+from typing import Any
 
 import numpy as np
 
@@ -49,7 +50,7 @@ class PyBulletBackend(SimBackend):
         control_freq: int = 20,
         gui: bool = False,
         plane: bool = True,
-        gravity: Tuple[float, float, float] = (0.0, 0.0, -9.81),
+        gravity: tuple[float, float, float] = (0.0, 0.0, -9.81),
         **kwargs: Any,
     ) -> None:
         if num_envs != 1:
@@ -98,9 +99,9 @@ class PyBulletBackend(SimBackend):
     def reset(
         self,
         *,
-        seed: Optional[int] = None,
-        options: Optional[Dict[str, Any]] = None,
-    ) -> Dict[str, ArrayLike]:
+        seed: int | None = None,
+        options: dict[str, Any] | None = None,
+    ) -> dict[str, ArrayLike]:
         # Instance-local RNG for any future stochastic resets; never touch
         # the process-global numpy RNG from library code.
         self._rng = np.random.default_rng(seed)
@@ -116,8 +117,8 @@ class PyBulletBackend(SimBackend):
         self._step_idx = 0
         return self._observe()
 
-    def step(self, action: ArrayLike) -> Tuple[
-        Dict[str, ArrayLike], ArrayLike, ArrayLike, ArrayLike, Dict[str, Any]
+    def step(self, action: ArrayLike) -> tuple[
+        dict[str, ArrayLike], ArrayLike, ArrayLike, ArrayLike, dict[str, Any]
     ]:
         action = np.asarray(action, dtype=np.float32).reshape(-1)
         n_joints = self._p.getNumJoints(self._robot, physicsClientId=self._client)
@@ -138,10 +139,10 @@ class PyBulletBackend(SimBackend):
             self._max_episode_steps is not None
             and self._step_idx >= self._max_episode_steps
         )
-        info: Dict[str, Any] = {"step_idx": self._step_idx}
+        info: dict[str, Any] = {"step_idx": self._step_idx}
         return obs, reward, terminated, truncated, info
 
-    def render(self, *, mode: str = "rgb_array", camera: Optional[str] = None) -> ArrayLike:
+    def render(self, *, mode: str = "rgb_array", camera: str | None = None) -> ArrayLike:
         if not self._embodiment.cameras:
             width, height = 256, 256
         else:
@@ -166,7 +167,7 @@ class PyBulletBackend(SimBackend):
             rgb = np.clip(rgb.astype(np.float64) + noise, 0, 255).astype(np.uint8)
         return rgb
 
-    def get_state(self) -> Dict[str, ArrayLike]:
+    def get_state(self) -> dict[str, ArrayLike]:
         n = self._p.getNumJoints(self._robot, physicsClientId=self._client)
         qpos = np.array(
             [self._p.getJointState(self._robot, j, physicsClientId=self._client)[0] for j in range(n)],
@@ -178,7 +179,7 @@ class PyBulletBackend(SimBackend):
         )
         return {"qpos": qpos, "qvel": qvel}
 
-    def set_state(self, state: Dict[str, ArrayLike]) -> None:
+    def set_state(self, state: dict[str, ArrayLike]) -> None:
         qpos = np.asarray(state["qpos"]).reshape(-1)
         n = self._p.getNumJoints(self._robot, physicsClientId=self._client)
         for j in range(min(n, len(qpos))):
@@ -188,11 +189,11 @@ class PyBulletBackend(SimBackend):
     def add_actor(
         self,
         *,
-        urdf: Optional[str] = None,
-        mesh: Optional[str] = None,
-        primitive: Optional[Mapping[str, Any]] = None,
-        pose: Optional[np.ndarray] = None,
-        name: Optional[str] = None,
+        urdf: str | None = None,
+        mesh: str | None = None,
+        primitive: Mapping[str, Any] | None = None,
+        pose: np.ndarray | None = None,
+        name: str | None = None,
         is_static: bool = False,
     ) -> str:
         if urdf is None:
@@ -211,8 +212,8 @@ class PyBulletBackend(SimBackend):
         self,
         *,
         urdf: str,
-        pose: Optional[np.ndarray] = None,
-        name: Optional[str] = None,
+        pose: np.ndarray | None = None,
+        name: str | None = None,
         fix_root: bool = False,
     ) -> str:
         return self.add_actor(urdf=urdf, pose=pose, name=name, is_static=fix_root)
@@ -244,5 +245,5 @@ class PyBulletBackend(SimBackend):
 
     # ── Helpers ────────────────────────────────────────────────────────────
 
-    def _observe(self) -> Dict[str, ArrayLike]:
+    def _observe(self) -> dict[str, ArrayLike]:
         return self.get_state()

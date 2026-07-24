@@ -14,7 +14,8 @@ ManiSkill conventions handled here:
 
 from __future__ import annotations
 
-from typing import Any, Callable, Dict
+from collections.abc import Callable
+from typing import Any
 
 import numpy as np
 
@@ -88,11 +89,11 @@ def action_dim_for(spec: Any) -> int:
     return int(layout.action_dim) if layout is not None else 8
 
 
-def zero_policy_for(spec: Any) -> Callable[[Dict[str, Any]], np.ndarray]:
+def zero_policy_for(spec: Any) -> Callable[[dict[str, Any]], np.ndarray]:
     """A constant zero-action policy sized for the task's embodiment."""
     dim = action_dim_for(spec)
 
-    def _zero(obs: Dict[str, Any]) -> np.ndarray:
+    def _zero(obs: dict[str, Any]) -> np.ndarray:
         return np.zeros(dim, dtype=np.float32)
 
     return _zero

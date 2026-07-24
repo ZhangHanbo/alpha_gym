@@ -4,12 +4,11 @@ import json
 from pathlib import Path
 
 import numpy as np
-import pytest
 
 from alpha_gym.baselines.dataset_io import (
     CODEBASE_VERSION,
-    Episode,
     AlphaGymDataset,
+    Episode,
 )
 
 
@@ -73,10 +72,18 @@ def test_episodes_jsonl_one_line_per_ep(tmp_dataset_root: Path):
 
 def test_tasks_jsonl_dedups(tmp_dataset_root: Path):
     ds = AlphaGymDataset(root=tmp_dataset_root)
-    e1 = _make_episode(ep_idx=0); e1.task_id = "A"; e1.language_instruction = "do A"
-    e2 = _make_episode(ep_idx=1); e2.task_id = "A"; e2.language_instruction = "do A"
-    e3 = _make_episode(ep_idx=2); e3.task_id = "B"; e3.language_instruction = "do B"
-    ds.add(e1); ds.add(e2); ds.add(e3)
+    e1 = _make_episode(ep_idx=0)
+    e1.task_id = "A"
+    e1.language_instruction = "do A"
+    e2 = _make_episode(ep_idx=1)
+    e2.task_id = "A"
+    e2.language_instruction = "do A"
+    e3 = _make_episode(ep_idx=2)
+    e3.task_id = "B"
+    e3.language_instruction = "do B"
+    ds.add(e1)
+    ds.add(e2)
+    ds.add(e3)
     ds.save()
     lines = (tmp_dataset_root / "meta" / "tasks.jsonl").read_text().strip().splitlines()
     assert len(lines) == 2

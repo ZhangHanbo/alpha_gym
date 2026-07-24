@@ -14,12 +14,12 @@ catches and routes to ``_rejected/``.
 from __future__ import annotations
 
 import json
+from collections.abc import Iterable
 from pathlib import Path
-from typing import Iterable, List
 
 import numpy as np
 
-from alpha_gym.baselines.dataset_io import Episode, AlphaGymDataset
+from alpha_gym.baselines.dataset_io import AlphaGymDataset, Episode
 
 
 class ValidationError(ValueError):
@@ -96,7 +96,7 @@ def validate_episode(ep: Episode, *, require_success: bool = False) -> None:
         raise ValidationError("episode marked unsuccessful (require_success=True)")
 
 
-def validate(root: str | Path) -> "ValidationReport":
+def validate(root: str | Path) -> ValidationReport:
     """Round-trip a dataset and return a report. Raises if unrecoverable."""
     root = Path(root)
     info_path = root / "meta" / "info.json"
@@ -108,7 +108,7 @@ def validate(root: str | Path) -> "ValidationReport":
     if not ds.episodes:
         raise ValidationError(f"loaded zero episodes from {root}")
 
-    errors: List[str] = []
+    errors: list[str] = []
     for i, ep in enumerate(ds.episodes):
         try:
             validate_episode(ep, require_success=False)
@@ -143,14 +143,14 @@ def validate(root: str | Path) -> "ValidationReport":
     return report
 
 
-def _cross_check_features(root: Path, info: dict, ds: AlphaGymDataset) -> List[str]:
+def _cross_check_features(root: Path, info: dict, ds: AlphaGymDataset) -> list[str]:
     """Declared-vs-written cross-check, both directions, on episode 0.
 
     Every key in info["features"] must exist on disk (a parquet/npz column,
     an mp4/npz video stream, or a depth npz), and every non-extra column
     written for episode 0 must be declared.
     """
-    errors: List[str] = []
+    errors: list[str] = []
     features: dict = info.get("features", {}) or {}
     if not ds.episodes:
         return errors
@@ -158,6 +158,8 @@ def _cross_check_features(root: Path, info: dict, ds: AlphaGymDataset) -> List[s
     chunk_size = info.get("chunks_size", 1000)
     from alpha_gym.baselines.dataset_io import (
         AlphaGymDataset as _DS,
+    )
+    from alpha_gym.baselines.dataset_io import (
         _depth_path,
         _episode_path,
         _try_import_pyarrow,

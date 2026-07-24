@@ -14,7 +14,6 @@ roundtrip replay.
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Dict, List, Optional
 
 import numpy as np
 
@@ -29,9 +28,9 @@ def _import_h5py():
         raise ImportError("robocasa adapter requires `h5py`") from exc
 
 
-def list_episodes(path: Path) -> List[Dict]:
+def list_episodes(path: Path) -> list[dict]:
     h5py = _import_h5py()
-    out: List[Dict] = []
+    out: list[dict] = []
     with h5py.File(str(path), "r") as f:
         data = f["data"]
         for name in sorted(data.keys()):
@@ -61,8 +60,8 @@ def read_episode(path: Path, episode_index: int) -> Episode:
             g = np.asarray(obs["robot0_gripper_qpos"][...], dtype=np.float32)
             gripper = g[:, 0] if g.ndim > 1 else g
 
-        rgbs: Dict[str, np.ndarray] = {}
-        depths: Dict[str, np.ndarray] = {}
+        rgbs: dict[str, np.ndarray] = {}
+        depths: dict[str, np.ndarray] = {}
         for k in obs.keys():
             arr = obs[k]
             if k.endswith("_image") and arr.ndim == 4:

@@ -2,13 +2,13 @@
 
 import pytest
 
-from alpha_gym.simulations.domain_randomization import KNOWN_KEYS
 from alpha_gym.benchmarks.evaluation.perturbations import (
     COLOSSEUM_AXES,
     axis_by_key,
     multi_axis_combined,
     single_axis_sweep,
 )
+from alpha_gym.simulations.domain_randomization import KNOWN_KEYS
 
 
 def test_fourteen_axes():

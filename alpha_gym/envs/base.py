@@ -1,5 +1,5 @@
 from abc import ABC, abstractmethod
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any
 
 import numpy as np
 
@@ -19,36 +19,36 @@ class RobotEnv(ABC):
     # ── Observation / State ──────────────────────────────────────────────
 
     @abstractmethod
-    def get_joint_states(self) -> Optional[Tuple[List[str], List[float]]]:
+    def get_joint_states(self) -> tuple[list[str], list[float]] | None:
         """Returns the names and positions of all joints."""
         raise NotImplementedError
 
     @abstractmethod
-    def get_rgb(self) -> Optional[np.ndarray]:
+    def get_rgb(self) -> np.ndarray | None:
         """Returns the latest RGB image from the camera."""
         raise NotImplementedError
 
     @abstractmethod
-    def get_depth(self) -> Optional[np.ndarray]:
+    def get_depth(self) -> np.ndarray | None:
         """Returns the latest depth image from the camera."""
         raise NotImplementedError
 
     @abstractmethod
-    def get_camera_intrinsics(self) -> Optional[np.ndarray]:
+    def get_camera_intrinsics(self) -> np.ndarray | None:
         """Returns the camera intrinsic matrix."""
         raise NotImplementedError
 
     @abstractmethod
     def get_base_pose(
         self, world_frame: str = "map", robot_base_frame: str = "base_link"
-    ) -> Optional[Tuple[float, float, float]]:
+    ) -> tuple[float, float, float] | None:
         """Returns the current base pose as (x, y, theta)."""
         raise NotImplementedError
 
     @abstractmethod
     def get_camera_pose(
         self, camera_frame: str = "head_camera_rgb_optical_frame"
-    ) -> Optional[np.ndarray]:
+    ) -> np.ndarray | None:
         """Get the current pose of a specified camera in the world frame.
 
         The default frame name mirrors the real robot environment so callers
@@ -58,8 +58,8 @@ class RobotEnv(ABC):
 
     @abstractmethod
     def get_base_from_joint_dict(
-        self, joint_dict: Dict[str, float]
-    ) -> Tuple[float, float, float]:
+        self, joint_dict: dict[str, float]
+    ) -> tuple[float, float, float]:
         """Extracts the base pose (x, y, theta) from a joint dictionary.
 
         If the joint dictionary does not contain base information (e.g., on a real robot),
@@ -67,7 +67,7 @@ class RobotEnv(ABC):
         """
         raise NotImplementedError
 
-    def get_sensor_snapshot(self) -> Optional[Dict[str, Any]]:
+    def get_sensor_snapshot(self) -> dict[str, Any] | None:
         """
         Get depth, intrinsics, and joint states from the same timestep.
 
@@ -97,12 +97,12 @@ class RobotEnv(ABC):
     # ── Whole-body motion ────────────────────────────────────────────────
 
     @abstractmethod
-    def execute_whole_body_motion(self, arm_path: List, base_configs: List) -> bool:
+    def execute_whole_body_motion(self, arm_path: list, base_configs: list) -> bool:
         """Executes a whole-body motion plan (blocking)."""
         raise NotImplementedError
 
     @abstractmethod
-    def start_whole_body_motion(self, arm_path: List, base_configs: List) -> bool:
+    def start_whole_body_motion(self, arm_path: list, base_configs: list) -> bool:
         """Starts a whole-body motion plan execution without blocking."""
         raise NotImplementedError
 
@@ -124,18 +124,18 @@ class RobotEnv(ABC):
     # ── Arm control ──────────────────────────────────────────────────────
 
     @abstractmethod
-    def send_joint_values(self, target_joints: List[float], duration: float) -> Any:
+    def send_joint_values(self, target_joints: list[float], duration: float) -> Any:
         """Move the arm and torso to specified joint positions."""
         raise NotImplementedError
 
     @abstractmethod
-    def execute_joint_trajectory(self, trajectory_points: List, duration: float) -> Any:
+    def execute_joint_trajectory(self, trajectory_points: list, duration: float) -> Any:
         """Execute a joint trajectory using the arm and torso controllers."""
         raise NotImplementedError
 
     @abstractmethod
     def start_joint_trajectory_async(
-        self, trajectory_points: List, duration: float
+        self, trajectory_points: list, duration: float
     ) -> bool:
         """Starts an arm trajectory execution without blocking."""
         raise NotImplementedError
@@ -168,7 +168,7 @@ class RobotEnv(ABC):
         raise NotImplementedError
 
     @abstractmethod
-    def navigate_to(self, position: List[float], orientation: List[float]) -> Any:
+    def navigate_to(self, position: list[float], orientation: list[float]) -> Any:
         """Send the robot base to a target position in the map frame."""
         raise NotImplementedError
 
@@ -202,7 +202,7 @@ class RobotEnv(ABC):
         raise NotImplementedError
 
     @abstractmethod
-    def get_gripper_status(self) -> Dict[str, Any]:
+    def get_gripper_status(self) -> dict[str, Any]:
         """Get the current gripper status and position."""
         raise NotImplementedError
 

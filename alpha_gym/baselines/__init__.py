@@ -5,6 +5,6 @@ trains a tiny MLP. Drop in larger architectures (Diffusion Policy, ACT,
 OpenVLA) at the same boundary.
 """
 
-from alpha_gym.baselines.dataset_io import Episode, AlphaGymDataset
+from alpha_gym.baselines.dataset_io import AlphaGymDataset, Episode
 
 __all__ = ["Episode", "AlphaGymDataset"]

@@ -19,9 +19,8 @@ reference must have:
 from __future__ import annotations
 
 import argparse
-import json
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any
 
 import numpy as np
 
@@ -45,13 +44,13 @@ def build_mlp(in_dim: int, out_dim: int, hidden: int = 256):
     )
 
 
-def _stack_split(episodes, indices) -> Tuple[np.ndarray, np.ndarray]:
+def _stack_split(episodes, indices) -> tuple[np.ndarray, np.ndarray]:
     qpos = np.concatenate([episodes[i].qpos for i in indices], axis=0).astype(np.float32)
     act = np.concatenate([episodes[i].action for i in indices], axis=0).astype(np.float32)
     return qpos, act
 
 
-def _norm_constants(ds, qpos: np.ndarray, actions: np.ndarray) -> Dict[str, List[float]]:
+def _norm_constants(ds, qpos: np.ndarray, actions: np.ndarray) -> dict[str, list[float]]:
     """Normalization constants from meta/stats.json, else from the arrays."""
     from alpha_gym.baselines.dataset_io import load_stats
 
@@ -81,12 +80,12 @@ def train(
     lr: float = 3e-4,
     seed: int = 0,
     val_fraction: float = 0.1,
-    out_path: Optional[Path] = None,
+    out_path: Path | None = None,
     device: str = "cpu",
     resume: bool = False,
 ) -> Path:
     torch, _ = _import_torch()
-    from alpha_gym.baselines.dataset_io import NORM_EPS, AlphaGymDataset, CODEBASE_VERSION
+    from alpha_gym.baselines.dataset_io import CODEBASE_VERSION, NORM_EPS, AlphaGymDataset
 
     dataset_root = Path(dataset_root)
     ds = AlphaGymDataset.load(dataset_root)
@@ -142,7 +141,7 @@ def train(
             torch.set_rng_state(blob["torch_rng_state"])
         print(f"[bc] resumed from {last_path} at epoch {start_epoch}")
 
-    def _checkpoint(best_val: float, best_epoch: int) -> Dict[str, Any]:
+    def _checkpoint(best_val: float, best_epoch: int) -> dict[str, Any]:
         return {
             "format_version": CKPT_FORMAT_VERSION,
             "state_dict": {k: v.cpu() for k, v in model.state_dict().items()},

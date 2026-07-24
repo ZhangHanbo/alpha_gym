@@ -18,13 +18,14 @@ since the eval runner must keep going even with malformed observations.
 
 from __future__ import annotations
 
-from typing import Any, Callable, Dict
+from collections.abc import Callable
+from typing import Any
 
 import numpy as np
 
-Predicate = Callable[[Dict[str, Any], Dict[str, Any], Dict[str, Any]], bool]
+Predicate = Callable[[dict[str, Any], dict[str, Any], dict[str, Any]], bool]
 
-REGISTRY: Dict[str, Predicate] = {}
+REGISTRY: dict[str, Predicate] = {}
 
 
 def register(name: str, predicate: Predicate) -> None:
@@ -39,7 +40,7 @@ def get(name: str) -> Predicate:
     return REGISTRY[name]
 
 
-def evaluate(name: str, obs: Dict[str, Any], info: Dict[str, Any], extras: Dict[str, Any]) -> bool:
+def evaluate(name: str, obs: dict[str, Any], info: dict[str, Any], extras: dict[str, Any]) -> bool:
     """Look up + invoke a predicate by name. Missing predicate → False."""
     if name not in REGISTRY:
         return False
@@ -91,7 +92,7 @@ def evaluate_step(
 # ─── Helpers ─────────────────────────────────────────────────────────────
 
 
-def _get(d: Dict[str, Any], key: str, default: Any = None) -> Any:
+def _get(d: dict[str, Any], key: str, default: Any = None) -> Any:
     """Tolerant getter: dict.get + tensor.item() if it's a 0-d tensor."""
     val = d.get(key, default)
     if val is None:

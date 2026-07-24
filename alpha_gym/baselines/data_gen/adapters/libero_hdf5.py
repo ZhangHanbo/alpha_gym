@@ -23,7 +23,6 @@ preserved under ``Episode.extras``.
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Dict, List, Optional
 
 import numpy as np
 
@@ -40,10 +39,10 @@ def _import_h5py():
         ) from exc
 
 
-def list_episodes(path: Path) -> List[Dict]:
+def list_episodes(path: Path) -> list[dict]:
     """Preview episode count + per-episode length without loading frames."""
     h5py = _import_h5py()
-    out: List[Dict] = []
+    out: list[dict] = []
     with h5py.File(str(path), "r") as f:
         data = f["data"]
         for name in sorted(data.keys()):
@@ -73,14 +72,14 @@ def read_episode(path: Path, episode_index: int) -> Episode:
         else:
             qpos = np.zeros((action.shape[0], 0), dtype=np.float32)
 
-        gripper: Optional[np.ndarray] = None
+        gripper: np.ndarray | None = None
         if "gripper_states" in obs_grp:
             g = np.asarray(obs_grp["gripper_states"][...], dtype=np.float32)
             gripper = g.reshape(-1) if g.ndim > 1 else g
 
         # Camera streams
-        rgbs: Dict[str, np.ndarray] = {}
-        depths: Dict[str, np.ndarray] = {}
+        rgbs: dict[str, np.ndarray] = {}
+        depths: dict[str, np.ndarray] = {}
         for k in obs_grp.keys():
             if k.endswith("_rgb"):
                 cam = k[: -len("_rgb")]
@@ -127,7 +126,7 @@ def read_episode(path: Path, episode_index: int) -> Episode:
         return ep
 
 
-def _attr(g, key: str) -> Optional[str]:
+def _attr(g, key: str) -> str | None:
     if hasattr(g, "attrs") and key in g.attrs:
         v = g.attrs[key]
         return v.decode() if isinstance(v, bytes) else str(v)

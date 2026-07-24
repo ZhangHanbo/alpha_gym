@@ -21,12 +21,13 @@ Dispatch modes:
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from dataclasses import dataclass, field
-from typing import Any, List, Mapping, Set, Tuple
+from typing import Any
 
 # Canonical key vocabulary. COLOSSEUM 14 axes + a few legacy names that
 # tasks/object_centric/franka_tabletop.py already declares.
-KNOWN_KEYS: Set[str] = {
+KNOWN_KEYS: set[str] = {
     # Original M5 keys (kept for backward compat)
     "lighting", "texture", "dynamics", "camera_intrinsics", "camera_extrinsics",
     # COLOSSEUM 14 axes
@@ -49,10 +50,10 @@ class DRReport:
     """Outcome of one ``apply`` call: which axes ran, which were skipped."""
 
     backend: str
-    applied: List[str] = field(default_factory=list)
-    skipped: List[Tuple[str, str]] = field(default_factory=list)  # (axis, reason)
+    applied: list[str] = field(default_factory=list)
+    skipped: list[tuple[str, str]] = field(default_factory=list)  # (axis, reason)
 
-    def as_labels(self) -> Tuple[str, str]:
+    def as_labels(self) -> tuple[str, str]:
         """CSV-friendly ("a,b,c", "x:reason;y:reason") pair."""
         return (
             ",".join(self.applied),

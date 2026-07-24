@@ -24,7 +24,7 @@ import json
 import logging
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple, Union
+from typing import Any
 
 import gymnasium as gym
 import numpy as np
@@ -39,9 +39,8 @@ from mani_skill.utils.building import actors
 from mani_skill.utils.io_utils import load_json
 from mani_skill.utils.registration import register_env
 from mani_skill.utils.scene_builder.table import TableSceneBuilder
-from mani_skill.utils.structs import Actor, Pose
+from mani_skill.utils.structs import Actor
 from mani_skill.utils.structs.types import GPUMemoryConfig, SimConfig
-from mani_skill.sensors.camera import Camera
 
 from alpha_gym.simulations.obs_utils import depth_to_meters, to_numpy
 
@@ -56,9 +55,9 @@ SCENES_DIR = _PKG_DIR / "uplook_scenes"
 
 _SKIP_IDS = {"059_chain", "063-a_marbles", "063-b_marbles"}
 
-_YCB_INFO: Optional[Dict[str, Any]] = None
+_YCB_INFO: dict[str, Any] | None = None
 
-def _ycb_info() -> Dict[str, Any]:
+def _ycb_info() -> dict[str, Any]:
     global _YCB_INFO
     if _YCB_INFO is None:
         _YCB_INFO = load_json(
@@ -66,7 +65,7 @@ def _ycb_info() -> Dict[str, Any]:
         )
     return _YCB_INFO
 
-def _get_ycb_ids() -> List[str]:
+def _get_ycb_ids() -> list[str]:
     return [k for k in _ycb_info() if k not in _SKIP_IDS]
 
 def _ycb_half_height(obj_id: str) -> float:
@@ -82,15 +81,15 @@ def _ycb_half_height(obj_id: str) -> float:
 class SceneRecord:
     """Everything needed to reconstruct a layout exactly."""
     seed: int
-    object_ids: List[str]
+    object_ids: list[str]
     # Per-object final pose: [x, y, z, qw, qx, qy, qz]
-    final_poses: List[List[float]] = field(default_factory=list)
+    final_poses: list[list[float]] = field(default_factory=list)
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         return asdict(self)
 
     @staticmethod
-    def from_dict(d: Dict[str, Any]) -> "SceneRecord":
+    def from_dict(d: dict[str, Any]) -> SceneRecord:
         return SceneRecord(**d)
 
 
@@ -117,7 +116,7 @@ class _UplookTableTask(BaseEnv):
     def __init__(
         self,
         *args,
-        object_ids: Optional[List[str]] = None,
+        object_ids: list[str] | None = None,
         robot_uids: str = "panda",
         robot_init_qpos_noise: float = 0.02,
         reconfiguration_freq: int = 0,
@@ -125,7 +124,7 @@ class _UplookTableTask(BaseEnv):
     ):
         self.robot_init_qpos_noise = robot_init_qpos_noise
         # object_ids is fixed at construction time; positions randomise on reset
-        self._requested_object_ids: List[str] = object_ids or []
+        self._requested_object_ids: list[str] = object_ids or []
         super().__init__(
             *args,
             robot_uids=robot_uids,
@@ -180,7 +179,7 @@ class _UplookTableTask(BaseEnv):
         self.scene_builder.build()
 
         # Build each requested object once (static across resets)
-        self._ycb_objects: List[Actor] = []
+        self._ycb_objects: list[Actor] = []
         for i, obj_id in enumerate(self._requested_object_ids):
             builder = actors.get_actor_builder(self.scene, id=f"ycb:{obj_id}")
             builder.initial_pose = sapien.Pose(p=[0.0, 0.0, 0.5 + i * 0.1])
@@ -195,10 +194,10 @@ class _UplookTableTask(BaseEnv):
     def _place_objects_randomly(self, options: dict):
         """Place objects at random non-overlapping positions on the table."""
         # Accept explicit poses from options (used by load_scene)
-        explicit_poses: Optional[List[List[float]]] = options.get("poses")
+        explicit_poses: list[list[float]] | None = options.get("poses")
 
         rng = options.get("rng", np.random.default_rng())
-        placed: List[Tuple[float, float]] = []
+        placed: list[tuple[float, float]] = []
         min_sep = 0.12  # minimum XY separation between object centres
 
         for i, (obj, obj_id) in enumerate(
@@ -231,7 +230,7 @@ class _UplookTableTask(BaseEnv):
     def _get_obs_extra(self, info: dict):
         return {}
 
-    def get_object_poses(self) -> List[List[float]]:
+    def get_object_poses(self) -> list[list[float]]:
         """Return current [x,y,z,qw,qx,qy,qz] for each YCB object."""
         poses = []
         for obj in self._ycb_objects:
@@ -272,13 +271,13 @@ class UplookEnv:
         self.camera_height = camera_height
 
         self._rng = np.random.default_rng(seed)
-        self._record: Optional[SceneRecord] = None
-        self.env: Optional[gym.Env] = None
-        self._task: Optional[_UplookTableTask] = None
+        self._record: SceneRecord | None = None
+        self.env: gym.Env | None = None
+        self._task: _UplookTableTask | None = None
 
     # ── scene lifecycle ───────────────────────────────────────────────────────
 
-    def _make_env(self, object_ids: List[str]) -> None:
+    def _make_env(self, object_ids: list[str]) -> None:
         """(Re-)create the underlying ManiSkill env with the given object IDs."""
         if self.env is not None:
             self.env.close()
@@ -296,7 +295,7 @@ class UplookEnv:
         self._agent = self._task.agent
 
         # Build action slices (arm + gripper)
-        self.action_slices: Dict[str, slice] = {}
+        self.action_slices: dict[str, slice] = {}
         idx = 0
         for name in ["arm", "gripper"]:
             ctrl = self._agent.controller.controllers.get(name)
@@ -312,8 +311,8 @@ class UplookEnv:
 
     def setup_scene(
         self,
-        object_ids: Optional[List[str]] = None,
-        seed: Optional[int] = None,
+        object_ids: list[str] | None = None,
+        seed: int | None = None,
     ) -> SceneRecord:
         """Generate a random cluttered layout.
 
@@ -403,14 +402,14 @@ class UplookEnv:
         log.info("Scene saved to %s", path)
         return path
 
-    def list_scenes(self) -> List[str]:
+    def list_scenes(self) -> list[str]:
         if not SCENES_DIR.exists():
             return []
         return sorted(p.stem for p in SCENES_DIR.glob("*.json"))
 
     # ── gym passthrough ───────────────────────────────────────────────────────
 
-    def reset(self, seed: Optional[int] = None):
+    def reset(self, seed: int | None = None):
         obs, info = self.env.reset(seed=seed)
         self.obs = obs
         return obs, info
@@ -427,8 +426,8 @@ class UplookEnv:
 
     def build_action(
         self,
-        arm: Optional[np.ndarray] = None,
-        gripper: Optional[float] = None,
+        arm: np.ndarray | None = None,
+        gripper: float | None = None,
     ) -> np.ndarray:
         action = np.zeros(self.action_dim, dtype=np.float32)
         if arm is not None and "arm" in self.action_slices:
@@ -456,7 +455,7 @@ class UplookEnv:
             depth = depth[0]
         return depth_to_meters(depth[..., 0])
 
-    def get_joint_states(self) -> Tuple[List[str], List[float]]:
+    def get_joint_states(self) -> tuple[list[str], list[float]]:
         qpos = self.obs["agent"]["qpos"]
         qpos = self._tensor_to_numpy(qpos)
         if qpos.ndim == 2:
@@ -464,7 +463,7 @@ class UplookEnv:
         names = [j.name for j in self._agent.robot.active_joints]
         return names, qpos.tolist()
 
-    def get_arm_joint_positions(self) -> List[float]:
+    def get_arm_joint_positions(self) -> list[float]:
         names, positions = self.get_joint_states()
         d = dict(zip(names, positions))
         return [d[n] for n in self._agent.arm_joint_names]
@@ -477,7 +476,7 @@ class UplookEnv:
         K = np.array(cam.get_params()["intrinsic_cv"])
         return K[0] if K.ndim == 3 else K
 
-    def get_sensor_snapshot(self) -> Dict[str, Any]:
+    def get_sensor_snapshot(self) -> dict[str, Any]:
         return {
             "rgb": self.get_rgb(),
             "depth": self.get_depth(),
@@ -495,8 +494,9 @@ class UplookEnv:
         action_fn=None,
     ) -> str:
         """Step the env for *n_steps*, capture a frame each step, save MP4."""
-        import imageio
         from pathlib import Path
+
+        import imageio
 
         frames = []
         zero = np.zeros(self.action_dim, dtype=np.float32)

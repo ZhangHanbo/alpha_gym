@@ -9,7 +9,8 @@ lives on in the envs layer for teleop callers that need it.
 
 from __future__ import annotations
 
-from typing import Any, Dict, Mapping, Optional, Tuple
+from collections.abc import Mapping
+from typing import Any
 
 import numpy as np
 
@@ -30,9 +31,10 @@ def _import_runtime():
     global _LAZY_GYM, _LAZY_TORCH
     if _LAZY_GYM is None:
         import gymnasium as gym  # noqa: WPS433
-        import torch  # noqa: WPS433
+
         # ManiSkill registers its envs on import:
         import mani_skill  # noqa: F401, WPS433
+        import torch  # noqa: WPS433
         _LAZY_GYM = gym
         _LAZY_TORCH = torch
     return _LAZY_GYM, _LAZY_TORCH
@@ -57,11 +59,11 @@ class ManiSkillBackend(ManiSkillDRMixin, SimBackend):
         sim_freq: int = 500,
         control_freq: int = 20,
         obs_mode: str = "rgb+depth+state",
-        control_mode: Optional[str] = None,
+        control_mode: str | None = None,
         render_mode: str = "rgb_array",
-        sensor_configs: Optional[Mapping[str, Any]] = None,
-        sim_config: Optional[Any] = None,
-        max_episode_steps: Optional[int] = None,
+        sensor_configs: Mapping[str, Any] | None = None,
+        sim_config: Any | None = None,
+        max_episode_steps: int | None = None,
         **kwargs: Any,
     ) -> None:
         gym, torch = _import_runtime()
@@ -97,7 +99,7 @@ class ManiSkillBackend(ManiSkillDRMixin, SimBackend):
             from mani_skill.utils.structs.types import SimConfig
             sim_config = SimConfig(sim_freq=sim_freq, control_freq=control_freq)
 
-        make_kwargs: Dict[str, Any] = dict(
+        make_kwargs: dict[str, Any] = dict(
             obs_mode=obs_mode,
             control_mode=self._control_mode,
             render_mode=render_mode,
@@ -153,9 +155,9 @@ class ManiSkillBackend(ManiSkillDRMixin, SimBackend):
     def reset(
         self,
         *,
-        seed: Optional[int] = None,
-        options: Optional[Dict[str, Any]] = None,
-    ) -> Dict[str, ArrayLike]:
+        seed: int | None = None,
+        options: dict[str, Any] | None = None,
+    ) -> dict[str, ArrayLike]:
         obs, reset_info = self._env.reset(seed=seed, options=options)
         self._last_reset_reconfigured = bool(reset_info.get("reconfigure", False))
         # Re-apply the active DR spec: reconfiguring envs rebuild the whole
@@ -170,8 +172,8 @@ class ManiSkillBackend(ManiSkillDRMixin, SimBackend):
         self._last_obs = obs
         return obs
 
-    def step(self, action: ArrayLike) -> Tuple[
-        Dict[str, ArrayLike], ArrayLike, ArrayLike, ArrayLike, Dict[str, Any]
+    def step(self, action: ArrayLike) -> tuple[
+        dict[str, ArrayLike], ArrayLike, ArrayLike, ArrayLike, dict[str, Any]
     ]:
         obs, reward, terminated, truncated, info = self._env.step(action)
         # Enrich info with task-relevant scalars (door_qpos, cube_pose, …)
@@ -189,13 +191,13 @@ class ManiSkillBackend(ManiSkillDRMixin, SimBackend):
         self._last_obs = obs
         return obs, reward, terminated, truncated, info
 
-    def render(self, *, mode: str = "rgb_array", camera: Optional[str] = None) -> ArrayLike:
+    def render(self, *, mode: str = "rgb_array", camera: str | None = None) -> ArrayLike:
         # ManiSkill's env.render() uses the configured render_mode.
         # `camera` selection is not directly exposed by gym.make; advanced
         # callers should reach into `self._env.unwrapped.scene.cameras`.
         return self._env.render()
 
-    def get_state(self) -> Dict[str, ArrayLike]:
+    def get_state(self) -> dict[str, ArrayLike]:
         unwrapped = self._env.unwrapped
         # ManiSkill exposes scene.get_sim_state()/set_sim_state() in v3.
         scene = getattr(unwrapped, "scene", None)
@@ -206,7 +208,7 @@ class ManiSkillBackend(ManiSkillDRMixin, SimBackend):
             )
         return {"sim_state": scene.get_sim_state()}
 
-    def set_state(self, state: Dict[str, ArrayLike]) -> None:
+    def set_state(self, state: dict[str, ArrayLike]) -> None:
         unwrapped = self._env.unwrapped
         scene = getattr(unwrapped, "scene", None)
         if scene is None or not hasattr(scene, "set_sim_state"):
@@ -218,11 +220,11 @@ class ManiSkillBackend(ManiSkillDRMixin, SimBackend):
     def add_actor(
         self,
         *,
-        urdf: Optional[str] = None,
-        mesh: Optional[str] = None,
-        primitive: Optional[Mapping[str, Any]] = None,
-        pose: Optional[np.ndarray] = None,
-        name: Optional[str] = None,
+        urdf: str | None = None,
+        mesh: str | None = None,
+        primitive: Mapping[str, Any] | None = None,
+        pose: np.ndarray | None = None,
+        name: str | None = None,
         is_static: bool = False,
     ) -> str:
         # Direct scene mutation in ManiSkill happens inside the task's
@@ -237,8 +239,8 @@ class ManiSkillBackend(ManiSkillDRMixin, SimBackend):
         self,
         *,
         urdf: str,
-        pose: Optional[np.ndarray] = None,
-        name: Optional[str] = None,
+        pose: np.ndarray | None = None,
+        name: str | None = None,
         fix_root: bool = False,
     ) -> str:
         raise NotImplementedError(
@@ -269,5 +271,5 @@ class ManiSkillBackend(ManiSkillDRMixin, SimBackend):
         return self._env
 
     @property
-    def last_obs(self) -> Dict[str, ArrayLike]:
+    def last_obs(self) -> dict[str, ArrayLike]:
         return self._last_obs

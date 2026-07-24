@@ -21,10 +21,11 @@ import json
 import subprocess
 import sys
 import time
+from collections.abc import Callable
 from dataclasses import asdict, dataclass
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Callable, Dict, List, Optional, Tuple
+from typing import Any
 
 import numpy as np
 
@@ -32,7 +33,6 @@ from alpha_gym.benchmarks.evaluation.splits import Split, UnsupportedSplitError,
 from alpha_gym.simulations.obs_utils import obs_to_qpos as _obs_qpos
 from alpha_gym.simulations.obs_utils import scalarize as _scalar
 from alpha_gym.simulations.obs_utils import zero_policy_for
-
 
 # ─────────────────────────────────────────────────────────────────────
 # Result schema
@@ -53,19 +53,19 @@ class EvalResult:
     horizon: int = 0
     policy: str = ""
     # contact / control quality (force-critical tasks)
-    mean_contact_force: Optional[float] = None
-    max_contact_force: Optional[float] = None
+    mean_contact_force: float | None = None
+    max_contact_force: float | None = None
     # long-horizon (populated only when the env/projection supplies
     # info["subtasks_completed"])
-    subtask_completion_rates: Optional[List[float]] = None
-    progress_score: Optional[float] = None
+    subtask_completion_rates: list[float] | None = None
+    progress_score: float | None = None
     # perturbation / split
     split: str = "train"
     seed_lo: int = 0
     seed_hi: int = 0
     perturb_label: str = "nominal"
-    dr_axes_applied: Optional[str] = None
-    dr_axes_skipped: Optional[str] = None
+    dr_axes_applied: str | None = None
+    dr_axes_skipped: str | None = None
     # status
     status: str = "ok"
     reason: str = ""
@@ -76,11 +76,11 @@ class EvalResult:
 # ─────────────────────────────────────────────────────────────────────
 
 
-Policy = Callable[[Dict[str, Any]], np.ndarray]
+Policy = Callable[[dict[str, Any]], np.ndarray]
 PolicyFactory = Callable[[Any], Policy]  # TaskSpec -> Policy
 
 
-def load_policy(spec_str: str) -> Tuple[PolicyFactory, str]:
+def load_policy(spec_str: str) -> tuple[PolicyFactory, str]:
     """Parse `--policy` into a per-task policy factory. Returns (factory, label).
 
     The zero policy is task-dependent (action width comes from the task's
@@ -128,7 +128,7 @@ def _load_bc(ckpt: Path) -> Policy:
     model.load_state_dict(blob["state_dict"])
     model.eval()
 
-    def _bc(obs: Dict[str, Any]) -> np.ndarray:
+    def _bc(obs: dict[str, Any]) -> np.ndarray:
         qpos = _obs_qpos(obs)
         if qpos.shape[0] != in_dim:
             # right-pad / clip to match training
@@ -143,7 +143,7 @@ def _load_bc(ckpt: Path) -> Policy:
     return _bc
 
 
-_SCRIPTED_POLICIES: Dict[str, Policy] = {}
+_SCRIPTED_POLICIES: dict[str, Policy] = {}
 
 
 def register_scripted_policy(name: str, policy: Policy) -> None:
@@ -171,7 +171,7 @@ _FILTER_KEYS = (
 )
 
 
-def filter_tasks(task_ids: List[str], filter_str: Optional[str]) -> List[str]:
+def filter_tasks(task_ids: list[str], filter_str: str | None) -> list[str]:
     """AND-filter task ids by TaskSpec taxonomy fields.
 
     Syntax: ``"tier=long_horizon,mobile_base=wheeled"``. For the sequence
@@ -181,7 +181,7 @@ def filter_tasks(task_ids: List[str], filter_str: Optional[str]) -> List[str]:
         return task_ids
     from alpha_gym.benchmarks import get
 
-    clauses: List[Tuple[str, str]] = []
+    clauses: list[tuple[str, str]] = []
     for part in filter_str.split(","):
         part = part.strip()
         if not part:
@@ -193,7 +193,7 @@ def filter_tasks(task_ids: List[str], filter_str: Optional[str]) -> List[str]:
             raise ValueError(f"unknown filter key {key!r}; valid keys: {_FILTER_KEYS}")
         clauses.append((key, value))
 
-    out: List[str] = []
+    out: list[str] = []
     for tid in task_ids:
         spec = get(tid)
         ok = True
@@ -221,14 +221,13 @@ def run_one(
     episodes: int,
     policy_factory: PolicyFactory,
     policy_label: str = "",
-    split: Optional[Split] = None,
+    split: Split | None = None,
     perturb_label: str = "nominal",
-    perturb_spec: Optional[Dict[str, Any]] = None,
+    perturb_spec: dict[str, Any] | None = None,
     seed_base: int = 0,
     state_obs: bool = False,
 ) -> EvalResult:
-    from alpha_gym.benchmarks import get, make
-    from alpha_gym.benchmarks import success_registry
+    from alpha_gym.benchmarks import get, make, success_registry
 
     split = split or get_split(task_id, "train")
     spec = get(task_id)
@@ -262,8 +261,8 @@ def run_one(
         if obs_mode_override is not None:
             spec.sim_kwargs["obs_mode"] = obs_mode_override
 
-    dr_applied: Optional[str] = None
-    dr_skipped: Optional[str] = None
+    dr_applied: str | None = None
+    dr_skipped: str | None = None
     if perturb_spec:
         try:
             report = backend.apply_dr(perturb_spec)
@@ -283,9 +282,9 @@ def run_one(
 
     policy = policy_factory(spec)
     successes = 0
-    step_counts: List[int] = []
-    contact_forces: List[float] = []
-    final_subtasks: List[np.ndarray] = []
+    step_counts: list[int] = []
+    contact_forces: list[float] = []
+    final_subtasks: list[np.ndarray] = []
     started = time.time()
     try:
         for ep in range(episodes):
@@ -294,7 +293,7 @@ def run_one(
             ep_success = False
             ep_steps = 0
             ep_max_force = 0.0
-            ep_subtasks: Optional[np.ndarray] = None
+            ep_subtasks: np.ndarray | None = None
             for _step in range(spec.horizon):
                 action = policy(obs)
                 obs, reward, terminated, truncated, info = backend.step(action)
@@ -334,8 +333,8 @@ def run_one(
     elapsed = time.time() - started
     backend.close()
 
-    subtask_rates: Optional[List[float]] = None
-    progress: Optional[float] = None
+    subtask_rates: list[float] | None = None
+    progress: float | None = None
     if final_subtasks:
         width = max(len(s) for s in final_subtasks)
         padded = np.zeros((len(final_subtasks), width))
@@ -365,7 +364,7 @@ def run_one(
 # ─────────────────────────────────────────────────────────────────────
 
 
-def parse_perturb_label(label: str) -> Tuple[str, Optional[str], Optional[int]]:
+def parse_perturb_label(label: str) -> tuple[str, str | None, int | None]:
     """"nominal" → ("nominal", None, None);
     "single:<axis>:level<n>" → ("single", axis, n);
     "multi:level<n>" → ("multi", None, n)."""
@@ -381,7 +380,7 @@ def parse_perturb_label(label: str) -> Tuple[str, Optional[str], Optional[int]]:
     return parts[0], None, None
 
 
-def _resolve_perturb(mode: str) -> List[Tuple[str, Optional[Dict[str, Any]]]]:
+def _resolve_perturb(mode: str) -> list[tuple[str, dict[str, Any] | None]]:
     from alpha_gym.benchmarks.evaluation.perturbations import (
         multi_axis_combined,
         single_axis_sweep,
@@ -395,7 +394,7 @@ def _resolve_perturb(mode: str) -> List[Tuple[str, Optional[Dict[str, Any]]]]:
     raise ValueError(f"unknown --perturb mode {mode!r}; choose: none|single|multi")
 
 
-def _provenance(argv: List[str]) -> Dict[str, Any]:
+def _provenance(argv: list[str]) -> dict[str, Any]:
     """Everything needed to reproduce the reported numbers."""
     try:
         git_sha = subprocess.run(
@@ -423,16 +422,16 @@ def _provenance(argv: List[str]) -> Dict[str, Any]:
     }
 
 
-def _build_report(rows: List[EvalResult], *, policy_label: str,
+def _build_report(rows: list[EvalResult], *, policy_label: str,
                   split: str, perturb_mode: str,
-                  argv: Optional[List[str]] = None) -> Dict[str, Any]:
+                  argv: list[str] | None = None) -> dict[str, Any]:
     """Aggregate per cell / per task (nominal-only) / per perturb axis.
 
     ``per_task`` and ``headline`` use NOMINAL cells only — averaging
     nominal with perturbed conditions produces a number that describes
     neither. Perturbed aggregates are reported separately.
     """
-    def _agg(rs: List[EvalResult]) -> Dict[str, Any]:
+    def _agg(rs: list[EvalResult]) -> dict[str, Any]:
         oks = [r for r in rs if r.status == "ok"]
         if not oks:
             return {"n": 0, "mean_sr": 0.0, "n_skipped": len(rs)}
@@ -445,11 +444,11 @@ def _build_report(rows: List[EvalResult], *, policy_label: str,
             "max_sr": float(np.max(srs)),
         }
 
-    by_cell: Dict[str, List[EvalResult]] = {}
-    by_task_nominal: Dict[str, List[EvalResult]] = {}
-    by_axis: Dict[str, List[EvalResult]] = {}
-    nominal_rows: List[EvalResult] = []
-    perturbed_rows: List[EvalResult] = []
+    by_cell: dict[str, list[EvalResult]] = {}
+    by_task_nominal: dict[str, list[EvalResult]] = {}
+    by_axis: dict[str, list[EvalResult]] = {}
+    nominal_rows: list[EvalResult] = []
+    perturbed_rows: list[EvalResult] = []
     for r in rows:
         cell_key = f"{r.task_id}|{r.split}|{r.perturb_label}"
         by_cell.setdefault(cell_key, []).append(r)
@@ -461,7 +460,7 @@ def _build_report(rows: List[EvalResult], *, policy_label: str,
             perturbed_rows.append(r)
             by_axis.setdefault(axis or mode, []).append(r)
 
-    report: Dict[str, Any] = {
+    report: dict[str, Any] = {
         "policy": policy_label,
         "split": split,
         "perturb_mode": perturb_mode,
@@ -539,7 +538,7 @@ def main() -> None:
     policy_factory, policy_label = load_policy(args.policy)
     perturb_cells = _resolve_perturb(args.perturb)
 
-    rows: List[EvalResult] = []
+    rows: list[EvalResult] = []
     for task in tasks:
         for label, p_spec in perturb_cells:
             for s in range(args.seeds):

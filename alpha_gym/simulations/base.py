@@ -17,8 +17,9 @@ Design notes:
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
-from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple, Union
+from typing import Any, Union
 
 import numpy as np
 
@@ -37,8 +38,8 @@ class CameraSpec:
     width: int
     height: int
     fov: float                       # vertical FOV in radians
-    pose: Optional[np.ndarray] = None    # 4x4 in robot/world frame; None = default
-    parent_link: Optional[str] = None    # mount link; None = world
+    pose: np.ndarray | None = None    # 4x4 in robot/world frame; None = default
+    parent_link: str | None = None    # mount link; None = world
 
 
 @dataclass(frozen=True)
@@ -51,7 +52,7 @@ class ControllerLayout:
     """
 
     name: str                                # e.g. "pd_joint_pos+gripper"
-    slices: Mapping[str, Tuple[int, int]]
+    slices: Mapping[str, tuple[int, int]]
     action_dim: int
 
 
@@ -64,12 +65,12 @@ class EmbodimentSpec:
     base_link: str
     ee_link: str                                    # primary tool/EEF link
     fingertip_links: Sequence[str] = ()             # for grasp / contact analyses
-    controller_layout: Optional[ControllerLayout] = None
+    controller_layout: ControllerLayout | None = None
     cameras: Sequence[CameraSpec] = ()
-    initial_qpos: Optional[np.ndarray] = None
-    qpos_limits: Optional[np.ndarray] = None        # (n, 2): lower, upper per joint
-    qvel_limits: Optional[np.ndarray] = None
-    extras: Dict[str, Any] = field(default_factory=dict)  # per-robot odd bits
+    initial_qpos: np.ndarray | None = None
+    qpos_limits: np.ndarray | None = None        # (n, 2): lower, upper per joint
+    qvel_limits: np.ndarray | None = None
+    extras: dict[str, Any] = field(default_factory=dict)  # per-robot odd bits
 
 
 # ---------------------------------------------------------------------------
@@ -110,33 +111,33 @@ class SimBackend(ABC):
     def reset(
         self,
         *,
-        seed: Optional[int] = None,
-        options: Optional[Dict[str, Any]] = None,
-    ) -> Dict[str, ArrayLike]:
+        seed: int | None = None,
+        options: dict[str, Any] | None = None,
+    ) -> dict[str, ArrayLike]:
         """Reset all envs; return the initial observation dict."""
 
     @abstractmethod
-    def step(self, action: ArrayLike) -> Tuple[
-        Dict[str, ArrayLike],   # obs
+    def step(self, action: ArrayLike) -> tuple[
+        dict[str, ArrayLike],   # obs
         ArrayLike,              # reward
         ArrayLike,              # terminated
         ArrayLike,              # truncated
-        Dict[str, Any],         # info
+        dict[str, Any],         # info
     ]:
         """Apply a control action, advance physics, return Gymnasium-style 5-tuple."""
 
     # ── Observation helpers ─────────────────────────────────────────────────
 
     @abstractmethod
-    def render(self, *, mode: str = "rgb_array", camera: Optional[str] = None) -> ArrayLike:
+    def render(self, *, mode: str = "rgb_array", camera: str | None = None) -> ArrayLike:
         """Return RGB(D) or human view from the named camera."""
 
     @abstractmethod
-    def get_state(self) -> Dict[str, ArrayLike]:
+    def get_state(self) -> dict[str, ArrayLike]:
         """Snapshot every articulation/actor state for save/load."""
 
     @abstractmethod
-    def set_state(self, state: Dict[str, ArrayLike]) -> None:
+    def set_state(self, state: dict[str, ArrayLike]) -> None:
         """Restore a snapshot returned by `get_state`."""
 
     # ── Scene composition ─────────────────────────────────────────────────
@@ -145,11 +146,11 @@ class SimBackend(ABC):
     def add_actor(
         self,
         *,
-        urdf: Optional[str] = None,
-        mesh: Optional[str] = None,
-        primitive: Optional[Mapping[str, Any]] = None,
-        pose: Optional[np.ndarray] = None,
-        name: Optional[str] = None,
+        urdf: str | None = None,
+        mesh: str | None = None,
+        primitive: Mapping[str, Any] | None = None,
+        pose: np.ndarray | None = None,
+        name: str | None = None,
         is_static: bool = False,
     ) -> str:
         """Add a rigid body. Returns the new actor's id/name. Exactly one
@@ -160,8 +161,8 @@ class SimBackend(ABC):
         self,
         *,
         urdf: str,
-        pose: Optional[np.ndarray] = None,
-        name: Optional[str] = None,
+        pose: np.ndarray | None = None,
+        name: str | None = None,
         fix_root: bool = False,
     ) -> str:
         """Add an articulated body (e.g., a cabinet). Returns its id/name."""

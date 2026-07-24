@@ -28,8 +28,9 @@ To add a per-task split, register it in ``_PER_TASK_EXTRA``:
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from dataclasses import dataclass, field
-from typing import Any, Dict, List, Mapping
+from typing import Any
 
 SPLIT_NAMES = (
     "train",
@@ -59,7 +60,7 @@ TRAIN = Split("train", 0, 1000, description="demo-collection seed range")
 TEST = Split("test", 1000, 2000, description="held-out initial-state seeds")
 
 # task_id → {split_name: Split} for task-specific axes beyond train/test.
-_PER_TASK_EXTRA: Dict[str, Dict[str, Split]] = {}
+_PER_TASK_EXTRA: dict[str, dict[str, Split]] = {}
 
 
 def register_split(task_id: str, split: Split) -> None:
@@ -68,7 +69,7 @@ def register_split(task_id: str, split: Split) -> None:
     _PER_TASK_EXTRA.setdefault(task_id, {})[split.name] = split
 
 
-def available_splits(task_id: str) -> List[str]:
+def available_splits(task_id: str) -> list[str]:
     return ["train", "test", *sorted(_PER_TASK_EXTRA.get(task_id, {}))]
 
 

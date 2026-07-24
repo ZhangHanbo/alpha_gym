@@ -20,7 +20,8 @@ from alpha_gym.simulations.base import (
 )
 
 _REPO_ROOT = Path(__file__).resolve().parents[3]
-_PANDA_URDF = _REPO_ROOT / "third_party" / "ManiSkill" / "mani_skill" / "assets" / "robots" / "panda" / "panda_v2.urdf"
+_PANDA_URDF = (_REPO_ROOT / "third_party" / "ManiSkill" / "mani_skill"
+               / "assets" / "robots" / "panda" / "panda_v2.urdf")
 
 
 def franka_spec() -> EmbodimentSpec:

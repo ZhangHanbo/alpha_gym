@@ -47,7 +47,13 @@ def make(task_id: str):
 
 
 # Eager-import direction packages so their `register()` calls run.
-from alpha_gym.benchmarks import articulated, dexterous, long_horizon, mobile, object_centric  # noqa: E402, F401
+from alpha_gym.benchmarks import (  # noqa: E402, F401
+    articulated,
+    dexterous,
+    long_horizon,
+    mobile,
+    object_centric,
+)
 
 __all__ = [
     "REGISTRY",

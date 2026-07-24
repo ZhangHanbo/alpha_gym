@@ -10,14 +10,13 @@ We canonicalize as a 1-step Episode with action=hand_qpos and qpos=hand_qpos.
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Dict, List
 
 import numpy as np
 
 from alpha_gym.baselines.dataset_io import Episode
 
 
-def list_episodes(path: Path) -> List[Dict]:
+def list_episodes(path: Path) -> list[dict]:
     """Each .npz file under `path/` is one grasp config."""
     p = Path(path)
     if p.is_file():

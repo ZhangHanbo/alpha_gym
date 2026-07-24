@@ -7,8 +7,9 @@ Wired through ``tools/data_gen/collect.py`` and importable as
 from __future__ import annotations
 
 import logging
+from collections.abc import Callable
 from pathlib import Path
-from typing import Any, Callable, Dict, Optional
+from typing import Any
 
 import numpy as np
 
@@ -30,14 +31,14 @@ def collect(
     method: str,
     out: str | Path,
     n_episodes: int = 50,
-    language_instruction: Optional[str] = None,
-    policy: Optional[Callable[[Dict[str, Any]], np.ndarray]] = None,
-    teleop_driver: Optional[Any] = None,
-    upstream_path: Optional[str | Path] = None,
-    adapter_name: Optional[str] = None,
+    language_instruction: str | None = None,
+    policy: Callable[[dict[str, Any]], np.ndarray] | None = None,
+    teleop_driver: Any | None = None,
+    upstream_path: str | Path | None = None,
+    adapter_name: str | None = None,
     accept_failed: bool = False,
     fps: int = 30,
-    seeds: Optional[list] = None,
+    seeds: list | None = None,
 ) -> AlphaGymDataset:
     """Collect demonstrations for `task_id` using the named method.
 

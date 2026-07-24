@@ -10,7 +10,6 @@ is heavy and no in-repo task consumes RLDS data today).
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Dict, List
 
 from alpha_gym.baselines.dataset_io import Episode
 
@@ -26,7 +25,7 @@ def _import_tfds():
         ) from exc
 
 
-def list_episodes(path: Path) -> List[Dict]:
+def list_episodes(path: Path) -> list[dict]:
     tfds = _import_tfds()
     builder = tfds.builder_from_directory(str(path))
     info = builder.info

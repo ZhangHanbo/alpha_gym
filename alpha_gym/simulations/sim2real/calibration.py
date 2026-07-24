@@ -9,7 +9,6 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Optional
 
 import numpy as np
 import yaml
@@ -20,7 +19,7 @@ class CameraCalibration:
     name: str
     intrinsics: np.ndarray          # 3x3
     extrinsics: np.ndarray          # 4x4 in robot/base frame
-    distortion: Optional[np.ndarray] = None
+    distortion: np.ndarray | None = None
     image_width: int = 640
     image_height: int = 480
 
@@ -61,7 +60,7 @@ def fov_from_intrinsics(intrinsics: np.ndarray, image_height: int) -> float:
 def camera_spec_from_calibration(
     calib: CameraCalibration,
     *,
-    parent_link: Optional[str] = None,
+    parent_link: str | None = None,
 ):
     """Convert a real-camera calibration into a sim `CameraSpec`.
 

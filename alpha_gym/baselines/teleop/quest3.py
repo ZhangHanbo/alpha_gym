@@ -11,7 +11,7 @@ This stub establishes the API contract. Full impl ships in M8.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Any, Dict, Optional
+from typing import Any
 
 import numpy as np
 
@@ -34,5 +34,5 @@ class Quest3Driver:
     def stop(self) -> None:
         pass
 
-    def step(self, obs: Dict[str, Any]) -> Optional[np.ndarray]:
+    def step(self, obs: dict[str, Any]) -> np.ndarray | None:
         raise NotImplementedError("Quest3Driver: M8 deliverable")

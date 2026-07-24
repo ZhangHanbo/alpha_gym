@@ -18,7 +18,8 @@ def test_evaluate_unknown_returns_false():
 def test_door_open_threshold_uses_extras():
     obs = {"door_qpos": 0.6}
     assert success_registry.evaluate("door_open_threshold", obs, {}, {"door_qpos_threshold": 0.5})
-    assert not success_registry.evaluate("door_open_threshold", {"door_qpos": 0.4}, {}, {"door_qpos_threshold": 0.5})
+    assert not success_registry.evaluate(
+        "door_open_threshold", {"door_qpos": 0.4}, {}, {"door_qpos_threshold": 0.5})
 
 
 def test_object_in_target_zone_falls_back_to_info_success():

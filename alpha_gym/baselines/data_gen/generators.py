@@ -22,9 +22,10 @@ A future `MimicGenGenerator` (M8) will live alongside these once the
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Callable, Dict, List, Optional, Protocol, runtime_checkable
+from typing import Any, Protocol, runtime_checkable
 
 import numpy as np
 
@@ -39,7 +40,7 @@ class Generator(Protocol):
 
     name: str
 
-    def generate(self, *, seed: int, language_instruction: Optional[str] = None) -> Episode:
+    def generate(self, *, seed: int, language_instruction: str | None = None) -> Episode:
         """Roll out one episode under the given seed; return a populated Episode."""
         ...
 
@@ -50,10 +51,10 @@ class Generator(Protocol):
 def _rollout(
     spec: TaskSpec,
     backend: Any,
-    act_fn: Callable[[Dict[str, Any]], Optional[np.ndarray]],
+    act_fn: Callable[[dict[str, Any]], np.ndarray | None],
     *,
     seed: int,
-    language_instruction: Optional[str],
+    language_instruction: str | None,
     generation_method: str,
 ) -> Episode:
     """Shared rollout loop for scripted + teleop generation.
@@ -64,11 +65,11 @@ def _rollout(
     from alpha_gym.benchmarks import success_registry
 
     obs = backend.reset(seed=seed)
-    qpos_buf: List[np.ndarray] = []
-    action_buf: List[np.ndarray] = []
-    reward_buf: List[float] = []
-    terminated_buf: List[bool] = []
-    success_buf: List[bool] = []
+    qpos_buf: list[np.ndarray] = []
+    action_buf: list[np.ndarray] = []
+    reward_buf: list[float] = []
+    terminated_buf: list[bool] = []
+    success_buf: list[bool] = []
     succeeded = False
     for _ in range(spec.horizon):
         action = act_fn(obs)
@@ -115,12 +116,12 @@ class ScriptedGenerator:
     """Roll out an Episode by calling a stateless Python policy each step."""
 
     spec: TaskSpec
-    policy: Callable[[Dict[str, Any]], np.ndarray]
+    policy: Callable[[dict[str, Any]], np.ndarray]
     name: str = "scripted"
     # Test seam: inject a stub backend factory instead of spawning a sim.
-    backend_factory: Optional[Callable[[], Any]] = None
+    backend_factory: Callable[[], Any] | None = None
 
-    def generate(self, *, seed: int, language_instruction: Optional[str] = None) -> Episode:
+    def generate(self, *, seed: int, language_instruction: str | None = None) -> Episode:
         from alpha_gym.benchmarks._spec import make_backend
 
         backend = (self.backend_factory or (lambda: make_backend(self.spec)))()
@@ -147,9 +148,9 @@ class TeleopGenerator:
     spec: TaskSpec
     driver: Any  # alpha_gym.baselines.teleop.base.TeleopDriver — runtime-checked at use
     name: str = "teleop"
-    backend_factory: Optional[Callable[[], Any]] = None
+    backend_factory: Callable[[], Any] | None = None
 
-    def generate(self, *, seed: int, language_instruction: Optional[str] = None) -> Episode:
+    def generate(self, *, seed: int, language_instruction: str | None = None) -> Episode:
         from alpha_gym.benchmarks._spec import make_backend
 
         backend = (self.backend_factory or (lambda: make_backend(self.spec)))()
@@ -181,7 +182,7 @@ class IngestGenerator:
     episode_index: int = 0
     name: str = "ingest"
 
-    def generate(self, *, seed: int, language_instruction: Optional[str] = None) -> Episode:
+    def generate(self, *, seed: int, language_instruction: str | None = None) -> Episode:
         adapter = _load_adapter(self.adapter_name)
         ep = adapter.read_episode(self.upstream_path, self.episode_index)
         # Tag provenance.

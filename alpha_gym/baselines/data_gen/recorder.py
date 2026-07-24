@@ -13,13 +13,13 @@ from __future__ import annotations
 
 import hashlib
 import logging
+from collections.abc import Iterable
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Iterable, List, Optional
 
 from alpha_gym.baselines.data_gen.generators import Generator
 from alpha_gym.baselines.data_gen.validator import ValidationError, validate_episode
-from alpha_gym.baselines.dataset_io import Episode, AlphaGymDataset
+from alpha_gym.baselines.dataset_io import AlphaGymDataset, Episode
 
 log = logging.getLogger(__name__)
 
@@ -39,8 +39,8 @@ class Recorder:
         self,
         *,
         n_episodes: int,
-        seeds: Optional[Iterable[int]] = None,
-        language_instruction: Optional[str] = None,
+        seeds: Iterable[int] | None = None,
+        language_instruction: str | None = None,
         accept_failed: bool = False,
     ) -> AlphaGymDataset:
         """Generate N episodes and persist as a LeRobot v2 dataset.
@@ -61,7 +61,7 @@ class Recorder:
             seeds_iter = (seeds_iter + list(range(len(seeds_iter), n_episodes)))[:n_episodes]
 
         ds = AlphaGymDataset(root=self.out_root, fps=self.fps)
-        accepted: List[Episode] = []
+        accepted: list[Episode] = []
         rejected_root = self.out_root / "_rejected"
 
         sim_version = _detect_sim_version()
@@ -90,7 +90,8 @@ class Recorder:
 
         ds.meta.update({
             "task_id": self.generator.spec.task_id if hasattr(self.generator, "spec") else None,
-            "robot_type": self.generator.spec.embodiment_name if hasattr(self.generator, "spec") else "unknown",
+            "robot_type": (self.generator.spec.embodiment_name
+                           if hasattr(self.generator, "spec") else "unknown"),
             "n_attempted": n_episodes,
             "n_accepted": len(accepted),
             "n_rejected": n_episodes - len(accepted),

@@ -11,7 +11,8 @@ graph is selected.
 
 from __future__ import annotations
 
-from typing import Any, Dict, Mapping, Optional, Tuple
+from collections.abc import Mapping
+from typing import Any
 
 import numpy as np
 
@@ -50,7 +51,7 @@ class IsaacLabBackend(SimBackend):
         device: str = "cuda",
         sim_freq: int = 120,
         control_freq: int = 60,
-        env_id: Optional[str] = None,
+        env_id: str | None = None,
         **kwargs: Any,
     ) -> None:
         _import_isaaclab()
@@ -79,32 +80,32 @@ class IsaacLabBackend(SimBackend):
         pass
 
     def reset(
-        self, *, seed: Optional[int] = None, options: Optional[Dict[str, Any]] = None
-    ) -> Dict[str, ArrayLike]:
+        self, *, seed: int | None = None, options: dict[str, Any] | None = None
+    ) -> dict[str, ArrayLike]:
         raise NotImplementedError("IsaacLabBackend.reset: pending concrete env.")
 
-    def step(self, action: ArrayLike) -> Tuple[
-        Dict[str, ArrayLike], ArrayLike, ArrayLike, ArrayLike, Dict[str, Any]
+    def step(self, action: ArrayLike) -> tuple[
+        dict[str, ArrayLike], ArrayLike, ArrayLike, ArrayLike, dict[str, Any]
     ]:
         raise NotImplementedError("IsaacLabBackend.step: pending concrete env.")
 
-    def render(self, *, mode: str = "rgb_array", camera: Optional[str] = None) -> ArrayLike:
+    def render(self, *, mode: str = "rgb_array", camera: str | None = None) -> ArrayLike:
         raise NotImplementedError("IsaacLabBackend.render: pending concrete env.")
 
-    def get_state(self) -> Dict[str, ArrayLike]:
+    def get_state(self) -> dict[str, ArrayLike]:
         raise NotImplementedError("IsaacLabBackend.get_state: pending concrete env.")
 
-    def set_state(self, state: Dict[str, ArrayLike]) -> None:
+    def set_state(self, state: dict[str, ArrayLike]) -> None:
         raise NotImplementedError("IsaacLabBackend.set_state: pending concrete env.")
 
     def add_actor(
         self,
         *,
-        urdf: Optional[str] = None,
-        mesh: Optional[str] = None,
-        primitive: Optional[Mapping[str, Any]] = None,
-        pose: Optional[np.ndarray] = None,
-        name: Optional[str] = None,
+        urdf: str | None = None,
+        mesh: str | None = None,
+        primitive: Mapping[str, Any] | None = None,
+        pose: np.ndarray | None = None,
+        name: str | None = None,
         is_static: bool = False,
     ) -> str:
         raise NotImplementedError("IsaacLabBackend.add_actor: pending concrete env.")
@@ -113,8 +114,8 @@ class IsaacLabBackend(SimBackend):
         self,
         *,
         urdf: str,
-        pose: Optional[np.ndarray] = None,
-        name: Optional[str] = None,
+        pose: np.ndarray | None = None,
+        name: str | None = None,
         fix_root: bool = False,
     ) -> str:
         raise NotImplementedError("IsaacLabBackend.add_articulation: pending concrete env.")

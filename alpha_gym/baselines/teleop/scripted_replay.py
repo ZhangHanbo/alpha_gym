@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any
 
 import numpy as np
 
@@ -23,7 +23,7 @@ class ScriptedReplayDriver:
     action_dim: int = 8
     name: str = "scripted_replay"
 
-    _episodes: List[Any] = field(default_factory=list)
+    _episodes: list[Any] = field(default_factory=list)
     _ep_idx: int = 0
     _step_idx: int = 0
     _started: bool = False
@@ -43,7 +43,7 @@ class ScriptedReplayDriver:
     def stop(self) -> None:
         self._started = False
 
-    def step(self, obs: Dict[str, Any]) -> Optional[np.ndarray]:
+    def step(self, obs: dict[str, Any]) -> np.ndarray | None:
         if not self._started:
             return None
         if self._ep_idx >= len(self._episodes):

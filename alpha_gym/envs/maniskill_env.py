@@ -10,7 +10,7 @@ horizon MPC) running in a background thread at ``_tick_hz``.
 import logging
 import threading
 import time
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any
 
 import gymnasium as gym
 import numpy as np
@@ -38,7 +38,7 @@ class ManiSkillEnv(RobotEnv):
         robot_uids: str = "fetch",
         obs_mode: str = "rgb+depth+state+segmentation",
         control_mode: str = "pd_joint_vel",
-        render_mode: Optional[str] = "rgb_array",
+        render_mode: str | None = "rgb_array",
         camera_width: int = 640,
         camera_height: int = 480,
     ):
@@ -78,7 +78,7 @@ class ManiSkillEnv(RobotEnv):
             )
 
         # Build action slices in Fetch controller order: arm, gripper, body, base
-        self.action_slices: Dict[str, slice] = {}
+        self.action_slices: dict[str, slice] = {}
         current_index = 0
         for name in ["arm", "gripper", "body", "base"]:
             controller = self.agent.controller.controllers.get(name)
@@ -93,9 +93,9 @@ class ManiSkillEnv(RobotEnv):
             self.env.render()
 
         # Background stepping thread state
-        self._overlay_once: Dict[str, np.ndarray] = {}
-        self._overlay_persistent: Dict[str, np.ndarray] = {}
-        self._last_step: Tuple[Any, float, bool, bool, Dict[str, Any]] = (
+        self._overlay_once: dict[str, np.ndarray] = {}
+        self._overlay_persistent: dict[str, np.ndarray] = {}
+        self._last_step: tuple[Any, float, bool, bool, dict[str, Any]] = (
             self.obs, 0.0, False, False, {},
         )
         self._lock = threading.RLock()
@@ -104,7 +104,7 @@ class ManiSkillEnv(RobotEnv):
         self._tick_hz = 30.0
 
         # Waypoint stream: merged whole-body waypoints [x, y, th, torso, 7 arm]
-        self._merged_traj: List[np.ndarray] = []
+        self._merged_traj: list[np.ndarray] = []
         self._last_waypoint_idx: int = 0
 
         # Velocity limits
@@ -128,7 +128,7 @@ class ManiSkillEnv(RobotEnv):
         # Persistent arm joint-position target driven by the background loop
         # (set by send_joint_values / move_arm_to_joint_positions):
         # {"desired": (7,) targets, "gain": 1/duration, "deadline": monotonic ts}
-        self._arm_target: Optional[Dict[str, Any]] = None
+        self._arm_target: dict[str, Any] | None = None
         self._arm_target_tol = 0.01  # rad, per-joint convergence threshold
 
         # Gaze (head pan/tilt) absolute target and PD follower
@@ -148,7 +148,7 @@ class ManiSkillEnv(RobotEnv):
         self._gripper_target: float = 0.0
 
         # Map qpos base to world by initial offset
-        self._qpos_base_indices: Optional[Tuple[int, int, int]] = None
+        self._qpos_base_indices: tuple[int, int, int] | None = None
         self._qpos_base_offset: np.ndarray = np.zeros(3, dtype=np.float32)
         self._init_qpos_world_offset()
 
@@ -365,7 +365,7 @@ class ManiSkillEnv(RobotEnv):
             arr = arr[0]
         return arr[: self._n_qpos].astype(np.float32)
 
-    def get_joint_states(self) -> Tuple[List[str], List[float]]:
+    def get_joint_states(self) -> tuple[list[str], list[float]]:
         with self._lock:
             qpos = self._qpos_from_state(self.obs["state"])
         with self._env_lock:
@@ -391,7 +391,7 @@ class ManiSkillEnv(RobotEnv):
 
     def get_base_pose(
         self, world_frame: str = "map", robot_base_frame: str = "base_link"
-    ) -> Tuple[float, float, float]:
+    ) -> tuple[float, float, float]:
         with self._lock:
             qpos = self._qpos_from_state(self.obs["state"])
             ix, iy, ith = self._qpos_base_indices
@@ -413,8 +413,8 @@ class ManiSkillEnv(RobotEnv):
             return pose
 
     def get_base_from_joint_dict(
-        self, joint_dict: Dict[str, float]
-    ) -> Tuple[float, float, float]:
+        self, joint_dict: dict[str, float]
+    ) -> tuple[float, float, float]:
         base_joint_names = self.agent.base_joint_names
         base_x = joint_dict[base_joint_names[0]]
         base_y = joint_dict[base_joint_names[1]]
@@ -427,7 +427,7 @@ class ManiSkillEnv(RobotEnv):
             base_theta += offset[2]
         return (base_x, base_y, base_theta)
 
-    def get_sensor_snapshot(self) -> Optional[Dict[str, Any]]:
+    def get_sensor_snapshot(self) -> dict[str, Any] | None:
         """Atomically get sensor data from a single observation."""
         with self._lock:
             obs_snapshot = self.obs
@@ -475,7 +475,7 @@ class ManiSkillEnv(RobotEnv):
         import imageio
 
         num_frames = int(duration * fps)
-        frames: List[np.ndarray] = []
+        frames: list[np.ndarray] = []
 
         for _ in range(num_frames):
             frame = self.get_rgb()
@@ -498,11 +498,11 @@ class ManiSkillEnv(RobotEnv):
 
     # ── Whole-body motion ────────────────────────────────────────────────
 
-    def execute_whole_body_motion(self, arm_path: List, base_configs: List) -> bool:
+    def execute_whole_body_motion(self, arm_path: list, base_configs: list) -> bool:
         if len(arm_path) != len(base_configs):
             raise ValueError("Arm path and base configs must have the same length.")
 
-        merged: List[np.ndarray] = []
+        merged: list[np.ndarray] = []
         for i in range(len(arm_path)):
             waypoint = list(arm_path[i])
             if len(waypoint) != 8:
@@ -528,7 +528,7 @@ class ManiSkillEnv(RobotEnv):
                 self._last_waypoint_idx = 0
         return True
 
-    def start_whole_body_motion(self, arm_path: List, base_configs: List) -> bool:
+    def start_whole_body_motion(self, arm_path: list, base_configs: list) -> bool:
         return self.execute_whole_body_motion(arm_path, base_configs)
 
     def stop_whole_body_motion(self):
@@ -572,7 +572,7 @@ class ManiSkillEnv(RobotEnv):
                 "deadline": time.monotonic() + 2.0 * duration,
             }
 
-    def send_joint_values(self, target_joints: List[float], duration: float) -> Any:
+    def send_joint_values(self, target_joints: list[float], duration: float) -> Any:
         if len(target_joints) != 8:
             raise ValueError("Expected 8 joint values [torso + 7 arm joints]")
 
@@ -584,7 +584,7 @@ class ManiSkillEnv(RobotEnv):
         self._set_arm_target(np.array(target_joints[1:], dtype=np.float32), duration)
         return last
 
-    def execute_joint_trajectory(self, trajectory_points: List, duration: float) -> Any:
+    def execute_joint_trajectory(self, trajectory_points: list, duration: float) -> Any:
         """Execute an arm trajectory by converting to whole-body waypoints (blocking)."""
         if len(trajectory_points) == 0:
             return True
@@ -606,7 +606,7 @@ class ManiSkillEnv(RobotEnv):
         return True
 
     def start_joint_trajectory_async(
-        self, trajectory_points: List, duration: float
+        self, trajectory_points: list, duration: float
     ) -> bool:
         """Start an arm trajectory asynchronously (non-blocking)."""
         if len(trajectory_points) == 0:
@@ -614,7 +614,7 @@ class ManiSkillEnv(RobotEnv):
 
         x, y, th = self.get_base_pose()
 
-        merged: List[np.ndarray] = []
+        merged: list[np.ndarray] = []
         for point in trajectory_points:
             if len(point) != 8:
                 raise ValueError("Expected 8-DoF waypoint [torso + 7 arm joints]")
@@ -632,7 +632,7 @@ class ManiSkillEnv(RobotEnv):
         return True
 
     def move_arm_to_joint_positions(
-        self, target_joints: List[float], duration: float = 2.0
+        self, target_joints: list[float], duration: float = 2.0
     ) -> Any:
         if len(target_joints) != len(self.agent.arm_joint_names):
             raise ValueError("Incorrect number of target joint positions for the arm.")
@@ -652,7 +652,7 @@ class ManiSkillEnv(RobotEnv):
         with self._lock:
             self._overlay_persistent.pop("base", None)
 
-    def navigate_to(self, position: List[float], orientation: List[float]) -> Any:
+    def navigate_to(self, position: list[float], orientation: list[float]) -> Any:
         pass  # No-op in simulation
 
     # ── Body parts ───────────────────────────────────────────────────────
@@ -693,7 +693,7 @@ class ManiSkillEnv(RobotEnv):
         self._gripper_target = float(np.clip(position, 0.0, 1.0))
         return self._last_step
 
-    def get_gripper_status(self) -> Dict[str, Any]:
+    def get_gripper_status(self) -> dict[str, Any]:
         gripper_positions = self.get_joint_positions(
             ["r_gripper_finger_joint", "l_gripper_finger_joint"]
         )
@@ -706,12 +706,12 @@ class ManiSkillEnv(RobotEnv):
 
     # ── Convenience helpers ──────────────────────────────────────────────
 
-    def get_joint_positions(self, joint_names: List[str]) -> List[float]:
+    def get_joint_positions(self, joint_names: list[str]) -> list[float]:
         all_joint_names, all_joint_pos = self.get_joint_states()
         name_to_pos = dict(zip(all_joint_names, all_joint_pos))
         return [name_to_pos[name] for name in joint_names]
 
-    def get_arm_joint_positions(self) -> List[float]:
+    def get_arm_joint_positions(self) -> list[float]:
         return self.get_joint_positions(self.agent.arm_joint_names)
 
     # ── Internal: qpos base offset ───────────────────────────────────────

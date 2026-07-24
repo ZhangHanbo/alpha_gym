@@ -1,6 +1,5 @@
 """Shared pytest fixtures + auto-skip rules."""
 
-import os
 import sys
 from pathlib import Path
 

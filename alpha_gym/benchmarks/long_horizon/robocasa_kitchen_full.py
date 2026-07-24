@@ -7,13 +7,11 @@ register them parametrically; full 365 lands in M8.
 
 from __future__ import annotations
 
-from typing import List
-
 from alpha_gym.benchmarks import register
 from alpha_gym.benchmarks._spec import ResetSpec, SuccessSpec, TaskSpec
 
 # Curated 8 representative names; placeholder until full RoboCasa-on-MS port.
-_CURATED: List[str] = [
+_CURATED: list[str] = [
     "pour_milk_into_cup",
     "load_dishwasher_with_plate",
     "set_table_two_seats",

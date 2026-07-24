@@ -19,19 +19,20 @@ All attribute paths below were verified against mani_skill 3.0.0b22 source.
 from __future__ import annotations
 
 import logging
-from typing import Any, Callable, Dict, List, Optional, Tuple
+from collections.abc import Callable
+from typing import Any
 
 import numpy as np
 
 log = logging.getLogger(__name__)
 
-Projector = Callable[[Any], Dict[str, Any]]
+Projector = Callable[[Any], dict[str, Any]]
 
-MANISKILL_PROJECTORS: Dict[str, Projector] = {}
-MANISKILL_PREFIX_PROJECTORS: List[Tuple[str, Projector]] = []
+MANISKILL_PROJECTORS: dict[str, Projector] = {}
+MANISKILL_PREFIX_PROJECTORS: list[tuple[str, Projector]] = []
 
 # Predicate keys made REAL per env id (documentation + test oracle).
-PROJECTED_PREDICATES: Dict[str, Tuple[str, ...]] = {
+PROJECTED_PREDICATES: dict[str, tuple[str, ...]] = {
     "PickCube-v1": ("cube_pose", "target_xy", "object_to_target_dist"),
     "StackCube-v1": ("cube_pose", "target_xy", "object_to_target_dist"),
     "PegInsertionSide-v1": ("peg_z_in_hole", "max_contact_force_N"),
@@ -51,7 +52,7 @@ def register(env_id: str, fn: Projector, *, prefix: bool = False) -> None:
         MANISKILL_PROJECTORS[env_id] = fn
 
 
-def get_projector(env_id: str) -> Optional[Projector]:
+def get_projector(env_id: str) -> Projector | None:
     fn = MANISKILL_PROJECTORS.get(env_id)
     if fn is not None:
         return fn
@@ -61,7 +62,7 @@ def get_projector(env_id: str) -> Optional[Projector]:
     return None
 
 
-def project(env_id: str, unwrapped_env: Any) -> Dict[str, Any]:
+def project(env_id: str, unwrapped_env: Any) -> dict[str, Any]:
     """Run the projector for ``env_id``; never raises, ``{}`` on any miss.
 
     Tolerance mirrors ``success_registry.evaluate`` — the eval matrix must
@@ -98,7 +99,7 @@ def _v3(t: Any) -> np.ndarray:
 # ── projectors ────────────────────────────────────────────────────────────────
 
 
-def _pick_cube(u: Any) -> Dict[str, Any]:
+def _pick_cube(u: Any) -> dict[str, Any]:
     # cube actor: mani_skill/envs/tasks/tabletop/pick_cube.py (evaluate uses
     # obj.pose.p and goal_site.pose.p).
     import torch
@@ -113,7 +114,7 @@ def _pick_cube(u: Any) -> Dict[str, Any]:
     }
 
 
-def _stack_cube(u: Any) -> Dict[str, Any]:
+def _stack_cube(u: Any) -> dict[str, Any]:
     # cubeA must sit on cubeB: goal = cubeB top face center (half size 0.02,
     # mirroring stack_cube.py's reward/evaluate geometry).
     import torch
@@ -127,7 +128,7 @@ def _stack_cube(u: Any) -> Dict[str, Any]:
     }
 
 
-def _peg_insertion(u: Any) -> Dict[str, Any]:
+def _peg_insertion(u: Any) -> dict[str, Any]:
     # has_peg_inserted() returns (flags, peg_head_pos_at_hole) where the pos
     # is the peg head in the hole frame; its norm → distance from hole
     # center. NOTE the env's insertion axis is x — alpha_gym's
@@ -152,7 +153,7 @@ def _peg_insertion(u: Any) -> Dict[str, Any]:
 def _open_cabinet(kind: str) -> Projector:
     """kind: "door" (revolute, rad) or "drawer" (prismatic, m)."""
 
-    def _proj(u: Any) -> Dict[str, Any]:
+    def _proj(u: Any) -> dict[str, Any]:
         q = _f(u.handle_link.joint.qpos)
         limits = u.handle_link.joint.limits  # [b, 1, 2]
         qmin = _f(limits[..., 0])
@@ -166,7 +167,7 @@ def _open_cabinet(kind: str) -> Projector:
     return _proj
 
 
-def _turn_faucet(u: Any) -> Dict[str, Any]:
+def _turn_faucet(u: Any) -> dict[str, Any]:
     q = _f(u.current_angle)
     init = _f(u.init_angle)
     return {
@@ -177,7 +178,7 @@ def _turn_faucet(u: Any) -> Dict[str, Any]:
     }
 
 
-def _trifinger_rotate_cube(u: Any) -> Dict[str, Any]:
+def _trifinger_rotate_cube(u: Any) -> dict[str, Any]:
     import torch
     from mani_skill.utils import common
 

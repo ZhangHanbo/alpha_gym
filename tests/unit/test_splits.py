@@ -3,6 +3,7 @@
 import pytest
 
 from alpha_gym.benchmarks.evaluation.splits import (
+    _PER_TASK_EXTRA,
     TEST,
     TRAIN,
     Split,
@@ -10,7 +11,6 @@ from alpha_gym.benchmarks.evaluation.splits import (
     available_splits,
     get_split,
     register_split,
-    _PER_TASK_EXTRA,
 )
 
 

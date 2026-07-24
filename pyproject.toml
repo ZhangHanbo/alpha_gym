@@ -24,24 +24,26 @@ data = [
     "imageio-ffmpeg>=0.4.9",
     "h5py>=3.10",
 ]
-lerobot = ["lerobot>=0.1"]
 teleop = ["pyspacemouse>=1.1"]
 dev = ["pytest>=8", "pytest-asyncio", "ruff", "mypy"]
 all = [
     "pyarrow>=15", "imageio>=2.31", "imageio-ffmpeg>=0.4.9", "h5py>=3.10",
-    "pybullet>=3.2",
+    "pybullet>=3.2", "pyspacemouse>=1.1",
 ]
 
 [tool.setuptools.packages.find]
 include = ["alpha_gym*"]
 
+[tool.setuptools.package-data]
+alpha_gym = ["py.typed", "envs/uplook_scenes/*.json", "assets/provenance.yaml"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+filterwarnings = ["ignore::DeprecationWarning"]
 markers = [
     "slow: takes >30s",
     "gpu: requires CUDA",
     "requires_maniskill: skips if mani_skill missing",
-    "requires_lerobot: skips if lerobot missing",
     "requires_isaaclab: skips if isaaclab missing",
     "requires_pyarrow: skips if pyarrow missing",
     "requires_libero: skips if LIBERO env not buildable",
@@ -49,3 +51,22 @@ markers = [
     "e2e: end-to-end test",
     "regression: golden-trace / determinism",
 ]
+
+[tool.ruff]
+line-length = 110
+target-version = "py310"
+extend-exclude = ["third_party", "surveys", "search_cache"]
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "I", "UP"]
+ignore = ["E741"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/conftest.py" = ["E402"]
+"tests/unit/test_dr_handlers_unit.py" = ["E402"]   # imports after pytest.importorskip
+"tests/unit/test_state_projection.py" = ["E402"]   # imports after pytest.importorskip
+"alpha_gym/benchmarks/__init__.py" = ["E402"]
+"examples/*" = ["E402"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["alpha_gym", "tools"]

@@ -9,7 +9,7 @@ driver reads joint angles from the GELLO leader → mirrors to the follower
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Any, Dict, Optional
+from typing import Any
 
 import numpy as np
 
@@ -27,5 +27,5 @@ class GelloDriver:
     def stop(self) -> None:
         pass
 
-    def step(self, obs: Dict[str, Any]) -> Optional[np.ndarray]:
+    def step(self, obs: dict[str, Any]) -> np.ndarray | None:
         raise NotImplementedError("GelloDriver: M8 deliverable")

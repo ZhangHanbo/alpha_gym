@@ -16,10 +16,9 @@ mechanism — see ``alpha_gym.benchmarks.evaluation.splits``).
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass
-from typing import Any, Dict, Iterable, List, Optional, Tuple
-
-import numpy as np
+from typing import Any
 
 
 @dataclass(frozen=True)
@@ -27,11 +26,11 @@ class PerturbationAxis:
     """One COLOSSEUM axis: maps to one DR key, has a default level sweep."""
 
     key: str
-    levels: Tuple[Any, ...]    # 3 values: nominal (level 0), mid (1), severe (2)
+    levels: tuple[Any, ...]    # 3 values: nominal (level 0), mid (1), severe (2)
     description: str
 
 
-COLOSSEUM_AXES: Tuple[PerturbationAxis, ...] = (
+COLOSSEUM_AXES: tuple[PerturbationAxis, ...] = (
     PerturbationAxis("object_color",
                      ((1.0, 1.0, 1.0), (0.7, 0.5, 0.3), (0.1, 0.8, 0.9)),
                      "Object RGB tint."),
@@ -84,13 +83,13 @@ def axis_by_key(key: str) -> PerturbationAxis:
     raise KeyError(f"unknown perturbation axis {key!r}")
 
 
-def single_axis_sweep(*, levels: Iterable[int] = (1, 2)) -> List[Tuple[str, Dict[str, Any]]]:
+def single_axis_sweep(*, levels: Iterable[int] = (1, 2)) -> list[tuple[str, dict[str, Any]]]:
     """Yield (label, dr_spec) for every (axis × level) combination.
 
     label = e.g. ``"single:lighting_intensity:level1"``.
     dr_spec is a dict ready to pass to ``backend.apply_dr``.
     """
-    out: List[Tuple[str, Dict[str, Any]]] = []
+    out: list[tuple[str, dict[str, Any]]] = []
     for ax in COLOSSEUM_AXES:
         for lv in levels:
             spec = {ax.key: ax.levels[lv]}
@@ -99,7 +98,7 @@ def single_axis_sweep(*, levels: Iterable[int] = (1, 2)) -> List[Tuple[str, Dict
     return out
 
 
-def multi_axis_combined(level: int = 1) -> Tuple[str, Dict[str, Any]]:
+def multi_axis_combined(level: int = 1) -> tuple[str, dict[str, Any]]:
     """All 14 axes at the same level → one stacked spec."""
     spec = {ax.key: ax.levels[level] for ax in COLOSSEUM_AXES}
     return f"multi:level{level}", spec
@@ -111,5 +110,4 @@ __all__ = [
     "axis_by_key",
     "single_axis_sweep",
     "multi_axis_combined",
-    "nominal_spec",
-]
+    ]

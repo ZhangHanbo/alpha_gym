@@ -14,7 +14,6 @@ under a minute. M7 unlocks all 100 via the same loader function.
 from __future__ import annotations
 
 from pathlib import Path
-from typing import List, Optional
 
 from alpha_gym.benchmarks import register
 from alpha_gym.benchmarks._spec import ResetSpec, SuccessSpec, TaskSpec
@@ -25,7 +24,7 @@ _LIBERO_BDDL_ROOT = (
 )
 
 
-def _curated_subset() -> List[str]:
+def _curated_subset() -> list[str]:
     """Top-10 representative tasks. Falls back to a literal list if the
     BDDL directory is not yet populated (e.g. fresh clone)."""
     if _LIBERO_BDDL_ROOT.exists():

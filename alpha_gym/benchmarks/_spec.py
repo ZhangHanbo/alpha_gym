@@ -13,8 +13,10 @@ language_conditioned="free_form" and mobile_base="wheeled"``. See
 
 from __future__ import annotations
 
+import logging
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
-from typing import Any, Callable, Dict, List, Literal, Mapping, Optional, Sequence
+from typing import Any, Literal
 
 # Type aliases for the taxonomy axes. Kept as Literal so static checkers and
 # JSON schemas can validate; runtime stays plain str.
@@ -45,9 +47,9 @@ GeneralizationAxis = Literal["object", "instance", "scene", "instruction", "embo
 class ResetSpec:
     """How to put the world into a starting state for an episode."""
 
-    seed: Optional[int] = None
+    seed: int | None = None
     qpos_overrides: Mapping[str, Any] = field(default_factory=dict)
-    object_placements: List[Dict[str, Any]] = field(default_factory=list)
+    object_placements: list[dict[str, Any]] = field(default_factory=list)
     randomization_keys: Sequence[str] = ()  # which DR knobs to refresh per reset
 
 
@@ -61,8 +63,8 @@ class SuccessSpec:
     """
 
     name: str
-    predicate: Optional[Callable[[Dict[str, Any]], bool]] = None
-    extras: Dict[str, Any] = field(default_factory=dict)
+    predicate: Callable[[dict[str, Any]], bool] | None = None
+    extras: dict[str, Any] = field(default_factory=dict)
 
 
 @dataclass
@@ -76,18 +78,18 @@ class TaskSpec:
     # Default "" is invalid on purpose: register() rejects unlabeled tasks.
     implementation_status: str = ""
     sim_backend: str = "maniskill"      # which SimBackend to spawn
-    sim_kwargs: Dict[str, Any] = field(default_factory=dict)
+    sim_kwargs: dict[str, Any] = field(default_factory=dict)
     asset_uris: Sequence[str] = ()      # registry names or absolute URIs
     reset: ResetSpec = field(default_factory=ResetSpec)
-    success: Optional[SuccessSpec] = None
+    success: SuccessSpec | None = None
     horizon: int = 200
-    metadata: Dict[str, Any] = field(default_factory=dict)
+    metadata: dict[str, Any] = field(default_factory=dict)
 
     # ── Taxonomy axes (M6+) ────────────────────────────────────────────────
     # All optional with safe defaults so existing tasks don't have to change.
     tier: Tier = "primitive"
-    contact_richness: Optional[ContactRichness] = None
-    prehensile: Optional[Prehensile] = None
+    contact_richness: ContactRichness | None = None
+    prehensile: Prehensile | None = None
     language_conditioned: LanguageConditioned = "none"
     mobile_base: MobileBase = "fixed"
     bimanual: Bimanual = "single_arm"
@@ -107,8 +109,6 @@ MOBILE_BASES: tuple = ("fixed", "wheeled", "legged")
 BIMANUALS: tuple = ("single_arm", "bimanual", "multi")
 GENERALIZATION_AXES: tuple = ("object", "instance", "scene", "instruction", "embodiment")
 
-
-import logging
 
 _log = logging.getLogger(__name__)
 _warned_reset_fields: set = set()

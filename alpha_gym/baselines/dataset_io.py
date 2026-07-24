@@ -36,9 +36,10 @@ from __future__ import annotations
 
 import json
 import logging
+from collections.abc import Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Sequence
+from typing import Any
 
 import numpy as np
 
@@ -68,44 +69,44 @@ class Episode:
     action: np.ndarray            # (T, action_dim) float32
 
     # ── Common observation ────────────────────────────────────────────
-    rgb: Optional[np.ndarray] = None      # (T, H, W, 3) uint8 — primary camera
-    rgbs: Dict[str, np.ndarray] = field(default_factory=dict)  # multi-cam {cam_name: (T,H,W,3)}
-    depths: Dict[str, np.ndarray] = field(default_factory=dict)  # {cam_name: (T,H,W) float, meters}
-    qvel: Optional[np.ndarray] = None     # (T, n_joints)
-    ee_pose: Optional[np.ndarray] = None  # (T, 7) xyz+quat
-    gripper: Optional[np.ndarray] = None  # (T,)
+    rgb: np.ndarray | None = None      # (T, H, W, 3) uint8 — primary camera
+    rgbs: dict[str, np.ndarray] = field(default_factory=dict)  # multi-cam {cam_name: (T,H,W,3)}
+    depths: dict[str, np.ndarray] = field(default_factory=dict)  # {cam_name: (T,H,W) float, meters}
+    qvel: np.ndarray | None = None     # (T, n_joints)
+    ee_pose: np.ndarray | None = None  # (T, 7) xyz+quat
+    gripper: np.ndarray | None = None  # (T,)
 
     # ── Timing ────────────────────────────────────────────────────────
-    timestamps: Optional[np.ndarray] = None  # (T,) float32 seconds since reset
+    timestamps: np.ndarray | None = None  # (T,) float32 seconds since reset
 
     # ── Long-horizon / language ──────────────────────────────────────
-    language_instruction: Optional[str] = None       # episode-level
-    subtask_id: Optional[np.ndarray] = None          # (T,) int
-    subtask_done: Optional[np.ndarray] = None        # (T,) bool
+    language_instruction: str | None = None       # episode-level
+    subtask_id: np.ndarray | None = None          # (T,) int
+    subtask_done: np.ndarray | None = None        # (T,) bool
 
     # ── Contact / tactile (dexterous, force-critical) ────────────────
-    contact_forces: Optional[np.ndarray] = None      # (T, n_links, 3) float32
-    tactile: Optional[np.ndarray] = None             # (T, *sensor_shape), fixed within an episode
+    contact_forces: np.ndarray | None = None      # (T, n_links, 3) float32
+    tactile: np.ndarray | None = None             # (T, *sensor_shape), fixed within an episode
 
     # ── Outcome ──────────────────────────────────────────────────────
-    rewards: Optional[np.ndarray] = None             # (T,)
-    successes: Optional[np.ndarray] = None           # (T,) bool — sticky per-step success
-    success: Optional[bool] = None                   # episode-level (== successes.any() when both set)
-    terminated: Optional[np.ndarray] = None          # (T,)
+    rewards: np.ndarray | None = None             # (T,)
+    successes: np.ndarray | None = None           # (T,) bool — sticky per-step success
+    success: bool | None = None                   # episode-level (== successes.any() when both set)
+    terminated: np.ndarray | None = None          # (T,)
 
     # ── Per-episode metadata ─────────────────────────────────────────
-    task_id: Optional[str] = None
-    embodiment: Optional[str] = None
-    sim_backend: Optional[str] = None
-    sim_version: Optional[str] = None
-    seed: Optional[int] = None
-    asset_bundle_sha: Optional[str] = None
-    generation_method: Optional[str] = None
-    source: Optional[str] = None
+    task_id: str | None = None
+    embodiment: str | None = None
+    sim_backend: str | None = None
+    sim_version: str | None = None
+    seed: int | None = None
+    asset_bundle_sha: str | None = None
+    generation_method: str | None = None
+    source: str | None = None
     subtask_labels: Sequence[str] = ()
 
     # ── Free-form ────────────────────────────────────────────────────
-    extras: Dict[str, np.ndarray] = field(default_factory=dict)
+    extras: dict[str, np.ndarray] = field(default_factory=dict)
 
     @property
     def length(self) -> int:
@@ -135,14 +136,14 @@ def _try_import_imageio():
 
 def _episode_to_columns(
     ep: Episode, episode_index: int, task_index: int, fps: int
-) -> Dict[str, Any]:
+) -> dict[str, Any]:
     """Flatten an Episode into the LeRobot v2 per-step columnar schema."""
     T = ep.length
     if ep.timestamps is not None:
         timestamps = [float(t) for t in np.asarray(ep.timestamps).reshape(-1)]
     else:
         timestamps = [i / float(fps) for i in range(T)]
-    cols: Dict[str, Any] = {
+    cols: dict[str, Any] = {
         "action": [ep.action[i].tolist() for i in range(T)],
         "observation.state": [ep.qpos[i].tolist() for i in range(T)],
         "timestamp": timestamps,
@@ -184,7 +185,7 @@ def _episode_to_columns(
 
 
 def _columns_to_episode(
-    cols: Dict[str, Any], meta: Dict[str, Any], features: Optional[Dict[str, Any]] = None
+    cols: dict[str, Any], meta: dict[str, Any], features: dict[str, Any] | None = None
 ) -> Episode:
     """Reverse of `_episode_to_columns`. Image/depth sidecars are loaded and
     merged in by `AlphaGymDataset.load`; ``features`` (from info.json) carries
@@ -262,7 +263,7 @@ def _depth_path(root: Path, episode_index: int, cam: str,
             / f"episode_{episode_index:06d}.npz")
 
 
-def load_stats(root: str | Path) -> Dict[str, Any]:
+def load_stats(root: str | Path) -> dict[str, Any]:
     """Load ``meta/stats.json`` for a dataset root.
 
     Stored std is the pure standard deviation — add `NORM_EPS` before
@@ -291,8 +292,8 @@ class AlphaGymDataset:
     """
 
     root: Path
-    episodes: List[Episode] = field(default_factory=list)
-    meta: Dict[str, Any] = field(default_factory=dict)
+    episodes: list[Episode] = field(default_factory=list)
+    meta: dict[str, Any] = field(default_factory=dict)
     fps: int = 30
     chunk_size: int = DEFAULT_CHUNK_SIZE
 
@@ -317,8 +318,8 @@ class AlphaGymDataset:
         pa = _try_import_pyarrow()
         imageio = _try_import_imageio()
 
-        episodes_jsonl_lines: List[str] = []
-        tasks_seen: Dict[str, int] = {}
+        episodes_jsonl_lines: list[str] = []
+        tasks_seen: dict[str, int] = {}
         total_frames = 0
 
         for i, ep in enumerate(self.episodes):
@@ -386,7 +387,9 @@ class AlphaGymDataset:
             **{k: v for k, v in self.meta.items() if k not in ("robot_type",)},
         }
         (meta_dir / "info.json").write_text(json.dumps(info, indent=2, sort_keys=True))
-        (meta_dir / "episodes.jsonl").write_text("\n".join(episodes_jsonl_lines) + ("\n" if episodes_jsonl_lines else ""))
+        (meta_dir / "episodes.jsonl").write_text(
+            "\n".join(episodes_jsonl_lines) + ("\n" if episodes_jsonl_lines else "")
+        )
         tasks_jsonl = "\n".join(
             json.dumps({"task_index": idx, "task_id": tid,
                         "language_instruction": self._first_instruction_for(tid)},
@@ -397,11 +400,11 @@ class AlphaGymDataset:
         (meta_dir / "stats.json").write_text(json.dumps(self._compute_stats(), indent=2))
 
     @classmethod
-    def load(cls, root: str | Path) -> "AlphaGymDataset":
+    def load(cls, root: str | Path) -> AlphaGymDataset:
         root = Path(root)
         meta_dir = root / "meta"
 
-        info: Dict[str, Any] = {}
+        info: dict[str, Any] = {}
         if (meta_dir / "info.json").exists():
             info = json.loads((meta_dir / "info.json").read_text())
 
@@ -414,7 +417,7 @@ class AlphaGymDataset:
             )
 
         # Episodes metadata
-        ep_metas: List[Dict[str, Any]] = []
+        ep_metas: list[dict[str, Any]] = []
         ep_jsonl = meta_dir / "episodes.jsonl"
         if ep_jsonl.exists():
             for line in ep_jsonl.read_text().splitlines():
@@ -426,7 +429,7 @@ class AlphaGymDataset:
         imageio = _try_import_imageio()
         features = info.get("features", {})
 
-        episodes: List[Episode] = []
+        episodes: list[Episode] = []
         chunk_size = info.get("chunks_size", DEFAULT_CHUNK_SIZE)
         for em in ep_metas:
             i = em["episode_index"]
@@ -488,26 +491,28 @@ class AlphaGymDataset:
                     ep.depths[cam] = np.load(dp)["frames"].astype(np.float32)
 
     @staticmethod
-    def _write_parquet(path: Path, cols: Dict[str, Any], pa) -> None:
+    def _write_parquet(path: Path, cols: dict[str, Any], pa) -> None:
         import pyarrow.parquet as pq  # type: ignore
         table = pa.table(cols)
         pq.write_table(table, str(path), compression="zstd")
 
     @staticmethod
-    def _read_parquet(path: Path, pa) -> Dict[str, Any]:
+    def _read_parquet(path: Path, pa) -> dict[str, Any]:
         import pyarrow.parquet as pq  # type: ignore
         table = pq.read_table(str(path))
         return {name: table.column(name).to_pylist() for name in table.column_names}
 
     @staticmethod
-    def _write_npz(path: Path, cols: Dict[str, Any]) -> None:
-        np.savez_compressed(path, **{k: np.asarray(v, dtype=object) if isinstance(v[0], list) else np.asarray(v)
-                                     for k, v in cols.items()})
+    def _write_npz(path: Path, cols: dict[str, Any]) -> None:
+        np.savez_compressed(path, **{
+            k: np.asarray(v, dtype=object) if isinstance(v[0], list) else np.asarray(v)
+            for k, v in cols.items()
+        })
 
     @staticmethod
-    def _read_npz(path: Path) -> Dict[str, Any]:
+    def _read_npz(path: Path) -> dict[str, Any]:
         data = dict(np.load(path, allow_pickle=True))
-        out: Dict[str, Any] = {}
+        out: dict[str, Any] = {}
         for k, v in data.items():
             arr = v
             if arr.dtype == object:
@@ -523,14 +528,14 @@ class AlphaGymDataset:
             for frame in frames:
                 w.append_data(frame)
 
-    def _describe_features(self) -> Dict[str, Any]:
+    def _describe_features(self) -> dict[str, Any]:
         """LeRobot info.json:features — describes per-step columns and
         sidecar streams. Derived from the first episode (documented; the
         validator cross-checks declared-vs-written for every episode)."""
         if not self.episodes:
             return {}
         ep = self.episodes[0]
-        features: Dict[str, Any] = {
+        features: dict[str, Any] = {
             "action": {"dtype": "float32", "shape": [int(ep.action.shape[1])], "names": None},
             "observation.state": {"dtype": "float32", "shape": [int(ep.qpos.shape[1])], "names": None},
             "timestamp": {"dtype": "float32", "shape": [1], "names": None},
@@ -539,9 +544,11 @@ class AlphaGymDataset:
             "task_index": {"dtype": "int64", "shape": [1], "names": None},
         }
         if ep.qvel is not None:
-            features["observation.qvel"] = {"dtype": "float32", "shape": [int(ep.qvel.shape[1])], "names": None}
+            features["observation.qvel"] = {
+                "dtype": "float32", "shape": [int(ep.qvel.shape[1])], "names": None}
         if ep.ee_pose is not None:
-            features["observation.ee_pose"] = {"dtype": "float32", "shape": [int(ep.ee_pose.shape[1])], "names": None}
+            features["observation.ee_pose"] = {
+                "dtype": "float32", "shape": [int(ep.ee_pose.shape[1])], "names": None}
         if ep.gripper is not None:
             features["observation.gripper"] = {"dtype": "float32", "shape": [1], "names": None}
         if ep.subtask_id is not None:
@@ -583,20 +590,20 @@ class AlphaGymDataset:
             }
         return features
 
-    def _first_instruction_for(self, task_id: str) -> Optional[str]:
+    def _first_instruction_for(self, task_id: str) -> str | None:
         for ep in self.episodes:
             if (ep.task_id or self.meta.get("task_id")) == task_id and ep.language_instruction:
                 return ep.language_instruction
         return None
 
-    def _compute_stats(self) -> Dict[str, Any]:
+    def _compute_stats(self) -> dict[str, Any]:
         """Pure per-feature statistics — NO epsilon baked into std;
         consumers add `NORM_EPS` at normalization time."""
         if not self.episodes:
             return {}
         all_qpos = np.concatenate([ep.qpos for ep in self.episodes], axis=0)
         all_action = np.concatenate([ep.action for ep in self.episodes], axis=0)
-        def _feature(arr: np.ndarray) -> Dict[str, Any]:
+        def _feature(arr: np.ndarray) -> dict[str, Any]:
             return {
                 "mean": arr.mean(axis=0).tolist(),
                 "std": arr.std(axis=0).tolist(),
@@ -614,8 +621,7 @@ def _video_streams(ep: Episode):
     """Yield (cam_name, frames(T,H,W,3)) for every video stream in an Episode."""
     if ep.rgb is not None:
         yield "primary", ep.rgb
-    for cam, frames in ep.rgbs.items():
-        yield cam, frames
+    yield from ep.rgbs.items()
 
 
 __all__ = [

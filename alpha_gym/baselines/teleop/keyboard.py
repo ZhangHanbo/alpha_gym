@@ -18,7 +18,7 @@ import sys
 import termios
 import tty
 from dataclasses import dataclass, field
-from typing import Any, Dict, Optional
+from typing import Any
 
 import numpy as np
 
@@ -34,7 +34,7 @@ class TerminalKeyReader:
         self._old_termios: Any = None
         self._active = False
 
-    def __enter__(self) -> "TerminalKeyReader":
+    def __enter__(self) -> TerminalKeyReader:
         self.start()
         return self
 
@@ -58,7 +58,7 @@ class TerminalKeyReader:
         self._old_termios = None
         self._active = False
 
-    def read_key(self, timeout: float = 0.0) -> Optional[str]:
+    def read_key(self, timeout: float = 0.0) -> str | None:
         """Return one pressed key, or None if none arrived within timeout."""
         if not self._active or not sys.stdin.isatty():
             return None
@@ -86,10 +86,10 @@ class KeyboardDriver:
 
     action_dim: int = 8
     step_size: float = 0.05
-    key_to_delta: Dict[str, tuple] = field(default_factory=lambda: dict(_DEFAULT_KEY_TO_DELTA))
+    key_to_delta: dict[str, tuple] = field(default_factory=lambda: dict(_DEFAULT_KEY_TO_DELTA))
     name: str = "keyboard"
 
-    _reader: Optional[TerminalKeyReader] = None
+    _reader: TerminalKeyReader | None = None
 
     def start(self) -> None:
         if self._reader is None:
@@ -100,7 +100,7 @@ class KeyboardDriver:
         if self._reader is not None:
             self._reader.stop()
 
-    def step(self, obs: Dict[str, Any]) -> Optional[np.ndarray]:
+    def step(self, obs: dict[str, Any]) -> np.ndarray | None:
         if self._reader is None:
             return None
         ch = self._reader.read_key(timeout=0.0)
