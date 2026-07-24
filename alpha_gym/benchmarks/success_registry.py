@@ -49,6 +49,45 @@ def evaluate(name: str, obs: Dict[str, Any], info: Dict[str, Any], extras: Dict[
         return False
 
 
+def evaluate_step(
+    success_spec: Any,
+    obs: Any,
+    info: Any,
+    *,
+    reward: float,
+    terminated: bool,
+) -> bool:
+    """Canonical per-step success decision, shared by demo generators and
+    the eval runner (one definition of success across the framework).
+
+    Ordering:
+      1. ``success_spec`` given → its inline ``predicate`` if set, else the
+         registry predicate named by ``success_spec.name``;
+      2. ``info["success"]`` present → that flag;
+      3. legacy last resort: ``terminated and reward > 0``. This is the ONLY
+         place the old reward heuristic survives.
+    """
+    obs_d = obs if isinstance(obs, dict) else {}
+    info_d = info if isinstance(info, dict) else {}
+    if success_spec is not None:
+        predicate = getattr(success_spec, "predicate", None)
+        if predicate is not None:
+            try:
+                return bool(predicate(obs_d, info_d, success_spec.extras or {}))
+            except Exception:  # noqa: BLE001 — never crash the caller
+                return False
+        return evaluate(success_spec.name, obs_d, info_d, success_spec.extras or {})
+    if "success" in info_d:
+        val = info_d["success"]
+        if hasattr(val, "item") and getattr(val, "ndim", 1) == 0:
+            val = val.item()
+        try:
+            return bool(np.asarray(val).reshape(-1)[0])
+        except Exception:  # noqa: BLE001
+            return bool(val)
+    return bool(terminated) and float(reward) > 0
+
+
 # ─── Helpers ─────────────────────────────────────────────────────────────
 
 
@@ -257,4 +296,4 @@ for _name, _fn in [
     register(_name, _fn)
 
 
-__all__ = ["REGISTRY", "Predicate", "register", "get", "evaluate"]
+__all__ = ["REGISTRY", "Predicate", "register", "get", "evaluate", "evaluate_step"]

@@ -1,9 +1,14 @@
 """CLI: teleop one or more episodes for a task and save to LeRobot v2.
 
+Thin wrapper over ``alpha_gym.baselines.data_gen.collect(method="teleop")``
+so interactive collection goes through the same validated + provenance-
+tagged Recorder path as scripted/ingest collection (episodes are checked
+by the validator; rejects land in ``<out>/_rejected/``).
+
 Example:
     python -m tools.data_gen.teleop \\
         --task object_centric.franka_tabletop --device keyboard \\
-        --episodes 3 --out /tmp/teleop_demos
+        --episodes 3 --out demos/franka_tabletop
 """
 
 from __future__ import annotations
@@ -11,9 +16,8 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 
-from alpha_gym.baselines.dataset_io import AlphaGymDataset
+from alpha_gym.baselines.data_gen import collect
 from alpha_gym.baselines.teleop import get as get_driver
-from alpha_gym.baselines.teleop.recorder import record_episode
 
 
 def main() -> None:
@@ -27,6 +31,9 @@ def main() -> None:
     p.add_argument("--instruction", default=None)
     p.add_argument("--src", type=Path, default=None,
                    help="for --device scripted_replay: source dataset path")
+    p.add_argument("--accept-failed", action="store_true",
+                   help="keep episodes whose success predicate never fired")
+    p.add_argument("--fps", type=int, default=30)
     args = p.parse_args()
 
     DriverCls = get_driver(args.device)
@@ -37,23 +44,16 @@ def main() -> None:
     else:
         driver = DriverCls()
 
-    from alpha_gym.benchmarks._spec import make_backend
-    from alpha_gym.benchmarks import get as get_spec
-
-    spec = get_spec(args.task)
-    backend = make_backend(spec)
-
-    ds = AlphaGymDataset(root=args.out)
-    try:
-        for i in range(args.episodes):
-            ep = record_episode(backend, driver,
-                                max_steps=spec.horizon,
-                                language_instruction=args.instruction,
-                                seed=i)
-            ds.add(ep)
-    finally:
-        backend.close()
-    ds.save()
+    ds = collect(
+        args.task,
+        method="teleop",
+        teleop_driver=driver,
+        out=args.out,
+        n_episodes=args.episodes,
+        language_instruction=args.instruction,
+        accept_failed=args.accept_failed,
+        fps=args.fps,
+    )
     print(f"[teleop] wrote {len(ds.episodes)} episodes to {args.out}")
 
 

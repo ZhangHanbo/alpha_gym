@@ -1,23 +1,27 @@
-"""Teleoperation drivers + recording loop.
+"""Teleoperation drivers.
 
 A `TeleopDriver` exposes a uniform protocol — `start()`, `step(obs)`, `stop()` —
 across hardware (keyboard, SpaceMouse, Quest 3, GELLO, ALOHA leader,
-kinematic glove) and the synthetic ScriptedReplayDriver for testing.
+kinematic twin) and the synthetic ScriptedReplayDriver for testing.
+
+Recording goes through the ONE validated collection path:
+``alpha_gym.baselines.data_gen.collect(task_id, method="teleop",
+teleop_driver=...)`` — it validates episodes, tags provenance, and routes
+rejects, which the old bare ``record_episode`` helper did not.
 
 Public API:
-    from alpha_gym.baselines.teleop import KeyboardDriver, ScriptedReplayDriver, record_episode
+    from alpha_gym.baselines.teleop import KeyboardDriver, ScriptedReplayDriver
 """
 
 from alpha_gym.baselines.teleop.base import TeleopDriver
-from alpha_gym.baselines.teleop.keyboard import KeyboardDriver
+from alpha_gym.baselines.teleop.keyboard import KeyboardDriver, TerminalKeyReader
 from alpha_gym.baselines.teleop.scripted_replay import ScriptedReplayDriver
-from alpha_gym.baselines.teleop.recorder import record_episode
 
 __all__ = [
     "TeleopDriver",
+    "TerminalKeyReader",
     "KeyboardDriver",
     "ScriptedReplayDriver",
-    "record_episode",
 ]
 
 

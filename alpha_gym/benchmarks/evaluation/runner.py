@@ -81,14 +81,31 @@ def load_policy(spec: str) -> Tuple[Policy, str]:
 
 
 def _load_bc(ckpt: Path) -> Policy:
-    """Load a BC checkpoint produced by `alpha_gym.baselines.train_bc`."""
+    """Load a v2 BC checkpoint produced by `alpha_gym.baselines.train_bc`.
+
+    v2 checkpoints embed their normalization constants, so evaluation
+    needs no dataset access: observations are normalized in, predicted
+    actions denormalized out.
+    """
     import torch  # type: ignore
 
     blob = torch.load(str(ckpt), map_location="cpu", weights_only=False)
+    if blob.get("format_version", 1) < 2 or "norm" not in blob:
+        raise ValueError(
+            f"checkpoint {ckpt} is pre-v2 (no embedded normalization); "
+            "retrain with alpha_gym.baselines.train_bc"
+        )
     in_dim = blob["in_dim"]
     out_dim = blob["out_dim"]
+    norm = blob["norm"]
+    eps = float(norm.get("eps", 1e-6))
+    q_mean = np.asarray(norm["qpos_mean"], dtype=np.float32)
+    q_std = np.asarray(norm["qpos_std"], dtype=np.float32) + eps
+    a_mean = np.asarray(norm["action_mean"], dtype=np.float32)
+    a_std = np.asarray(norm["action_std"], dtype=np.float32) + eps
+
     from alpha_gym.baselines.train_bc import build_mlp
-    model = build_mlp(in_dim, out_dim)
+    model = build_mlp(in_dim, out_dim, hidden=int(blob.get("hidden", 256)))
     model.load_state_dict(blob["state_dict"])
     model.eval()
 
@@ -100,9 +117,9 @@ def _load_bc(ckpt: Path) -> Policy:
             tmp[: min(in_dim, qpos.shape[0])] = qpos[:in_dim]
             qpos = tmp
         with torch.no_grad():
-            x = torch.from_numpy(qpos).float().unsqueeze(0)
+            x = torch.from_numpy((qpos - q_mean) / q_std).float().unsqueeze(0)
             y = model(x).squeeze(0).numpy()
-        return y.astype(np.float32)
+        return (y * a_std + a_mean).astype(np.float32)
 
     return _bc
 

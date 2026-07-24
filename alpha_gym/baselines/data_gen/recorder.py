@@ -45,9 +45,16 @@ class Recorder:
     ) -> AlphaGymDataset:
         """Generate N episodes and persist as a LeRobot v2 dataset.
 
-        accept_failed=True keeps episodes that did not meet the success
-        predicate (useful for negative examples and curriculum). Default
-        False to mirror LIBERO/RoboCasa "demo" semantics.
+        Success semantics: ``Episode.success`` is True when the task's
+        success predicate fired at ANY step (``success_registry.
+        evaluate_step`` — the same decision the eval runner uses), False
+        when it never fired, and None when unlabeled (e.g. ingest sources
+        without outcomes). ``require_success`` (the default) rejects only
+        explicit False — truncated-but-successful demos are kept, unlabeled
+        ingest passes through.
+
+        accept_failed=True also keeps predicate-negative episodes (useful
+        for negative examples and curriculum).
         """
         seeds_iter = list(seeds) if seeds is not None else list(range(n_episodes))
         if len(seeds_iter) < n_episodes:

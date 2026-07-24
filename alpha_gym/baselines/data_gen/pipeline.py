@@ -54,7 +54,9 @@ def collect(
 
     if method == "scripted":
         if policy is None:
-            policy = _zero_policy_for(spec)
+            from alpha_gym.simulations.obs_utils import zero_policy_for
+
+            policy = zero_policy_for(spec)
         gen: Generator = ScriptedGenerator(spec=spec, policy=policy)
     elif method == "teleop":
         if teleop_driver is None:
@@ -72,19 +74,6 @@ def collect(
     return rec.record(n_episodes=n_episodes, seeds=seeds,
                       language_instruction=language_instruction,
                       accept_failed=accept_failed)
-
-
-def _zero_policy_for(spec) -> Callable[[Dict[str, Any]], np.ndarray]:
-    """Default scripted policy = zero action of correct width."""
-    from alpha_gym.simulations.embodiments import get as get_embodiment
-
-    emb = get_embodiment(spec.embodiment_name)
-    dim = emb.controller_layout.action_dim if emb.controller_layout else 8
-
-    def _zero(_obs: Dict[str, Any]) -> np.ndarray:
-        return np.zeros(dim, dtype=np.float32)
-
-    return _zero
 
 
 __all__ = ["collect"]

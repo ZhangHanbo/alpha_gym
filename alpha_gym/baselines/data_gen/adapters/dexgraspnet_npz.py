@@ -37,12 +37,18 @@ def read_episode(path: Path, episode_index: int) -> Episode:
     return Episode(
         qpos=hand_qpos,
         action=hand_qpos,
-        success=True,
+        # DexGraspNet files carry no execution outcome — a synthesized grasp
+        # pose is NOT a verified success. Leave unknown (None) rather than
+        # fabricating True; the Recorder treats None as "unlabeled" and keeps
+        # the episode.
+        success=None,
         generation_method="ingest:dexgraspnet_npz",
         source=str(files[episode_index]),
+        # Keep EVERY auxiliary array; large ones (contact maps, meshes) are
+        # flattened like the rest — silently discarding them loses data.
         extras={
             k: np.asarray(data[k]).reshape(1, -1)
             for k in data.files
-            if k not in ("hand_qpos", "qpos") and np.asarray(data[k]).size <= 256
+            if k not in ("hand_qpos", "qpos")
         },
     )

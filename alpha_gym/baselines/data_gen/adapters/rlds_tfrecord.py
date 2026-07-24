@@ -1,7 +1,10 @@
 """RLDS TFRecord → alpha_gym Episode.
 
-Lazy: requires ``tensorflow`` + ``rlds`` (not in default deps). When called
-without those installed, raises a clear ImportError.
+Lazy: requires ``tensorflow`` + ``tensorflow_datasets`` (not in default
+deps). When called without those installed, raises a clear ImportError.
+
+STATUS: stub — ``read_episode`` is not implemented yet (the TF dependency
+is heavy and no in-repo task consumes RLDS data today).
 """
 
 from __future__ import annotations

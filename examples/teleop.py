@@ -10,12 +10,10 @@ Usage:
 """
 
 import math
-import sys
-import termios
 import time
-import tty
 
 from alpha_gym import ManiSkillEnv
+from alpha_gym.baselines.teleop import TerminalKeyReader
 
 HELP_TEXT = (
     "\nTeleop controls (whole-body, absolute targets):\n"
@@ -31,17 +29,6 @@ HELP_TEXT = (
     "  Gripper: [ open  |  ] close\n"
     "  p: print state  |  h: help  |  ESC/Ctrl-C: quit\n"
 )
-
-
-def getch() -> str:
-    fd = sys.stdin.fileno()
-    old = termios.tcgetattr(fd)
-    try:
-        tty.setraw(fd)
-        ch = sys.stdin.read(1)
-    finally:
-        termios.tcsetattr(fd, termios.TCSADRAIN, old)
-    return ch
 
 
 def update_base_relative(target_base, dx_body: float, dy_body: float, dth: float):
@@ -109,84 +96,87 @@ def main():
     }
 
     try:
-        while True:
-            c = getch()
+        with TerminalKeyReader() as keys:
+            while True:
+                c = keys.read_key(timeout=0.5)
+                if c is None:
+                    continue
 
-            if c in ("\x03", "\x1b"):
-                env.stop_whole_body_motion()
-                print("\nQuit")
-                break
+                if c in ("\x03", "\x1b"):
+                    env.stop_whole_body_motion()
+                    print("\nQuit")
+                    break
 
-            elif c == "h":
-                print(HELP_TEXT)
+                elif c == "h":
+                    print(HELP_TEXT)
 
-            # ── Base ─────────────────────────────────────────────
-            elif c == "w":
-                update_base_relative(target_base, STEP_FWD, 0, 0)
-                send_wb(env, target_joints, target_base)
-            elif c == "s":
-                update_base_relative(target_base, -STEP_FWD, 0, 0)
-                send_wb(env, target_joints, target_base)
-            elif c == "a":
-                update_base_relative(target_base, 0, 0, STEP_YAW)
-                send_wb(env, target_joints, target_base)
-            elif c == "d":
-                update_base_relative(target_base, 0, 0, -STEP_YAW)
-                send_wb(env, target_joints, target_base)
-            elif c == " ":
-                env.stop_whole_body_motion()
-                print("Motion stopped")
+                # ── Base ─────────────────────────────────────────────
+                elif c == "w":
+                    update_base_relative(target_base, STEP_FWD, 0, 0)
+                    send_wb(env, target_joints, target_base)
+                elif c == "s":
+                    update_base_relative(target_base, -STEP_FWD, 0, 0)
+                    send_wb(env, target_joints, target_base)
+                elif c == "a":
+                    update_base_relative(target_base, 0, 0, STEP_YAW)
+                    send_wb(env, target_joints, target_base)
+                elif c == "d":
+                    update_base_relative(target_base, 0, 0, -STEP_YAW)
+                    send_wb(env, target_joints, target_base)
+                elif c == " ":
+                    env.stop_whole_body_motion()
+                    print("Motion stopped")
 
-            # ── Head ─────────────────────────────────────────────
-            elif c == "z":
-                target_head_pan += STEP_HEAD
-                env.move_head(target_head_pan, target_head_tilt, 0.15)
-            elif c == "x":
-                target_head_pan -= STEP_HEAD
-                env.move_head(target_head_pan, target_head_tilt, 0.15)
-            elif c == "c":
-                target_head_tilt -= STEP_HEAD
-                env.move_head(target_head_pan, target_head_tilt, 0.15)
-            elif c == "v":
-                target_head_tilt += STEP_HEAD
-                env.move_head(target_head_pan, target_head_tilt, 0.15)
+                # ── Head ─────────────────────────────────────────────
+                elif c == "z":
+                    target_head_pan += STEP_HEAD
+                    env.move_head(target_head_pan, target_head_tilt, 0.15)
+                elif c == "x":
+                    target_head_pan -= STEP_HEAD
+                    env.move_head(target_head_pan, target_head_tilt, 0.15)
+                elif c == "c":
+                    target_head_tilt -= STEP_HEAD
+                    env.move_head(target_head_pan, target_head_tilt, 0.15)
+                elif c == "v":
+                    target_head_tilt += STEP_HEAD
+                    env.move_head(target_head_pan, target_head_tilt, 0.15)
 
-            # ── Torso ────────────────────────────────────────────
-            elif c == "i":
-                target_joints[TORSO] += STEP_TORSO
-                send_wb(env, target_joints, target_base)
-            elif c == "k":
-                target_joints[TORSO] -= STEP_TORSO
-                send_wb(env, target_joints, target_base)
+                # ── Torso ────────────────────────────────────────────
+                elif c == "i":
+                    target_joints[TORSO] += STEP_TORSO
+                    send_wb(env, target_joints, target_base)
+                elif c == "k":
+                    target_joints[TORSO] -= STEP_TORSO
+                    send_wb(env, target_joints, target_base)
 
-            # ── Arm joints ───────────────────────────────────────
-            elif c in joint_keys:
-                idx, sign = joint_keys[c]
-                target_joints[idx] += sign * STEP_JOINT
-                send_wb(env, target_joints, target_base)
+                # ── Arm joints ───────────────────────────────────────
+                elif c in joint_keys:
+                    idx, sign = joint_keys[c]
+                    target_joints[idx] += sign * STEP_JOINT
+                    send_wb(env, target_joints, target_base)
 
-            # ── Gripper ──────────────────────────────────────────
-            elif c == "[":
-                env.control_gripper(1.0)
-                print("Gripper: open")
-            elif c == "]":
-                env.control_gripper(0.0)
-                print("Gripper: close")
+                # ── Gripper ──────────────────────────────────────────
+                elif c == "[":
+                    env.control_gripper(1.0)
+                    print("Gripper: open")
+                elif c == "]":
+                    env.control_gripper(0.0)
+                    print("Gripper: close")
 
-            # ── Print state ──────────────────────────────────────
-            elif c == "p":
-                bx, by, bth = env.get_base_pose()
-                names, pos = env.get_joint_states()
-                gripper = env.get_gripper_status()
-                print(f"\n  Base: x={bx:.3f} y={by:.3f} th={bth:.3f}")
-                print(f"  Gripper: {gripper['position']:.2f}")
-                jd = dict(zip(names, pos))
-                for n in planning_names:
-                    print(f"    {n}: {jd.get(n, 0):.4f}")
-                print()
+                # ── Print state ──────────────────────────────────────
+                elif c == "p":
+                    bx, by, bth = env.get_base_pose()
+                    names, pos = env.get_joint_states()
+                    gripper = env.get_gripper_status()
+                    print(f"\n  Base: x={bx:.3f} y={by:.3f} th={bth:.3f}")
+                    print(f"  Gripper: {gripper['position']:.2f}")
+                    jd = dict(zip(names, pos))
+                    for n in planning_names:
+                        print(f"    {n}: {jd.get(n, 0):.4f}")
+                    print()
 
-            else:
-                time.sleep(0.01)
+                else:
+                    time.sleep(0.01)
 
     except KeyboardInterrupt:
         env.stop_whole_body_motion()

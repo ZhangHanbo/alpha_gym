@@ -10,6 +10,12 @@ A `Generator` rolls out a single episode and returns a fully-populated
   recorded actions through our env and asserts the final state matches
   within tolerance (catches sim-version drift on ingest).
 
+Success is decided by ``success_registry.evaluate_step`` — the SAME code
+path the eval runner uses — with sticky per-step semantics recorded in
+``Episode.successes``. A truncated-but-successful demo therefore passes
+``require_success`` (the old ``terminated and reward>0`` heuristic rejected
+such demos).
+
 A future `MimicGenGenerator` (M8) will live alongside these once the
 ``mimicgen`` submodule is added.
 """
@@ -18,12 +24,13 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Callable, Dict, Iterable, List, Optional, Protocol, runtime_checkable
+from typing import Any, Callable, Dict, List, Optional, Protocol, runtime_checkable
 
 import numpy as np
 
 from alpha_gym.baselines.dataset_io import Episode
 from alpha_gym.benchmarks._spec import TaskSpec
+from alpha_gym.simulations.obs_utils import obs_to_qpos, scalarize
 
 
 @runtime_checkable
@@ -40,6 +47,69 @@ class Generator(Protocol):
 # ────────────────────────────────────────────────────────────────────────────
 
 
+def _rollout(
+    spec: TaskSpec,
+    backend: Any,
+    act_fn: Callable[[Dict[str, Any]], Optional[np.ndarray]],
+    *,
+    seed: int,
+    language_instruction: Optional[str],
+    generation_method: str,
+) -> Episode:
+    """Shared rollout loop for scripted + teleop generation.
+
+    ``act_fn`` returning None means "no operator input this tick" (teleop) —
+    the tick is skipped without stepping the sim.
+    """
+    from alpha_gym.benchmarks import success_registry
+
+    obs = backend.reset(seed=seed)
+    qpos_buf: List[np.ndarray] = []
+    action_buf: List[np.ndarray] = []
+    reward_buf: List[float] = []
+    terminated_buf: List[bool] = []
+    success_buf: List[bool] = []
+    succeeded = False
+    for _ in range(spec.horizon):
+        action = act_fn(obs)
+        if action is None:
+            continue
+        action = np.asarray(action, dtype=np.float32)
+        qpos_buf.append(obs_to_qpos(obs))
+        action_buf.append(action)
+        obs, reward, terminated, truncated, info = backend.step(action)
+        r = scalarize(reward)
+        done_t = bool(scalarize(terminated))
+        reward_buf.append(r)
+        terminated_buf.append(done_t)
+        # Sticky per-step success via the canonical shared decision.
+        if not succeeded and success_registry.evaluate_step(
+            spec.success, obs, info, reward=r, terminated=done_t
+        ):
+            succeeded = True
+        success_buf.append(succeeded)
+        if done_t or bool(scalarize(truncated)):
+            break
+    if not qpos_buf:
+        raise RuntimeError(
+            f"{generation_method} produced zero steps; act_fn returned None each tick"
+        )
+    return Episode(
+        qpos=np.stack(qpos_buf, axis=0).astype(np.float32),
+        action=np.stack(action_buf, axis=0).astype(np.float32),
+        rewards=np.asarray(reward_buf, dtype=np.float32),
+        terminated=np.asarray(terminated_buf, dtype=bool),
+        successes=np.asarray(success_buf, dtype=bool),
+        success=succeeded,
+        seed=seed,
+        task_id=spec.task_id,
+        embodiment=spec.embodiment_name,
+        sim_backend=spec.sim_backend,
+        generation_method=generation_method,
+        language_instruction=language_instruction,
+    )
+
+
 @dataclass
 class ScriptedGenerator:
     """Roll out an Episode by calling a stateless Python policy each step."""
@@ -47,42 +117,18 @@ class ScriptedGenerator:
     spec: TaskSpec
     policy: Callable[[Dict[str, Any]], np.ndarray]
     name: str = "scripted"
+    # Test seam: inject a stub backend factory instead of spawning a sim.
+    backend_factory: Optional[Callable[[], Any]] = None
 
     def generate(self, *, seed: int, language_instruction: Optional[str] = None) -> Episode:
         from alpha_gym.benchmarks._spec import make_backend
 
-        backend = make_backend(self.spec)
+        backend = (self.backend_factory or (lambda: make_backend(self.spec)))()
         try:
-            obs = backend.reset(seed=seed)
-            qpos_buf: List[np.ndarray] = []
-            action_buf: List[np.ndarray] = []
-            reward_buf: List[float] = []
-            terminated_buf: List[bool] = []
-            success = False
-            for _ in range(self.spec.horizon):
-                action = np.asarray(self.policy(obs), dtype=np.float32)
-                qpos_buf.append(_obs_to_qpos(obs))
-                action_buf.append(action)
-                obs, reward, terminated, truncated, info = backend.step(action)
-                reward_buf.append(_scalarize(reward))
-                done_t = bool(_scalarize(terminated))
-                terminated_buf.append(done_t)
-                if done_t and reward_buf[-1] > 0:
-                    success = True
-                if done_t or bool(_scalarize(truncated)):
-                    break
-            return Episode(
-                qpos=np.stack(qpos_buf, axis=0).astype(np.float32),
-                action=np.stack(action_buf, axis=0).astype(np.float32),
-                rewards=np.asarray(reward_buf, dtype=np.float32),
-                terminated=np.asarray(terminated_buf, dtype=bool),
-                success=success,
-                seed=seed,
-                task_id=self.spec.task_id,
-                embodiment=self.spec.embodiment_name,
-                sim_backend=self.spec.sim_backend,
+            return _rollout(
+                self.spec, backend, self.policy,
+                seed=seed, language_instruction=language_instruction,
                 generation_method=f"scripted:{self.name}",
-                language_instruction=language_instruction,
             )
         finally:
             try:
@@ -101,48 +147,18 @@ class TeleopGenerator:
     spec: TaskSpec
     driver: Any  # alpha_gym.baselines.teleop.base.TeleopDriver — runtime-checked at use
     name: str = "teleop"
+    backend_factory: Optional[Callable[[], Any]] = None
 
     def generate(self, *, seed: int, language_instruction: Optional[str] = None) -> Episode:
         from alpha_gym.benchmarks._spec import make_backend
 
-        backend = make_backend(self.spec)
+        backend = (self.backend_factory or (lambda: make_backend(self.spec)))()
         self.driver.start()
         try:
-            obs = backend.reset(seed=seed)
-            qpos_buf: List[np.ndarray] = []
-            action_buf: List[np.ndarray] = []
-            reward_buf: List[float] = []
-            terminated_buf: List[bool] = []
-            success = False
-            for _ in range(self.spec.horizon):
-                action = self.driver.step(obs)
-                if action is None:
-                    continue
-                action = np.asarray(action, dtype=np.float32)
-                qpos_buf.append(_obs_to_qpos(obs))
-                action_buf.append(action)
-                obs, reward, terminated, truncated, info = backend.step(action)
-                reward_buf.append(_scalarize(reward))
-                done_t = bool(_scalarize(terminated))
-                terminated_buf.append(done_t)
-                if done_t and reward_buf[-1] > 0:
-                    success = True
-                if done_t or bool(_scalarize(truncated)):
-                    break
-            if not qpos_buf:
-                raise RuntimeError("teleop produced zero steps; driver returned None each tick")
-            return Episode(
-                qpos=np.stack(qpos_buf, axis=0).astype(np.float32),
-                action=np.stack(action_buf, axis=0).astype(np.float32),
-                rewards=np.asarray(reward_buf, dtype=np.float32),
-                terminated=np.asarray(terminated_buf, dtype=bool),
-                success=success,
-                seed=seed,
-                task_id=self.spec.task_id,
-                embodiment=self.spec.embodiment_name,
-                sim_backend=self.spec.sim_backend,
+            return _rollout(
+                self.spec, backend, self.driver.step,
+                seed=seed, language_instruction=language_instruction,
                 generation_method=f"teleop:{getattr(self.driver, 'name', 'unknown')}",
-                language_instruction=language_instruction,
             )
         finally:
             self.driver.stop()
@@ -192,46 +208,6 @@ def _load_adapter(name: str):
         from alpha_gym.baselines.data_gen.adapters import dexgraspnet_npz
         return dexgraspnet_npz
     raise ValueError(f"unknown adapter {name!r}")
-
-
-# ─── helpers ────────────────────────────────────────────────────────────
-
-
-def _scalarize(x) -> float:
-    """Coerce a tensor / 0-d ndarray / Python scalar to float."""
-    if hasattr(x, "item"):
-        try:
-            return float(x.item())
-        except Exception:  # noqa: BLE001
-            pass
-    if isinstance(x, np.ndarray):
-        return float(x.reshape(-1)[0])
-    return float(x)
-
-
-def _obs_to_qpos(obs: Dict[str, Any]) -> np.ndarray:
-    """Best-effort qpos extraction from a backend observation dict.
-
-    Accepts (in order): obs['qpos'], obs['agent']['qpos'], obs['observation.state'].
-    """
-    if "qpos" in obs:
-        return _to_numpy(obs["qpos"]).reshape(-1).astype(np.float32)
-    if "agent" in obs and isinstance(obs["agent"], dict) and "qpos" in obs["agent"]:
-        return _to_numpy(obs["agent"]["qpos"]).reshape(-1).astype(np.float32)
-    if "observation.state" in obs:
-        return _to_numpy(obs["observation.state"]).reshape(-1).astype(np.float32)
-    if "state" in obs:
-        return _to_numpy(obs["state"]).reshape(-1).astype(np.float32)
-    # Last resort: zeros (signals the schema needs a custom hook).
-    return np.zeros(0, dtype=np.float32)
-
-
-def _to_numpy(x) -> np.ndarray:
-    if hasattr(x, "detach"):  # torch.Tensor
-        return x.detach().cpu().numpy()
-    if isinstance(x, np.ndarray):
-        return x
-    return np.asarray(x)
 
 
 __all__ = [
