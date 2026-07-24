@@ -39,11 +39,16 @@ def get(task_id: str) -> TaskSpec:
     return REGISTRY[task_id]
 
 
-def make(task_id: str):
-    """Return (spec, backend) for the named task."""
+def make(task_id: str, backend: str | None = None):
+    """Return (spec, backend_instance) for the named task.
+
+    ``backend`` overrides the task's default simulator ("maniskill" |
+    "pybullet" | "isaaclab") — owned-scene tasks run on any backend that
+    passes the capability gate.
+    """
     spec = get(task_id)
-    backend = make_backend(spec)
-    return spec, backend
+    backend_instance = make_backend(spec, backend=backend)
+    return spec, backend_instance
 
 
 # Eager-import direction packages so their `register()` calls run.

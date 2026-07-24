@@ -22,7 +22,6 @@ from typing import Any
 import numpy as np
 
 from alpha_gym.scenes.spec import (
-    DEFAULT_GROUND_Z,
     DEFAULT_TABLE,
     EntitySpec,
     SceneSpec,
@@ -128,7 +127,7 @@ def build_scene(p, client: int, spec: SceneSpec) -> PyBulletSceneHandles:
             p.GEOM_BOX, halfExtents=[5, 5, 0.01], rgbaColor=[0.35, 0.35, 0.35, 1],
             physicsClientId=client)
         ground = p.createMultiBody(
-            0, ground_col, ground_vis, [0, 0, DEFAULT_GROUND_Z - 0.01],
+            0, ground_col, ground_vis, [0, 0, spec.workspace.ground_z - 0.01],
             physicsClientId=client)
         handles.register("ground", ground)
 
@@ -185,9 +184,10 @@ def _build_entity(p, client: int, handles: PyBulletSceneHandles, e: EntitySpec) 
         mass = 0.0
     elif e.type == "mesh":
         path = _resolve_asset(e.uri)
+        collision_path = _resolve_asset(e.collision_uri) if e.collision_uri else path
         scale = [float(e.scale)] * 3
-        col = p.createCollisionShape(p.GEOM_MESH, fileName=str(path), meshScale=scale,
-                                     physicsClientId=client)
+        col = p.createCollisionShape(p.GEOM_MESH, fileName=str(collision_path),
+                                     meshScale=scale, physicsClientId=client)
         vis = p.createVisualShape(p.GEOM_MESH, fileName=str(path), meshScale=scale,
                                   rgbaColor=rgba, physicsClientId=client)
     else:  # pragma: no cover — EntitySpec validates types

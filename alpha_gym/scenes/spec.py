@@ -159,6 +159,7 @@ class EntitySpec:
     radius: float | None = None              # sphere/cylinder/site
     half_length: float | None = None         # cylinder
     uri: str | None = None                   # mesh/urdf — assets registry URI or path
+    collision_uri: str | None = None         # mesh: separate collision file (default: uri)
     scale: float = 1.0
     fix_root: bool = True                    # urdf articulations
     color: list = field(default_factory=lambda: [0.7, 0.7, 0.7])
@@ -233,6 +234,7 @@ class TaskBinding:
 class WorkspaceSpec:
     table: bool = True
     ground: bool = True
+    ground_z: float = DEFAULT_GROUND_Z   # trifinger-style arenas use 0.0
 
 
 @dataclass

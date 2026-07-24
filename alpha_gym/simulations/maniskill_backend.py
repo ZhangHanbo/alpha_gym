@@ -208,24 +208,16 @@ class ManiSkillBackend(ManiSkillDRMixin, SimBackend):
         # so success predicates evaluate on real state instead of falling
         # back to the env's native success flag. setdefault: never clobber
         # the env's own keys. Scalar projection only makes sense per-env.
-        if self._num_envs == 1 and isinstance(info, dict):
-            if self._scene_spec is not None:
-                # Owned scene: sim-agnostic declarative projection through
-                # the named-entity state API.
-                from alpha_gym.scenes import projection as scene_projection
+        if self._num_envs == 1 and isinstance(info, dict) and self._scene_spec is not None:
+            # Owned scene: sim-agnostic declarative projection through the
+            # named-entity state API. (Upstream env_id envs keep only their
+            # native info["success"] — owned scenes are the benchmark path.)
+            from alpha_gym.scenes import projection as scene_projection
 
-                for key, value in scene_projection.evaluate(
-                    self._scene_spec.task.projection, self
-                ).items():
-                    info.setdefault(key, value)
-            else:
-                # Upstream env: legacy per-env-id projector table.
-                from alpha_gym.simulations import state_projection
-
-                for key, value in state_projection.project(
-                    self._env_id, self._env.unwrapped
-                ).items():
-                    info.setdefault(key, value)
+            for key, value in scene_projection.evaluate(
+                self._scene_spec.task.projection, self
+            ).items():
+                info.setdefault(key, value)
         obs = self._dr_postprocess_obs(obs)
         self._last_obs = obs
         return obs, reward, terminated, truncated, info

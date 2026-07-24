@@ -77,7 +77,11 @@ class TaskSpec:
     # Honesty flag — REQUIRED at registration (see ImplementationStatus).
     # Default "" is invalid on purpose: register() rejects unlabeled tasks.
     implementation_status: str = ""
-    sim_backend: str = "maniskill"      # which SimBackend to spawn
+    # Owned SceneSpec name (alpha_gym/scenes/library/<scene>.yaml). When set,
+    # the task runs through the scene interpreters on ANY backend and
+    # sim_kwargs carries only per-backend residuals (obs_mode, device, ...).
+    scene: str | None = None
+    sim_backend: str = "maniskill"      # DEFAULT backend (make() can override)
     sim_kwargs: dict[str, Any] = field(default_factory=dict)
     asset_uris: Sequence[str] = ()      # registry names or absolute URIs
     reset: ResetSpec = field(default_factory=ResetSpec)
@@ -114,17 +118,23 @@ _log = logging.getLogger(__name__)
 _warned_reset_fields: set = set()
 
 
-def make_backend(spec: TaskSpec):
-    """Instantiate the SimBackend specified by `spec`.
+def make_backend(spec: TaskSpec, backend: str | None = None):
+    """Instantiate a SimBackend for `spec` (optionally on a non-default backend).
 
     Imports are lazy so callers without a particular backend installed can
     still import the spec module. ``spec.horizon`` is forwarded as the env's
     ``max_episode_steps`` (unless sim_kwargs overrides it) so the declared
     horizon actually governs truncation instead of the env's registered
     default.
+
+    Owned-scene tasks (``spec.scene``) load their SceneSpec, pass the
+    capability gate (UnsupportedRobotError with suggestions when the robot
+    isn't loadable on the chosen backend), and run through the per-sim scene
+    interpreters — the same scene on any backend.
     """
     from alpha_gym.simulations.embodiments import get as get_embodiment
 
+    backend = backend or spec.sim_backend
     embodiment = get_embodiment(spec.embodiment_name)
 
     if spec.task_id not in _warned_reset_fields and (
@@ -140,7 +150,17 @@ def make_backend(spec: TaskSpec):
     kwargs = dict(spec.sim_kwargs)
     kwargs.setdefault("max_episode_steps", spec.horizon)
 
-    name = spec.sim_backend
+    if spec.scene:
+        from alpha_gym.scenes import SceneSpec
+        from alpha_gym.scenes.support import assert_supported
+
+        scene = SceneSpec.from_library(spec.scene)
+        assert_supported(scene, backend)
+        kwargs["scene_spec"] = scene
+        kwargs.pop("env_id", None)
+        kwargs.pop("robot_uids", None)
+
+    name = backend
     if name == "maniskill":
         from alpha_gym.simulations.maniskill_backend import ManiSkillBackend
 

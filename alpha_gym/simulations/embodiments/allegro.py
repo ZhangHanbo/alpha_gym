@@ -50,6 +50,10 @@ def allegro_spec() -> EmbodimentSpec:
         initial_qpos=np.zeros(16, dtype=np.float32),
         extras={
             "maniskill_robot_uids": "allegro_hand_right",
+            # mani_skill's allegro URDF uses obj meshes -> PyBullet-loadable.
+            "urdf_variants": {
+                "pybullet": "maniskill_asset://robots/allegro/allegro_hand_right.urdf",
+            },
             "real_robot_driver": "allegro_hand_sdk",
         },
     )

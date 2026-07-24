@@ -40,6 +40,10 @@ def trifinger_spec() -> EmbodimentSpec:
         initial_qpos=np.zeros(9, dtype=np.float32),
         extras={
             "maniskill_robot_uids": "trifingerpro",
+            # mani_skill's trifinger URDF uses stl meshes -> PyBullet-loadable.
+            "urdf_variants": {
+                "pybullet": "maniskill_asset://robots/trifinger/trifingerpro.urdf",
+            },
             "real_robot_driver": "trifinger_user_software",
             "submodule_required": "trifinger_simulation",  # for URDF-loading backends only
         },

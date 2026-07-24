@@ -37,7 +37,6 @@ from mani_skill.utils.building.ground import build_ground
 from mani_skill.utils.registration import register_env
 
 from alpha_gym.scenes.spec import (
-    DEFAULT_GROUND_Z,
     DEFAULT_TABLE,
     EntitySpec,
     SceneSpec,
@@ -100,14 +99,14 @@ class AlphaGymSceneEnv(BaseEnv):
         spec = self._scene_spec
 
         if spec.workspace.ground:
-            build_ground(self.scene, altitude=DEFAULT_GROUND_Z, name="ground")
+            build_ground(self.scene, altitude=spec.workspace.ground_z, name="ground")
         if spec.workspace.table:
             ms_actors.build_box(
                 self.scene,
                 half_sizes=list(DEFAULT_TABLE["half_size"]),
                 color=[*DEFAULT_TABLE["color"], 1.0],
                 name="table",
-                body_type="static",
+                body_type="kinematic",
                 initial_pose=sapien.Pose(p=list(DEFAULT_TABLE["center"])),
             )
 
@@ -142,11 +141,12 @@ class AlphaGymSceneEnv(BaseEnv):
             )
         elif e.type == "mesh":
             path = _resolve_asset(e.uri)
+            collision_path = _resolve_asset(e.collision_uri) if e.collision_uri else path
             builder = self.scene.create_actor_builder()
             scale = (e.scale,) * 3
             builder.add_visual_from_file(str(path), scale=scale)
             if e.body != "site":
-                builder.add_convex_collision_from_file(str(path), scale=scale)
+                builder.add_convex_collision_from_file(str(collision_path), scale=scale)
             builder.set_initial_pose(pose0)
             if e.body == "dynamic":
                 builder.build(name=e.name)

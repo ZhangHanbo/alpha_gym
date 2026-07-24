@@ -70,7 +70,7 @@ def make_reach_and_grasp_fn(env: TableEnv):
 def main():
     print("Initializing tabletop environment (offscreen)...")
     env = TableEnv(
-        env_id="PickCube-v1",
+        scene="pick_cube",
         camera_width=640,
         camera_height=480,
     )

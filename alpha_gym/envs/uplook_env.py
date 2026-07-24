@@ -1,9 +1,10 @@
-"""
-UplookEnv — Franka tabletop scene with randomly cluttered YCB objects.
+"""UplookEnv — Franka tabletop with random YCB clutter (SceneSpec pilot).
 
-Builds on TableEnv (ManiSkill + Franka Panda) and places a random selection of
-YCB objects on the table surface.  Scenes can be saved to and replayed from
-JSON records in alpha_gym/envs/uplook_scenes/.
+This env is the pilot of the owned-scene architecture: it composes a
+`SceneSpec` PROGRAMMATICALLY (base layout from ``scenes/library/
+uplook_clutter.yaml`` + sampled YCB mesh entities) and runs it through the
+middleware — no simulator-specific env class, no ManiSkill task
+registration. Scene records save/replay exactly as before.
 
 Usage
 -----
@@ -26,22 +27,9 @@ from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any
 
-import gymnasium as gym
 import numpy as np
-import sapien
-import torch
-from mani_skill import ASSET_DIR
-from mani_skill.agents.robots import Panda
-from mani_skill.envs.sapien_env import BaseEnv
-from mani_skill.sensors.camera import CameraConfig
-from mani_skill.utils import sapien_utils
-from mani_skill.utils.building import actors
-from mani_skill.utils.io_utils import load_json
-from mani_skill.utils.registration import register_env
-from mani_skill.utils.scene_builder.table import TableSceneBuilder
-from mani_skill.utils.structs import Actor
-from mani_skill.utils.structs.types import GPUMemoryConfig, SimConfig
 
+from alpha_gym.scenes.spec import EntitySpec, SceneSpec, SpawnSpec
 from alpha_gym.simulations.obs_utils import depth_to_meters, to_numpy
 
 log = logging.getLogger(__name__)
@@ -51,22 +39,37 @@ log = logging.getLogger(__name__)
 _PKG_DIR = Path(__file__).parent
 SCENES_DIR = _PKG_DIR / "uplook_scenes"
 
-# ── YCB catalogue ─────────────────────────────────────────────────────────────
+# ── YCB catalogue (ManiSkill's downloaded asset bundle) ──────────────────────
 
 _SKIP_IDS = {"059_chain", "063-a_marbles", "063-b_marbles"}
-
 _YCB_INFO: dict[str, Any] | None = None
+
+# Spawn strip on the owned table (robot base at the origin, table top z=0).
+_WORKSPACE_XY = [[0.25, -0.30], [0.60, 0.30]]
+
+
+def _ycb_root() -> Path:
+    from alpha_gym.assets.registry import _maniskill_data_dir
+
+    return _maniskill_data_dir() / "assets" / "mani_skill2_ycb"
+
 
 def _ycb_info() -> dict[str, Any]:
     global _YCB_INFO
     if _YCB_INFO is None:
-        _YCB_INFO = load_json(
-            ASSET_DIR / "assets/mani_skill2_ycb/info_pick_v0.json"
-        )
+        info_path = _ycb_root() / "info_pick_v0.json"
+        if not info_path.exists():
+            raise FileNotFoundError(
+                f"YCB assets missing at {info_path} — download with "
+                "`python -m mani_skill.utils.download_asset -y ycb`."
+            )
+        _YCB_INFO = json.loads(info_path.read_text())
     return _YCB_INFO
+
 
 def _get_ycb_ids() -> list[str]:
     return [k for k in _ycb_info() if k not in _SKIP_IDS]
+
 
 def _ycb_half_height(obj_id: str) -> float:
     meta = _ycb_info()[obj_id]
@@ -75,11 +78,33 @@ def _ycb_half_height(obj_id: str) -> float:
     return (bbox["max"][2] - bbox["min"][2]) * scale / 2.0
 
 
+def _ycb_entity(obj_id: str) -> EntitySpec:
+    meta = _ycb_info()[obj_id]
+    scale = float(meta.get("scales", [1.0])[0])
+    model_rel = f"assets/mani_skill2_ycb/models/{obj_id}"
+    return EntitySpec(
+        name=obj_id,
+        type="mesh",
+        body="dynamic",
+        uri=f"maniskill_data://{model_rel}/textured.obj",
+        collision_uri=f"maniskill_data://{model_rel}/collision.ply",
+        scale=scale,
+        spawn=SpawnSpec(
+            xy_uniform=_WORKSPACE_XY,
+            z=_ycb_half_height(obj_id) + 0.005,
+            yaw_uniform=True,
+            min_separation=0.09,
+        ),
+    )
+
+
 # ── Scene record ──────────────────────────────────────────────────────────────
+
 
 @dataclass
 class SceneRecord:
     """Everything needed to reconstruct a layout exactly."""
+
     seed: int
     object_ids: list[str]
     # Per-object final pose: [x, y, z, qw, qx, qy, qz]
@@ -89,173 +114,19 @@ class SceneRecord:
         return asdict(self)
 
     @staticmethod
-    def from_dict(d: dict[str, Any]) -> SceneRecord:
+    def from_dict(d: dict[str, Any]) -> "SceneRecord":
         return SceneRecord(**d)
 
 
-# ── ManiSkill task class ───────────────────────────────────────────────────────
+# ── UplookEnv ─────────────────────────────────────────────────────────────────
 
-@register_env("UplookTable-v1", max_episode_steps=200)
-class _UplookTableTask(BaseEnv):
-    """ManiSkill tabletop env: Franka Panda + random YCB objects.
-
-    Accepts ``object_ids`` in *options* so the caller can specify exactly which
-    objects to load.  On reset, objects are randomly placed on the table.
-    """
-
-    SUPPORTED_ROBOTS = ["panda"]
-    SUPPORTED_REWARD_MODES = ["none"]
-    agent: Panda
-
-    # Workspace region on the table (z=0 is table top in ManiSkill convention)
-    # X: away from robot (robot base at x ≈ -0.615)
-    # Y: lateral
-    WORKSPACE_X = (-0.10, 0.40)
-    WORKSPACE_Y = (-0.35, 0.35)
-
-    def __init__(
-        self,
-        *args,
-        object_ids: list[str] | None = None,
-        robot_uids: str = "panda",
-        robot_init_qpos_noise: float = 0.02,
-        reconfiguration_freq: int = 0,
-        **kwargs,
-    ):
-        self.robot_init_qpos_noise = robot_init_qpos_noise
-        # object_ids is fixed at construction time; positions randomise on reset
-        self._requested_object_ids: list[str] = object_ids or []
-        super().__init__(
-            *args,
-            robot_uids=robot_uids,
-            reconfiguration_freq=reconfiguration_freq,
-            **kwargs,
-        )
-
-    @property
-    def _default_sim_config(self):
-        return SimConfig(
-            gpu_memory_config=GPUMemoryConfig(
-                max_rigid_contact_count=2**21, max_rigid_patch_count=2**19
-            )
-        )
-
-    @property
-    def _default_sensor_configs(self):
-        # Nearly top-down on the +x side (opposite the robot at x≈-0.615).
-        # eye at [0.5, 0, 1.2] → ~18° from vertical, covering the full workspace.
-        pose = sapien_utils.look_at(
-            eye=[0.5, 0.0, 1.2], target=[0.1, 0.0, 0.0], up=[-1, 0, 0]
-        )
-        return [
-            CameraConfig(
-                "base_camera",
-                pose=pose,
-                width=640,
-                height=480,
-                fov=np.deg2rad(55),
-                near=0.01,
-                far=10.0,
-            )
-        ]
-
-    @property
-    def _default_human_render_camera_configs(self):
-        # Side-front view: sees robot arm and the workspace simultaneously
-        pose = sapien_utils.look_at(
-            eye=[0.7, 0.6, 0.7], target=[0.1, 0.0, 0.05], up=[0, 0, 1]
-        )
-        return CameraConfig(
-            "render_camera", pose=pose, width=640, height=480, fov=np.deg2rad(55), near=0.01, far=10
-        )
-
-    def _load_agent(self, options: dict):
-        super()._load_agent(options, sapien.Pose(p=[-0.615, 0, 0]))
-
-    def _load_scene(self, options: dict):
-        self.scene_builder = TableSceneBuilder(
-            self, robot_init_qpos_noise=self.robot_init_qpos_noise
-        )
-        self.scene_builder.build()
-
-        # Build each requested object once (static across resets)
-        self._ycb_objects: list[Actor] = []
-        for i, obj_id in enumerate(self._requested_object_ids):
-            builder = actors.get_actor_builder(self.scene, id=f"ycb:{obj_id}")
-            builder.initial_pose = sapien.Pose(p=[0.0, 0.0, 0.5 + i * 0.1])
-            obj = builder.build(name=f"ycb_{i}_{obj_id}")
-            self._ycb_objects.append(obj)
-
-    def _initialize_episode(self, env_idx: torch.Tensor, options: dict):
-        with torch.device(self.device):
-            self.scene_builder.initialize(env_idx)
-            self._place_objects_randomly(options)
-
-    def _place_objects_randomly(self, options: dict):
-        """Place objects at random non-overlapping positions on the table."""
-        # Accept explicit poses from options (used by load_scene)
-        explicit_poses: list[list[float]] | None = options.get("poses")
-
-        rng = options.get("rng", np.random.default_rng())
-        placed: list[tuple[float, float]] = []
-        min_sep = 0.12  # minimum XY separation between object centres
-
-        for i, (obj, obj_id) in enumerate(
-            zip(self._ycb_objects, self._requested_object_ids)
-        ):
-            if explicit_poses is not None and i < len(explicit_poses):
-                pose_vec = explicit_poses[i]
-                pose = sapien.Pose(p=pose_vec[:3], q=pose_vec[3:])
-            else:
-                z = _ycb_half_height(obj_id) + 0.005
-                for _ in range(50):
-                    x = rng.uniform(*self.WORKSPACE_X)
-                    y = rng.uniform(*self.WORKSPACE_Y)
-                    if all(
-                        np.hypot(x - px, y - py) > min_sep for px, py in placed
-                    ):
-                        break
-                placed.append((x, y))
-                yaw = rng.uniform(0, 2 * np.pi)
-                qw, qz = np.cos(yaw / 2), np.sin(yaw / 2)
-                pose = sapien.Pose(p=[x, y, z], q=[qw, 0, 0, qz])
-            obj.set_pose(pose)
-
-    def evaluate(self):
-        return {
-            "success": torch.zeros(self.num_envs, device=self.device, dtype=bool),
-            "fail": torch.zeros(self.num_envs, device=self.device, dtype=bool),
-        }
-
-    def _get_obs_extra(self, info: dict):
-        return {}
-
-    def get_object_poses(self) -> list[list[float]]:
-        """Return current [x,y,z,qw,qx,qy,qz] for each YCB object."""
-        poses = []
-        for obj in self._ycb_objects:
-            p = obj.pose  # ManiSkill Actor uses .pose property
-            pos = p.p.squeeze().cpu().numpy() if isinstance(p.p, torch.Tensor) else np.array(p.p)
-            q = p.q.squeeze().cpu().numpy() if isinstance(p.q, torch.Tensor) else np.array(p.q)
-            poses.append(pos.tolist() + q.tolist())
-        return poses
-
-
-# ── UplookEnv wrapper ─────────────────────────────────────────────────────────
 
 class UplookEnv:
-    """Franka Panda tabletop env with random YCB object clutter.
+    """Franka tabletop env with random YCB object clutter.
 
     Mirrors the TableEnv interface and adds scene save/load functionality.
-
-    Parameters
-    ----------
-    n_objects:
-        Number of YCB objects to place on the table.
-    seed:
-        RNG seed for object and pose selection.
-    camera_width / camera_height:
-        RGB-D resolution.
+    Built entirely on the SceneSpec middleware — the same scene definition
+    is loadable by any backend interpreter.
     """
 
     def __init__(
@@ -272,29 +143,44 @@ class UplookEnv:
 
         self._rng = np.random.default_rng(seed)
         self._record: SceneRecord | None = None
-        self.env: gym.Env | None = None
-        self._task: _UplookTableTask | None = None
+        self._backend = None
+        self.env = None
+        self.obs = None
 
-    # ── scene lifecycle ───────────────────────────────────────────────────────
+    # ── scene composition ────────────────────────────────────────────────────
+
+    def _build_spec(self, object_ids: list[str]) -> SceneSpec:
+        spec = SceneSpec.from_library("uplook_clutter")
+        for cam in spec.cameras:
+            cam.width = self.camera_width
+            cam.height = self.camera_height
+        spec.entities = [_ycb_entity(obj_id) for obj_id in object_ids]
+        return SceneSpec(  # re-validate with the new entities
+            name=spec.name, workspace=spec.workspace, robots=spec.robots,
+            entities=spec.entities, cameras=spec.cameras, lights=spec.lights,
+            task=spec.task,
+        )
 
     def _make_env(self, object_ids: list[str]) -> None:
-        """(Re-)create the underlying ManiSkill env with the given object IDs."""
-        if self.env is not None:
-            self.env.close()
+        if self._backend is not None:
+            self._backend.close()
 
-        self.env = gym.make(
-            "UplookTable-v1",
-            object_ids=object_ids,
+        from alpha_gym.simulations.embodiments import get as get_embodiment
+        from alpha_gym.simulations.maniskill_backend import ManiSkillBackend
+
+        self._spec = self._build_spec(object_ids)
+        self._backend = ManiSkillBackend(
+            embodiment=get_embodiment("franka"),
+            scene_spec=self._spec,
             obs_mode="rgbd",
-            reward_mode="none",
             control_mode="pd_joint_pos",
             render_mode="rgb_array",
-            sensor_configs={"width": self.camera_width, "height": self.camera_height},
+            max_episode_steps=200,
         )
-        self._task = self.env.unwrapped
-        self._agent = self._task.agent
+        self.env = self._backend.gym_env
+        self._agent = self.env.unwrapped.agent
 
-        # Build action slices (arm + gripper)
+        # Action slices (arm + gripper)
         self.action_slices: dict[str, slice] = {}
         idx = 0
         for name in ["arm", "gripper"]:
@@ -305,29 +191,13 @@ class UplookEnv:
             self.action_slices[name] = slice(idx, idx + dim)
             idx += dim
         self.action_dim = idx
-        # NOTE: no reset here — both callers (setup_scene / load_scene)
-        # perform their own seeded reset immediately after, so an extra
-        # unseeded reset would only waste a nondeterministic reconfigure.
 
     def setup_scene(
         self,
         object_ids: list[str] | None = None,
         seed: int | None = None,
     ) -> SceneRecord:
-        """Generate a random cluttered layout.
-
-        Parameters
-        ----------
-        object_ids:
-            Explicit list of YCB IDs to use.  If None, samples *n_objects*
-            IDs at random from the full YCB catalogue.
-        seed:
-            Override the RNG seed for this scene.
-
-        Returns
-        -------
-        SceneRecord describing this layout.
-        """
+        """Generate a random cluttered layout (seeded, reproducible)."""
         if seed is not None:
             self.seed = seed
             self._rng = np.random.default_rng(seed)
@@ -339,29 +209,18 @@ class UplookEnv:
             chosen = list(object_ids)
 
         self._make_env(chosen)
+        self.obs = self._backend.reset(seed=self.seed)
 
-        # Reset with random placement. Passing seed= also seeds the env's own
-        # episode RNG (robot_init_qpos_noise) so the whole scene — not just
-        # object poses — is reproducible from `self.seed`.
-        place_rng = np.random.default_rng(self.seed + 1)
-        obs, _ = self.env.reset(
-            seed=self.seed,
-            options={"rng": place_rng},
-        )
-        self.obs = obs
-
-        # Settle physics briefly by stepping with zero action
+        # Settle physics briefly with zero action
         zero = np.zeros(self.action_dim, dtype=np.float32)
         for _ in range(30):
-            obs, _, _, _, _ = self.env.step(zero)
-        self.obs = obs
+            self.obs, *_ = self._backend.step(zero)
 
-        final_poses = self._task.get_object_poses()
-        self._record = SceneRecord(
-            seed=self.seed,
-            object_ids=chosen,
-            final_poses=final_poses,
-        )
+        final_poses = [
+            self._backend.get_entity_pose(obj_id).tolist() for obj_id in chosen
+        ]
+        self._record = SceneRecord(seed=self.seed, object_ids=chosen,
+                                   final_poses=final_poses)
         return self._record
 
     def load_scene(self, name: str) -> SceneRecord:
@@ -369,23 +228,16 @@ class UplookEnv:
         path = SCENES_DIR / f"{name}.json"
         if not path.exists():
             raise FileNotFoundError(f"Scene not found: {path}")
-        with open(path) as f:
-            record = SceneRecord.from_dict(json.load(f))
+        record = SceneRecord.from_dict(json.loads(path.read_text()))
 
         self._make_env(record.object_ids)
-
-        # Seeded reset (reproduces the recorded robot start pose), then pin
-        # the exact saved object poses. _place_objects_randomly is private
-        # task API — ManiSkill exposes no public per-actor placement hook,
-        # so this coupling is accepted and covered by the scene round-trip
-        # usage in examples/offline_render_uplook.py.
-        self.env.reset(seed=record.seed)
-        self._task._place_objects_randomly({"poses": record.final_poses})
-
+        self.obs = self._backend.reset(seed=record.seed)
+        # Pin the exact saved poses through the uniform state API.
+        for obj_id, pose in zip(record.object_ids, record.final_poses):
+            self._backend.set_entity_pose(obj_id, np.asarray(pose))
         # One step to let the physics engine register positions
         zero = np.zeros(self.action_dim, dtype=np.float32)
-        obs, _, _, _, _ = self.env.step(zero)
-        self.obs = obs
+        self.obs, *_ = self._backend.step(zero)
 
         self._record = record
         log.info("Scene loaded from %s", path)
@@ -397,8 +249,7 @@ class UplookEnv:
             raise RuntimeError("Call setup_scene() or load_scene() first.")
         SCENES_DIR.mkdir(parents=True, exist_ok=True)
         path = SCENES_DIR / f"{name}.json"
-        with open(path, "w") as f:
-            json.dump(self._record.to_dict(), f, indent=2)
+        path.write_text(json.dumps(self._record.to_dict(), indent=2))
         log.info("Scene saved to %s", path)
         return path
 
@@ -410,18 +261,17 @@ class UplookEnv:
     # ── gym passthrough ───────────────────────────────────────────────────────
 
     def reset(self, seed: int | None = None):
-        obs, info = self.env.reset(seed=seed)
-        self.obs = obs
-        return obs, info
+        self.obs = self._backend.reset(seed=seed)
+        return self.obs, {}
 
     def step(self, action: np.ndarray):
-        obs, reward, terminated, truncated, info = self.env.step(action)
-        self.obs = obs
-        return obs, reward, terminated, truncated, info
+        self.obs, reward, terminated, truncated, info = self._backend.step(action)
+        return self.obs, reward, terminated, truncated, info
 
     def close(self):
-        if self.env is not None:
-            self.env.close()
+        if self._backend is not None:
+            self._backend.close()
+            self._backend = None
             self.env = None
 
     def build_action(
@@ -443,23 +293,19 @@ class UplookEnv:
         return to_numpy(t)
 
     def get_rgb(self) -> np.ndarray:
-        rgb = self.obs["sensor_data"]["base_camera"]["rgb"]
-        rgb = self._tensor_to_numpy(rgb)
+        rgb = to_numpy(self.obs["sensor_data"]["base_camera"]["rgb"])
         if rgb.ndim == 4:
             rgb = rgb[0]
         return rgb.astype(np.uint8)
 
     def get_depth(self) -> np.ndarray:
-        depth = self._tensor_to_numpy(self.obs["sensor_data"]["base_camera"]["depth"])
+        depth = to_numpy(self.obs["sensor_data"]["base_camera"]["depth"])
         if depth.ndim == 4:
             depth = depth[0]
         return depth_to_meters(depth[..., 0])
 
     def get_joint_states(self) -> tuple[list[str], list[float]]:
-        qpos = self.obs["agent"]["qpos"]
-        qpos = self._tensor_to_numpy(qpos)
-        if qpos.ndim == 2:
-            qpos = qpos[0]
+        qpos = self._backend.get_robot_qpos()
         names = [j.name for j in self._agent.robot.active_joints]
         return names, qpos.tolist()
 
@@ -471,8 +317,7 @@ class UplookEnv:
     def get_camera_intrinsics(self) -> np.ndarray:
         # _sensors is private ManiSkill API; there is no public accessor for
         # sensor objects — accepted coupling, revisit on ManiSkill upgrades.
-        sensors = self._task._sensors
-        cam = sensors.get("base_camera")
+        cam = self.env.unwrapped._sensors.get("base_camera")
         K = np.array(cam.get_params()["intrinsic_cv"])
         return K[0] if K.ndim == 3 else K
 
@@ -494,8 +339,6 @@ class UplookEnv:
         action_fn=None,
     ) -> str:
         """Step the env for *n_steps*, capture a frame each step, save MP4."""
-        from pathlib import Path
-
         import imageio
 
         frames = []
@@ -503,8 +346,7 @@ class UplookEnv:
 
         for i in range(n_steps):
             action = action_fn(self.obs, i) if action_fn else zero
-            obs, _, _, _, _ = self.env.step(action)
-            self.obs = obs
+            self.obs, *_ = self._backend.step(action)
             frames.append(self.get_rgb())
 
         if frames:
@@ -520,12 +362,7 @@ class UplookEnv:
         fps: int = 30,
         action_fn=None,
     ) -> str:
-        """Record a side-by-side video: top-down sensor | third-person render.
-
-        Left panel  — base_camera (nearly top-down, workspace view).
-        Right panel — render_camera (oblique third-person, shows the robot arm).
-        Both panels are scaled to the same height before concatenation.
-        """
+        """Record a side-by-side video: top-down sensor | third-person render."""
         import imageio
 
         frames = []
@@ -533,30 +370,26 @@ class UplookEnv:
 
         for i in range(n_steps):
             action = action_fn(self.obs, i) if action_fn else zero
-            obs, _, _, _, _ = self.env.step(action)
-            self.obs = obs
+            self.obs, *_ = self._backend.step(action)
 
-            top_down = self.get_rgb()          # (H, W, 3) uint8
-
-            third_person = to_numpy(self.env.render())   # render_camera frame
+            top_down = self.get_rgb()
+            third_person = to_numpy(self.env.render())
             if third_person.ndim == 4:
                 third_person = third_person[0]
             if third_person.dtype != np.uint8:
                 third_person = (third_person * 255).clip(0, 255).astype(np.uint8)
 
-            # Match heights by resizing the shorter panel
             h = top_down.shape[0]
             if third_person.shape[0] != h:
+                import cv2
+
                 scale = h / third_person.shape[0]
                 new_w = int(third_person.shape[1] * scale)
-                import cv2
                 third_person = cv2.resize(third_person, (new_w, h))
 
-            combined = np.concatenate([top_down, third_person], axis=1)
-            frames.append(combined)
+            frames.append(np.concatenate([top_down, third_person], axis=1))
 
         if frames:
-            from pathlib import Path
             Path(output_path).parent.mkdir(parents=True, exist_ok=True)
             imageio.mimsave(output_path, frames, fps=fps)
             log.info("Dual-view video saved to %s (%d frames)", output_path, len(frames))

@@ -185,9 +185,16 @@ class ManiSkillDRMixin:
     def _dr_table_builder(self):
         u = self._dr_u
         builder = getattr(u, "table_scene", None) or getattr(u, "scene_builder", None)
-        if builder is None or getattr(builder, "table", None) is None:
-            raise DRSkip("no table in this env")
-        return builder
+        if builder is not None and getattr(builder, "table", None) is not None:
+            return builder
+        # Owned SceneSpec scenes: the workspace table is a kinematic actor
+        # named "table"; wrap it in a builder-shaped namespace.
+        table = getattr(u.scene, "actors", {}).get("table")
+        if table is not None:
+            from types import SimpleNamespace
+
+            return SimpleNamespace(table=table, ground=u.scene.actors.get("ground"))
+        raise DRSkip("no table in this env")
 
     # ── physics axes ───────────────────────────────────────────────────────
 
@@ -518,9 +525,10 @@ class ManiSkillDRMixin:
         except ImportError as exc:  # pragma: no cover
             raise DRSkip(f"builder utils unavailable: {exc}")
 
-        builder = getattr(u, "table_scene", None) or getattr(u, "scene_builder", None)
-        if builder is None or getattr(builder, "table", None) is None:
-            raise DRSkip("no table to scatter distractors on")
+        try:
+            self._dr_table_builder()  # raises DRSkip when the env has no table
+        except DRSkip:
+            raise DRSkip("no table to scatter distractors on") from None
         rng = self._dr_rng
         for _ in range(n):
             half = float(rng.uniform(0.015, 0.025))

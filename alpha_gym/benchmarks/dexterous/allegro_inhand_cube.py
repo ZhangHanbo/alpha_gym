@@ -18,14 +18,11 @@ SPEC = TaskSpec(
     direction="dexterous",
     embodiment_name="allegro",
     implementation_status="implemented",
+    scene="allegro_cube",
     sim_backend="maniskill",
     sim_kwargs={
-        "env_id": "RotateSingleObjectInHandLevel0-v1",
         "control_mode": "pd_joint_pos",
         "obs_mode": "state",
-        # This env owns its robot (sets robot_uids itself and rejects the
-        # kwarg) — None tells the backend to omit it.
-        "robot_uids": None,
     },
     asset_uris=(),
     reset=ResetSpec(seed=0),

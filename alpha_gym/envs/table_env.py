@@ -1,15 +1,15 @@
 """
 Tabletop Franka environment for pick-and-place tasks.
 
-Provides a Panda arm fixed on a table with offscreen rendering by default.
-No mobile base, no head/torso — just arm + gripper.
+A thin interactive wrapper over the SceneSpec MIDDLEWARE (default scene:
+``pick_cube`` from the owned library) — no direct ManiSkill env coupling.
+Provides a Panda arm on the owned table with offscreen rendering by
+default. No mobile base, no head/torso — just arm + gripper.
 """
 
 import logging
 from typing import Any
 
-import gymnasium as gym
-import mani_skill.envs  # noqa: F401  register envs
 import numpy as np
 from mani_skill.sensors.camera import Camera
 
@@ -21,14 +21,14 @@ log = logging.getLogger(__name__)
 class TableEnv:
     """Franka Panda arm on a table for tabletop pick-and-place.
 
-    Wraps a ManiSkill tabletop env (default ``PickCube-v1``) and exposes
-    simple observation, arm control, and gripper APIs.  Runs offscreen
-    by default so no display is required.
+    Runs the owned ``pick_cube`` SceneSpec (or any library scene passed via
+    ``scene=``) through `ManiSkillBackend` and exposes simple observation,
+    arm control, and gripper APIs. Runs offscreen by default.
     """
 
     def __init__(
         self,
-        env_id: str = "PickCube-v1",
+        scene: str = "pick_cube",
         obs_mode: str = "rgbd",
         control_mode: str = "pd_joint_pos",
         render_mode: str | None = "rgb_array",
@@ -36,22 +36,27 @@ class TableEnv:
         camera_height: int = 480,
         max_episode_steps: int | None = None,
     ):
-        kwargs: dict[str, Any] = dict(
-            id=env_id,
+        from alpha_gym.scenes import SceneSpec
+        from alpha_gym.simulations.embodiments import get as get_embodiment
+        from alpha_gym.simulations.maniskill_backend import ManiSkillBackend
+
+        spec = SceneSpec.from_library(scene)
+        for cam in spec.cameras:
+            cam.width = camera_width
+            cam.height = camera_height
+
+        self._backend = ManiSkillBackend(
+            embodiment=get_embodiment("franka"),
+            scene_spec=spec,
             obs_mode=obs_mode,
             control_mode=control_mode,
-            render_mode=render_mode,
-            sensor_configs={"width": camera_width, "height": camera_height},
+            render_mode=render_mode or "rgb_array",
+            max_episode_steps=max_episode_steps or 200,
         )
-        if max_episode_steps is not None:
-            kwargs["max_episode_steps"] = max_episode_steps
-
-        self.env = gym.make(**kwargs)
+        self.env = self._backend.gym_env
         self.agent = self.env.unwrapped.agent
         self.control_mode = control_mode
-
-        obs, _ = self.env.reset()
-        self.obs = obs
+        self.obs = self._backend.last_obs
 
         # Action slices: arm + gripper only for Panda
         self.action_slices: dict[str, slice] = {}
@@ -72,17 +77,16 @@ class TableEnv:
     # ── Lifecycle ────────────────────────────────────────────────────────
 
     def reset(self, seed: int | None = None):
-        obs, info = self.env.reset(seed=seed)
-        self.obs = obs
-        return obs, info
+        self.obs = self._backend.reset(seed=seed)
+        return self.obs, {}
 
     def step(self, action: np.ndarray):
-        obs, reward, terminated, truncated, info = self.env.step(action)
+        obs, reward, terminated, truncated, info = self._backend.step(action)
         self.obs = obs
         return obs, reward, terminated, truncated, info
 
     def close(self):
-        self.env.close()
+        self._backend.close()
 
     # ── Observation ─────────────────────────────────────────────────────
 

@@ -1,0 +1,28 @@
+# Owned faucet task: PartNet-Mobility model 5000 (continuous hinge
+# switches). joint_0 is the target handle; success = raw rotation >= 0.5
+# rad. Continuous joints have no limits, so open_frac is not projected.
+name: faucet
+workspace: {table: true, ground: true}
+robots:
+  - name: arm
+    embodiment: franka
+    base_pose: [0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0]
+    initial_qpos: default
+entities:
+  - name: faucet
+    type: urdf
+    uri: partnet://5000
+    fix_root: true
+    scale: 0.3
+    spawn:
+      pose: [0.55, 0.0, 0.12, 0.0, 0.0, 0.0, 1.0]
+      qpos_init: zeros
+cameras:
+  - {name: base_camera, width: 640, height: 480, fov: 1.2,
+     eye: [0.9, 0.6, 0.5], target: [0.55, 0.0, 0.15]}
+task:
+  success:
+    name: faucet_turned
+    extras: {faucet_qpos_threshold: 0.5}
+  projection:
+    faucet_qpos: {entity: faucet, attr: joint_qpos, joint: joint_0}

@@ -10,9 +10,9 @@ SPEC = TaskSpec(
     direction="object_centric",
     embodiment_name="franka",
     implementation_status="implemented",
+    scene="peg_insertion",
     sim_backend="maniskill",
     sim_kwargs={
-        "env_id": "PegInsertionSide-v1",
         "control_mode": "pd_ee_delta_pose",
         "obs_mode": "rgb+depth+state",
     },

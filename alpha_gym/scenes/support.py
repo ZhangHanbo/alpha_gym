@@ -142,8 +142,11 @@ def assert_supported(scene: SceneSpec, backend: str) -> None:
                 f"entity {entity.name!r}: asset path does not exist: {path}"
             )
         if backend == "pybullet":
-            bad = ({path.suffix.lower()} - _PYBULLET_MESH_EXTS if entity.type == "mesh"
-                   and path.suffix.lower() not in _PYBULLET_MESH_EXTS else set())
+            bad: set[str] = set()
+            if entity.type == "mesh":
+                for cand in (entity.uri, entity.collision_uri):
+                    if cand and Path(str(cand)).suffix.lower() not in _PYBULLET_MESH_EXTS:
+                        bad.add(Path(str(cand)).suffix.lower())
             if entity.type == "urdf":
                 bad = _unloadable_mesh_refs(path)
             if bad:

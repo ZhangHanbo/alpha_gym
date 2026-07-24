@@ -1,0 +1,45 @@
+# Owned Allegro in-hand reorientation. The hand is mounted palm-up at
+# z=0.5 (ManiSkill's palm_up keyframe pose); the cube drops onto the palm;
+# the goal is a floating site whose ORIENTATION (yaw-random for
+# achievability) is the target. Success: geodesic rotation error between
+# cube and goal <= 0.4 rad. Goal sampling is OWNED — success semantics are
+# alpha_gym's rot-error predicate, not the upstream env's cumulative-
+# rotation criterion (documented benchmark change).
+name: allegro_cube
+workspace: {table: false, ground: true, ground_z: 0.0}
+robots:
+  - name: hand
+    embodiment: allegro
+    base_pose: [0.0, 0.0, 0.5, 0.707, 0.0, -0.707, 0.0]   # palm_up keyframe
+    initial_qpos: [0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0]
+entities:
+  - name: cube
+    type: box
+    body: dynamic
+    half_size: 0.03
+    color: [0.9, 0.2, 0.2]
+    mass: 0.05
+    spawn:
+      xy_uniform: [[0.02, -0.02], [0.06, 0.02]]
+      z: 0.62
+      yaw_uniform: true
+  - name: goal
+    type: site
+    radius: 0.03
+    color: [0.2, 0.9, 0.2]
+    spawn:
+      pose: null
+      xy_uniform: [[0.25, 0.25], [0.25, 0.25]]
+      z: 0.65
+      yaw_uniform: true
+cameras:
+  - {name: base_camera, width: 640, height: 480, fov: 1.1,
+     eye: [0.45, 0.35, 0.75], target: [0.03, 0.0, 0.55]}
+task:
+  success:
+    name: cube_rotated_to_target_within_tol
+    extras: {angle_tol_rad: 0.4, drop_threshold_m: 0.05}
+  projection:
+    rot_error_rad: {rot_error: [cube, goal]}
+    cube_z_in_palm: {entity: cube, attr: pos.z}
+    object_to_target_dist: {distance: [cube, goal]}
