@@ -2,9 +2,9 @@
 
 `SimBackend` is the thin contract every concrete simulator (ManiSkill, Isaac
 Lab, PyBullet) must implement. It is intentionally small: an LLM agent porting
-a new sim only has to fill in ~10 methods. Higher-level robot operations
-(move_base, control_gripper, navigate_to, ...) belong on `RobotEnv` in
-`alpha_gym/envs/base.py`, which composes a `SimBackend` with an `EmbodimentSpec`.
+a new sim only has to fill in ~10 methods. The interactive teleop layer
+(`alpha_gym/envs/`) is a separate, ManiSkill-direct stack and does NOT build
+on `SimBackend`; the benchmark/eval/data pipelines all go through this ABC.
 
 Design notes:
 - All step/reset/state IO uses dict-of-arrays so adapters can return
@@ -193,27 +193,3 @@ class SimBackend(ABC):
     @abstractmethod
     def embodiment(self) -> EmbodimentSpec:
         """The robot description this world was instantiated with."""
-
-
-# ---------------------------------------------------------------------------
-# Controller — pluggable strategy used by SimBackend implementations.
-# ---------------------------------------------------------------------------
-
-
-class Controller(ABC):
-    """Pluggable mapping from `TaskSpec`-defined action layout to backend
-    primitive joint commands.
-
-    The default ManiSkill backend ships three siblings: `JointPosController`,
-    `JointVelController` (the legacy waypoint MPC from maniskill_env.py),
-    and `EEDeltaPoseController`. Tasks pick by name in their `EmbodimentSpec`.
-    """
-
-    name: str
-
-    @abstractmethod
-    def reset(self) -> None: ...
-
-    @abstractmethod
-    def __call__(self, action: ArrayLike, qpos: ArrayLike, qvel: ArrayLike) -> ArrayLike:
-        """Convert one tick of `action` into a primitive joint command."""

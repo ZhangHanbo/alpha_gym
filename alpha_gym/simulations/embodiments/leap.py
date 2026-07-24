@@ -21,7 +21,7 @@ from alpha_gym.simulations.base import (
     EmbodimentSpec,
 )
 
-_REPO_ROOT = Path(__file__).resolve().parents[2]
+_REPO_ROOT = Path(__file__).resolve().parents[3]
 _LEAP_URDF = _REPO_ROOT / "third_party" / "LEAP_Hand_Sim" / "assets" / "leap_hand" / "robot.urdf"
 
 

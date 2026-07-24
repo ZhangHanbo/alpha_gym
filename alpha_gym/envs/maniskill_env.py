@@ -1,8 +1,10 @@
 """
-ManiSkill robot environment using velocity-based MPC control.
+ManiSkill robot environment with velocity-based whole-body control.
 
 This module provides a clean robot interface over ManiSkill simulation,
-exposing only observation, state, command, and trajectory APIs.
+exposing only observation, state, command, and trajectory APIs. Waypoint
+tracking uses a one-step proportional least-squares controller (NOT a
+horizon MPC) running in a background thread at ``_tick_hz``.
 """
 
 import logging
@@ -12,21 +14,22 @@ from typing import Any, Dict, List, Optional, Tuple
 
 import gymnasium as gym
 import numpy as np
-import torch
 from mani_skill.sensors.camera import Camera
 from mani_skill.utils.structs.types import GPUMemoryConfig, SceneConfig, SimConfig
 
 from alpha_gym.envs.base import RobotEnv
+from alpha_gym.simulations.obs_utils import depth_to_meters, to_numpy
 
 log = logging.getLogger(__name__)
 
 
 class ManiSkillEnv(RobotEnv):
     """
-    Velocity-control ManiSkill Fetch environment using a simple one-step MPC.
+    Velocity-control ManiSkill Fetch environment.
 
     Runs a background control loop that converts waypoint queues into
-    velocity commands sent to ManiSkill's ``pd_joint_vel`` control mode.
+    velocity commands sent to ManiSkill's ``pd_joint_vel`` control mode,
+    using a one-step proportional least-squares tracker.
     """
 
     def __init__(
@@ -57,6 +60,22 @@ class ManiSkillEnv(RobotEnv):
         self.agent = self.env.unwrapped.agent
         obs, _ = self.env.reset()
         self.obs = obs
+
+        # The flattened obs["state"] vector is [qpos | qvel | task extras];
+        # only its first n_qpos entries are joint positions. Verify that
+        # assumption once at startup so a ManiSkill flatten-order change
+        # fails loudly instead of silently corrupting every qpos consumer.
+        self._n_qpos = len(self.agent.robot.active_joints)
+        state_qpos = self._qpos_from_state(obs["state"])
+        robot_qpos = to_numpy(self.agent.robot.get_qpos()).reshape(-1)
+        if state_qpos.shape[0] != robot_qpos.shape[0] or not np.allclose(
+            state_qpos, robot_qpos, atol=1e-4
+        ):
+            raise RuntimeError(
+                "obs['state'] no longer starts with the robot qpos — the "
+                "ManiSkill proprioception flatten order changed; update "
+                "ManiSkillEnv._qpos_from_state."
+            )
 
         # Build action slices in Fetch controller order: arm, gripper, body, base
         self.action_slices: Dict[str, slice] = {}
@@ -97,14 +116,20 @@ class ManiSkillEnv(RobotEnv):
             ),
         }
 
-        # Simple MPC parameters
-        self._mpc = {
-            "N": 100,
-            "dt": 0.5,
+        # One-step proportional least-squares tracker parameters.
+        # N is the waypoint lookahead used when building the reference.
+        self._tracker = {
+            "N": 2,
             "Q": np.array([20.0, 20.0, 15.0] + [12.0] * 8, dtype=np.float32),
             "R": np.array([0.5, 0.8] + [1.0] * 8, dtype=np.float32),
             "gain": 2.5,
         }
+
+        # Persistent arm joint-position target driven by the background loop
+        # (set by send_joint_values / move_arm_to_joint_positions):
+        # {"desired": (7,) targets, "gain": 1/duration, "deadline": monotonic ts}
+        self._arm_target: Optional[Dict[str, Any]] = None
+        self._arm_target_tol = 0.01  # rad, per-joint convergence threshold
 
         # Gaze (head pan/tilt) absolute target and PD follower
         self._body_abs_target: np.ndarray = np.array(
@@ -135,8 +160,11 @@ class ManiSkillEnv(RobotEnv):
     def close(self):
         self._running = False
         if self._bg_thread.is_alive():
-            self._bg_thread.join(timeout=1.0)
-        self.env.close()
+            self._bg_thread.join(timeout=2.0)
+        # Take the env lock so a still-running background step (join timeout)
+        # can never interleave with teardown.
+        with self._env_lock:
+            self.env.close()
 
     def reset(self, seed=None):
         with self._env_lock:
@@ -145,6 +173,7 @@ class ManiSkillEnv(RobotEnv):
             self.obs = obs
             self._overlay_once.clear()
             self._overlay_persistent.clear()
+            self._arm_target = None
             self._last_step = (obs, 0.0, False, False, {})
             self._merged_traj.clear()
             self._last_waypoint_idx = 0
@@ -165,7 +194,7 @@ class ManiSkillEnv(RobotEnv):
         while self._running:
             action = zero_action.copy()
 
-            # Compute whole-body velocity command via MPC if waypoints exist
+            # Compute whole-body velocity command via the waypoint tracker
             u_cmd = None
             with self._lock:
                 if len(self._merged_traj) > 0:
@@ -173,11 +202,32 @@ class ManiSkillEnv(RobotEnv):
                     idx = self._find_nearest_waypoint_index(x_state)
                     self._last_waypoint_idx = idx
                     ref_seq = self._construct_reference(idx, x_state)
-                    k = min(2, int(self._mpc["N"]))
+                    k = min(2, int(self._tracker["N"]))
                     x_ref = ref_seq[:, k]
-                    u_cmd = self._solve_one_step_mpc(x_state, x_ref)
+                    u_cmd = self._solve_one_step_control(x_state, x_ref)
 
             mpc_torso_vel = None
+
+            # Persistent arm joint target (send_joint_values /
+            # move_arm_to_joint_positions): tracked every tick until
+            # converged or past its deadline. Waypoint tracking wins.
+            arm_vel_cmd = None
+            if u_cmd is None:
+                with self._lock:
+                    tgt = self._arm_target
+                if tgt is not None and "arm" in self.action_slices:
+                    current = np.array(self.get_arm_joint_positions(), dtype=np.float32)
+                    err = tgt["desired"] - current
+                    done = float(np.max(np.abs(err))) < self._arm_target_tol
+                    if done or time.monotonic() > tgt["deadline"]:
+                        with self._lock:
+                            if self._arm_target is tgt:
+                                self._arm_target = None
+                    else:
+                        limits = self._v_limits["joint_vel_max"][1:]
+                        arm_vel_cmd = np.clip(err * tgt["gain"], -limits, limits).astype(
+                            np.float32
+                        )
 
             if u_cmd is None:
                 if "base" in self.action_slices:
@@ -186,6 +236,12 @@ class ManiSkillEnv(RobotEnv):
                         action[sl] = self._overlay_persistent["base"].astype(np.float32)
                     else:
                         action[sl] = np.zeros((sl.stop - sl.start,), dtype=np.float32)
+                if arm_vel_cmd is not None and "arm" in self.action_slices:
+                    sl = self.action_slices["arm"]
+                    out = np.zeros((sl.stop - sl.start,), dtype=np.float32)
+                    n = min(len(out), len(arm_vel_cmd))
+                    out[:n] = arm_vel_cmd[:n]
+                    action[sl] = out
             else:
                 v = float(u_cmd[0])
                 w = float(u_cmd[1])
@@ -212,13 +268,15 @@ class ManiSkillEnv(RobotEnv):
                         )
                         mask = ~np.isnan(incoming)
                         self._body_abs_target[mask] = incoming[mask]
+                    # Copy under the lock — cancel_head/torso_goals mutate it.
+                    body_target = self._body_abs_target.copy()
 
                 current_pan, current_tilt, current_torso = self.get_joint_positions(
                     self.agent.body_joint_names
                 )
 
                 targ_pan, targ_tilt, targ_torso = [
-                    float(v) for v in self._body_abs_target.tolist()
+                    float(v) for v in body_target.tolist()
                 ]
 
                 gp = self._gaze_pd
@@ -269,6 +327,8 @@ class ManiSkillEnv(RobotEnv):
                 self._overlay_once.clear()
 
             action = np.nan_to_num(action, nan=0.0)
+            if not self._running:
+                break  # close() was requested; never race env teardown
             with self._env_lock:
                 obs, reward, terminated, truncated, info = self.env.step(action)
 
@@ -294,31 +354,32 @@ class ManiSkillEnv(RobotEnv):
             )
         return camera
 
+    def _qpos_from_state(self, state: Any) -> np.ndarray:
+        """Joint positions from a flattened obs["state"] vector.
+
+        The vector is [qpos | qvel | task extras] (verified at __init__);
+        only the first ``_n_qpos`` entries are joint positions.
+        """
+        arr = to_numpy(state)
+        if arr.ndim == 2:
+            arr = arr[0]
+        return arr[: self._n_qpos].astype(np.float32)
+
     def get_joint_states(self) -> Tuple[List[str], List[float]]:
         with self._lock:
-            qpos = self.obs["state"]
-            if isinstance(qpos, torch.Tensor):
-                qpos = qpos.detach().cpu().numpy()
-            if qpos.ndim == 2:
-                qpos = qpos[0]
+            qpos = self._qpos_from_state(self.obs["state"])
         with self._env_lock:
             joint_names = [j.name for j in self.agent.robot.active_joints]
         return joint_names, qpos.tolist()
 
     def get_rgb(self) -> np.ndarray:
         with self._lock:
-            rgb = self.obs["sensor_data"]["fetch_head"]["rgb"]
-            if isinstance(rgb, torch.Tensor):
-                rgb = rgb.detach().cpu().numpy()
-            return rgb[0]
+            return to_numpy(self.obs["sensor_data"]["fetch_head"]["rgb"])[0]
 
     def get_depth(self) -> np.ndarray:
         with self._lock:
-            depth = self.obs["sensor_data"]["fetch_head"]["depth"]
-            if isinstance(depth, torch.Tensor):
-                depth = depth.detach().cpu().numpy()
-            depth_mm = depth[0, ..., 0]
-            return depth_mm.astype(np.float32) / 1000.0
+            depth = to_numpy(self.obs["sensor_data"]["fetch_head"]["depth"])
+            return depth_to_meters(depth[0, ..., 0])
 
     def get_camera_intrinsics(self) -> np.ndarray:
         with self._env_lock:
@@ -332,11 +393,7 @@ class ManiSkillEnv(RobotEnv):
         self, world_frame: str = "map", robot_base_frame: str = "base_link"
     ) -> Tuple[float, float, float]:
         with self._lock:
-            qpos = self.obs["state"]
-            if isinstance(qpos, torch.Tensor):
-                qpos = qpos.detach().cpu().numpy()
-            if qpos.ndim == 2:
-                qpos = qpos[0]
+            qpos = self._qpos_from_state(self.obs["state"])
             ix, iy, ith = self._qpos_base_indices
             qx = float(qpos[ix])
             qy = float(qpos[iy])
@@ -374,27 +431,14 @@ class ManiSkillEnv(RobotEnv):
         """Atomically get sensor data from a single observation."""
         with self._lock:
             obs_snapshot = self.obs
-
-            depth_data = obs_snapshot["sensor_data"]["fetch_head"]["depth"]
-            if isinstance(depth_data, torch.Tensor):
-                depth_data = depth_data.detach().cpu().numpy()
-            depth = depth_data[0, ..., 0].astype(np.float32) / 1000.0
-
-            rgb_data = obs_snapshot["sensor_data"]["fetch_head"]["rgb"]
-            if isinstance(rgb_data, torch.Tensor):
-                rgb_data = rgb_data.detach().cpu().numpy()
-            rgb = rgb_data[0]
-
-            qpos = obs_snapshot["state"]
-            if isinstance(qpos, torch.Tensor):
-                qpos = qpos.detach().cpu().numpy()
-            if qpos.ndim == 2:
-                qpos = qpos[0]
-
-            segmentation_data = obs_snapshot["sensor_data"]["fetch_head"]["segmentation"]
-            if isinstance(segmentation_data, torch.Tensor):
-                segmentation_data = segmentation_data.detach().cpu().numpy()
-            segmentation = segmentation_data[0]
+            depth = depth_to_meters(
+                to_numpy(obs_snapshot["sensor_data"]["fetch_head"]["depth"])[0, ..., 0]
+            )
+            rgb = to_numpy(obs_snapshot["sensor_data"]["fetch_head"]["rgb"])[0]
+            qpos = self._qpos_from_state(obs_snapshot["state"])
+            segmentation = to_numpy(
+                obs_snapshot["sensor_data"]["fetch_head"]["segmentation"]
+            )[0]
 
         with self._env_lock:
             joint_names = [j.name for j in self.agent.robot.active_joints]
@@ -512,9 +556,21 @@ class ManiSkillEnv(RobotEnv):
             self._merged_traj.clear()
             self._last_waypoint_idx = 0
             self._overlay_once.pop("arm", None)
+            self._arm_target = None
 
     def get_arm_action_result(self) -> Any:
         return True
+
+    def _set_arm_target(self, desired: np.ndarray, duration: float) -> None:
+        """Install a persistent arm joint target for the background loop."""
+        duration = max(float(duration), 1e-3)
+        with self._lock:
+            self._arm_target = {
+                "desired": np.asarray(desired, dtype=np.float32),
+                "gain": 1.0 / duration,
+                # 2x slack over the nominal duration before giving up.
+                "deadline": time.monotonic() + 2.0 * duration,
+            }
 
     def send_joint_values(self, target_joints: List[float], duration: float) -> Any:
         if len(target_joints) != 8:
@@ -524,14 +580,8 @@ class ManiSkillEnv(RobotEnv):
             self._overlay_once["body"] = np.array(
                 [np.nan, np.nan, float(target_joints[0])], dtype=np.float32
             )
-            current_arm = np.array(self.get_arm_joint_positions(), dtype=np.float32)
-            desired_arm = np.array(target_joints[1:], dtype=np.float32)
-            gain = 1.0 / max(duration, 1e-3)
-            arm_vel = (desired_arm - current_arm) * gain
-            limits = self._v_limits["joint_vel_max"][1:]
-            arm_vel = np.clip(arm_vel, -limits, limits)
-            self._overlay_once["arm"] = arm_vel.astype(np.float32)
             last = self._last_step
+        self._set_arm_target(np.array(target_joints[1:], dtype=np.float32), duration)
         return last
 
     def execute_joint_trajectory(self, trajectory_points: List, duration: float) -> Any:
@@ -586,17 +636,9 @@ class ManiSkillEnv(RobotEnv):
     ) -> Any:
         if len(target_joints) != len(self.agent.arm_joint_names):
             raise ValueError("Incorrect number of target joint positions for the arm.")
-
+        self._set_arm_target(np.array(target_joints, dtype=np.float32), duration)
         with self._lock:
-            current = np.array(self.get_arm_joint_positions(), dtype=np.float32)
-            desired = np.array(target_joints, dtype=np.float32)
-            gain = 1.0 / max(duration, 1e-3)
-            vel = (desired - current) * gain
-            limits = self._v_limits["joint_vel_max"][1:]
-            vel = np.clip(vel, -limits, limits)
-            self._overlay_once["arm"] = vel.astype(np.float32)
-            last = self._last_step
-        return last
+            return self._last_step
 
     # ── Base movement ────────────────────────────────────────────────────
 
@@ -682,11 +724,7 @@ class ManiSkillEnv(RobotEnv):
         ith = joint_names.index(base_joint_names[2])
         self._qpos_base_indices = (ix, iy, ith)
 
-        qpos = self.obs["state"]
-        if isinstance(qpos, torch.Tensor):
-            qpos = qpos.detach().cpu().numpy()
-        if qpos.ndim == 2:
-            qpos = qpos[0]
+        qpos = self._qpos_from_state(self.obs["state"])
         qx = float(qpos[ix])
         qy = float(qpos[iy])
         qth = float(qpos[ith])
@@ -697,11 +735,7 @@ class ManiSkillEnv(RobotEnv):
                 base_link = link
                 break
         pose = base_link.pose if base_link is not None else self.agent.robot.pose
-        T = pose.to_transformation_matrix()
-        if isinstance(T, torch.Tensor):
-            T = T.detach().cpu().numpy()
-        else:
-            T = np.array(T)
+        T = to_numpy(pose.to_transformation_matrix())
         if T.ndim == 3:
             T = T[0]
         wx = float(T[0, 3])
@@ -743,7 +777,7 @@ class ManiSkillEnv(RobotEnv):
     def _construct_reference(
         self, start_idx: int, current_state: np.ndarray
     ) -> np.ndarray:
-        N = int(self._mpc["N"])
+        N = int(self._tracker["N"])
         ref = np.zeros((3 + 8, N + 1), dtype=np.float32)
 
         if len(self._merged_traj) == 0:
@@ -763,15 +797,17 @@ class ManiSkillEnv(RobotEnv):
         ref[2, :] = yaw_unwrap[1:]
         return ref
 
-    def _solve_one_step_mpc(self, x: np.ndarray, x_ref: np.ndarray) -> np.ndarray:
+    def _solve_one_step_control(self, x: np.ndarray, x_ref: np.ndarray) -> np.ndarray:
         """
-        One-step quadratic control using linearized unicycle + joint kinematics.
+        One-step proportional least-squares control (linearized unicycle +
+        joint kinematics). This is a single quadratic solve per tick — not a
+        receding-horizon MPC.
 
         State x: [x, y, th, torso, 7 arm]  (11)
         Control u: [v, w, torso_vel, 7 arm_vel]  (10)
         """
-        Q = np.diag(self._mpc["Q"])
-        R = np.diag(self._mpc["R"])
+        Q = np.diag(self._tracker["Q"])
+        R = np.diag(self._tracker["R"])
 
         th = float(x[2])
         cth = float(np.cos(th))
@@ -797,7 +833,7 @@ class ManiSkillEnv(RobotEnv):
         except np.linalg.LinAlgError:
             u = np.linalg.lstsq(H, g, rcond=None)[0]
 
-        gain = float(self._mpc.get("gain", 1.0))
+        gain = float(self._tracker.get("gain", 1.0))
         u = (gain * u).astype(np.float32)
         u[0] = float(np.clip(u[0], -self._v_limits["v_max"], self._v_limits["v_max"]))
         u[1] = float(np.clip(u[1], -self._v_limits["w_max"], self._v_limits["w_max"]))

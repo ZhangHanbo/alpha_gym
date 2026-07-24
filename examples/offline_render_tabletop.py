@@ -74,19 +74,20 @@ def main():
         camera_width=640,
         camera_height=480,
     )
-    env.reset(seed=42)
+    try:
+        env.reset(seed=42)
 
-    action_fn = make_reach_and_grasp_fn(env)
+        action_fn = make_reach_and_grasp_fn(env)
 
-    print("Recording trajectory (120 steps)...")
-    output_path = env.record_frames(
-        output_path="output/tabletop_render_output.mp4",
-        n_steps=120,
-        fps=30,
-        action_fn=action_fn,
-    )
-
-    env.close()
+        print("Recording trajectory (120 steps)...")
+        output_path = env.record_frames(
+            output_path="output/tabletop_render_output.mp4",
+            n_steps=120,
+            fps=30,
+            action_fn=action_fn,
+        )
+    finally:
+        env.close()
     print(f"Video saved to {output_path}")
 
 

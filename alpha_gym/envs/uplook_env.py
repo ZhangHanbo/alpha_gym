@@ -43,6 +43,8 @@ from mani_skill.utils.structs import Actor, Pose
 from mani_skill.utils.structs.types import GPUMemoryConfig, SimConfig
 from mani_skill.sensors.camera import Camera
 
+from alpha_gym.simulations.obs_utils import depth_to_meters, to_numpy
+
 log = logging.getLogger(__name__)
 
 # ── Paths ─────────────────────────────────────────────────────────────────────
@@ -304,9 +306,9 @@ class UplookEnv:
             self.action_slices[name] = slice(idx, idx + dim)
             idx += dim
         self.action_dim = idx
-
-        obs, _ = self.env.reset()
-        self.obs = obs
+        # NOTE: no reset here — both callers (setup_scene / load_scene)
+        # perform their own seeded reset immediately after, so an extra
+        # unseeded reset would only waste a nondeterministic reconfigure.
 
     def setup_scene(
         self,
@@ -339,10 +341,13 @@ class UplookEnv:
 
         self._make_env(chosen)
 
-        # Reset with random placement
+        # Reset with random placement. Passing seed= also seeds the env's own
+        # episode RNG (robot_init_qpos_noise) so the whole scene — not just
+        # object poses — is reproducible from `self.seed`.
         place_rng = np.random.default_rng(self.seed + 1)
         obs, _ = self.env.reset(
-            options={"rng": place_rng}
+            seed=self.seed,
+            options={"rng": place_rng},
         )
         self.obs = obs
 
@@ -370,8 +375,12 @@ class UplookEnv:
 
         self._make_env(record.object_ids)
 
-        # Reset, then set exact saved poses
-        self.env.reset()
+        # Seeded reset (reproduces the recorded robot start pose), then pin
+        # the exact saved object poses. _place_objects_randomly is private
+        # task API — ManiSkill exposes no public per-actor placement hook,
+        # so this coupling is accepted and covered by the scene round-trip
+        # usage in examples/offline_render_uplook.py.
+        self.env.reset(seed=record.seed)
         self._task._place_objects_randomly({"poses": record.final_poses})
 
         # One step to let the physics engine register positions
@@ -432,9 +441,7 @@ class UplookEnv:
     # ── observations ─────────────────────────────────────────────────────────
 
     def _tensor_to_numpy(self, t) -> np.ndarray:
-        if isinstance(t, torch.Tensor):
-            return t.detach().cpu().numpy()
-        return np.asarray(t)
+        return to_numpy(t)
 
     def get_rgb(self) -> np.ndarray:
         rgb = self.obs["sensor_data"]["base_camera"]["rgb"]
@@ -444,11 +451,10 @@ class UplookEnv:
         return rgb.astype(np.uint8)
 
     def get_depth(self) -> np.ndarray:
-        depth = self.obs["sensor_data"]["base_camera"]["depth"]
-        depth = self._tensor_to_numpy(depth)
+        depth = self._tensor_to_numpy(self.obs["sensor_data"]["base_camera"]["depth"])
         if depth.ndim == 4:
             depth = depth[0]
-        return (depth[..., 0] / 1000.0).astype(np.float32)
+        return depth_to_meters(depth[..., 0])
 
     def get_joint_states(self) -> Tuple[List[str], List[float]]:
         qpos = self.obs["agent"]["qpos"]
@@ -464,6 +470,8 @@ class UplookEnv:
         return [d[n] for n in self._agent.arm_joint_names]
 
     def get_camera_intrinsics(self) -> np.ndarray:
+        # _sensors is private ManiSkill API; there is no public accessor for
+        # sensor objects — accepted coupling, revisit on ManiSkill upgrades.
         sensors = self._task._sensors
         cam = sensors.get("base_camera")
         K = np.array(cam.get_params()["intrinsic_cv"])
@@ -530,9 +538,7 @@ class UplookEnv:
 
             top_down = self.get_rgb()          # (H, W, 3) uint8
 
-            third_person = self.env.render()   # render_camera frame
-            if isinstance(third_person, torch.Tensor):
-                third_person = third_person.detach().cpu().numpy()
+            third_person = to_numpy(self.env.render())   # render_camera frame
             if third_person.ndim == 4:
                 third_person = third_person[0]
             if third_person.dtype != np.uint8:

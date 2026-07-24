@@ -20,7 +20,7 @@ from alpha_gym.simulations.base import (
     EmbodimentSpec,
 )
 
-_REPO_ROOT = Path(__file__).resolve().parents[2]
+_REPO_ROOT = Path(__file__).resolve().parents[3]
 _STRETCH_MJCF = _REPO_ROOT / "third_party" / "stretch_mujoco" / "stretch_mujoco" / "models" / "stretch.xml"
 
 

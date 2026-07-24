@@ -22,7 +22,7 @@ from alpha_gym.simulations.base import (
     EmbodimentSpec,
 )
 
-_REPO_ROOT = Path(__file__).resolve().parents[2]
+_REPO_ROOT = Path(__file__).resolve().parents[3]
 _PANDA_URDF = _REPO_ROOT / "third_party" / "ManiSkill" / "mani_skill" / "assets" / "robots" / "panda" / "panda_v2.urdf"
 
 
@@ -51,7 +51,10 @@ def dual_franka_spec() -> EmbodimentSpec:
                        parent_link="right_panda_hand"),
             CameraSpec(name="overhead_camera", width=640, height=480, fov=1.2),
         ),
-        initial_qpos=np.zeros(18, dtype=np.float32),  # 9 per arm × 2
+        # 9 qpos per arm (7 joints + 2 fingers) × 2 arms. Note qpos dim (18)
+        # intentionally differs from action_dim (14): the ee-delta-pose
+        # controller consumes 6 pose deltas + 1 gripper per arm.
+        initial_qpos=np.zeros(18, dtype=np.float32),
         extras={
             "maniskill_robot_uids": None,
             "real_robot_driver": "dual_franka_polymetis",

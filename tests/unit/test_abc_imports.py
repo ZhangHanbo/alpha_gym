@@ -2,7 +2,6 @@
 
 from alpha_gym.simulations import (
     CameraSpec,
-    Controller,
     ControllerLayout,
     EmbodimentSpec,
     SimBackend,
@@ -11,7 +10,6 @@ from alpha_gym.simulations import (
 
 def test_abc_classes_present():
     assert SimBackend.__abstractmethods__, "SimBackend must remain abstract"
-    assert Controller.__abstractmethods__, "Controller must remain abstract"
 
 
 def test_embodiment_spec_minimal():

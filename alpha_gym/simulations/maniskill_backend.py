@@ -1,11 +1,10 @@
 """ManiSkill3 implementation of `SimBackend`.
 
 This is the clean, general adapter. It wraps `gym.make` over a ManiSkill3
-task environment using the `EmbodimentSpec` to drive controller selection.
-Heavy Fetch-specific MPC + waypoint logic from the legacy
-`alpha_gym/envs/maniskill_env.py` is intentionally NOT carried over — that lives on
-in the legacy module for callers that still need it. Future Controllers
-(joint_pos / ee_delta_pose / waypoint_mpc) plug in via the `Controller` ABC.
+task environment using the `EmbodimentSpec` to drive robot and controller
+selection. Heavy Fetch-specific waypoint logic from the interactive
+`alpha_gym/envs/maniskill_env.py` is intentionally NOT carried over — that
+lives on in the envs layer for teleop callers that need it.
 """
 
 from __future__ import annotations
@@ -60,6 +59,7 @@ class ManiSkillBackend(SimBackend):
         render_mode: str = "rgb_array",
         sensor_configs: Optional[Mapping[str, Any]] = None,
         sim_config: Optional[Any] = None,
+        max_episode_steps: Optional[int] = None,
         **kwargs: Any,
     ) -> None:
         gym, torch = _import_runtime()
@@ -70,6 +70,23 @@ class ManiSkillBackend(SimBackend):
         self._control_freq = control_freq
         self._env_id = env_id
         self._control_mode = control_mode or self._derive_control_mode(embodiment)
+        self._last_reset_reconfigured = True
+
+        # The ManiSkill registry key may differ from the embodiment name
+        # ("allegro" vs "allegro_hand_right"). extras carries the mapping;
+        # an explicit None means "not available in ManiSkill" — fail loudly
+        # so the eval matrix records the cell as skipped with a clear reason.
+        robot_uids = embodiment.extras.get("maniskill_robot_uids", embodiment.name)
+        if robot_uids is None:
+            raise ValueError(
+                f"embodiment {embodiment.name!r} has no ManiSkill robot uid "
+                "(extras['maniskill_robot_uids'] is None); this task cannot run "
+                "on the maniskill backend"
+            )
+
+        if sim_config is None:
+            from mani_skill.utils.structs.types import SimConfig
+            sim_config = SimConfig(sim_freq=sim_freq, control_freq=control_freq)
 
         make_kwargs: Dict[str, Any] = dict(
             obs_mode=obs_mode,
@@ -77,12 +94,13 @@ class ManiSkillBackend(SimBackend):
             render_mode=render_mode,
             num_envs=num_envs,
             sim_backend="gpu" if device.startswith("cuda") else "cpu",
-            robot_uids=embodiment.name,
+            robot_uids=robot_uids,
+            sim_config=sim_config,
         )
         if sensor_configs is not None:
             make_kwargs["sensor_configs"] = dict(sensor_configs)
-        if sim_config is not None:
-            make_kwargs["sim_config"] = sim_config
+        if max_episode_steps is not None:
+            make_kwargs["max_episode_steps"] = max_episode_steps
         # Pass-through any caller-provided kwargs without overriding the above:
         for key, value in kwargs.items():
             make_kwargs.setdefault(key, value)
@@ -128,7 +146,8 @@ class ManiSkillBackend(SimBackend):
         seed: Optional[int] = None,
         options: Optional[Dict[str, Any]] = None,
     ) -> Dict[str, ArrayLike]:
-        obs, _ = self._env.reset(seed=seed, options=options)
+        obs, reset_info = self._env.reset(seed=seed, options=options)
+        self._last_reset_reconfigured = bool(reset_info.get("reconfigure", False))
         self._last_obs = obs
         return obs
 

@@ -7,7 +7,6 @@ are imported lazily so missing optional deps don't break the package.
 
 from alpha_gym.simulations.base import (
     CameraSpec,
-    Controller,
     ControllerLayout,
     EmbodimentSpec,
     SimBackend,
@@ -15,7 +14,6 @@ from alpha_gym.simulations.base import (
 
 __all__ = [
     "CameraSpec",
-    "Controller",
     "ControllerLayout",
     "EmbodimentSpec",
     "SimBackend",

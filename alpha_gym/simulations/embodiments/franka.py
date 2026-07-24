@@ -19,7 +19,7 @@ from alpha_gym.simulations.base import (
     EmbodimentSpec,
 )
 
-_REPO_ROOT = Path(__file__).resolve().parents[2]
+_REPO_ROOT = Path(__file__).resolve().parents[3]
 _PANDA_URDF = _REPO_ROOT / "third_party" / "ManiSkill" / "mani_skill" / "assets" / "robots" / "panda" / "panda_v2.urdf"
 
 
@@ -42,6 +42,21 @@ def franka_spec() -> EmbodimentSpec:
         ),
         initial_qpos=np.array(
             [0.0, np.pi / 8, 0.0, -np.pi * 5 / 8, 0.0, np.pi * 3 / 4, np.pi / 4, 0.04, 0.04],
+            dtype=np.float32,
+        ),
+        # Official Panda joint limits (7 arm joints) + finger travel (2 × [0, 0.04] m).
+        qpos_limits=np.array(
+            [
+                [-2.8973, 2.8973],
+                [-1.7628, 1.7628],
+                [-2.8973, 2.8973],
+                [-3.0718, -0.0698],
+                [-2.8973, 2.8973],
+                [-0.0175, 3.7525],
+                [-2.8973, 2.8973],
+                [0.0, 0.04],
+                [0.0, 0.04],
+            ],
             dtype=np.float32,
         ),
         extras={

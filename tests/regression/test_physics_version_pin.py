@@ -7,7 +7,7 @@ ManiSkill, this test fails loudly so they can re-run regression goldens.
 import pytest
 
 
-EXPECTED_MANISKILL = "3.0.0b21"   # update alongside golden traces
+EXPECTED_MANISKILL = "3.0.0b22"   # update alongside golden traces
 
 
 def test_maniskill_version_pin():

@@ -18,7 +18,7 @@ from alpha_gym.simulations.base import (
     EmbodimentSpec,
 )
 
-_REPO_ROOT = Path(__file__).resolve().parents[2]
+_REPO_ROOT = Path(__file__).resolve().parents[3]
 # ManiSkill ships allegro_hand under its assets tree:
 _ALLEGRO_URDF = (
     _REPO_ROOT / "third_party" / "ManiSkill" / "mani_skill"

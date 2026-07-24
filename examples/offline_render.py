@@ -60,27 +60,29 @@ def main():
         camera_width=640,
         camera_height=480,
     )
-    env.reset()
+    try:
+        env.reset()
 
-    # Generate and execute a sample trajectory
-    print("Preparing trajectory...")
-    trajectory = generate_dummy_trajectory(env)
-    base_configs = [pt[:3] for pt in trajectory]
-    arm_path = [pt[3:] for pt in trajectory]
+        # Generate and execute a sample trajectory
+        print("Preparing trajectory...")
+        trajectory = generate_dummy_trajectory(env)
+        base_configs = [pt[:3] for pt in trajectory]
+        arm_path = [pt[3:] for pt in trajectory]
 
-    print(f"Sending {len(trajectory)} waypoints to controller...")
-    env.start_whole_body_motion(arm_path, base_configs)
-    env.move_head(pan=0.0, tilt=0.5, duration=1.0)
+        print(f"Sending {len(trajectory)} waypoints to controller...")
+        env.start_whole_body_motion(arm_path, base_configs)
+        env.move_head(pan=0.0, tilt=0.5, duration=1.0)
 
-    # Record video while the trajectory executes
-    output_path = env.record_frames(
-        output_path="output/offline_render_output.mp4",
-        duration=5.0,
-        fps=30,
-    )
+        # Record video while the trajectory executes
+        output_path = env.record_frames(
+            output_path="output/offline_render_output.mp4",
+            duration=5.0,
+            fps=30,
+        )
 
-    env.stop_whole_body_motion()
-    env.close()
+        env.stop_whole_body_motion()
+    finally:
+        env.close()
     print(f"Video saved to {output_path}")
 
 

@@ -54,20 +54,22 @@ def main():
 
     print("Setting up scene...")
     env = UplookEnv(n_objects=8, seed=42, camera_width=640, camera_height=480)
-    env.setup_scene()
-    print(f"  Objects: {env._record.object_ids}")
+    try:
+        env.setup_scene()
+        print(f"  Objects: {env._record.object_ids}")
 
-    action_fn = make_sweep_action_fn(env, n_steps)
+        action_fn = make_sweep_action_fn(env, n_steps)
 
-    print(f"Recording dual-view video ({n_steps} steps)...")
-    out = env.record_dual_view(
-        output_path="output/uplook_dual_view.mp4",
-        n_steps=n_steps,
-        fps=30,
-        action_fn=action_fn,
-    )
-    print(f"  Saved: {out}")
-    env.close()
+        print(f"Recording dual-view video ({n_steps} steps)...")
+        out = env.record_dual_view(
+            output_path="output/uplook_dual_view.mp4",
+            n_steps=n_steps,
+            fps=30,
+            action_fn=action_fn,
+        )
+        print(f"  Saved: {out}")
+    finally:
+        env.close()
 
 
 if __name__ == "__main__":

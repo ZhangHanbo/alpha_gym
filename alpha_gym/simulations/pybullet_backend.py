@@ -100,8 +100,9 @@ class PyBulletBackend(SimBackend):
         seed: Optional[int] = None,
         options: Optional[Dict[str, Any]] = None,
     ) -> Dict[str, ArrayLike]:
-        if seed is not None:
-            np.random.seed(seed)
+        # Instance-local RNG for any future stochastic resets; never touch
+        # the process-global numpy RNG from library code.
+        self._rng = np.random.default_rng(seed)
         self._p.resetBasePositionAndOrientation(
             self._robot, [0, 0, 0], [0, 0, 0, 1], physicsClientId=self._client
         )

@@ -11,10 +11,11 @@ from typing import Any, Dict, List, Optional, Tuple
 
 import gymnasium as gym
 import numpy as np
-import torch
 from mani_skill.sensors.camera import Camera
 
 import mani_skill.envs  # noqa: F401  register envs
+
+from alpha_gym.simulations.obs_utils import depth_to_meters, to_numpy
 
 log = logging.getLogger(__name__)
 
@@ -67,6 +68,9 @@ class TableEnv:
 
         self.action_dim = idx
 
+        # Standing gripper target merged into build_action() when set.
+        self._gripper_target: Optional[float] = None
+
     # ── Lifecycle ────────────────────────────────────────────────────────
 
     def reset(self, seed: Optional[int] = None):
@@ -92,9 +96,7 @@ class TableEnv:
         return camera
 
     def get_joint_states(self) -> Tuple[List[str], List[float]]:
-        qpos = self.obs["agent"]["qpos"]
-        if isinstance(qpos, torch.Tensor):
-            qpos = qpos.detach().cpu().numpy()
+        qpos = to_numpy(self.obs["agent"]["qpos"])
         if qpos.ndim == 2:
             qpos = qpos[0]
         joint_names = [j.name for j in self.agent.robot.active_joints]
@@ -106,20 +108,16 @@ class TableEnv:
         return [name_to_pos[n] for n in self.agent.arm_joint_names]
 
     def get_rgb(self) -> np.ndarray:
-        rgb = self.obs["sensor_data"]["base_camera"]["rgb"]
-        if isinstance(rgb, torch.Tensor):
-            rgb = rgb.detach().cpu().numpy()
+        rgb = to_numpy(self.obs["sensor_data"]["base_camera"]["rgb"])
         if rgb.ndim == 4:
             rgb = rgb[0]
         return rgb
 
     def get_depth(self) -> np.ndarray:
-        depth = self.obs["sensor_data"]["base_camera"]["depth"]
-        if isinstance(depth, torch.Tensor):
-            depth = depth.detach().cpu().numpy()
+        depth = to_numpy(self.obs["sensor_data"]["base_camera"]["depth"])
         if depth.ndim == 4:
             depth = depth[0]
-        return depth[..., 0].astype(np.float32) / 1000.0
+        return depth_to_meters(depth[..., 0])
 
     def get_camera_intrinsics(self) -> np.ndarray:
         camera = self._get_camera()
@@ -148,17 +146,28 @@ class TableEnv:
         arm: Optional[np.ndarray] = None,
         gripper: Optional[float] = None,
     ) -> np.ndarray:
-        """Build a full action vector from arm and gripper components."""
+        """Build a full action vector from arm and gripper components.
+
+        When ``gripper`` is None, the target last set via `control_gripper`
+        (if any) is used.
+        """
         action = np.zeros(self.action_dim, dtype=np.float32)
         if arm is not None and "arm" in self.action_slices:
             action[self.action_slices["arm"]] = np.asarray(arm, dtype=np.float32)
+        if gripper is None:
+            gripper = self._gripper_target
         if gripper is not None and "gripper" in self.action_slices:
             sl = self.action_slices["gripper"]
             action[sl] = np.full(sl.stop - sl.start, gripper, dtype=np.float32)
         return action
 
     def control_gripper(self, position: float) -> None:
-        """Set gripper target: 1.0 = open, -1.0 = closed (mimic controller)."""
+        """Set the standing gripper target: 1.0 = open, -1.0 = closed.
+
+        Takes effect on every subsequent `build_action` call that does not
+        pass an explicit ``gripper`` value (this env is step-driven — the
+        target is merged into actions, not applied asynchronously).
+        """
         self._gripper_target = float(np.clip(position, -1.0, 1.0))
 
     # ── Visualization ───────────────────────────────────────────────────
@@ -194,9 +203,7 @@ class TableEnv:
 
             obs, reward, terminated, truncated, info = self.step(action)
 
-            frame = self.env.render()
-            if isinstance(frame, torch.Tensor):
-                frame = frame.detach().cpu().numpy()
+            frame = to_numpy(self.env.render())
             if isinstance(frame, np.ndarray):
                 if frame.ndim == 4:
                     frame = frame[0]

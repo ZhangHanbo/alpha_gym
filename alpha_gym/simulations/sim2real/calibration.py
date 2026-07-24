@@ -56,3 +56,26 @@ def fov_from_intrinsics(intrinsics: np.ndarray, image_height: int) -> float:
     """Vertical FOV in radians, matching the convention used by `CameraSpec.fov`."""
     fy = intrinsics[1, 1]
     return float(2 * np.arctan2(image_height / 2, fy))
+
+
+def camera_spec_from_calibration(
+    calib: CameraCalibration,
+    *,
+    parent_link: Optional[str] = None,
+):
+    """Convert a real-camera calibration into a sim `CameraSpec`.
+
+    The extrinsics 4x4 becomes the camera pose (robot/base frame), the
+    vertical FOV is derived from the intrinsics, and width/height carry
+    over — so a sim camera can be mounted to match the real rig.
+    """
+    from alpha_gym.simulations.base import CameraSpec
+
+    return CameraSpec(
+        name=calib.name,
+        width=calib.image_width,
+        height=calib.image_height,
+        fov=fov_from_intrinsics(calib.intrinsics, calib.image_height),
+        pose=calib.extrinsics.copy(),
+        parent_link=parent_link,
+    )

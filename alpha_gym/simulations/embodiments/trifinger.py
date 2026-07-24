@@ -3,9 +3,10 @@
 3 finger × 3-DoF (9-DoF total) tabletop dexterous platform from MPI/ETH.
 Used in the Real Robot Challenge 2020/2021/2022 benchmark suite.
 
-URDF gap: not yet vendored. Smoke spec — ``urdf_path`` is a placeholder
-string and the spec will fail to load until ``trifinger_simulation`` is
-added under ``third_party/`` (M8 deliverable).
+The ManiSkill backend loads this robot via the registry uid
+``trifingerpro`` (assets ship with mani_skill). ``urdf_path`` remains a
+placeholder for URDF-loading backends (PyBullet) until
+``trifinger_simulation`` is vendored under ``third_party/`` (M8).
 """
 
 from __future__ import annotations
@@ -38,9 +39,8 @@ def trifinger_spec() -> EmbodimentSpec:
         ),
         initial_qpos=np.zeros(9, dtype=np.float32),
         extras={
-            "maniskill_robot_uids": None,
+            "maniskill_robot_uids": "trifingerpro",
             "real_robot_driver": "trifinger_user_software",
-            "submodule_required": "trifinger_simulation",
-            "status": "stub_until_submodule_added",
+            "submodule_required": "trifinger_simulation",  # for URDF-loading backends only
         },
     )
