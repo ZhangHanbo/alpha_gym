@@ -18,6 +18,14 @@ REGISTRY: dict = {}
 def register(spec: TaskSpec) -> None:
     if spec.task_id in REGISTRY:
         raise ValueError(f"task already registered: {spec.task_id}")
+    from alpha_gym.benchmarks._spec import IMPLEMENTATION_STATUSES
+
+    if spec.implementation_status not in IMPLEMENTATION_STATUSES:
+        raise ValueError(
+            f"task {spec.task_id!r} must declare implementation_status "
+            f"∈ {IMPLEMENTATION_STATUSES} (got {spec.implementation_status!r}); "
+            "unlabeled tasks are indistinguishable from real ones in results"
+        )
     REGISTRY[spec.task_id] = spec
 
 

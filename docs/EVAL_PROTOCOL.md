@@ -2,83 +2,114 @@
 
 The eval runner (`alpha_gym/benchmarks/evaluation/runner.py`) walks a (task × policy × split × perturbation × seed) matrix and emits a CSV row + JSON aggregate per cell.
 
-## Per-direction success predicates
+## Task implementation status
 
-Every `TaskSpec.success.name` resolves to one entry in `alpha_gym/benchmarks/success_registry.py`. Predicates are pure functions of `(obs, info, extras)`.
+Every `TaskSpec` carries a mandatory, registry-enforced
+`implementation_status`:
 
-| direction | predicate(s) | thresholds |
+- `implemented` — env + robot construct and run the advertised task; success
+  comes from a real predicate over projected state, or the env's own
+  criterion declared via `native_success`. **Only these numbers are
+  benchmark results.**
+- `smoke_placeholder` — a real env runs, but not the advertised task (e.g.
+  `dexterous.cabinet_open` is a Franka-ARM stand-in). Pipeline smoke only.
+- `spec_only` — declarative roadmap; construction fails or loads an
+  unrelated env. Never cite these numbers.
+
+Filter with `--filter "implementation_status=implemented"`.
+
+## Success predicates + state projection
+
+Every `TaskSpec.success.name` resolves to one entry in
+`alpha_gym/benchmarks/success_registry.py`. Predicates are pure functions of
+`(obs, info, extras)`. The keys they read (`door_qpos`, `cube_pose`,
+`peg_z_in_hole`, …) are supplied by the **state-projection layer**
+(`alpha_gym/simulations/state_projection.py`), which extracts them from the
+unwrapped ManiSkill env into `info` every step. If a projector is missing,
+predicates fall back to the env's native `info["success"]` — placeholder
+tasks intentionally get no projector so the fallback stays visible.
+
+Demo generation and evaluation share ONE success decision:
+`success_registry.evaluate_step` (predicate → native flag → legacy
+`terminated ∧ reward>0`).
+
+| task (implemented) | predicate | thresholds / notes |
 |---|---|---|
-| dexterous (in-hand) | `cube_rotated_to_target_within_tol` | `angle_tol_rad=0.087`, `drop_threshold_m=0.05` |
-| dexterous (synthesis) | `force_closure_satisfied` | rank ≥ 4 |
-| dexterous (functional) | `task_label_matches` | downstream tool-use fired |
-| object_centric (pick/place) | `object_in_target_zone`, `cube_lifted_to_target` | `distance_threshold_m=0.05` |
-| object_centric (peg) | `peg_inserted` | `z_threshold_m=0.02`, `max_force_N=50.0` |
-| articulated (door) | `door_open_threshold` | `door_qpos_threshold=0.5` |
-| articulated (drawer) | `drawer_qpos_above_threshold` | `drawer_qpos_threshold=0.30` |
-| articulated (faucet) | `faucet_turned` | `faucet_qpos_threshold=0.5` |
-| mobile (pick/place) | `object_in_target_zone_after_navigation` | object zone ≤ 5cm AND base ≤ 20cm |
-| long_horizon | `all_subtasks_completed` | every subtask predicate fired |
+| object_centric.franka_tabletop | `cube_lifted_to_target` | lift ≥ 5 cm AND within 5 cm of goal xy (projected `cube_pose`/`target_xy`) |
+| object_centric.stack_blocks | `object_in_target_zone` | cubeA within 5 cm of cubeB-top (projected) |
+| object_centric.peg_in_hole | `peg_inserted` | peg head ≤ 2 cm from hole center (env axis is x — the key name `peg_z_in_hole` is a distance) AND net peg contact force ≤ 50 N |
+| articulated.door_open | `door_open_threshold` | `door_qpos ≥ 0.5` rad (projected; `door_open_frac` also available) |
+| articulated.drawer_open | `drawer_qpos_above_threshold` | `drawer_qpos ≥ 0.30` m |
+| articulated.faucet_turn | `faucet_turned` | `faucet_qpos ≥ 0.5` rad |
+| dexterous.allegro_inhand_cube | `native_success` | env's cumulative-rotation criterion |
+| dexterous.trifinger_rotate_cube | `native_success` | env's position+orientation criterion (Level 1); `rot_error_rad` projected for analysis |
+
+Predicates registered for future tasks (`force_closure_satisfied`,
+`task_label_matches`, `handover_completed`, `all_subtasks_completed`,
+`object_in_target_zone_after_navigation`) evaluate real logic but currently
+have no implemented task feeding them.
 
 ## Reported metrics (`EvalResult` schema)
 
 ```
 task_id, sim, robot, episodes, success_rate, wall_clock_s, mean_episode_steps,
+horizon, policy,
 mean_contact_force, max_contact_force,
 subtask_completion_rates, progress_score,
-split, perturb_label, status, reason,
-instruction_paraphrase_sr
+split, seed_lo, seed_hi, perturb_label, dr_axes_applied, dr_axes_skipped,
+status, reason
 ```
 
-Headline metric per direction:
-
-| direction | headline | robustness | generalization |
-|---|---|---|---|
-| dexterous (in-hand) | success_rate | mean_contact_force | novel_object SR |
-| dexterous (synthesis) | force_closure SR + sim2real SR | grasp diversity | hand morphology transfer |
-| object_centric | success_rate | COLOSSEUM aggregate | novel_object + novel_scene |
-| articulated | success_rate | joint range achieved | category transfer |
-| mobile | success_rate | navigation distance/time | novel_scene (kitchen layout) |
-| long_horizon | progress_score + full SR | per-subtask SR | novel_instruction (paraphrase) |
+`subtask_completion_rates`/`progress_score` populate only when the env or a
+projector supplies `info["subtasks_completed"]` (no implemented task does
+yet — the fields report `None`, never fabricated values).
 
 ## Generalization splits
 
-Per-task splits live at `alpha_gym/benchmarks/evaluation/splits/<task_id>.json` (created on demand). Schema:
+Splits are code, not JSON sidecars: `alpha_gym/benchmarks/evaluation/splits.py`.
 
-```json
-{
-  "train": {"object_ids": [...], "scene_ids": [...], "instructions": [...]},
-  "test": {
-    "novel_object":      {"object_ids": [...]},
-    "novel_instance":    {"object_ids": [...], "shape_jitter": 0.1},
-    "novel_scene":       {"scene_ids": [...]},
-    "novel_instruction": {"instructions": [...paraphrased...]},
-    "novel_embodiment":  {"embodiment_names": ["leap_v2"]}
-  }
-}
-```
+| split | semantics today |
+|---|---|
+| `train` | episode seeds `[0, 1000)` — demo collection draws from here |
+| `test` | episode seeds `[1000, 2000)` — held-out initial states |
+| `novel_object` / `novel_instance` / `novel_scene` / `novel_instruction` / `novel_embodiment` | **unimplemented for every current task** — requesting one makes the runner exit non-zero |
 
-Eval CLI: `--split train | novel_object | novel_instance | novel_scene | novel_instruction | novel_embodiment`.
+The refusal is deliberate: a split name must never silently report
+train-distribution numbers as a generalization result. Per-task novel_*
+splits are added in code via `register_split(task_id, Split(...))` with
+seed ranges + reset options once an env exposes the relevant hooks.
+
+Protocol invariant: the Recorder's default demo seeds lie inside the train
+range, so `--split test` always evaluates on initial states no demo saw.
 
 ## COLOSSEUM perturbation suite
 
-`alpha_gym/benchmarks/evaluation/perturbations.py` defines 14 axes (Pumacay et al. 2024). Each axis maps to one DR key on `SimBackend.apply_dr`. Three levels per axis: `0=nominal`, `1=mid`, `2=severe`.
+`alpha_gym/benchmarks/evaluation/perturbations.py` defines 14 axes
+(Pumacay et al. 2024) with three levels each (`0=nominal, 1=mid, 2=severe`).
+They are applied LIVE through per-backend DR handlers
+(`alpha_gym/simulations/domain_randomization/maniskill.py`) and re-applied
+after every reset (originals-cached, so multiplicative axes never compound).
 
-| # | axis | DR key |
+| # | axis | ManiSkill support |
 |---|---|---|
-| 1 | object color | `object_color` |
-| 2 | object texture | `object_texture` |
-| 3 | object size | `object_size` |
-| 4 | object mass | `object_mass` |
-| 5 | object friction | `object_friction` |
-| 6 | lighting intensity | `lighting_intensity` |
-| 7 | lighting color | `lighting_color` |
-| 8 | background texture | `background_texture` |
-| 9 | table height | `table_height` |
-| 10 | table friction | `table_friction` |
-| 11 | distractor count | `distractor_count` |
-| 12 | camera pose | `camera_pose` |
-| 13 | RGB noise | `rgb_noise` |
-| 14 | depth noise | `depth_noise` |
+| 1 | `object_color` | live |
+| 2 | `object_texture` | live (procedural textures) |
+| 3 | `object_size` | **skipped** — collision geometry is bake-time; render-only scaling would desync physics |
+| 4 | `object_mass` | live (CPU sim; skipped after GPU init) |
+| 5 | `object_friction` | live (clone-and-swap materials; articulations also scale joint friction) |
+| 6 | `lighting_intensity` | live |
+| 7 | `lighting_color` | live |
+| 8 | `background_texture` | live |
+| 9 | `table_height` | live (skipped for cabinet envs — no table) |
+| 10 | `table_friction` | live |
+| 11 | `distractor_count` | live (CPU sim) |
+| 12 | `camera_pose` | live (skipped when the env has no sensors) |
+| 13 | `rgb_noise` | live (obs post-processing) |
+| 14 | `depth_noise` | live (obs post-processing) |
+
+Per-cell CSV columns `dr_axes_applied` / `dr_axes_skipped` record exactly
+what ran. A single-axis cell whose axis was skipped is reported
+`status=skipped` — it never masquerades as a perturbed result.
 
 Eval CLI:
 - `--perturb none` → only nominal cell
@@ -88,20 +119,30 @@ Eval CLI:
 ## CLI usage
 
 ```bash
-# Smoke matrix with zero policy
-python -m alpha_gym.benchmarks.evaluation.runner --tasks all --episodes 5 --perturb none \
-    --out /tmp/results.csv --out-report /tmp/report.json
+# Smoke matrix with the zero policy (per-task action widths)
+python -m alpha_gym.benchmarks.evaluation.runner --tasks all --episodes 5 \
+    --filter "implementation_status=implemented" --out-dir eval_out
 
 # Per-task BC eval with COLOSSEUM single-axis sweep
 python -m alpha_gym.benchmarks.evaluation.runner --tasks object_centric.peg_in_hole \
-    --episodes 20 --policy bc:/tmp/bc.pt --perturb single \
-    --split train --seeds 3 --out-report /tmp/peg_eval.json
+    --episodes 20 --policy bc:checkpoints/bc_peg.pt --perturb single \
+    --split train --seeds 3 --out-dir eval_out/peg
 
-# Generalization: novel-object split, no perturbation
-python -m alpha_gym.benchmarks.evaluation.runner --tasks long_horizon.libero_100_00 \
-    --episodes 10 --policy bc:/tmp/libero_bc.pt --split novel_object
+# Held-out initial states
+python -m alpha_gym.benchmarks.evaluation.runner --tasks object_centric.franka_tabletop \
+    --episodes 10 --policy bc:checkpoints/bc_tabletop.pt --split test
 ```
 
-## Statistical reporting
+## Statistical reporting & reproducibility
 
-For paper-grade numbers: `--seeds 3` minimum (the runner reports mean / std / min / max in `per_task` aggregates of the JSON report). Aggregates are produced in `_build_report` and indexed by perturbation axis (`per_axis`) for easy COLOSSEUM tables.
+For paper-grade numbers use `--seeds 3` minimum. The JSON report contains:
+
+- `per_cell` — task × split × perturb_label aggregates (mean/std/min/max over seeds);
+- `per_task` and `headline` — **nominal cells only** (perturbed conditions
+  are never averaged into a task's headline; they aggregate separately in
+  `perturbed_headline` and `per_axis`);
+- `cells` — per-row seed ranges (`seed_lo..seed_hi`), horizons, DR
+  applied/skipped labels;
+- `provenance` — git SHA, alpha_gym + mani_skill versions, Python, argv,
+  UTC timestamp. Every reported number is reproducible from the report
+  alone.

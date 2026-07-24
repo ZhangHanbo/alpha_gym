@@ -4,10 +4,10 @@ DexArt benchmark uses a hand to manipulate articulated objects (Faucet,
 Bucket, Laptop, Toilet). This task wraps a single object_id from
 PartNet-Mobility cabinets, opened with the LEAP hand.
 
-Implementation status (M4): TaskSpec only. The actual env construction
-hooks into ManiSkill's articulated-object task suite once the LEAP hand
-is registered there; until then `make_backend(spec)` will fall back to
-ManiSkill's `OpenCabinetDoor-v1` env using `panda` (smoke path).
+implementation_status="smoke_placeholder": what actually runs today is
+a REAL OpenCabinetDoor-v1 env driven by a Franka ARM — pipeline smoke for
+the future LEAP-hand version, NOT a dexterous-hand result. The direction
+stays "dexterous" to mark intent; the status field keeps results honest.
 """
 
 from __future__ import annotations
@@ -22,6 +22,7 @@ SPEC = TaskSpec(
     # accept LEAP as robot_uids today. The LEAP-on-cabinet variant ships in
     # a follow-up task once a ManiSkill task wraps the LEAP URDF.
     embodiment_name="franka",
+    implementation_status="smoke_placeholder",
     sim_backend="maniskill",
     sim_kwargs={
         "env_id": "OpenCabinetDoor-v1",

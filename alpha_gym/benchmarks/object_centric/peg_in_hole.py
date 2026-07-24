@@ -9,6 +9,7 @@ SPEC = TaskSpec(
     task_id="object_centric.peg_in_hole",
     direction="object_centric",
     embodiment_name="franka",
+    implementation_status="implemented",
     sim_backend="maniskill",
     sim_kwargs={
         "env_id": "PegInsertionSide-v1",

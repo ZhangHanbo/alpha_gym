@@ -9,6 +9,7 @@ SPEC = TaskSpec(
     task_id="object_centric.stack_blocks",
     direction="object_centric",
     embodiment_name="franka",
+    implementation_status="implemented",
     sim_backend="maniskill",
     sim_kwargs={
         "env_id": "StackCube-v1",

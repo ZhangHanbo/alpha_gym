@@ -21,14 +21,19 @@ alpha_gym/
 │   └── stretch_mujoco     hello-robot/stretch_mujoco (Apache-2.0)
 ├── alpha_gym/
 │   ├── simulations/      SimBackend ABC + ManiSkill / IsaacLab / PyBullet adapters
+│   │   ├── state_projection.py   per-env task-state → info (feeds success predicates)
+│   │   ├── obs_utils.py          shared torch→numpy / qpos / zero-policy helpers
+│   │   ├── headless.py           software-Vulkan (lavapipe) fallback for WSL/CI
 │   │   ├── embodiments/          Franka / LEAP / Stretch / … specs (cross-sim)
-│   │   ├── domain_randomization/ light/texture/dyn DR scaffold
+│   │   ├── domain_randomization/ LIVE DR: 12/14 COLOSSEUM axes on ManiSkill
 │   │   └── sim2real/             calibration, action remap, deploy (dry-run)
 │   ├── envs/             interactive envs: ManiSkillEnv / TableEnv / UplookEnv
 │   │   └── uplook_scenes/        saved YCB-clutter scene records (JSON)
 │   ├── assets/           registry resolves URIs → third_party/ paths
 │   ├── benchmarks/       TaskSpec schema + per-direction task suites
-│   │   └── evaluation/           runner emits sim×robot×task CSV
+│   │                     (implementation_status enforced: implemented /
+│   │                      smoke_placeholder / spec_only)
+│   │   └── evaluation/           runner + splits (train/test seed partitions)
 │   └── baselines/        LeRobot-shaped dataset I/O + BC reference
 │       ├── data_gen/             demo-generation pipeline + format adapters
 │       └── teleop/               keyboard / spacemouse / quest3 / … drivers
@@ -52,10 +57,12 @@ conda activate maniskill        # or: conda create -n alpha_gym python=3.10
 PYTHONPATH= pip install -e ".[dev,pybullet]"
 
 # 3. Verify
-PYTHONPATH= pytest -q tests/    # all 14+ tests should pass
+PYTHONPATH= pytest -q tests/    # 210+ tests, all green (live sim tests
+                                # run headless via the lavapipe fallback)
 
-# 4. Eval matrix (zero-policy smoke; will report 0% success with status=ok)
-PYTHONPATH= python -m alpha_gym.benchmarks.evaluation.runner --episodes 1
+# 4. Eval matrix on the implemented core (zero-policy smoke)
+PYTHONPATH= python -m alpha_gym.benchmarks.evaluation.runner --episodes 1 \
+    --filter "implementation_status=implemented" --out-dir eval_out
 ```
 
 > **PYTHONPATH gotcha:** the user's shell sets `PYTHONPATH` to the `arobot`
@@ -100,9 +107,17 @@ PYTHONPATH= python -m alpha_gym.benchmarks.evaluation.runner --episodes 1
         teleop drivers + COLOSSEUM perturbations + 5-tier test layout +
         new embodiments (allegro, fetch, dual_franka, trifinger) +
         long_horizon task tier; see `docs/{TAXONOMY,DATA_FORMAT,EVAL_PROTOCOL}.md`
-- [ ] M7 — RL teacher + scripted + MimicGen generators; per-direction
-        predicates + splits + COLOSSEUM perturbations wired through DR;
-        BC + diffusion policy in eval runner; data scale to per-task targets
+- [x] M6.5 — deep-refactor hardening: real success predicates via state
+        projection; LIVE COLOSSEUM DR (12/14 axes) with per-reset re-apply;
+        train/test seed splits (novel_* error until implemented per task);
+        LeRobot-v2 layout fixed (timestamp seconds, depth/contact/tactile
+        persisted, next.success); one success definition for demos + eval;
+        seeded/normalized BC v2 checkpoints; implementation_status enforced
+        (8 implemented / 1 smoke / 22 spec-only); Allegro + TriFinger
+        in-hand tasks now real
+- [ ] M7 — RL teacher + scripted + MimicGen generators; per-task novel_*
+        splits; diffusion policy in eval runner; data scale to per-task
+        targets
 - [ ] M8 — CALVIN, FurnitureBench, GemBench, FMB, MoDeSuite, DexGraspNet,
         DexArt submodules + tasks; Quest3 + GELLO drivers; HF dataset mirror
 - [ ] M9 — sim2real on Franka + LEAP; ALOHA driver; leaderboard

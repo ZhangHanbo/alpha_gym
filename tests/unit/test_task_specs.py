@@ -1,44 +1,66 @@
-"""Smoke tests for the per-direction task suites.
+"""Registry-wide TaskSpec invariants — EVERY task, not a sample.
 
-These don't instantiate the SimBackend (that requires sim install in the
-maniskill env). They just verify the TaskSpec registry is populated and
-each spec has the required fields.
+These don't instantiate SimBackends; they enforce that the registry can't
+drift back into the audited failure modes (unlabeled placeholder tasks,
+unknown embodiments, missing success criteria).
 """
 
 import pytest
 
-from alpha_gym.benchmarks import REGISTRY, get
+from alpha_gym.benchmarks import REGISTRY, get, list_tasks
+from alpha_gym.benchmarks._spec import DIRECTIONS, IMPLEMENTATION_STATUSES
+from alpha_gym.simulations.embodiments import REGISTRY as EMBODIMENTS
 
 
-@pytest.fixture(scope="module")
-def task_ids():
-    return [
-        "dexterous.cabinet_open",
-        "object_centric.franka_tabletop",
-        "articulated.door_open",
-        "mobile.robocasa_pickplace",
-    ]
+def test_registry_populated():
+    assert len(REGISTRY) >= 30
 
 
-def test_all_directions_registered(task_ids):
-    missing = [t for t in task_ids if t not in REGISTRY]
-    assert not missing, f"task specs missing from REGISTRY: {missing}"
-
-
-@pytest.mark.parametrize(
-    "task_id",
-    [
-        "dexterous.cabinet_open",
-        "object_centric.franka_tabletop",
-        "articulated.door_open",
-        "mobile.robocasa_pickplace",
-    ],
-)
+@pytest.mark.parametrize("task_id", sorted(REGISTRY))
 def test_spec_fields(task_id):
     spec = get(task_id)
     assert spec.task_id == task_id
-    assert spec.direction in {"dexterous", "object_centric", "articulated", "mobile"}
-    assert spec.embodiment_name in {"franka", "leap", "stretch"}
+    assert spec.direction in DIRECTIONS
+    assert spec.embodiment_name in EMBODIMENTS, (
+        f"{task_id} references unknown embodiment {spec.embodiment_name!r}"
+    )
     assert spec.sim_backend in {"maniskill", "isaaclab", "pybullet"}
     assert spec.horizon > 0
     assert spec.success is not None
+    # The honesty flag is mandatory and first-class (register() enforces it;
+    # this guards against anyone bypassing register()).
+    assert spec.implementation_status in IMPLEMENTATION_STATUSES
+
+
+def test_implemented_tasks_form_the_working_benchmark():
+    implemented = [t for t in list_tasks()
+                   if get(t).implementation_status == "implemented"]
+    # The working core: 3 object_centric + 3 articulated + 2 dexterous.
+    assert set(implemented) == {
+        "object_centric.franka_tabletop",
+        "object_centric.peg_in_hole",
+        "object_centric.stack_blocks",
+        "articulated.door_open",
+        "articulated.drawer_open",
+        "articulated.faucet_turn",
+        "dexterous.allegro_inhand_cube",
+        "dexterous.trifinger_rotate_cube",
+    }
+
+
+def test_placeholders_do_not_claim_smoke_envs_as_results():
+    # Every spec_only task must NOT be labeled implemented even though many
+    # of them are wired to a runnable PickCube smoke env.
+    for t in list_tasks():
+        spec = get(t)
+        if spec.metadata.get("blocker") or "placeholder" in str(spec.metadata).lower():
+            assert spec.implementation_status != "implemented", t
+
+
+def test_unlabeled_registration_rejected():
+    from alpha_gym.benchmarks import register
+    from alpha_gym.benchmarks._spec import TaskSpec
+
+    with pytest.raises(ValueError, match="implementation_status"):
+        register(TaskSpec(task_id="test.unlabeled", direction="object_centric",
+                          embodiment_name="franka"))

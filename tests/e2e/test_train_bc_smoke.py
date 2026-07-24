@@ -31,8 +31,9 @@ def test_train_bc_round_trip(tmp_path):
 
     # Load back via the eval runner's BC loader
     from alpha_gym.benchmarks.evaluation.runner import load_policy
-    policy_fn, label = load_policy(f"bc:{ckpt}")
+    policy_factory, label = load_policy(f"bc:{ckpt}")
     assert label.startswith("bc:")
+    policy_fn = policy_factory(None)  # bc policies are task-independent
     obs = {"qpos": np.zeros(7, dtype=np.float32)}
     out = policy_fn(obs)
     assert out.shape == (8,)

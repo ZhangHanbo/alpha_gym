@@ -1,7 +1,11 @@
-"""Allegro hand in-hand cube reorientation (DeXtreme-style).
+"""Allegro hand in-hand cube rotation (DeXtreme-style).
 
-Wraps ManiSkill's RotateCube-v1 with the Allegro hand. Primary metric:
-rotation error to target ≤ 5° at terminal step, no drop.
+Wraps ManiSkill's ``RotateSingleObjectInHandLevel0-v1`` with the Allegro
+hand (registry uid ``allegro_hand_right`` via the embodiment's extras).
+The env's own success criterion — cumulative rotation about the target
+axis — IS the task metric, declared explicitly via ``native_success``
+(a tolerance-based rot-error predicate would misdescribe this env, whose
+goal is continuous rotation rather than a fixed target orientation).
 """
 
 from __future__ import annotations
@@ -13,19 +17,20 @@ SPEC = TaskSpec(
     task_id="dexterous.allegro_inhand_cube",
     direction="dexterous",
     embodiment_name="allegro",
+    implementation_status="implemented",
     sim_backend="maniskill",
     sim_kwargs={
-        "env_id": "RotateCube-v1",   # smoke; M7 wires the actual Allegro task
+        "env_id": "RotateSingleObjectInHandLevel0-v1",
         "control_mode": "pd_joint_pos",
-        "obs_mode": "rgb+state",
+        "obs_mode": "state",
+        # This env owns its robot (sets robot_uids itself and rejects the
+        # kwarg) — None tells the backend to omit it.
+        "robot_uids": None,
     },
     asset_uris=(),
     reset=ResetSpec(seed=0),
-    success=SuccessSpec(
-        name="cube_rotated_to_target_within_tol",
-        extras={"angle_tol_rad": 0.087, "drop_threshold_m": 0.05},
-    ),
-    horizon=200,
+    success=SuccessSpec(name="native_success"),
+    horizon=300,
     tier="primitive",
     contact_richness="dense",
     prehensile="prehensile",

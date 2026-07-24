@@ -14,6 +14,7 @@ SPEC = TaskSpec(
     task_id="dexterous.dexgraspnet_static",
     direction="dexterous",
     embodiment_name="leap",
+    implementation_status="spec_only",
     sim_backend="maniskill",
     sim_kwargs={
         "env_id": "PickCube-v1",   # smoke wrapper until DexGraspNet sim wraps
@@ -30,7 +31,6 @@ SPEC = TaskSpec(
     generalization_axes=("object", "embodiment"),
     metadata={
         "reference": "DexGraspNet (Wang et al. 2023)",
-        "implementation_status": "spec_only",
         "blocker": "DexGraspNet submodule not yet vendored; ingest path defined.",
     },
 )

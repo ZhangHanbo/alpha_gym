@@ -75,16 +75,23 @@ class ManiSkillBackend(ManiSkillDRMixin, SimBackend):
         self._last_reset_reconfigured = True
 
         # The ManiSkill registry key may differ from the embodiment name
-        # ("allegro" vs "allegro_hand_right"). extras carries the mapping;
-        # an explicit None means "not available in ManiSkill" — fail loudly
-        # so the eval matrix records the cell as skipped with a clear reason.
-        robot_uids = embodiment.extras.get("maniskill_robot_uids", embodiment.name)
-        if robot_uids is None:
-            raise ValueError(
-                f"embodiment {embodiment.name!r} has no ManiSkill robot uid "
-                "(extras['maniskill_robot_uids'] is None); this task cannot run "
-                "on the maniskill backend"
-            )
+        # ("allegro" vs "allegro_hand_right"). extras carries the mapping; an
+        # extras value of None means "not available in ManiSkill" — fail
+        # loudly so the eval matrix records the cell as skipped with a clear
+        # reason. A caller may also pass robot_uids explicitly in sim_kwargs;
+        # robot_uids=None there means "the env owns its robot" (single-robot
+        # envs like RotateSingleObjectInHand set robot_uids themselves and
+        # reject the kwarg).
+        if "robot_uids" in kwargs:
+            robot_uids = kwargs.pop("robot_uids")
+        else:
+            robot_uids = embodiment.extras.get("maniskill_robot_uids", embodiment.name)
+            if robot_uids is None:
+                raise ValueError(
+                    f"embodiment {embodiment.name!r} has no ManiSkill robot uid "
+                    "(extras['maniskill_robot_uids'] is None); this task cannot "
+                    "run on the maniskill backend"
+                )
 
         if sim_config is None:
             from mani_skill.utils.structs.types import SimConfig
@@ -96,9 +103,10 @@ class ManiSkillBackend(ManiSkillDRMixin, SimBackend):
             render_mode=render_mode,
             num_envs=num_envs,
             sim_backend="gpu" if device.startswith("cuda") else "cpu",
-            robot_uids=robot_uids,
             sim_config=sim_config,
         )
+        if robot_uids is not None:
+            make_kwargs["robot_uids"] = robot_uids
         if sensor_configs is not None:
             make_kwargs["sensor_configs"] = dict(sensor_configs)
         if max_episode_steps is not None:

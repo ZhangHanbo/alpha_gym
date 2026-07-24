@@ -9,9 +9,9 @@ Single mode: sweep one axis at a time, hold others at nominal.
 Multi mode: stack all 14 axes simultaneously at their high-end.
 None mode:  no perturbation (control / nominal).
 
-Per-axis sweep is small (~3 levels) so the matrix doesn't explode. The
-recipe is conservative; researchers tighten or loosen per task in
-``alpha_gym/benchmarks/evaluation/splits/<task_id>.json``.
+Per-axis sweep is small (~3 levels) so the matrix doesn't explode; tighten
+or loosen levels per task by editing the axis table (splits are a separate
+mechanism — see ``alpha_gym.benchmarks.evaluation.splits``).
 """
 
 from __future__ import annotations
@@ -103,10 +103,6 @@ def multi_axis_combined(level: int = 1) -> Tuple[str, Dict[str, Any]]:
     """All 14 axes at the same level → one stacked spec."""
     spec = {ax.key: ax.levels[level] for ax in COLOSSEUM_AXES}
     return f"multi:level{level}", spec
-
-
-def nominal_spec() -> Tuple[str, Dict[str, Any]]:
-    return "nominal", {ax.key: ax.levels[0] for ax in COLOSSEUM_AXES}
 
 
 __all__ = [

@@ -9,6 +9,7 @@ SPEC = TaskSpec(
     task_id="mobile.stretch_navigate_pick",
     direction="mobile",
     embodiment_name="stretch",
+    implementation_status="spec_only",
     sim_backend="maniskill",
     sim_kwargs={
         "env_id": "RoboCasaKitchen-v1",
@@ -28,7 +29,6 @@ SPEC = TaskSpec(
     generalization_axes=("scene", "object"),
     subtask_labels=("navigate", "approach", "grasp", "transport", "place"),
     metadata={
-        "implementation_status": "spec_only",
         "blocker": "RoboCasa-on-ManiSkill port",
     },
 )

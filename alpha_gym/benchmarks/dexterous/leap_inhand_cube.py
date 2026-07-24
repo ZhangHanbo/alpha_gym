@@ -14,6 +14,7 @@ SPEC = TaskSpec(
     task_id="dexterous.leap_inhand_cube",
     direction="dexterous",
     embodiment_name="leap",
+    implementation_status="spec_only",
     sim_backend="maniskill",  # nominal; real backend = IsaacGym via LEAP_Hand_Sim
     sim_kwargs={
         "env_id": "RotateCube-v1",
@@ -33,7 +34,6 @@ SPEC = TaskSpec(
     generalization_axes=("object", "instance"),
     metadata={
         "reference": "LEAP Hand (Shaw et al. 2023)",
-        "implementation_status": "spec_only",
         "blocker": "LEAP-on-ManiSkill or IsaacGym wrap",
     },
 )

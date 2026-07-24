@@ -41,6 +41,7 @@ def _register_one(idx: int, bddl_name: str) -> None:
         task_id=f"long_horizon.libero_100_{idx:02d}",
         direction="long_horizon",
         embodiment_name="franka",
+        implementation_status="spec_only",
         sim_backend="maniskill",  # nominal; LIBERO uses robosuite, fallback noted
         sim_kwargs={
             "env_id": "PickCube-v1",          # smoke fallback until LIBERO-on-MS
@@ -63,7 +64,6 @@ def _register_one(idx: int, bddl_name: str) -> None:
         metadata={
             "bddl_name": bddl_name,
             "upstream": "third_party/LIBERO",
-            "implementation_status": "spec_only",
             "blocker": "LIBERO-on-ManiSkill or robosuite-via-LIBERO loader",
         },
     )

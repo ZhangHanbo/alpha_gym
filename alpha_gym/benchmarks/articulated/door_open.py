@@ -15,6 +15,7 @@ SPEC = TaskSpec(
     task_id="articulated.door_open",
     direction="articulated",
     embodiment_name="franka",
+    implementation_status="implemented",
     sim_backend="maniskill",
     sim_kwargs={
         "env_id": "OpenCabinetDoor-v1",

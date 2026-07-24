@@ -9,6 +9,7 @@ SPEC = TaskSpec(
     task_id="articulated.faucet_turn",
     direction="articulated",
     embodiment_name="franka",
+    implementation_status="implemented",
     sim_backend="maniskill",
     sim_kwargs={
         "env_id": "TurnFaucet-v1",

@@ -75,7 +75,8 @@ def test_normalization_learns_offset_scale_map(tmp_path):
     _make_dataset(tmp_path / "ds", n_eps=6, T=64)
     ckpt = train(tmp_path / "ds", epochs=40, batch_size=64, lr=1e-3,
                  out_path=tmp_path / "bc.pt", seed=0)
-    policy_fn, _label = load_policy(f"bc:{ckpt}")
+    policy_factory, _label = load_policy(f"bc:{ckpt}")
+    policy_fn = policy_factory(None)  # bc policies are task-independent
 
     # Raw-unit prediction check through the runner's loader (denormalized):
     # qpos = offset → true action is exactly 0 in RAW units.

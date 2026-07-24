@@ -1,6 +1,6 @@
 # Data Format
 
-alpha_gym canonicalizes all demonstrations on **LeRobot v2** (parquet + safetensors + meta JSONs). When `lerobot` and `pyarrow` are installed we delegate to `LeRobotDataset`; otherwise the in-process backend at `alpha_gym/baselines/dataset_io.py` reads/writes the same directory layout via `pyarrow` (or NPZ as a final fallback for CI without parquet support).
+alpha_gym canonicalizes all demonstrations on a **LeRobot-v2-compatible layout**, written and read entirely by `alpha_gym/baselines/dataset_io.py` — there is no `lerobot` dependency; what is guaranteed is the on-disk layout, which external LeRobot tooling can read. Parquet via `pyarrow`, RGB via mp4 (`imageio`), depth via float16 NPZ sidecars; NPZ fallbacks keep the schema usable without those deps.
 
 ## Directory layout
 
@@ -15,11 +15,16 @@ data/<task_id>/
 │       └── observation.images.<cam_name>/
 │           ├── episode_000000.mp4
 │           └── episode_000001.mp4
+├── depths/
+│   └── chunk-000/
+│       └── observation.depths.<cam_name>/
+│           ├── episode_000000.npz     # float16 (mp4 is 8-bit lossy — wrong for metric depth)
+│           └── episode_000001.npz
 └── meta/
-    ├── info.json          # dataset-level metadata
+    ├── info.json          # dataset-level metadata (incl. features declaration)
     ├── episodes.jsonl     # one row per episode
     ├── tasks.jsonl        # task_id ↔ language_instruction
-    └── stats.json         # per-feature mean / std / min / max
+    └── stats.json         # per-feature mean / std / min / max / count (PURE std — consumers add NORM_EPS)
 ```
 
 `chunk_size = 1000` episodes per chunk dir (matches LeRobot default). When `pyarrow` is unavailable, episode files have `.npz` extension instead of `.parquet`; structure is otherwise identical.
@@ -32,7 +37,7 @@ Required keys (every step):
 |---|---|---|---|
 | `action` | float32 | `(action_dim,)` | per `EmbodimentSpec.controller_layout` |
 | `observation.state` | float32 | `(qpos_dim,)` | proprioceptive joint pos |
-| `timestamp` | float | `()` | seconds since reset |
+| `timestamp` | float | `()` | seconds since reset = `frame_index / fps` |
 | `frame_index` | int64 | `()` | 0..T-1 |
 | `episode_index` | int64 | `()` | references `episodes.jsonl` |
 | `task_index` | int64 | `()` | references `tasks.jsonl` |
@@ -42,16 +47,16 @@ Optional keys (per task — present iff non-None on the source `Episode`):
 | key | dtype | shape | semantics |
 |---|---|---|---|
 | `observation.images.<cam>` | uint8 (mp4-encoded sidecar) | `(H, W, 3)` | one camera stream per `EmbodimentSpec.cameras[i]` |
-| `observation.depths.<cam>` | float16/float32 | `(H, W)` | optional depth |
+| `observation.depths.<cam>` | float16 NPZ sidecar (loads as float32) | `(H, W)` | metric depth in meters |
 | `observation.qvel` | float32 | `(qvel_dim,)` | optional |
 | `observation.ee_pose` | float32 | `(7,)` | xyz + quat |
 | `observation.gripper` | float32 | `()` | normalized 0/1 |
 | `observation.contact_forces` | float32 | `(n_links, 3)` | dexterous + force_critical only |
-| `observation.tactile` | float32 | variable | per-sensor |
+| `observation.tactile` | float32 | fixed per episode (declared in features) | per-sensor |
 | `subtask_id` | int32 | `()` | long_horizon tier only |
 | `subtask_done` | bool | `()` | transition flag |
 | `next.reward` | float32 | `()` | from gym step |
-| `next.success` | bool | `()` | success-predicate fired this step |
+| `next.success` | bool | `()` | sticky: predicate fired at/ before this step (`success_registry.evaluate_step`); episode `success` == any |
 | `next.terminated` | bool | `()` | terminal flag |
 
 Anything else from the generator is preserved as `extra.<name>`.
@@ -64,11 +69,11 @@ One JSON object per line:
 {
   "episode_index": 0,
   "length": 312,
-  "task_id": "object_centric.libero_spatial_0",
+  "task_id": "object_centric.franka_tabletop",
   "language_instruction": "pick up the alphabet soup and place it in the basket",
   "embodiment": "panda",
   "sim_backend": "maniskill",
-  "sim_version": "mani_skill==3.0.1",
+  "sim_version": "mani_skill==3.0.0b22",
   "seed": 42,
   "asset_bundle_sha": "abc123...",
   "success": true,
@@ -84,8 +89,8 @@ One JSON object per line:
 |---|---|---|
 | LIBERO HDF5 | `alpha_gym.baselines.data_gen.adapters.libero_hdf5` | `alpha_gym/baselines/data_gen/adapters/libero_hdf5.py` |
 | RoboCasa robomimic HDF5 | `alpha_gym.baselines.data_gen.adapters.robocasa_hdf5` | `alpha_gym/baselines/data_gen/adapters/robocasa_hdf5.py` |
-| RT-X / Octo RLDS | `alpha_gym.baselines.data_gen.adapters.rlds_tfrecord` | stub (M8) |
-| DexGraspNet NPZ | `alpha_gym.baselines.data_gen.adapters.dexgraspnet_npz` | static grasp synthesis |
+| RT-X / Octo RLDS | `alpha_gym.baselines.data_gen.adapters.rlds_tfrecord` | **stub** — `read_episode` raises (heavy TF dep, no consumer yet) |
+| DexGraspNet NPZ | `alpha_gym.baselines.data_gen.adapters.dexgraspnet_npz` | static grasp synthesis (1-step; `success=None` — no execution outcome exists) |
 
 Each adapter exposes:
 
@@ -99,10 +104,20 @@ read_episode(path: Path, episode_index: int) -> Episode
 `info.json` carries:
 
 ```json
-{ "codebase_version": "alpha_gym/0.6", "fps": 30, "chunks_size": 1000, "total_episodes": 50, "total_frames": 18432 }
+{ "codebase_version": "alpha_gym/0.7", "fps": 30, "chunks_size": 1000, "total_episodes": 50, "total_frames": 18432 }
 ```
 
-When the schema changes incompatibly, bump `CODEBASE_VERSION` in `alpha_gym/baselines/dataset_io.py` and add a migration script under `tools/data_gen/migrate_<from>_<to>.py`.
+`codebase_version` is the DATA-FORMAT version, independent of the package
+version. Changes in 0.7 (vs 0.6): `timestamp` is seconds (was frame index);
+`next.success` is written; depth/contact/tactile are persisted; stats store
+pure std + count. No 0.6 datasets were ever published, so no migration
+tooling exists; `load()` warns on version mismatch. When the schema changes
+incompatibly again, bump `CODEBASE_VERSION` in
+`alpha_gym/baselines/dataset_io.py` and document the change here.
+
+`validate(root)` (CLI: `python -m tools.data_gen.validate`) cross-checks the
+`features` declaration against what is actually on disk, in both
+directions, plus timestamp spacing against `fps`.
 
 ## Authoring a new dataset
 

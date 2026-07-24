@@ -17,6 +17,7 @@ SPEC = TaskSpec(
     task_id="mobile.robocasa_pickplace",
     direction="mobile",
     embodiment_name="stretch",
+    implementation_status="spec_only",
     sim_backend="maniskill",   # nominal; real backend = robosuite/MuJoCo via RoboCasa
     sim_kwargs={
         # ManiSkill ships RoboCasaKitchen-v1 (general kitchen env). Pick-place
@@ -35,7 +36,6 @@ SPEC = TaskSpec(
     ),
     horizon=400,
     metadata={
-        "implementation_status": "spec_only",
         "blocker": "RoboCasa-on-ManiSkill port; see docs/REPO_INTEGRATION.md",
         "fallback": "Use third_party/RoboCasa robosuite env directly via wrapper.",
     },

@@ -7,7 +7,6 @@ from alpha_gym.benchmarks.evaluation.perturbations import (
     COLOSSEUM_AXES,
     axis_by_key,
     multi_axis_combined,
-    nominal_spec,
     single_axis_sweep,
 )
 
@@ -48,10 +47,3 @@ def test_multi_combined_uses_all_axes():
     label, spec = multi_axis_combined(level=1)
     assert label == "multi:level1"
     assert set(spec.keys()) == {ax.key for ax in COLOSSEUM_AXES}
-
-
-def test_nominal_spec_uses_level_zero():
-    label, spec = nominal_spec()
-    assert label == "nominal"
-    for ax in COLOSSEUM_AXES:
-        assert spec[ax.key] == ax.levels[0]

@@ -73,6 +73,7 @@ class PyBulletBackend(SimBackend):
             physicsClientId=self._client,
         )
         self._step_idx = 0
+        self._max_episode_steps = kwargs.get("max_episode_steps")
 
     # ── SimBackend protocol ─────────────────────────────────────────────────
 
@@ -133,7 +134,10 @@ class PyBulletBackend(SimBackend):
         obs = self._observe()
         reward = np.float32(0.0)
         terminated = np.bool_(False)
-        truncated = np.bool_(False)
+        truncated = np.bool_(
+            self._max_episode_steps is not None
+            and self._step_idx >= self._max_episode_steps
+        )
         info: Dict[str, Any] = {"step_idx": self._step_idx}
         return obs, reward, terminated, truncated, info
 

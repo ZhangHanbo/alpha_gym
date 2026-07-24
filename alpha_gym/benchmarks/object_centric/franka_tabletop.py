@@ -17,6 +17,7 @@ SPEC = TaskSpec(
     task_id="object_centric.franka_tabletop",
     direction="object_centric",
     embodiment_name="franka",
+    implementation_status="implemented",
     sim_backend="maniskill",
     sim_kwargs={
         "env_id": "PickCube-v1",

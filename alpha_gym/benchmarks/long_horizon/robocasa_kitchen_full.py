@@ -1,4 +1,4 @@
-"""RoboCasa kitchen long-horizon tasks (top-30 curated).
+"""RoboCasa kitchen long-horizon tasks (8 curated).
 
 RoboCasa365 has 365 tasks; a curated 30-task subset captures the canonical
 kitchen workflows (load dishwasher, set table, pour milk, etc). We
@@ -30,6 +30,7 @@ def _register_one(idx: int, name: str) -> None:
         task_id=f"long_horizon.robocasa_{name}",
         direction="long_horizon",
         embodiment_name="stretch",
+        implementation_status="spec_only",
         sim_backend="maniskill",
         sim_kwargs={
             "env_id": "RoboCasaKitchen-v1",
@@ -50,7 +51,6 @@ def _register_one(idx: int, name: str) -> None:
         generalization_axes=("scene", "object", "instruction"),
         subtask_labels=("navigate", "approach", "grasp", "transport", "interact"),
         metadata={
-            "implementation_status": "spec_only",
             "blocker": "RoboCasa-on-ManiSkill port; see docs/REPO_INTEGRATION.md",
             "fallback": "Use third_party/RoboCasa robosuite env directly via wrapper.",
         },
