@@ -196,11 +196,11 @@ class SimBackend(ABC):
     def set_entity_pose(self, name: str, pose: np.ndarray) -> None:
         raise NotImplementedError(f"{type(self).__name__} has no scene state API")
 
-    def get_joint_qpos(self, name: str, joint: Optional[str] = None) -> np.ndarray:
+    def get_joint_qpos(self, name: str, joint: str | None = None) -> np.ndarray:
         """Articulation qpos — full vector, or a scalar for a named joint."""
         raise NotImplementedError(f"{type(self).__name__} has no scene state API")
 
-    def get_joint_open_frac(self, name: str, joint: Optional[str] = None) -> float:
+    def get_joint_open_frac(self, name: str, joint: str | None = None) -> float:
         """(qpos - lower) / (upper - lower) for a named articulation joint."""
         raise NotImplementedError(f"{type(self).__name__} has no scene state API")
 

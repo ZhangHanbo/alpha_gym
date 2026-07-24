@@ -1,12 +1,14 @@
-"""Isaac Lab implementation of `SimBackend` (skeleton).
+"""Isaac Lab implementation of `SimBackend`.
 
-NVIDIA Isaac Lab adapter — heavy dep, lazy-imported. Tests using this
-backend should call `pytest.importorskip("isaaclab")` so they no-op when
-Isaac Lab isn't installed.
+STATUS (verify on Isaac box): Isaac Sim does not install on this WSL2
+machine (pip attempt documented in docs/SCENE_SPEC.md), so this backend is
+a VALIDATED-TRANSLATION skeleton: given a `scene_spec` it runs the pure-
+python Isaac cfg translation (`scenes.interpreters.isaaclab.translate_scene`
+— unit-tested everywhere) at construction, then requires `isaaclab` for the
+actual assembly/stepping. On an Isaac-capable machine, finish `assemble()`
+in the interpreter and wire reset/step here against ManagerBasedEnv.
 
-This skeleton intentionally implements only enough to validate the import
-contract. Full envs come from M3 follow-up once a concrete Isaac Lab task
-graph is selected.
+Tests using the live path should `pytest.importorskip("isaaclab")`.
 """
 
 from __future__ import annotations
@@ -47,6 +49,7 @@ class IsaacLabBackend(SimBackend):
         self,
         *,
         embodiment: EmbodimentSpec,
+        scene_spec: Any | None = None,
         num_envs: int = 4096,
         device: str = "cuda",
         sim_freq: int = 120,
@@ -54,6 +57,14 @@ class IsaacLabBackend(SimBackend):
         env_id: str | None = None,
         **kwargs: Any,
     ) -> None:
+        self._scene_spec = scene_spec
+        self._cfg_plan = None
+        if scene_spec is not None:
+            # Pure-python translation runs (and validates) everywhere; only
+            # assembly/stepping needs Isaac (verify on Isaac box).
+            from alpha_gym.scenes.interpreters.isaaclab import translate_scene
+
+            self._cfg_plan = translate_scene(scene_spec)
         _import_isaaclab()
         self._embodiment = embodiment
         self._num_envs = num_envs

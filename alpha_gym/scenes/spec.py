@@ -301,7 +301,7 @@ class SceneSpec:
         return d
 
     @classmethod
-    def from_dict(cls, d: dict) -> "SceneSpec":
+    def from_dict(cls, d: dict) -> SceneSpec:
         task_d = d.get("task", {}) or {}
         return cls(
             name=d["name"],
@@ -328,11 +328,11 @@ class SceneSpec:
         return path
 
     @classmethod
-    def load(cls, path: str | Path) -> "SceneSpec":
+    def load(cls, path: str | Path) -> SceneSpec:
         return cls.from_dict(yaml.safe_load(Path(path).read_text()))
 
     @classmethod
-    def from_library(cls, name: str) -> "SceneSpec":
+    def from_library(cls, name: str) -> SceneSpec:
         path = LIBRARY_DIR / f"{name}.yaml"
         if not path.exists():
             available = sorted(p.stem for p in LIBRARY_DIR.glob("*.yaml"))

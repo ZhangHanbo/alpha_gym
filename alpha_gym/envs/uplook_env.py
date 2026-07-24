@@ -114,7 +114,7 @@ class SceneRecord:
         return asdict(self)
 
     @staticmethod
-    def from_dict(d: dict[str, Any]) -> "SceneRecord":
+    def from_dict(d: dict[str, Any]) -> SceneRecord:
         return SceneRecord(**d)
 
 

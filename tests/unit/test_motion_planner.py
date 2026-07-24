@@ -5,8 +5,12 @@ import pytest
 
 mplib = pytest.importorskip("mplib")
 
-from alpha_gym.planning import MotionPlanner, PlanningError, PlanningUnsupportedError
-from alpha_gym.simulations.embodiments import get as get_embodiment
+from alpha_gym.planning import (  # noqa: E402
+    MotionPlanner,
+    PlanningError,
+    PlanningUnsupportedError,
+)
+from alpha_gym.simulations.embodiments import get as get_embodiment  # noqa: E402
 
 START = np.array([0.0, np.pi / 8, 0.0, -np.pi * 5 / 8, 0.0, np.pi * 3 / 4,
                   np.pi / 4, 0.04, 0.04])

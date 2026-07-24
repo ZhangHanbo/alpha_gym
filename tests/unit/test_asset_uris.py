@@ -10,7 +10,7 @@ from alpha_gym.simulations.embodiments import resolve_urdf
 
 
 def test_maniskill_asset_uri():
-    mani_skill = pytest.importorskip("mani_skill")
+    pytest.importorskip("mani_skill")
     path = ar.resolve("maniskill_asset://robots/panda/panda_v2.urdf")
     assert path.exists()
     assert path.name == "panda_v2.urdf"

@@ -254,11 +254,13 @@ def run_one(
     perturb_spec: dict[str, Any] | None = None,
     seed_base: int = 0,
     state_obs: bool = False,
+    backend: str | None = None,
 ) -> EvalResult:
     from alpha_gym.benchmarks import get, make, success_registry
 
     split = split or get_split(task_id, "train")
     spec = get(task_id)
+    backend_name = backend or spec.sim_backend
     obs_mode_override = None
     if state_obs and spec.sim_kwargs.get("obs_mode", "") not in ("", "state"):
         # Success predicates read projected info, not camera pixels — a
@@ -271,7 +273,7 @@ def run_one(
 
     def _cell(**overrides: Any) -> EvalResult:
         base = dict(
-            task_id=task_id, sim=spec.sim_backend, robot=spec.embodiment_name,
+            task_id=task_id, sim=backend_name, robot=spec.embodiment_name,
             episodes=0, success_rate=0.0, wall_clock_s=0.0,
             horizon=spec.horizon, policy=policy_label,
             split=split.name, seed_lo=seed0, seed_hi=seed0 + episodes,
@@ -281,7 +283,7 @@ def run_one(
         return EvalResult(**base)
 
     try:
-        spec, backend = make(task_id)
+        spec, backend = make(task_id, backend=backend)
     except Exception as exc:  # noqa: BLE001
         return _cell(status="skipped", reason=f"{type(exc).__name__}: {exc}"[:200])
     finally:
@@ -542,6 +544,12 @@ def main() -> None:
     parser.add_argument("--perturb", default="none", choices=("none", "single", "multi"),
                         help="COLOSSEUM-style perturbation mode")
     parser.add_argument("--seeds", type=int, default=1, help="evaluation seeds (≥3 for stats)")
+    parser.add_argument("--backend", default=None,
+                        choices=("maniskill", "pybullet", "isaaclab"),
+                        help="override every task's default simulator; owned-"
+                             "scene tasks run on any backend that passes the "
+                             "capability gate (unsupported combos are "
+                             "reported as skipped cells)")
     parser.add_argument("--state-obs", action="store_true",
                         help="override each task's obs_mode to 'state' — exact "
                              "for non-visuomotor policies (success reads "
@@ -580,6 +588,7 @@ def main() -> None:
                     perturb_label=label, perturb_spec=p_spec,
                     seed_base=s * 1000,
                     state_obs=args.state_obs,
+                    backend=args.backend,
                 ))
 
     out_csv = args.out or (args.out_dir / "results.csv")

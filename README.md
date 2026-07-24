@@ -20,8 +20,12 @@ alpha_gym/
 │   ├── RoboCasa           robocasa/robocasa (MIT)
 │   └── stretch_mujoco     hello-robot/stretch_mujoco (Apache-2.0)
 ├── alpha_gym/
+│   ├── scenes/           SceneSpec (YAML) + per-sim interpreters + projection
+│   │   ├── library/              owned scene definitions (one per task)
+│   │   ├── interpreters/         maniskill / pybullet / isaaclab loaders
+│   │   └── support.py            capability gate (UnsupportedRobotError + suggestions)
+│   ├── planning/         mplib motion planner + per-sim executors + experts
 │   ├── simulations/      SimBackend ABC + ManiSkill / IsaacLab / PyBullet adapters
-│   │   ├── state_projection.py   per-env task-state → info (feeds success predicates)
 │   │   ├── obs_utils.py          shared torch→numpy / qpos / zero-policy helpers
 │   │   ├── headless.py           software-Vulkan (lavapipe) fallback for WSL/CI
 │   │   ├── embodiments/          Franka / LEAP / Stretch / … specs (cross-sim)
@@ -115,9 +119,18 @@ PYTHONPATH= python -m alpha_gym.benchmarks.evaluation.runner --episodes 1 \
         seeded/normalized BC v2 checkpoints; implementation_status enforced
         (8 implemented / 1 smoke / 22 spec-only); Allegro + TriFinger
         in-hand tasks now real
-- [ ] M7 — RL teacher + scripted + MimicGen generators; per-task novel_*
-        splits; diffusion policy in eval runner; data scale to per-task
-        targets
+- [x] M6.75 — scene-description architecture: owned YAML SceneSpecs for
+        all 8 implemented tasks; per-sim interpreters (ManiSkill +
+        PyBullet live 8/8; Isaac translation layer, assembly
+        verify-on-Isaac-box); unified middleware state API + declarative
+        projection (per-env-id projectors deleted); capability gate with
+        actionable errors; mplib planning layer + per-sim executors;
+        PLANNED PICK-CUBE EXPERT: 3/3 on both sims, 1.00 through the
+        runner — first real success numbers; see docs/SCENE_SPEC.md
+- [ ] M7 — action-chunking/diffusion policy (single-frame MLP BC is
+        measurably closed-loop unstable on contact tasks — see
+        docs/SCENE_SPEC.md findings); RL teacher + MimicGen generators;
+        per-task novel_* splits; data scale to per-task targets
 - [ ] M8 — CALVIN, FurnitureBench, GemBench, FMB, MoDeSuite, DexGraspNet,
         DexArt submodules + tasks; Quest3 + GELLO drivers; HF dataset mirror
 - [ ] M9 — sim2real on Franka + LEAP; ALOHA driver; leaderboard

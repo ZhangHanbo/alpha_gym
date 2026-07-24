@@ -18,16 +18,30 @@ Every `TaskSpec` carries a mandatory, registry-enforced
 
 Filter with `--filter "implementation_status=implemented"`.
 
-## Success predicates + state projection
+## Backend matrix
+
+Every implemented task runs on its owned SceneSpec via `--backend`:
+
+| backend | status |
+|---|---|
+| `maniskill` (default) | all 8 implemented tasks live-verified |
+| `pybullet` | all 8 implemented tasks live-verified (hand URDF variants from mani_skill's obj/stl assets) |
+| `isaaclab` | translation layer tested; assembly + stepping **verify on Isaac box** (Isaac Sim does not install on this WSL2 machine) |
+
+Cross-backend rows are labeled by the `sim` column; identical geometry,
+thresholds, and seeded initial states — different physics engines. A
+cross-sim gap measures sim transfer, never noise from a mislabeled cell.
+
+## Success predicates + declarative projection
 
 Every `TaskSpec.success.name` resolves to one entry in
 `alpha_gym/benchmarks/success_registry.py`. Predicates are pure functions of
 `(obs, info, extras)`. The keys they read (`door_qpos`, `cube_pose`,
-`peg_z_in_hole`, …) are supplied by the **state-projection layer**
-(`alpha_gym/simulations/state_projection.py`), which extracts them from the
-unwrapped ManiSkill env into `info` every step. If a projector is missing,
-predicates fall back to the env's native `info["success"]` — placeholder
-tasks intentionally get no projector so the fallback stays visible.
+`peg_z_in_hole`, …) are supplied by the **declarative projection bindings**
+in each task's owned SceneSpec (`alpha_gym/scenes/library/*.yaml`),
+evaluated through the middleware's named-entity state API — the SAME code
+on every simulator (see `docs/SCENE_SPEC.md`). Tasks without an owned scene
+(spec_only roadmap) have no projection and fall back to native flags.
 
 Demo generation and evaluation share ONE success decision:
 `success_registry.evaluate_step` (predicate → native flag → legacy
