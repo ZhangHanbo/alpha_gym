@@ -83,6 +83,23 @@ def quat_mul_wxyz(a, b) -> np.ndarray:
     ])
 
 
+def canonicalize_quat_wxyz(q) -> np.ndarray:
+    """Map to the qw ≥ 0 hemisphere (q and −q are the same rotation).
+
+    PyBullet returns canonical-hemisphere quaternions while SAPIEN returns
+    them as set — canonicalizing at every middleware boundary makes poses
+    component-wise comparable across simulators.
+    """
+    q = np.asarray(q, dtype=np.float64).reshape(4)
+    return -q if q[0] < 0 else q
+
+
+def canonicalize_pose_wxyz(pose7) -> np.ndarray:
+    pose = np.asarray(pose7, dtype=np.float64).reshape(7).copy()
+    pose[3:] = canonicalize_quat_wxyz(pose[3:])
+    return pose
+
+
 def quat_geodesic_angle_wxyz(a, b) -> float:
     """Rotation angle (rad) between two wxyz quaternions."""
     a = np.asarray(a, dtype=np.float64).reshape(4)
@@ -349,7 +366,7 @@ def sample_spawns(spec: SceneSpec, rng: np.random.Generator) -> dict:
     for e in spec.entities:
         s = e.spawn
         if s.pose is not None:
-            pose = np.asarray(s.pose, dtype=np.float64).reshape(7)
+            pose = canonicalize_pose_wxyz(s.pose)
         else:
             # xy
             if s.xy_uniform is not None:
@@ -379,7 +396,7 @@ def sample_spawns(spec: SceneSpec, rng: np.random.Generator) -> dict:
                 quat = yaw_to_quat_wxyz(float(rng.uniform(0, 2 * math.pi)))
             else:
                 quat = np.array([1.0, 0.0, 0.0, 0.0])
-            pose = np.concatenate([[x, y, z], quat])
+            pose = np.concatenate([[x, y, z], canonicalize_quat_wxyz(quat)])
         placed_xy.append((float(pose[0]), float(pose[1]), float(s.min_separation)))
 
         qpos: Any = None
@@ -405,6 +422,8 @@ __all__ = [
     "SuccessBinding",
     "TaskBinding",
     "WorkspaceSpec",
+    "canonicalize_pose_wxyz",
+    "canonicalize_quat_wxyz",
     "list_library_scenes",
     "quat_geodesic_angle_wxyz",
     "quat_mul_wxyz",

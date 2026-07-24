@@ -328,9 +328,11 @@ class ManiSkillBackend(ManiSkillDRMixin, SimBackend):
         return articulations[name]
 
     def get_entity_pose(self, name: str) -> np.ndarray:
+        from alpha_gym.scenes.spec import canonicalize_pose_wxyz
         from alpha_gym.simulations.obs_utils import to_numpy
 
-        return to_numpy(self._entity(name).pose.raw_pose).reshape(-1)[:7].astype(np.float64)
+        raw = to_numpy(self._entity(name).pose.raw_pose).reshape(-1)[:7]
+        return canonicalize_pose_wxyz(raw)
 
     def set_entity_pose(self, name: str, pose: np.ndarray) -> None:
         import sapien
