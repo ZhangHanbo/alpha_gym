@@ -31,10 +31,13 @@ def franka_spec() -> EmbodimentSpec:
         base_link="panda_link0",
         ee_link="panda_hand_tcp",
         fingertip_links=("panda_leftfinger", "panda_rightfinger"),
+        # pd_joint_pos: raw joint-position targets (7 arm + 1 gripper) — the
+        # action space shared by the planning executor, expert demos, BC
+        # training, and eval (one representation end to end).
         controller_layout=ControllerLayout(
-            name="pd_ee_delta_pose",
-            slices={"arm": (0, 6), "gripper": (6, 7)},
-            action_dim=7,
+            name="pd_joint_pos",
+            slices={"arm": (0, 7), "gripper": (7, 8)},
+            action_dim=8,
         ),
         cameras=(
             CameraSpec(name="hand_camera", width=320, height=240, fov=1.0,

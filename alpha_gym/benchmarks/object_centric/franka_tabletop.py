@@ -21,7 +21,6 @@ SPEC = TaskSpec(
     scene="pick_cube",
     sim_backend="maniskill",
     sim_kwargs={
-        "control_mode": "pd_ee_delta_pose",
         "obs_mode": "rgb+depth+state",
     },
     asset_uris=("ycb_meshes", "panda_v2_urdf"),

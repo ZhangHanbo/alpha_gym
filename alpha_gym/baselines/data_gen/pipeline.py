@@ -39,6 +39,7 @@ def collect(
     accept_failed: bool = False,
     fps: int = 30,
     seeds: list | None = None,
+    backend: str | None = None,
 ) -> AlphaGymDataset:
     """Collect demonstrations for `task_id` using the named method.
 
@@ -53,16 +54,24 @@ def collect(
     spec = get_spec(task_id)
     out = Path(out)
 
+    backend_factory = None
+    if backend is not None:
+        from alpha_gym.benchmarks._spec import make_backend
+
+        backend_factory = lambda: make_backend(spec, backend=backend)  # noqa: E731
+
     if method == "scripted":
         if policy is None:
             from alpha_gym.simulations.obs_utils import zero_policy_for
 
             policy = zero_policy_for(spec)
-        gen: Generator = ScriptedGenerator(spec=spec, policy=policy)
+        gen: Generator = ScriptedGenerator(spec=spec, policy=policy,
+                                           backend_factory=backend_factory)
     elif method == "teleop":
         if teleop_driver is None:
             raise ValueError("method='teleop' requires `teleop_driver`")
-        gen = TeleopGenerator(spec=spec, driver=teleop_driver)
+        gen = TeleopGenerator(spec=spec, driver=teleop_driver,
+                              backend_factory=backend_factory)
     elif method == "ingest":
         if upstream_path is None or adapter_name is None:
             raise ValueError("method='ingest' requires `upstream_path` and `adapter_name`")

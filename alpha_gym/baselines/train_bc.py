@@ -13,7 +13,12 @@ reference must have:
   best-val checkpoint saved;
 - checkpoint v2 embeds the normalization constants + training metadata, so
   evaluation needs NO dataset access; a ``.last.pt`` sibling carries
-  optimizer state for ``--resume``.
+  optimizer state for ``--resume``;
+- a normalized TIME feature (frame_index/100) is appended to qpos: pure
+  qpos→action regression deadlocks at contact transitions (the same arm
+  pose maps to both "arrive with gripper open" and "start closing", which
+  averages to no-op). The eval-side loader reproduces the feature with a
+  per-episode step counter reset through the policy ``bind`` hook.
 """
 
 from __future__ import annotations
@@ -44,10 +49,17 @@ def build_mlp(in_dim: int, out_dim: int, hidden: int = 256):
     )
 
 
+TIME_SCALE = 100.0  # frame_index / TIME_SCALE appended as the last feature
+
+
 def _stack_split(episodes, indices) -> tuple[np.ndarray, np.ndarray]:
-    qpos = np.concatenate([episodes[i].qpos for i in indices], axis=0).astype(np.float32)
-    act = np.concatenate([episodes[i].action for i in indices], axis=0).astype(np.float32)
-    return qpos, act
+    feats, acts = [], []
+    for i in indices:
+        ep = episodes[i]
+        t = (np.arange(ep.length, dtype=np.float32) / TIME_SCALE)[:, None]
+        feats.append(np.concatenate([ep.qpos.astype(np.float32), t], axis=1))
+        acts.append(ep.action.astype(np.float32))
+    return np.concatenate(feats, axis=0), np.concatenate(acts, axis=0)
 
 
 def _norm_constants(ds, qpos: np.ndarray, actions: np.ndarray) -> dict[str, list[float]]:
@@ -83,6 +95,7 @@ def train(
     out_path: Path | None = None,
     device: str = "cpu",
     resume: bool = False,
+    qpos_noise: float = 0.0,
 ) -> Path:
     torch, _ = _import_torch()
     from alpha_gym.baselines.dataset_io import CODEBASE_VERSION, NORM_EPS, AlphaGymDataset
@@ -112,8 +125,14 @@ def train(
     in_dim, out_dim = qpos_tr.shape[1], act_tr.shape[1]
 
     # ── Normalization ─────────────────────────────────────────────────
-    norm = _norm_constants(ds, qpos_tr, act_tr)
+    # Stats cover qpos only — extend with an identity slot for the time
+    # feature so the checkpoint's norm arrays match in_dim.
+    norm = _norm_constants(ds, qpos_tr[:, :-1], act_tr)
+    norm["qpos_mean"] = list(norm["qpos_mean"]) + [0.0]
+    norm["qpos_std"] = list(norm["qpos_std"]) + [1.0]
     norm["eps"] = NORM_EPS
+    norm["time_feature"] = True
+    norm["time_scale"] = TIME_SCALE
     q_mean = np.asarray(norm["qpos_mean"], dtype=np.float32)
     q_std = np.asarray(norm["qpos_std"], dtype=np.float32) + NORM_EPS
     a_mean = np.asarray(norm["action_mean"], dtype=np.float32)
@@ -174,6 +193,14 @@ def train(
             idx = perm[i:i + batch_size]
             xb = x_tr[idx].to(device)
             yb = y_tr[idx].to(device)
+            if qpos_noise > 0:
+                # Robustness augmentation (normalized space, qpos dims only —
+                # never the time feature): closed-loop rollouts drift off the
+                # demo manifold, and without this the regressor extrapolates
+                # arbitrarily one step off-trajectory.
+                noise = torch.randn(xb.shape, generator=gen) * qpos_noise
+                noise[:, -1] = 0.0
+                xb = xb + noise.to(device)
             pred = model(xb)
             loss = ((pred - yb) ** 2).mean()
             opt.zero_grad()
@@ -221,6 +248,9 @@ def main() -> None:
     parser.add_argument("--device", default="cpu")
     parser.add_argument("--resume", action="store_true",
                         help="continue from <out>.last.pt if present")
+    parser.add_argument("--qpos-noise", type=float, default=0.0,
+                        help="Gaussian input-noise augmentation (normalized "
+                             "qpos units) for closed-loop robustness")
     args = parser.parse_args()
     train(
         args.dataset,
@@ -232,6 +262,7 @@ def main() -> None:
         out_path=args.out,
         device=args.device,
         resume=args.resume,
+        qpos_noise=args.qpos_noise,
     )
 
 

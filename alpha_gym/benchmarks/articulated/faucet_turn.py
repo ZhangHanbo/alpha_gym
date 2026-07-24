@@ -13,7 +13,6 @@ SPEC = TaskSpec(
     scene="faucet",
     sim_backend="maniskill",
     sim_kwargs={
-        "control_mode": "pd_ee_delta_pose",
         "obs_mode": "rgb+depth+state",
     },
     asset_uris=("partnet_mobility_index", "panda_v2_urdf"),

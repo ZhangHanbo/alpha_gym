@@ -19,7 +19,6 @@ SPEC = TaskSpec(
     scene="cabinet_door",
     sim_backend="maniskill",
     sim_kwargs={
-        "control_mode": "pd_ee_delta_pose",
         "obs_mode": "rgb+depth+state+segmentation",
     },
     asset_uris=("partnet_mobility_index", "panda_v2_urdf"),

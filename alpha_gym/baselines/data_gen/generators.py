@@ -64,6 +64,15 @@ def _rollout(
     """
     from alpha_gym.benchmarks import success_registry
 
+    def _read_qpos(current_obs) -> np.ndarray:
+        # The middleware state API is exact and works for every obs_mode
+        # (state obs is a flat tensor obs_to_qpos cannot parse); stub
+        # backends without the API fall back to obs parsing.
+        try:
+            return np.asarray(backend.get_robot_qpos(), dtype=np.float32).reshape(-1)
+        except (AttributeError, NotImplementedError):
+            return obs_to_qpos(current_obs)
+
     obs = backend.reset(seed=seed)
     qpos_buf: list[np.ndarray] = []
     action_buf: list[np.ndarray] = []
@@ -76,7 +85,7 @@ def _rollout(
         if action is None:
             continue
         action = np.asarray(action, dtype=np.float32)
-        qpos_buf.append(obs_to_qpos(obs))
+        qpos_buf.append(_read_qpos(obs))
         action_buf.append(action)
         obs, reward, terminated, truncated, info = backend.step(action)
         r = scalarize(reward)
@@ -126,6 +135,10 @@ class ScriptedGenerator:
 
         backend = (self.backend_factory or (lambda: make_backend(self.spec)))()
         try:
+            if hasattr(self.policy, "bind"):
+                # Planned experts bind to the backend for state-API access
+                # and reset their phase machine at every episode.
+                self.policy.bind(backend, self.spec)
             return _rollout(
                 self.spec, backend, self.policy,
                 seed=seed, language_instruction=language_instruction,

@@ -128,19 +128,41 @@ def _load_bc(ckpt: Path) -> Policy:
     model.load_state_dict(blob["state_dict"])
     model.eval()
 
-    def _bc(obs: dict[str, Any]) -> np.ndarray:
-        qpos = _obs_qpos(obs)
-        if qpos.shape[0] != in_dim:
-            # right-pad / clip to match training
-            tmp = np.zeros(in_dim, dtype=np.float32)
-            tmp[: min(in_dim, qpos.shape[0])] = qpos[:in_dim]
-            qpos = tmp
-        with torch.no_grad():
-            x = torch.from_numpy((qpos - q_mean) / q_std).float().unsqueeze(0)
-            y = model(x).squeeze(0).numpy()
-        return (y * a_std + a_mean).astype(np.float32)
+    time_feature = bool(norm.get("time_feature", False))
+    time_scale = float(norm.get("time_scale", 100.0))
 
-    return _bc
+    class _BCPolicy:
+        """Stateful wrapper: reproduces the training-time TIME feature with
+        a per-episode step counter (reset via the runner's bind hook)."""
+
+        def __init__(self) -> None:
+            self._t = 0
+            self._backend = None
+
+        def bind(self, backend, spec) -> None:  # noqa: ARG002 — episode reset
+            self._t = 0
+            self._backend = backend
+
+        def __call__(self, obs: dict[str, Any]) -> np.ndarray:
+            qpos = _obs_qpos(obs)
+            if qpos.size == 0 and self._backend is not None:
+                # state-mode obs is a flat tensor; the middleware state API
+                # gives the exact qpos the demos recorded.
+                qpos = np.asarray(self._backend.get_robot_qpos(), dtype=np.float32)
+            base_dim = in_dim - 1 if time_feature else in_dim
+            if qpos.shape[0] != base_dim:
+                tmp = np.zeros(base_dim, dtype=np.float32)
+                tmp[: min(base_dim, qpos.shape[0])] = qpos[:base_dim]
+                qpos = tmp
+            if time_feature:
+                qpos = np.concatenate([qpos, [self._t / time_scale]]).astype(np.float32)
+            self._t += 1
+            with torch.no_grad():
+                x = torch.from_numpy((qpos - q_mean) / q_std).float().unsqueeze(0)
+                y = model(x).squeeze(0).numpy()
+            return (y * a_std + a_mean).astype(np.float32)
+
+    return _BCPolicy()
 
 
 _SCRIPTED_POLICIES: dict[str, Policy] = {}
@@ -153,6 +175,12 @@ def register_scripted_policy(name: str, policy: Policy) -> None:
 
 
 def _load_scripted(name: str) -> Policy:
+    if name not in _SCRIPTED_POLICIES:
+        # Built-in planned experts register on import.
+        try:
+            import alpha_gym.planning.experts  # noqa: F401
+        except Exception:  # noqa: BLE001 — planning deps are optional
+            pass
     if name not in _SCRIPTED_POLICIES:
         raise KeyError(f"unknown scripted policy {name!r}; registered: {sorted(_SCRIPTED_POLICIES)}")
     return _SCRIPTED_POLICIES[name]
@@ -290,6 +318,9 @@ def run_one(
         for ep in range(episodes):
             reset_options = dict(split.reset_options) or None
             obs = backend.reset(seed=seed0 + ep, options=reset_options)
+            if hasattr(policy, "bind"):
+                # Planned experts re-bind per episode (fresh phase machine).
+                policy.bind(backend, spec)
             ep_success = False
             ep_steps = 0
             ep_max_force = 0.0
