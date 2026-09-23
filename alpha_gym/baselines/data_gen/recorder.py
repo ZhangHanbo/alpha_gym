@@ -103,11 +103,11 @@ class Recorder:
 
 
 def _detect_sim_version() -> str:
+    from importlib.metadata import PackageNotFoundError, version
     try:
-        import mani_skill  # type: ignore
-        return f"mani_skill=={getattr(mani_skill, '__version__', 'unknown')}"
-    except ImportError:
-        return "unknown"
+        return f"pybullet=={version('pybullet')}"
+    except PackageNotFoundError:
+        return "not-installed"
 
 
 def _asset_bundle_sha() -> str:
@@ -115,7 +115,7 @@ def _asset_bundle_sha() -> str:
     try:
         from alpha_gym.assets import all_records
         h = hashlib.sha256()
-        for rec in all_records():
+        for rec in all_records().values():
             h.update(rec.name.encode())
             h.update((rec.sha256 or "").encode())
         return h.hexdigest()[:16]

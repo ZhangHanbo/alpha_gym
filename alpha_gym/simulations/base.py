@@ -1,23 +1,10 @@
-"""Engine-facing abstraction for alpha_gym simulator adapters.
-
-`SimBackend` is the thin contract every concrete simulator (ManiSkill, Isaac
-Lab, PyBullet) must implement. It is intentionally small: an LLM agent porting
-a new sim only has to fill in ~10 methods. The interactive teleop layer
-(`alpha_gym/envs/`) is a separate, ManiSkill-direct stack and does NOT build
-on `SimBackend`; the benchmark/eval/data pipelines all go through this ABC.
-
-Design notes:
-- All step/reset/state IO uses dict-of-arrays so adapters can return
-  whatever native tensors they prefer; downstream code converts as needed.
-- Domain randomization is delegated to `apply_dr` so each backend can choose
-  the cheapest implementation (pre-randomized parallel envs in ManiSkill,
-  per-env config in Isaac Lab, runtime mutation in PyBullet).
-"""
+"""Engine-independent simulator contracts and embodiment/controller descriptions."""
 
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
 from collections.abc import Mapping, Sequence
+from copy import deepcopy
 from dataclasses import dataclass, field
 from typing import Any, Union
 
@@ -47,7 +34,7 @@ class ControllerLayout:
     """How an embodiment's action vector is sliced.
 
     `slices` maps controller name → (start, end) indices into a flat action
-    vector. ManiSkill backend uses this to route slices to its
+    vector. Runtime adapters use this to document slices for their
     pd_joint_pos/pd_ee_delta_pose/etc. controllers.
     """
 
@@ -60,7 +47,7 @@ class ControllerLayout:
 class EmbodimentSpec:
     """A robot description independent of the simulator that loads it."""
 
-    name: str                                       # "franka", "leap", "stretch"
+    name: str                                       # "dual_franka", "dual_flexiv_umi3"
     urdf_path: str                                  # absolute path or third_party/ relative
     base_link: str
     ee_link: str                                    # primary tool/EEF link
@@ -116,6 +103,24 @@ class SimBackend(ABC):
     ) -> dict[str, ArrayLike]:
         """Reset all envs; return the initial observation dict."""
 
+    def configure_reset(self, defaults: Mapping[str, Any]) -> None:
+        """Attach TaskSpec reset defaults without coupling simulators to benchmarks."""
+
+        self._default_reset_options = deepcopy(dict(defaults))
+
+    def _resolved_reset_options(
+        self, options: Mapping[str, Any] | None
+    ) -> dict[str, Any]:
+        from alpha_gym.simulations.reset import merge_reset_options
+
+        return merge_reset_options(getattr(self, "_default_reset_options", None), options)
+
+    @property
+    def last_reset_randomization_keys(self) -> tuple[str, ...]:
+        """Declarative DR axes consumed by the latest reset."""
+
+        return tuple(getattr(self, "_last_reset_randomization_keys", ()))
+
     @abstractmethod
     def step(self, action: ArrayLike) -> tuple[
         dict[str, ArrayLike],   # obs
@@ -170,12 +175,14 @@ class SimBackend(ABC):
     # ── Domain randomization ────────────────────────────────────────────────
 
     @abstractmethod
-    def apply_dr(self, spec: Mapping[str, Any]) -> None:
+    def apply_dr(
+        self, spec: Mapping[str, Any], *, allow_partial: bool = False
+    ) -> Any:
         """Apply a domain-randomization recipe to the current scene.
 
         Concrete spec schema is defined in `alpha_gym/simulations/domain_randomization/`.
-        Backends that cannot honour a knob should raise NotImplementedError
-        for that key, NOT silently ignore it.
+        Backends that cannot honour a knob raise by default. Evaluation may
+        explicitly request partial application and must record the report.
         """
 
     # ── Named-entity state API (SceneSpec-driven scenes) ───────────────────
@@ -196,7 +203,9 @@ class SimBackend(ABC):
     def set_entity_pose(self, name: str, pose: np.ndarray) -> None:
         raise NotImplementedError(f"{type(self).__name__} has no scene state API")
 
-    def get_joint_qpos(self, name: str, joint: str | None = None) -> np.ndarray:
+    def get_joint_qpos(
+        self, name: str, joint: str | None = None
+    ) -> np.ndarray | float:
         """Articulation qpos — full vector, or a scalar for a named joint."""
         raise NotImplementedError(f"{type(self).__name__} has no scene state API")
 
@@ -213,7 +222,7 @@ class SimBackend(ABC):
     @property
     @abstractmethod
     def name(self) -> str:
-        """Short backend identifier, e.g. 'maniskill', 'isaaclab', 'pybullet'."""
+        """Short backend identifier, e.g. 'pybullet' or 'runtime_v2_adapter'."""
 
     @property
     @abstractmethod

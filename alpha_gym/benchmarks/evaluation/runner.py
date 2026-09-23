@@ -30,9 +30,9 @@ from typing import Any
 import numpy as np
 
 from alpha_gym.benchmarks.evaluation.splits import Split, UnsupportedSplitError, get_split
+from alpha_gym.simulations.obs_utils import backend_qpos, zero_policy_for
 from alpha_gym.simulations.obs_utils import obs_to_qpos as _obs_qpos
 from alpha_gym.simulations.obs_utils import scalarize as _scalar
-from alpha_gym.simulations.obs_utils import zero_policy_for
 
 # ─────────────────────────────────────────────────────────────────────
 # Result schema
@@ -69,6 +69,10 @@ class EvalResult:
     # status
     status: str = "ok"
     reason: str = ""
+    failure_kind: str | None = None
+    exception_type: str | None = None
+    degraded_features: list[str] | None = None
+    diagnostics: dict[str, Any] | None = None
 
 
 # ─────────────────────────────────────────────────────────────────────
@@ -106,7 +110,7 @@ def _load_bc(ckpt: Path) -> Policy:
     needs no dataset access: observations are normalized in, predicted
     actions denormalized out.
     """
-    import torch  # type: ignore
+    import torch
 
     blob = torch.load(str(ckpt), map_location="cpu", weights_only=False)
     if blob.get("format_version", 1) < 2 or "norm" not in blob:
@@ -144,7 +148,7 @@ def _load_bc(ckpt: Path) -> Policy:
             self._backend = backend
 
         def __call__(self, obs: dict[str, Any]) -> np.ndarray:
-            qpos = _obs_qpos(obs)
+            qpos = backend_qpos(self._backend, obs) if self._backend is not None else _obs_qpos(obs)
             if qpos.size == 0 and self._backend is not None:
                 # state-mode obs is a flat tensor; the middleware state API
                 # gives the exact qpos the demos recorded.
@@ -175,12 +179,6 @@ def register_scripted_policy(name: str, policy: Policy) -> None:
 
 
 def _load_scripted(name: str) -> Policy:
-    if name not in _SCRIPTED_POLICIES:
-        # Built-in planned experts register on import.
-        try:
-            import alpha_gym.planning.experts  # noqa: F401
-        except Exception:  # noqa: BLE001 — planning deps are optional
-            pass
     if name not in _SCRIPTED_POLICIES:
         raise KeyError(f"unknown scripted policy {name!r}; registered: {sorted(_SCRIPTED_POLICIES)}")
     return _SCRIPTED_POLICIES[name]
@@ -257,22 +255,22 @@ def run_one(
     backend: str | None = None,
 ) -> EvalResult:
     from alpha_gym.benchmarks import get, make, success_registry
+    from alpha_gym.scenes.support import UnsupportedRobotError, UnsupportedSceneError
+    from alpha_gym.simulations.runtime_registry import UnsupportedRuntimeBackendError
 
     split = split or get_split(task_id, "train")
     spec = get(task_id)
     backend_name = backend or spec.sim_backend
-    obs_mode_override = None
-    if state_obs and spec.sim_kwargs.get("obs_mode", "") not in ("", "state"):
-        # Success predicates read projected info, not camera pixels — a
-        # state-only eval is exact for non-visuomotor policies and lets
-        # headless boxes (no camera-capable Vulkan) run the matrix.
-        obs_mode_override = spec.sim_kwargs.get("obs_mode")
-        spec.sim_kwargs["obs_mode"] = "state"
-    # Episode seeds: split range + task's deterministic offset + caller base.
+    # Runtime V2 returns state observations; state_obs remains a compatible CLI flag.
+    del state_obs
     seed0 = split.seed_lo + (spec.reset.seed or 0) + seed_base
+    if episodes <= 0 or seed0 < split.seed_lo or seed0 + episodes > split.seed_hi:
+        raise ValueError(f"episode seeds [{seed0}, {seed0 + episodes}) exceed split {split.name!r} "
+                         f"[{split.seed_lo}, {split.seed_hi}) or episodes is not positive")
+    sim_kwargs_override: dict[str, Any] = {"seed": seed0}
 
     def _cell(**overrides: Any) -> EvalResult:
-        base = dict(
+        base: dict[str, Any] = dict(
             task_id=task_id, sim=backend_name, robot=spec.embodiment_name,
             episodes=0, success_rate=0.0, wall_clock_s=0.0,
             horizon=spec.horizon, policy=policy_label,
@@ -283,53 +281,92 @@ def run_one(
         return EvalResult(**base)
 
     try:
-        spec, backend = make(task_id, backend=backend)
+        spec, backend_instance = make(
+            task_id,
+            backend=backend,
+            sim_kwargs_override=sim_kwargs_override,
+        )
+    except (UnsupportedRobotError, UnsupportedSceneError, UnsupportedRuntimeBackendError) as exc:
+        return _cell(
+            status="unsupported",
+            failure_kind="unsupported",
+            exception_type=type(exc).__name__,
+            reason=f"{type(exc).__name__}: {exc}"[:200],
+        )
     except Exception as exc:  # noqa: BLE001
-        return _cell(status="skipped", reason=f"{type(exc).__name__}: {exc}"[:200])
-    finally:
-        # Un-mutate the shared spec as soon as construction is done.
-        if obs_mode_override is not None:
-            spec.sim_kwargs["obs_mode"] = obs_mode_override
+        return _cell(
+            status="configuration_error",
+            failure_kind="configuration_error",
+            exception_type=type(exc).__name__,
+            reason=f"{type(exc).__name__}: {exc}"[:200],
+        )
 
     dr_applied: str | None = None
     dr_skipped: str | None = None
     if perturb_spec:
         try:
-            report = backend.apply_dr(perturb_spec)
+            report = backend_instance.apply_dr(perturb_spec, allow_partial=True)
         except NotImplementedError as exc:
-            backend.close()
-            return _cell(status="skipped", reason=f"DR unsupported: {exc}"[:200])
+            backend_instance.close()
+            return _cell(
+                status="unsupported",
+                failure_kind="unsupported",
+                exception_type=type(exc).__name__,
+                reason=f"DR unsupported: {exc}"[:200],
+            )
         if report is not None:
             dr_applied, dr_skipped = report.as_labels()
             # A single-axis cell whose only axis was skipped must NOT report
             # a nominal success rate under a perturbed label.
             if len(perturb_spec) == 1 and not report.applied:
                 axis, why = report.skipped[0]
-                backend.close()
+                backend_instance.close()
                 return _cell(status="skipped",
+                             failure_kind="unsupported",
                              reason=f"DR axis {axis} skipped: {why}"[:200],
-                             dr_axes_applied=dr_applied, dr_axes_skipped=dr_skipped)
+                             dr_axes_applied=dr_applied, dr_axes_skipped=dr_skipped,
+                             degraded_features=[axis])
 
-    policy = policy_factory(spec)
+    try:
+        policy = policy_factory(spec)
+    except Exception as exc:  # noqa: BLE001
+        backend_instance.close()
+        return _cell(
+            status="policy_error",
+            failure_kind="policy_error",
+            exception_type=type(exc).__name__,
+            reason=f"{type(exc).__name__}: {exc}"[:200],
+        )
     successes = 0
     step_counts: list[int] = []
     contact_forces: list[float] = []
     final_subtasks: list[np.ndarray] = []
     started = time.time()
+    phase = "reset"
     try:
         for ep in range(episodes):
+            phase = "reset"
+            if ep:
+                # SceneSpec is immutable: each seed gets its own runtime instance.
+                backend_instance.close()
+                _, backend_instance = make(task_id, backend=backend,
+                                           sim_kwargs_override={"seed": seed0 + ep})
+                if perturb_spec:
+                    backend_instance.apply_dr(perturb_spec, allow_partial=True)
             reset_options = dict(split.reset_options) or None
-            obs = backend.reset(seed=seed0 + ep, options=reset_options)
+            obs = backend_instance.reset(seed=seed0 + ep, options=reset_options)
             if hasattr(policy, "bind"):
                 # Planned experts re-bind per episode (fresh phase machine).
-                policy.bind(backend, spec)
+                policy.bind(backend_instance, spec)
             ep_success = False
             ep_steps = 0
             ep_max_force = 0.0
             ep_subtasks: np.ndarray | None = None
             for _step in range(spec.horizon):
+                phase = "policy"
                 action = policy(obs)
-                obs, reward, terminated, truncated, info = backend.step(action)
+                phase = "runtime"
+                obs, reward, terminated, truncated, info = backend_instance.step(action)
                 ep_steps += 1
                 # Contact force (state projection writes it into info)
                 mcf = info.get("max_contact_force_N") if isinstance(info, dict) else None
@@ -344,11 +381,13 @@ def run_one(
                         ep_subtasks = sc.astype(float)
                 done_t = bool(_scalar(terminated))
                 done_tr = bool(_scalar(truncated))
+                phase = "success"
                 if not ep_success and success_registry.evaluate_step(
                     spec.success, obs, info,
                     reward=float(_scalar(reward)), terminated=done_t,
                 ):
                     ep_success = True
+                phase = "runtime"
                 if done_t or done_tr:
                     break
             if ep_success:
@@ -359,12 +398,21 @@ def run_one(
                 final_subtasks.append(ep_subtasks)
     except Exception as exc:  # noqa: BLE001
         elapsed = time.time() - started
-        backend.close()
-        return _cell(status="error", reason=f"{type(exc).__name__}: {exc}"[:200],
+        backend_instance.close()
+        if phase == "policy":
+            failure_kind = "policy_error"
+        elif isinstance(exc, success_registry.SuccessPredicateError):
+            failure_kind = "configuration_error"
+        else:
+            failure_kind = "runtime_error"
+        return _cell(status=failure_kind,
+                     failure_kind=failure_kind,
+                     exception_type=type(exc).__name__,
+                     reason=f"{type(exc).__name__}: {exc}"[:200],
                      wall_clock_s=round(elapsed, 2),
                      dr_axes_applied=dr_applied, dr_axes_skipped=dr_skipped)
     elapsed = time.time() - started
-    backend.close()
+    backend_instance.close()
 
     subtask_rates: list[float] | None = None
     progress: float | None = None
@@ -387,6 +435,11 @@ def run_one(
         progress_score=progress,
         dr_axes_applied=dr_applied,
         dr_axes_skipped=dr_skipped,
+        degraded_features=(
+            [item.split(":", 1)[0] for item in dr_skipped.split(";")]
+            if dr_skipped
+            else None
+        ),
         status="ok",
         reason="",
     )
@@ -440,15 +493,15 @@ def _provenance(argv: list[str]) -> dict[str, Any]:
         pkg_version = getattr(alpha_gym, "__version__", "unknown")
     except Exception:  # noqa: BLE001
         pkg_version = "unknown"
+    from importlib.metadata import PackageNotFoundError, version
     try:
-        import mani_skill
-        ms_version = getattr(mani_skill, "__version__", "unknown")
-    except Exception:  # noqa: BLE001
-        ms_version = "not-installed"
+        sim_version = version("pybullet")
+    except PackageNotFoundError:
+        sim_version = "not-installed"
     return {
         "git_sha": git_sha,
         "alpha_gym_version": pkg_version,
-        "mani_skill_version": ms_version,
+        "pybullet_version": sim_version,
         "python": sys.version.split()[0],
         "argv": list(argv),
         "timestamp_utc": datetime.now(timezone.utc).isoformat(),
@@ -509,6 +562,9 @@ def _build_report(rows: list[EvalResult], *, policy_label: str,
                 "status": r.status, "success_rate": r.success_rate,
                 "dr_axes_applied": r.dr_axes_applied,
                 "dr_axes_skipped": r.dr_axes_skipped,
+                "failure_kind": r.failure_kind,
+                "exception_type": r.exception_type,
+                "degraded_features": r.degraded_features,
             }
             for i, r in enumerate(rows)
         },
@@ -545,17 +601,13 @@ def main() -> None:
                         help="COLOSSEUM-style perturbation mode")
     parser.add_argument("--seeds", type=int, default=1, help="evaluation seeds (≥3 for stats)")
     parser.add_argument("--backend", default=None,
-                        choices=("maniskill", "pybullet", "isaaclab"),
-                        help="override every task's default simulator; owned-"
-                             "scene tasks run on any backend that passes the "
-                             "capability gate (unsupported combos are "
-                             "reported as skipped cells)")
+                        choices=("pybullet",),
+                        help="physics backend for both retained dual-arm runtimes")
     parser.add_argument("--state-obs", action="store_true",
-                        help="override each task's obs_mode to 'state' — exact "
-                             "for non-visuomotor policies (success reads "
-                             "projected info, not pixels) and required on "
-                             "headless boxes without camera-capable Vulkan")
+                        help="compatibility flag; Runtime V2 already returns state observations")
     args = parser.parse_args()
+    if args.episodes <= 0 or args.seeds <= 0:
+        parser.error("--episodes and --seeds must be positive")
 
     from alpha_gym.benchmarks import list_tasks
 
@@ -574,6 +626,11 @@ def main() -> None:
     except UnsupportedSplitError as exc:
         raise SystemExit(f"--split {args.split!r}: {exc}")
 
+    from alpha_gym.benchmarks import get
+    for task, split in task_splits.items():
+        lo = split.seed_lo + (get(task).reset.seed or 0)
+        if lo < split.seed_lo or lo + args.seeds * args.episodes > split.seed_hi:
+            parser.error(f"requested episode seeds exceed {task}'s {split.name} split")
     policy_factory, policy_label = load_policy(args.policy)
     perturb_cells = _resolve_perturb(args.perturb)
 
@@ -586,7 +643,7 @@ def main() -> None:
                     policy_factory=policy_factory, policy_label=policy_label,
                     split=task_splits[task],
                     perturb_label=label, perturb_spec=p_spec,
-                    seed_base=s * 1000,
+                    seed_base=s * args.episodes,
                     state_obs=args.state_obs,
                     backend=args.backend,
                 ))

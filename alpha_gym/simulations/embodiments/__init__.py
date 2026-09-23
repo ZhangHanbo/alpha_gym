@@ -1,57 +1,30 @@
-"""Cross-sim embodiment registry.
+"""Dual-arm embodiments and the Panda arm component used by SceneSpec."""
 
-Each embodiment is a Python factory returning an `EmbodimentSpec` plus an
-optional dict of per-sim overrides (e.g. ManiSkill ``robot_uids`` name).
-"""
-
-from alpha_gym.simulations.embodiments.allegro import allegro_spec
+from alpha_gym.simulations.embodiments.dual_flexiv import dual_flexiv_spec
 from alpha_gym.simulations.embodiments.dual_franka import dual_franka_spec
-from alpha_gym.simulations.embodiments.fetch import fetch_spec
 from alpha_gym.simulations.embodiments.franka import franka_spec
-from alpha_gym.simulations.embodiments.leap import leap_spec
-from alpha_gym.simulations.embodiments.stretch import stretch_spec
-from alpha_gym.simulations.embodiments.trifinger import trifinger_spec
 
 REGISTRY = {
-    "franka": franka_spec,
-    "leap": leap_spec,
-    "stretch": stretch_spec,
-    "allegro": allegro_spec,
-    "fetch": fetch_spec,
+    "franka": franka_spec,  # component of the dual-Franka scene, not a standalone task
     "dual_franka": dual_franka_spec,
-    "trifinger": trifinger_spec,
+    "dual_flexiv_umi3": dual_flexiv_spec,
 }
 
 
 def get(name: str):
     if name not in REGISTRY:
-        raise KeyError(
-            f"unknown embodiment {name!r}; known: {sorted(REGISTRY)}"
-        )
+        raise KeyError(f"unknown embodiment {name!r}; known: {sorted(REGISTRY)}")
     return REGISTRY[name]()
 
 
-def resolve_urdf(embodiment, backend: str) -> str:
-    """Resolve the URDF file a given BACKEND should load for this robot.
-
-    Mesh-format reality forces per-sim variants: ManiSkill's URDFs reference
-    .glb visuals which PyBullet cannot load (obj/stl/dae only). Variants
-    live in ``extras["urdf_variants"] = {backend: uri_or_path}``; the
-    default ``urdf_path`` serves any backend without a variant. URI schemes
-    (pybullet_data://, maniskill_asset://, ...) resolve through the asset
-    registry.
-    """
-    variants = embodiment.extras.get("urdf_variants", {}) or {}
-    target = variants.get(backend, embodiment.urdf_path)
+def resolve_urdf(embodiment, backend: str = "pybullet") -> str:
+    if backend != "pybullet":
+        raise ValueError(f"unsupported backend {backend!r}; available: pybullet")
+    target = embodiment.urdf_path
     if "://" in str(target):
         from alpha_gym.assets import registry as asset_registry
-
         return str(asset_registry.resolve(str(target)))
     return str(target)
 
 
-__all__ = [
-    "REGISTRY", "get", "resolve_urdf",
-    "franka_spec", "leap_spec", "stretch_spec",
-    "allegro_spec", "fetch_spec", "dual_franka_spec", "trifinger_spec",
-]
+__all__ = ["REGISTRY", "get", "resolve_urdf", "franka_spec", "dual_franka_spec", "dual_flexiv_spec"]

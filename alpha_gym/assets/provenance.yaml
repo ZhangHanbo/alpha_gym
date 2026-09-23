@@ -1,50 +1,21 @@
-dexgraspnet_dataset:
-  license: MIT
-  notes: DexGraspNet 1.0 grasps (~5GB); v2 fetched separately when needed.
-  sha256: null
-  sim_format: dataset
-  size_bytes: null
-  uri: https://huggingface.co/datasets/PKU-EPIC/DexGraspNet/resolve/main/dexgraspnet.tar.gz
-leap_hand_urdf:
-  license: MIT
-  notes: LEAP Hand URDF (RSS 2023, CMU).
+dual_flexiv_umi3_urdf:
+  license: see-asset-manifest
+  notes: Frozen R1 / Flexiv / UMI3 visual LOD; source and hashes live in manifest.json.
   sha256: null
   sim_format: urdf
   size_bytes: null
-  uri: submodule://LEAP_Hand_Sim/assets/leap_hand/robot.urdf
-panda_v2_urdf:
+  uri: local://alpha_gym/assets/r1_dual_flexiv_umi3_lod_v1/urdf/r1_dual_flexiv_umi3.urdf
+flexiv_powder_coat_v1:
+  license: project-generated
+  notes: Generated simulation texture, not a manufacturer material scan.
+  sha256: 0a7f3be12e9c0950e63687987a79f449f60ec4c3433e7e0f01598d36886804a4
+  sim_format: texture
+  size_bytes: 1646425
+  uri: local://alpha_gym/assets/textures/flexiv_powder_coat_v1.png
+panda_urdf:
   license: Apache-2.0
-  notes: Franka Panda URDF shipped with ManiSkill.
+  notes: PyBullet-shipped Franka Panda used by both arms.
   sha256: null
   sim_format: urdf
   size_bytes: null
-  uri: submodule://ManiSkill/mani_skill/assets/robots/panda/panda_v2.urdf
-partnet_mobility_index:
-  license: CC-BY-NC-4.0
-  notes: "PartNet-Mobility \u2014 research-only license; flag for any commercial use.\
-    \ Per-id assets fetched on demand by ManiSkill's loader."
-  sha256: null
-  sim_format: dataset
-  size_bytes: null
-  uri: https://sapien.ucsd.edu/api/dataset/partnet_mobility/index.json
-robocasa_kitchens:
-  license: MIT
-  notes: RoboCasa kitchen scenes; full asset bundle pulled by RoboCasa's downloader.
-  sha256: null
-  sim_format: dataset
-  size_bytes: null
-  uri: submodule://RoboCasa/robocasa/models/assets
-stretch_mjcf:
-  license: Apache-2.0
-  notes: Stretch-3 MuJoCo XML from hello-robot/stretch_mujoco.
-  sha256: null
-  sim_format: mjcf
-  size_bytes: null
-  uri: submodule://stretch_mujoco/stretch_mujoco/models/stretch.xml
-ycb_meshes:
-  license: CC-BY-4.0
-  notes: YCB object meshes; ManiSkill's lazy downloader handles installation.
-  sha256: null
-  sim_format: dataset
-  size_bytes: null
-  uri: https://huggingface.co/datasets/haosulab/ManiSkill_YCB/resolve/main/ycb_meshes.zip
+  uri: pybullet_data://franka_panda/panda.urdf

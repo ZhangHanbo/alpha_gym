@@ -1,0 +1,1034 @@
+\documentclass[11pt,a4paper,fontset=fandol]{ctexart}
+
+\usepackage[a4paper,margin=2.2cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{array,booktabs,longtable,tabularx}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{listings}
+\usepackage{fancyhdr}
+\usepackage{lastpage}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!55!black,
+  urlcolor=blue!60!black,
+  citecolor=blue!55!black,
+  pdftitle={alpha-gym 双 Franka 协作仿真实现方案},
+  pdfauthor={Codex}
+}
+\setlist[itemize]{leftmargin=2em,itemsep=0.25em,topsep=0.4em}
+\setlist[enumerate]{leftmargin=2.2em,itemsep=0.25em,topsep=0.4em}
+\renewcommand{\arraystretch}{1.22}
+\setlength{\headheight}{14pt}
+\setlength{\emergencystretch}{3em}
+\Urlmuskip=0mu plus 1mu
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\risk}[1]{\textcolor{red!65!black}{#1}}
+\newcommand{\decision}[1]{\textcolor{blue!60!black}{#1}}
+
+\lstdefinestyle{alphagym}{
+  basicstyle=\ttfamily\small,
+  columns=fullflexible,
+  frame=single,
+  breaklines=true,
+  keepspaces=true,
+  showstringspaces=false,
+  backgroundcolor=\color{gray!4},
+  rulecolor=\color{gray!35},
+  keywordstyle=\color{blue!65!black},
+  commentstyle=\color{green!40!black}
+}
+\lstset{style=alphagym}
+
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{alpha\_gym 双 Franka 方案（评审稿）}
+\rhead{2026-09-06}
+\cfoot{\thepage/\pageref{LastPage}}
+
+\title{\textbf{基于 alpha\_gym 的双 Franka 协作仿真\\完整实现方案}}
+\author{代码审阅与架构方案：Codex}
+\date{评审版本 v0.1\quad 2026-09-06}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+本文在逐层审阅 \path{alpha_gym}、相邻仓库
+\path{../hive-umi-openpi} 中的 causal PyBullet benchmark、已有双机械臂
+simulation 以及此前线上调研记录的基础上，给出一个可落地的双 Franka
+协作仿真实现方案。方案不把现有双小球/吸附环境直接“换皮”为 Panda，
+而是保留其任务语义、确定性场景、数据防泄漏和评测契约，替换其运动学、
+碰撞、夹爪与物体动力学；同时以兼容迁移方式补齐 alpha\_gym 当前缺失的
+多机器人运行时。第一版采用 PyBullet Panda URDF、笛卡尔增量目标、IK 与
+关节位置伺服、中央碰撞监督、真实双指接触，不使用物体吸附或固定约束。
+本文覆盖产品化差距、目标架构、接口与数学约定、实现分期、测试矩阵、
+故障分类、风险及验收门槛；不包含训练数据生成与模型训练。
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+\section{结论与请求评审的决策}
+
+\subsection{结论}
+
+alpha\_gym 已经有一套值得保留的研究基础设施：以 SceneSpec/TaskSpec 为
+权威描述，以后端解释器隔离 simulator，以命名实体投影和成功谓词统一评测，
+并明确区分 implemented、smoke placeholder 和 spec only。它不是应被推倒
+重来的 demo 仓库。
+
+但当前代码离“可工程部署的可用产品”仍有显著距离。主要问题不是代码量，
+而是公开抽象与实际运行能力不一致：SceneSpec 可声明多机器人，SimBackend、
+PyBulletBackend、ManiSkillBackend、规划器、expert、rollout 和 sim2real 路径
+仍以单机器人为中心；已有 \code{dual\_franka} embodiment 是 smoke-only
+元数据，其 link 名称、初始位形和安装偏置均不能形成一个可运行双臂系统。
+
+因此建议采用“\textbf{兼容式运行时重构 + 独立 benchmark}”路线：
+
+\begin{enumerate}
+  \item 不覆盖现有双小球 benchmark，也不改变现有单臂任务行为；
+  \item 把单台 Panda 保持为 leaf embodiment，在 SceneSpec 中实例化两次，
+        不再把两台独立 URDF 伪装成一个 composite embodiment；
+  \item 新增多机器人 V2 运行时，同时给旧 SimBackend 提供兼容适配层；
+  \item 新建 \code{causal\_pybullet\_dual\_franka\_v1}，复用 causal benchmark
+        的场景与程序语义，替换双小球直接积分和逻辑吸附；
+  \item 首版只做可重复、可验收的 Cartesian IK + joint position control，
+        不在同一里程碑引入力矩级 OSC、训练数据或真实机器人驱动。
+\end{enumerate}
+
+\subsection{建议本轮冻结的六项决策}
+
+\begin{longtable}{L{0.20\textwidth}L{0.30\textwidth}L{0.42\textwidth}}
+\toprule
+决策项 & 推荐值 & 理由 \\
+\midrule
+\endhead
+基座布局 & 左 $(-0.67,0,0)$、yaw $0$；右 $(+0.67,0,0)$、yaw $\pi$ &
+严格位于 $1.34\times1.16\,\mathrm{m}$ 桌面左右边中点；与既有世界坐标一致。只允许后续经可达性测试批准后沿 $x$ 内移至多 $0.05\,\mathrm{m}$。\\
+外部动作 & 14D、left-first、world-frame：每臂 $[\Delta p(3),\Delta r_{\rm rotvec}(3),w]$ &
+维持现有 benchmark 的宽度和集中控制语义，但把 Euler 累加改成 rotation vector，把最后一维定义为米制总开口宽度。\\
+控制节拍 & physics $240\,\mathrm{Hz}$，control $20\,\mathrm{Hz}$，每动作 12 个显式 physics steps &
+避免 realtime 和非整数频率比；允许稳定插值、接触观察与确定性回放。\\
+抓取语义 & 真实双指接触；只保留两指联动 constraint；禁止物体 attachment constraint &
+使 grasp、slip、drop 和 handover 具有物理含义，避免重演 Flexiv smoke simulation 和双小球逻辑吸附的限制。\\
+方块尺寸 & 首版将原 $54$--$86\,\mathrm{mm}$ 统一缩放 $0.8$，得到 $43.2$--$68.8\,\mathrm{mm}$ &
+保持九档大小次序和组合语义，同时给 $80\,\mathrm{mm}$ 标准夹爪留出对齐及控制裕量。$72\,\mathrm{mm}$ 作为标定通过后的扩展档。\\
+交付边界 & 仿真、控制、接触、scripted expert 与 simulation acceptance &
+明确排除训练数据生成、模型训练、真实 Franka 部署；这些必须在本方案验收后另立阶段。\\
+\bottomrule
+\end{longtable}
+
+\section{审阅范围、证据与现状快照}
+
+\subsection{审阅对象}
+
+本文基于以下代码和记录，而非仅基于 README：
+
+\begin{itemize}
+  \item alpha\_gym：SceneSpec、TaskSpec、simulator backends、scene interpreters、
+        embodiment registry、planning/expert/executor、evaluation、data schema、
+        sim2real、env wrappers、测试和文档；审阅提交
+        \code{7d675c785d3e222685c68533cc9f687192d3bde8}。
+  \item hive-umi-openpi：causal PyBullet 的场景生成、任务 schema、双小球
+        render contract、v7 gripper dynamics、closed-loop evaluator、$\pi_{0.5}$
+        动作/相机常量、UMI policy 接口，以及双 Flexiv UMI3 smoke simulation；
+        审阅提交 \code{4f4567e5ae2b758e63a06164728e67ceb2dbfe24}。
+  \item 被引用聊天记录中的线上调研：PyBullet 官方 Panda 资产与抓取示例、
+        panda-gym、pybullet-planning、Franka 官方限制和 collision model。
+\end{itemize}
+
+审阅期间未修改 hive-umi-openpi；该仓库已有大量用户本地改动，方案仅把它
+作为输入和兼容对象。也没有初始化 alpha\_gym 的第三方 submodule，因为本轮
+授权范围是设计文档而非依赖变更。
+
+\subsection{可复现实况}
+
+\begin{itemize}
+  \item alpha\_gym 约有 11,023 行 Python 源码和 2,836 行测试代码。
+  \item 当前 registry 共 31 个任务：8 个 implemented、1 个 smoke placeholder、
+        22 个 spec only；8 个使用 owned SceneSpec；当前没有注册的 bimanual task。
+  \item 五个 third-party submodule 在本 checkout 中均未初始化。
+  \item 在项目建议的 ManiSkill conda 环境运行 unit/regression tests，结果为
+        203 passed、2 skipped、2 failed、5 errors；未通过项都直接关联未初始化
+        的 ManiSkill URDF/SRDF/submodule。系统 Python 下的失败还包含 NumPy ABI
+        和可选依赖不匹配。因此 README 的“全绿”不能在当前 checkout 原样复现，
+        但这不等价于 203 个已通过测试无效。
+  \item 当前环境的官方 PyBullet Panda URDF 有 7 个 revolute arm joints、
+        2 个 prismatic finger joints、\code{panda\_hand} 和
+        \code{panda\_grasptarget}；这证明实现时应按名称发现索引，而不是依赖
+        示例中的整数索引。
+\end{itemize}
+
+以上数字是评审时快照，不应写成长期承诺。CI 必须在锁定环境中重新生成
+machine-readable test report。
+
+\section{alpha\_gym 的设计逻辑与应保留原则}
+
+\subsection{当前设计主线}
+
+alpha\_gym 的合理主线可以概括为：
+
+\begin{center}
+\begin{tabularx}{0.95\textwidth}{Y c Y c Y}
+SceneSpec/TaskSpec & $\rightarrow$ & backend interpreter/runtime & $\rightarrow$ &
+named state projection + success/evaluation \\
+\end{tabularx}
+\end{center}
+
+具体原则如下。
+
+\begin{enumerate}
+  \item \textbf{规格权威。} 场景、机器人引用、实体、相机、spawn 和任务绑定
+        应由可序列化规格表达，不散落在环境构造函数中。
+  \item \textbf{后端边界。} quaternion 在 middleware 统一用 wxyz，只有后端
+        边界转换；随机 placement 在 middleware 采样，使相同 seed 可跨后端比较。
+  \item \textbf{命名而非索引。} 实体名是跨 simulator handle；任务成功从命名
+        实体投影得到，而不是依赖 engine body id。
+  \item \textbf{诚实标记能力。} 未实现任务不得因能构造一个替代环境就被视为
+        benchmark 完成。
+  \item \textbf{任务、仿真、数据分层。} success predicate、evaluation split、
+        Episode schema 和后端生命周期已经有相对清晰的模块边界。
+  \item \textbf{可增量扩展。} owned scene、asset registry 和 backend capability
+        gate 适合成为未来多 simulator 的控制面。
+\end{enumerate}
+
+这些原则与 causal benchmark 的“确定性场景、语义 ID 与物理 slot 分离、
+closed-loop 评测、防 privileged leakage”相容，应在双 Franka 实现中继续保持。
+
+\subsection{当前抽象与真实能力的不一致}
+
+\begin{longtable}{L{0.20\textwidth}L{0.31\textwidth}L{0.41\textwidth}}
+\toprule
+层 & 代码现状 & 对双 Franka/产品化的影响 \\
+\midrule
+\endhead
+SceneSpec & \code{robots} 是列表，但 WorkspaceSpec 只能开关固定尺寸桌面；camera 只有 world eye/target &
+表面上能声明两臂，实际上桌面尺寸、物理材料和腕部相机外参不能完整表达。\\
+TaskSpec & 只有单个 \code{embodiment\_name}；ResetSpec 的 qpos/object override 会告警但未消费 &
+task 与 scene 中的多机器人产生双重真相；声明的 reset 可能没有效果。\\
+SimBackend & 构造函数只有一个 embodiment，\code{get\_robot\_qpos()} 没有 robot name &
+状态、动作、recording、policy 都天然指向“第一台机器人”。\\
+PyBulletBackend & 只加载 \code{scene\_spec.robots[0]}；step 把 flat action 依次写到所有 movable joints &
+无双臂、无笛卡尔控制、无 named joint map、无碰撞监督、无物理夹爪控制。\\
+Rendering & PyBullet render 使用固定相机，忽略 scene camera 名称；只返 RGB &
+无法形成 head/left wrist/right wrist 的稳定 observation contract。\\
+Planning & mplib 路径以单臂、base-at-origin 和一个 SRDF 为核心 &
+无法直接覆盖 $\pm0.67\,\mathrm{m}$ 两基座与同步 14-DoF 碰撞规划。\\
+Expert/executor & pick-cube expert 单臂；executor 假设 arm slice 后都是 gripper &
+不能复用在双臂路由和 handover；数组切片容易静默错位。\\
+Evaluation & 构造异常可被记为 skipped；共享 TaskSpec 的 sim\_kwargs 会被临时修改 &
+可能隐藏回归，且并发评测不安全；缺少 min-distance、collision/safety event 和 failure taxonomy。\\
+Data rollout & Episode schema 支持多相机/接触等，但 rollout 实际只收 qpos/action/reward/success &
+声明能力大于实采能力；无法审计接触和安全事件。\\
+sim2real & deploy 返回零值占位；动作 remap 仅覆盖单 Franka 8D &
+还不能被称为真实部署产品；本阶段只应预留稳定接口。\\
+依赖/发布 & 可选依赖宽松、无仓库内锁文件/CI 配置、submodule 未初始化会破坏默认验证 &
+新机器复现和 release qualification 不足。\\
+\bottomrule
+\end{longtable}
+
+\section{产品化距离判断与重构建议}
+
+\subsection{可用性等级}
+
+为避免借用含义模糊的 TRL，本文定义内部五级成熟度：
+
+\begin{itemize}
+  \item R0：规格或占位；
+  \item R1：单机 research smoke，可人工运行；
+  \item R2：受控 research benchmark，契约、测试和结果可复现；
+  \item R3：工程可用组件，错误可诊断、版本可追溯、持续集成可重复；
+  \item R4：部署产品，含长期兼容、运维、安全边界、release/SLO 和真实系统接入。
+\end{itemize}
+
+当前 alpha\_gym 的规格、taxonomy、部分数据格式和 unit tests 接近 R2；
+主要 simulator runtime 和单臂已实现任务约 R1--R2；双臂 Franka 是 R0；仓库整体
+尚未达到 R3，更不应宣称 R4。目标不是一次把所有方向变成产品，而是让新双
+Franka benchmark 达到 R2，并把公共 runtime 推进到 R3-ready。
+
+\subsection{优先级排序}
+
+\begin{longtable}{L{0.13\textwidth}L{0.27\textwidth}L{0.50\textwidth}}
+\toprule
+优先级 & 改造 & 验收结果 \\
+\midrule
+\endhead
+P0 & 契约一致性 & SceneSpec 声明两台机器人时，runtime、state、render、reset、recording 都按名称支持两台；不再默默取第一台。\\
+P0 & fail closed & 机器人、link、joint、camera、asset、action shape 或配置缺失时立即报结构化错误；evaluation 不把系统错误包装成普通 skipped。\\
+P0 & 确定性与 provenance & 锁定 PyBullet/URDF/config hash、seed streams、physics parameters；每次验收保存 manifest。\\
+P0 & 安全/接触可观测 & 每个 action 的 requested/executed、scale/reject reason、closest pair、contacts、grasp state 都可记录。\\
+P1 & 包结构解耦 & 拆分 robot adapter、controller、collision supervisor、camera rig、task semantics；避免继续膨胀一个 backend 文件。\\
+P1 & 测试金字塔与 CI & 快速 unit、DIRECT integration、slow physics acceptance 分层；发布环境能从 clean checkout 复现。\\
+P1 & 配置 schema 与版本 & 关键参数有类型、单位、范围和 schema version；未知字段报错，兼容转换显式。\\
+P2 & 性能/扩展 & 先正确支持单 world 双臂，再考虑多进程 vectorization/EGL；不把 GPU 并行提前塞进首版。\\
+P2 & sim2real 边界 & 使用和真实驱动相同的 typed state/command envelope，但本阶段不接真机。\\
+\bottomrule
+\end{longtable}
+
+\subsection{兼容式重构，而非大爆炸重写}
+
+建议新增 \code{SimRuntimeV2}，并让现有 \code{SimBackend} 作为单机器人 facade
+继续工作一个兼容周期。关键接口为：
+
+\begin{lstlisting}[language=Python]
+class SimRuntimeV2(Protocol):
+    @property
+    def robot_names(self) -> tuple[str, ...]: ...
+
+    def reset(self, *, seed: int, options: ResetOptions | None = None) \
+            -> Observation: ...
+    def step(self, command: ActionCommand) -> StepResult: ...
+    def robot_state(self, name: str) -> RobotState: ...
+    def entity_state(self, name: str) -> EntityState: ...
+    def contacts(self, query: ContactQuery | None = None) \
+            -> tuple[Contact, ...]: ...
+    def closest_points(self, query: DistanceQuery) \
+            -> tuple[ClosestPoint, ...]: ...
+    def render(self, camera: str) -> CameraFrame: ...
+    def snapshot(self) -> WorldSnapshot: ...
+    def restore(self, snapshot: WorldSnapshot) -> None: ...
+\end{lstlisting}
+
+typed dataclass 应在 ingress 校验 shape、finite、frame、单位和 schema version；
+只有 PyBullet adapter 内部出现 body/joint integer id。旧接口的
+\code{get\_robot\_qpos()} 转调唯一机器人；若 world 有两台机器人则明确抛出
+\code{AmbiguousRobotError}，不能继续返回第一台。
+
+\section{从双小球 benchmark 继承什么、替换什么}
+
+\subsection{必须原样继承的研究契约}
+
+\begin{itemize}
+  \item 桌面尺寸、source/target 区域、九个方块、颜色/来源/大小 rank 的任务本体；
+  \item semantic object id 与数组索引、物理 slot 解耦；
+  \item structural seed 与 visual-domain seed 分流，ID/OOD 场景一一匹配；
+  \item ProgramSpec、合法替代顺序、组合 holdout、paraphrase/semantic/visual split；
+  \item policy observation 不含目标 object id、真实物体状态等 privileged 信息；
+  \item closed-loop evaluator、逐 episode 原子记录、manifest/hash 与失败可回放；
+  \item left-first 的 bimanual 对外语义和三相机 observation 名称。
+\end{itemize}
+
+\subsection{必须替换的代理动力学}
+
+现有 v7 world 的每只手是 6D pose 直接积分；最后一维达到阈值且距离小于
+约 $55\,\mathrm{mm}$ 时建立逻辑 attachment，随后物体位置严格跟随 gripper
+平移。双球是无 collision 的视觉 glyph。它适合验证模型能否理解语义程序，
+但不能验证以下问题：
+
+\begin{itemize}
+  \item Panda 关节可达性、奇异位形、关节/速度限制和 elbow flip；
+  \item 机器人自碰撞、臂间碰撞、桌面碰撞、扫掠路径碰撞；
+  \item 双指是否真正接触、法向力是否稳定、物体是否滑落；
+  \item 一只虚拟手跨越整张桌面是否在真实机械臂上可行；
+  \item handover 中双臂同时接触、承载权转移和释放顺序。
+\end{itemize}
+
+替换关系如下：
+
+\begin{longtable}{L{0.26\textwidth}L{0.30\textwidth}L{0.36\textwidth}}
+\toprule
+旧实现 & Franka 版本 & 保持不变的上层含义 \\
+\midrule
+\endhead
+双球 marker pose & 由 Panda FK 得到的 \code{panda\_grasptarget} pose & 每手一个操作位姿和腕部观察锚点\\
+6D Euler 直接积分 & SE(3) 目标组合 $\rightarrow$ IK $\rightarrow$ joint servo & 每步位置/姿态增量\\
+suction/threshold & 米制 jaw width + 双侧 fingertip contact state machine & “打开/闭合/持有/释放”的策略意图\\
+attached object id & 从接触和运动推断出的 grasp telemetry & 事件日志可继续表示 acquire/release，但不是动力学输入\\
+物体随手平移 & PyBullet 质量、惯量、摩擦、重力和接触求解 & 物体只因物理作用而运动\\
+左右手按 $x$ 直接分配 & workspace routing + 中央 handover & 左/右身份、集中调度和任务程序\\
+合成 wrist view & link pose $\cdot$ 固定外参 & 相机 key 和高层 observation contract\\
+\bottomrule
+\end{longtable}
+
+\section{目标系统架构}
+
+\subsection{职责分层}
+
+\begin{center}
+\begin{tabular}{c}
+Program/Task semantics + split/audit \\
+$\downarrow$ \\
+DualFrankaBenchmarkEnv（Gymnasium、obs/reward/success/failure）\\
+$\downarrow$ \\
+ActionCodec（14D/16D/20D 的显式版本化转换）\\
+$\downarrow$ \\
+DualFrankaSupervisor（同步 IK、限速、碰撞、缩放/拒绝）\\
+$\downarrow$ \\
+FrankaRobotRuntime(left) \quad FrankaRobotRuntime(right)\\
+$\downarrow$ \\
+PyBulletWorldRuntime（table/blocks/contact/cameras/stepping）\\
+$\downarrow$ \\
+Recorder + Acceptance harness + manifest\\
+\end{tabular}
+\end{center}
+
+每层只有一个权威职责：task 层不得直接调用 PyBullet；controller 不知道颜色、
+rank 或目标区；grasp detector 只输出观测事件，不能把物体固定到手；recorder 不
+重新解释动作。
+
+\subsection{SceneSpec V2}
+
+建议扩展现有 schema，而不是为本任务另造无关配置系统：
+
+\begin{itemize}
+  \item WorkspaceSpec 增加 table pose、half extents、material、ground 和
+        safety bounds；默认值保持旧 scene 不变。
+  \item RobotSpec 增加 \code{controller}、\code{collision\_profile}、
+        \code{home\_qpos} 和 instance-level camera mounts。
+  \item SceneCameraSpec 支持两种互斥 mount：world eye/target，或
+        \code{parent\_robot + parent\_link + T\_link\_camera}；明确 FOV 是
+        degree 还是 rad，并在 schema 中只允许一种单位。
+  \item EntitySpec 增加 material/dynamics profile（mass、lateral/spinning/
+        rolling friction、restitution、linear/angular damping），禁止依赖
+        interpreter 隐式默认值完成正式验收。
+  \item TaskSpec 的机器人集合从 scene 推导；保留 \code{embodiment\_name}
+        仅用于旧单臂任务兼容。多机器人 task 若同时填写不一致值则报错。
+\end{itemize}
+
+两台机器人都引用 \code{panda} leaf embodiment：
+
+\begin{lstlisting}[language={}]
+schema_version: 2
+name: causal_dual_franka_v1
+workspace:
+  table:
+    center: [0.0, 0.0, -0.018]
+    half_extents: [0.67, 0.58, 0.018]
+robots:
+  - name: left
+    embodiment: panda
+    base_pose: [-0.67, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0]
+    controller: franka_cartesian_delta_v1
+  - name: right
+    embodiment: panda
+    base_pose: [0.67, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0]  # yaw = pi
+    controller: franka_cartesian_delta_v1
+\end{lstlisting}
+
+注意 wxyz 下 yaw $\pi$ 的 quaternion 是 $(0,0,0,1)$；最终实现仍必须通过
+utility 生成并做归一化，不能在多个 YAML 中手抄。
+
+\subsection{包与文件建议}
+
+\begin{lstlisting}[language={}]
+alpha_gym/
+  simulations/runtime_v2.py
+  simulations/contracts/{state,action,contact,camera}.py
+  simulations/pybullet/
+    world.py
+    robot.py
+    franka.py
+    controller.py
+    collision.py
+    grasp.py
+    camera.py
+    config.py
+  scenes/library/causal_dual_franka_v1.yaml
+  benchmarks/object_centric/causal_dual_franka.py
+  benchmarks/causal_dual_franka/
+    scene_factory.py
+    programs.py
+    routing.py
+    expert.py
+    success.py
+    failures.py
+    acceptance.py
+  compatibility/causal_pybullet/{scene,action,program}.py
+tests/
+  unit/dual_franka/
+  integration/dual_franka/
+  acceptance/dual_franka/
+\end{lstlisting}
+
+现有 \path{simulations/pybullet_backend.py} 暂保留 facade；新功能进子包，避免
+单文件同时承担 world、robot、controller、contact、render 和 task projection。
+
+\section{双 Franka 几何、坐标与可达域}
+
+\subsection{唯一世界坐标}
+
+\begin{itemize}
+  \item $x$：桌面左到右；$y$：source 到 target 的反方向，因此现有 source
+        在 $y=+0.30$、target 在 $y=-0.34$；$z$：向上。
+  \item 桌面中心 $(0,0,-0.018)$，half extents $(0.67,0.58,0.018)$，上表面
+        为 $z=0$。
+  \item 所有 policy action 在 world frame 表达。base frame 只在 IK adapter
+        内通过 ${}^{B_i}T_W$ 转换。
+  \item 末端权威 frame 为 \code{panda\_grasptarget}；腕部相机固定在显式
+        parent link，并通过标定外参计算，不能以“操作点附近”合成。
+\end{itemize}
+
+\subsection{可达性是 P0 产物，不是口头假设}
+
+在 robot dynamics 开发前生成三维 workspace map。对桌面上方规则网格
+$x\in[-0.60,0.60]$、$y\in[-0.50,0.50]$、$z\in[0.04,0.40]$ 和一组
+top-grasp orientations，记录：IK 成功、FK residual、最小 joint margin、
+self/table/other-arm clearance。定义每臂可达集合 $\mathcal W_L,\mathcal W_R$，
+handover 候选区为
+\[
+  \mathcal H = \{x\in \mathcal W_L\cap\mathcal W_R:
+  d_{\min}(q_L,q_R)\ge d_{\rm safe}\}.
+\]
+
+P0 必须选出至少两个冗余 handover pose（一个主位、一个恢复位），而不是只
+证明中央某一点各自 IK 可解。单臂不得被假设能覆盖对侧全桌面；cross-table
+任务的规范路径必须经过 $\mathcal H$。
+
+\subsection{方块尺寸修正}
+
+标准夹爪总开口约 $80\,\mathrm{mm}$。边长为 $s$ 的正方形若夹爪方向与方块
+yaw 相差 $\theta$，平面投影宽度为
+\[
+  w_{\rm req}=s(|\cos\theta|+|\sin\theta|),\qquad
+  \max_\theta w_{\rm req}=\sqrt{2}s.
+\]
+因此 $72\,\mathrm{mm}$ 方块只有在姿态对齐时才可能进入 $80\,\mathrm{mm}$
+夹爪，且裕量只有 $8\,\mathrm{mm}$。首版将原 half extent
+$[0.027,0.043]$ 乘 $0.8$，全边长变为 $43.2$--$68.8\,\mathrm{mm}$；expert
+必须读取仿真真值 yaw 仅用于生成 scripted oracle trajectory，使 jaws 与一组
+方块边对齐。policy observation 仍不能泄露该真值。所有大小 rank 与组合 split
+保持不变。
+
+\section{动作、运动学与低层控制}
+
+\subsection{版本化动作契约}
+
+canonical native action 为
+\[
+ a_t=[\Delta p_L^W,\Delta r_L^W,w_L,\Delta p_R^W,\Delta r_R^W,w_R]
+ \in\mathbb R^{14},
+\]
+其中 $\Delta p\,[\mathrm m]$，rotation vector $\Delta r\,[\mathrm{rad}]$，总
+开口 $w\,[\mathrm m]$。每次 ingress 检查 shape $(14,)$、finite、contract id
+和 arm order。建议限幅延续旧 benchmark：逐轴 $|\Delta p_i|\le0.05\,\mathrm m$、
+$|\Delta r_i|\le0.15\,\mathrm{rad}$，另加向量范数限制，实际保守值由 tracking
+标定确定。
+
+姿态组合不是 Euler 相加。若 rotation vector 在 world frame，则
+\[
+ p^*=p+\Delta p,
+ \qquad q^*=\operatorname{Exp}(\Delta r)\otimes q.
+\]
+所有 quaternion 在 middleware 为 wxyz，归一化并 canonicalize 至 $q_w\ge0$。
+
+必须同时支持但不混淆三种 adapter：
+
+\begin{longtable}{L{0.25\textwidth}L{0.28\textwidth}L{0.39\textwidth}}
+\toprule
+输入 & 现有含义 & 转换要求 \\
+\midrule
+\endhead
+legacy causal 14D & left-first，$\Delta xyz+\Delta rpy+$ suction/jaw &
+只用于旧 episode 回放；Euler delta 经明确顺序转 rotation matrix 再 log map；suction 必须有显式 open/close 映射。\\
+$\pi_{0.5}$ 16D & 每臂 $\Delta xyz+$ relative wxyz quaternion $+$ gripper，left-first &
+relative quaternion 归一化后 log map 成 rotvec；保留 jaw-distance 米制，或拒绝不匹配 contract。\\
+UMI 20D & right-first，每臂 translation 3 + rotation-6D 6 + grip 1 &
+先 6D 正交化为旋转矩阵，再计算相对 rotation log，并交换 arm order；camera mapping 也必须由 manifest 声明。\\
+\bottomrule
+\end{longtable}
+
+adapter 输出必须包含 \code{source\_contract}、\code{target\_contract}、版本和
+转换参数，禁止根据 action dimension 猜语义。
+
+\subsection{FrankaRobotRuntime}
+
+每台 Panda 加载后按 joint/link 名称构建不可变 map。官方 PyBullet 资产当前
+可见的关节为 \code{panda\_joint1..7}、\code{panda\_finger\_joint1..2}，
+末端 link 包括 \code{panda\_hand} 与 \code{panda\_grasptarget}。类应提供：
+
+\begin{itemize}
+  \item reset/home、arm/finger qpos/qvel、FK/EE pose；
+  \item IK request/solution report（含 residual、iterations、joint margin）；
+  \item arm joint target 和 gripper width target，二者是不同 command channel；
+  \item fingertip contacts、link AABB、Jacobian（诊断/未来控制使用）；
+  \item base pose 的 world/base 变换；
+  \item URDF hash、joint/link map、limit source 的 manifest 输出。
+\end{itemize}
+
+首版 home 采用单 Franka 当前已定义的有效 9D pose，经左右 base transform
+镜像验证；禁止 \code{dual\_franka\_spec} 当前的 18 个全零初始位形。
+
+\subsection{IK 与连续性}
+
+首版用 PyBullet null-space/DLS IK，传入 7 轴 lower/upper/range、当前构型附近
+的 rest pose、最大迭代和 residual threshold；求解后必须用 FK 二次验证：
+\[
+ e_p=\|p_{FK}-p^*\|_2,\qquad
+ e_R=2\cos^{-1}(|\langle q_{FK},q^*\rangle|).
+\]
+
+还要检查 joint limit margin、相邻控制周期的 $\Delta q$ 和解分支连续性。
+PyBullet IK 解不能因为 API 返回数组就视为成功。若 DLS 在可达图中表现不稳定，
+第二阶段可引入 pybullet-planning 的 Panda IKFast 作为候选解生成器，但碰撞
+监督和最终验收仍由本项目负责。
+
+\subsection{关节位置伺服}
+
+每个 $20\,\mathrm{Hz}$ action 经 supervisor 接受后，把当前 $q_t$ 至目标
+$q^*$ 按速度限制插值成 12 个 physics target；对 7 个 arm joints 使用
+\code{POSITION\_CONTROL}，显式配置 target velocity、force、position/velocity
+gain。禁止 episode 中用 \code{resetJointState} 执行动作。真实 Franka 官方限制
+作为绝对上界，simulation 参数应更保守；每次控制都检查
+\[
+ q_{\min}+m_q\le q\le q_{\max}-m_q,\qquad
+ |\dot q_i|\le \gamma\dot q_{i,\max},\quad 0<\gamma<1.
+\]
+
+\section{中央双臂安全监督}
+
+\subsection{为什么必须集中处理}
+
+两个独立 controller 各自“安全”不代表联合动作安全。两臂可能同时进入中央区，
+也可能单独候选终点无碰撞但同步插值过程中相撞。因此
+\code{DualFrankaSupervisor} 是唯一可以下发 arm motor targets 的入口。
+
+\subsection{每个控制周期的算法}
+
+\begin{enumerate}
+  \item 解析并校验左右 action，基于同一世界快照计算两个 EE target；
+  \item 分别求 IK，FK 回验；任一失败时按配置执行 coupled hold，记录
+        \code{IK\_NO\_SOLUTION} 或 \code{FK\_RESIDUAL}；
+  \item 对同步 joint interpolation 采样，检查 joint/velocity limit；
+  \item 依 collision matrix 检查 self、left--right、robot--table、
+        robot--non-target object；对接近但未碰撞的 pair 读取 closest distance；
+  \item 若 $\alpha=1$ 不安全，尝试 $1/2,1/4,\ldots,\alpha_{\min}$，对左右
+        Cartesian delta 使用同一个 $\alpha$，保持集中 action 的时间语义；
+  \item 若仍无安全候选，两臂保持，gripper 是否允许独立动作由 safety rule
+        显式决定，输出 structured safety event；
+  \item 执行 12 个 substeps，逐 substep 监控实际 contact/penetration 和速度；
+        若出现异常，进入 latched safe-hold，直到 reset 或显式恢复条件满足。
+\end{enumerate}
+
+第一版可在同一 DIRECT client 中 save/restore 候选状态实现正确性基线；若性能
+不足，再建立只做 kinematic query 的 shadow client。不能在 live world 临时
+\code{resetJointState} 后忘记完整恢复 object velocity/contact-relevant state。
+
+\subsection{碰撞矩阵}
+
+\begin{longtable}{L{0.25\textwidth}L{0.18\textwidth}L{0.47\textwidth}}
+\toprule
+pair & 策略 & 说明 \\
+\midrule
+\endhead
+同臂相邻 link & ignore/allowlist & 由 URDF/SRDF 拓扑明确列出，不使用“相邻 index”猜测。\\
+同臂非相邻 link & prevent & 预执行保持正 clearance；实执行 penetration 必须为零。\\
+左臂--右臂 & prevent & 包括手、手指和腕部相机几何；handover 只允许两夹爪与目标物体接触，不允许 robot--robot contact。\\
+机器人--桌面 & prevent & 指尖接近桌面需保留小安全距离；目标抓取时也不允许穿透。\\
+指尖--当前目标物体 & intentional contact & 仅在 grasp phase 放行；仍记录 force/normal/position。\\
+其他 robot link--目标物体 & prevent & 防止用腕部/手背推物体形成伪成功。\\
+机器人--非目标物体 & prevent/measure & 默认预防；测试中要求非指令物体位移为零或低于严格容差。\\
+物体--桌面/物体 & physics & 正常接触；异常能量和穿透仍需监控。\\
+\bottomrule
+\end{longtable}
+
+初始建议 $d_{\rm safe}=10\,\mathrm{mm}$、预警距离 $20\,\mathrm{mm}$，它们是
+标定起点而不是最终真理。验收报告必须同时给出 collision mesh 版本、过滤 pair
+和 observed minimum distance，避免“零碰撞”仅因关闭 collision pair 而成立。
+
+\section{夹爪、接触、抓取与 handover}
+
+\subsection{夹爪控制}
+
+两根 prismatic finger joint 的位置范围是 $[0,0.04]$ m；总开口
+$w=q_{f1}+q_{f2}\in[0,0.08]$ m，目标为 $q_{f1}=q_{f2}=w/2$。按 PyBullet Panda
+示例建立两指 gear constraint 做对称联动；该 constraint 只能约束手指，不能连接
+物体。夹爪 force 从每指 $10$--$20\,\mathrm N$ 标定，最终值连同 finger lateral/
+spinning friction、object mass/inertia/restitution 固化进 physics profile。
+
+\subsection{观测型 grasp state machine}
+
+定义状态 \code{OPEN, CLOSING, CANDIDATE, STABLE, SLIPPING, RELEASED}。
+从 PyBullet contact points 推导，不改变物理世界。\code{STABLE} 至少要求：
+
+\begin{enumerate}
+  \item 左右 fingertip 同时与同一目标物体接触；
+  \item 接触位于有效 finger pad，法向方向相对而非同侧擦碰；
+  \item jaw width 和相对物体运动在连续 $N_s$ 个 physics steps 内稳定；
+  \item 抬升后物体底面离开桌面至少 $h_{lift}$，并保持指定时长；
+  \item 没有手腕/非 fingertip link 托住物体。
+\end{enumerate}
+
+建议 bring-up 使用 $N_s=24$（$0.1$ s）并在抓取验收中要求保持 5 s。所有阈值
+必须在 config 和 manifest 中出现。attachment id 只可作为上述状态机的派生事件，
+不得回流给 physics。
+
+\subsection{handover 协议}
+
+左到右 handover 的 scripted protocol：
+
+\begin{enumerate}
+  \item donor 在 source 真实抓取并抬升，移动到主 handover pose；
+  \item receiver 进入相对物体预抓 pose，supervisor 联合检查两臂扫掠路径；
+  \item receiver 闭合，达到自己的 \code{STABLE}；此时短暂双持是允许的物体接触，
+        robot--robot contact 仍禁止；
+  \item donor 渐进打开；只有 receiver 连续稳定且物体无显著下落，才完成
+        \code{LOAD\_TRANSFERRED}；
+  \item donor 撤回安全 pose，receiver 运送到目标并释放；
+  \item 任一步失败进入恢复 pose 或 safe-hold，不能通过固定物体“掩盖掉落”。
+\end{enumerate}
+
+反向流程严格对称。端到端 cross-table success 除程序成功外，还要求至少发生
+一次有效 \code{LOAD\_TRANSFERRED}，防止某只手通过异常 IK 越界直接完成。
+
+\section{物理世界、相机与 observation}
+
+\subsection{确定性 stepping 与物理 profile}
+
+\begin{itemize}
+  \item DIRECT 为 CI/验收默认；GUI 仅调试；realtime mode 永久关闭。
+  \item fixedTimeStep $=1/240$ s，每 control step 恰好 12 次
+        \code{stepSimulation()}；若频率不能整除，构造时立即失败。
+  \item 开启 deterministic overlapping pairs；solver iterations、ERP/contact ERP、
+        friction cone、contact breaking threshold 等全部显式配置和记录。
+  \item reset 设置 base、joint、object pose 与 velocity 后，执行固定 settling steps，
+        再检查 penetration/kinetic energy；不能用未稳定帧作为 episode 首帧。
+  \item 物体使用 box collision、非零质量和从尺寸/质量计算或明确给出的 inertia；
+        不沿用 Flexiv smoke asset 中缺失 inertial 后禁用 contact 的策略。
+\end{itemize}
+
+“确定性”分两级报告：同机器/同 build 的 state trajectory hash；跨机器使用
+数值容差和事件序列一致性。不能未经验证承诺所有平台 bitwise identical。
+
+\subsection{三相机契约}
+
+canonical keys 与 $\pi_{0.5}$ 路径一致：
+\code{base\_0\_rgb}、\code{left\_wrist\_0\_rgb}、
+\code{right\_wrist\_0\_rgb}。base camera 为固定 head view；两只 wrist camera
+每帧使用
+\[
+ {}^WT_C={}^WT_{link}\,{}^{link}T_C
+\]
+计算 view matrix。每个 frame 返回 RGB、可选 metric depth、intrinsics、
+extrinsics、timestamp/control index。不存在的 camera name 必须报错；不能像当前
+PyBulletBackend 一样忽略参数总返回第一视角。
+
+初始分辨率沿 causal benchmark 使用 $256\times192$ 以保持模型路径可比较；
+高分辨率仅为独立配置。TinyRenderer 保证 headless baseline，EGL 是可选高质量
+renderer，并分别做 golden/tolerance test。
+
+\subsection{policy observation 与 privileged diagnostics 分离}
+
+\begin{lstlisting}[language={}]
+observation.policy:
+  images: {base_0_rgb, left_wrist_0_rgb, right_wrist_0_rgb}
+  proprio: contract-dependent, explicitly versioned
+  language: instruction text
+observation.debug:
+  robot_states, object_poses, contacts, closest_points,
+  requested_action, executed_action, safety_events, grasp_states
+\end{lstlisting}
+
+evaluator 和 expert 可以使用 debug ground truth，但 policy adapter 只能收到
+deployment keys。测试必须检查 key whitelist，并对嵌套对象做深复制/只读包装，
+避免 policy 通过共享 reference 访问 debug state。
+
+\section{benchmark、expert 与成功判定}
+
+\subsection{新任务注册}
+
+新增 task id 建议为 \code{object\_centric.causal\_dual\_franka\_v1}，属性：
+\code{implemented} 只有在全部 P0--P5 门禁后才可设置；开发中保持
+\code{spec\_only} 或新增明确的 \code{experimental} 状态，不能提前进入正式
+排行榜。taxonomy 为 composed/long-horizon、dense contact、prehensile、
+template/free-form（按具体 split）、fixed base、bimanual。
+
+scene factory 复现 hive 的确定性算法并输出 SceneSpec V2；不要复制两份逐渐漂移
+的 program/split 逻辑。短期可从 compatibility 模块导入经过 hash 锁定的纯数据
+schema；长期将共享的 causal task ontology 提取成 simulator-free package。
+
+\subsection{scripted expert 分层}
+
+expert 只服务于仿真验收，不在本阶段生成训练集。它由三层组成：
+
+\begin{enumerate}
+  \item semantic planner：解析 ProgramSpec，选择 object/target 和合法顺序；
+  \item bimanual router：依据 source/target reachable region 决定 left、right 或
+        handover，并给 inactive arm 分配 safe dock；
+  \item motion executor：pregrasp、align、descend、close、verify、lift、transfer、
+        place、release、retreat；每段都以 supervisor API 执行并根据 failure code
+        进入有限次恢复。
+\end{enumerate}
+
+expert 可以读 object truth，但输出只能是相同 canonical action，且必须经过与
+policy 完全相同的 step/safety/contact path。禁止 expert 调用 set pose、
+resetJointState 或 object constraint。
+
+\subsection{成功与失败}
+
+程序 success 延续现有 target membership 和允许顺序；物理层额外要求：所有
+目标物体静置、非目标物体未越过位移容差、两臂未穿透、没有未释放抓取、任务
+步骤均有有效 contact/grasp evidence。failure taxonomy 至少包括：
+
+\begin{itemize}
+  \item \code{CONFIG/ASSET/CONTRACT\_*}；
+  \item \code{IK\_NO\_SOLUTION, FK\_RESIDUAL, JOINT\_LIMIT,
+        TRACKING\_TIMEOUT}；
+  \item \code{SELF\_COLLISION, ARM\_ARM\_COLLISION, TABLE\_COLLISION,
+        SAFETY\_REJECT}；
+  \item \code{GRASP\_NO\_BILATERAL\_CONTACT, GRASP\_UNSTABLE, SLIP, DROP}；
+  \item \code{HANDOVER\_RECEIVER\_UNSTABLE, HANDOVER\_DROP,
+        LOAD\_TRANSFER\_TIMEOUT}；
+  \item \code{COLLATERAL\_OBJECT\_MOTION, WRONG\_TARGET, PROGRAM\_TIMEOUT}；
+  \item \code{RENDER/CAMERA/DETERMINISM/RESOURCE\_*}。
+\end{itemize}
+
+每个 episode 只有一个 primary failure code，可附 ordered contributing events；
+系统构造失败必须使 test cell failed/error，不能算业务失败或 skipped。
+
+\section{分阶段实施计划}
+
+\subsection{阶段 A：公共契约与产品化地基（3--5 工程日）}
+
+\begin{itemize}
+  \item 加入 schema version、typed multi-robot state/action/contact/camera contracts；
+  \item 扩展 workspace/material/link-mounted camera；
+  \item 实现 SimRuntimeV2 和单臂 compatibility facade；
+  \item 将 evaluation 的 backend construction error 与 unsupported/skipped 分开；
+  \item 建立 PyBullet/URDF/config manifest 和 clean-checkout preflight。
+\end{itemize}
+
+门禁：所有现有 unit tests 在锁定环境通过；旧 8 个 implemented task 的构造/
+短 rollout 无行为回归；V2 多机器人 mock contract 测试全绿。
+
+\subsection{P0：几何与资产冻结（2--3 工程日）}
+
+\begin{itemize}
+  \item 创建 causal table/zone/block SceneSpec V2 和双 Panda 实例；
+  \item 生成 joint/link map、URDF SHA256、collision pair allowlist；
+  \item 验证基座、home、桌面无初始接触；
+  \item 生成左右 workspace heatmap 和至少两个 handover poses；
+  \item 冻结 $0.8$ 尺寸缩放与 target slot clearance。
+\end{itemize}
+
+门禁：所有 source/target slot 至少由一只手以可抓姿态覆盖；中央区共同可达；
+home/settle 零穿透；配置审阅签字后才能进入 P1。
+
+\subsection{P1：双臂加载、状态与复位（2--4 工程日）}
+
+实现 WorldRuntime 和两份 FrankaRobotRuntime；按名称读写 state；应用真实 base
+pose；确定性 reset/settle；完整 snapshot/restore；无动作时关闭漂移。
+
+门禁：1,000 次不同 seed reset，无 NaN、非法关节、初始 penetration、物体飞散、
+连接泄漏；相同 seed 的 initial manifest/state/event 一致。
+
+\subsection{P2：笛卡尔控制与 tracking（4--6 工程日）}
+
+实现 action codec、SE(3) composition、IK/FK verification、previous-configuration
+bias、joint interpolation、velocity/limit clamp 和 position servo。
+
+门禁：单臂和双臂同步轨迹的稳态位置误差 $<5\,\mathrm{mm}$、姿态误差
+$<3^\circ$；无 elbow flip、NaN、越限或不连续 target；不可达目标得到稳定的
+failure code。
+
+\subsection{P3：中央碰撞监督（4--6 工程日）}
+
+实现 collision matrix、closest-distance、swept interpolation checks、coupled
+backtracking、latched safe-hold 和 telemetry。
+
+门禁：对抗性自碰撞、桌面、臂间、非目标物体指令全部被确定性缩放或拒绝；
+实际 penetration 为零；正常 golden trajectories 不被误拒绝。
+
+\subsection{P4：真实夹爪与单臂物体交互（4--7 工程日）}
+
+实现 finger gear、width servo、physics materials、contact parser、grasp state
+machine；标定 9 个尺寸在左/中/右可达区的抓取、抬升、保持、移动和放置。
+
+门禁：不使用 object constraint；scripted 单臂 pick-place 每臂 100 seeds 成功率
+$\ge99\%$；保持 5 s；collateral object move 为 0；所有失败可分类和回放。
+
+\subsection{P5：双臂协作与 causal program（5--8 工程日）}
+
+依次实现：两臂独立、同时搬两个物体、L$\rightarrow$R handover、R$\rightarrow$L
+handover、双向 cross-table、冲突停止/恢复；接入 ProgramSpec 和 closed-loop
+evaluator。
+
+门禁：双向 handover 各 100 seeds 成功率 $\ge95\%$；cross-table 必须有真实
+load-transfer evidence；臂间/桌面 penetration 0；非指令物体移动 0。
+
+\subsection{P6：相机、回放与 soak（3--5 工程日）}
+
+实现 head+双腕相机、policy/debug isolation、episode audit、DIRECT/TinyRenderer，
+可选 EGL；运行确定性 replay 和至少 100,000 physics steps soak。
+
+门禁：三相机 identity/extrinsics/occlusion 正确；同 seed 事件序列一致；没有持续
+内存增长、仿真爆炸或 client 泄漏。完成后方可把 task 标记为 implemented。
+
+单工程师粗略总量为 27--44 工程日，未含模型训练、数据生产和真机接入；
+collision/physics 标定是最大不确定项。多人并行只能发生在公共契约冻结之后，
+否则会以接口返工抵消收益。
+
+\section{最终 simulation 测试流程}
+
+\subsection{测试层级}
+
+\begin{enumerate}
+  \item \textbf{Unit（每次提交）：} math、schema、action codec、joint/link
+        discovery、collision filter、grasp state machine、failure taxonomy；不依赖 GUI。
+  \item \textbf{Integration（每次 PR）：} DIRECT 中加载双臂、reset、轨迹、抓取、
+        camera、snapshot/replay；固定少量 golden seeds。
+  \item \textbf{Acceptance（里程碑/夜间）：} 下表完整矩阵、100 seeds、对抗动作、
+        渲染对比、统计置信区间。
+  \item \textbf{Soak/release：} 100k+ physics steps、重复 connect/close、资源监控、
+        clean checkout 环境复现和 artifact hash 验证。
+\end{enumerate}
+
+\subsection{正式矩阵}
+
+\begin{longtable}{L{0.20\textwidth}L{0.18\textwidth}L{0.52\textwidth}}
+\toprule
+测试组 & 样本规模 & 主要断言/指标 \\
+\midrule
+\endhead
+Asset/config & 每个 release & URDF/config/schema hash、joint/link/camera 名、禁止 object constraint、依赖版本完整。\\
+Reset/static & 1,000 resets & 非法状态 0、初始碰撞 0、零指令漂移、settling energy、同 seed 一致。\\
+Workspace & 双臂三维网格 & IK 成功率、FK error、joint margin、单/共同可达区、handover pose 冗余。\\
+Tracking & 单臂/同步标准轨迹 & $e_p,e_R$、q/qdot margin、overshoot、settling time、continuity。\\
+Action adapters & contract vectors + replay corpus & arm order、frame、单位、quaternion/rot6D 转换、round-trip tolerance、错误输入 fail closed。\\
+Collision nominal & 全部 scripted paths & minimum distance、安全缩放次数、false reject、实际 penetration 0。\\
+Collision adversarial & 每类 $\ge100$ 指令 & self/table/arm--arm/non-target 全部 scale/reject，failure code 稳定。\\
+Gripper & 开闭循环 $\ge1000$ & width error、同步误差、force limit、gear constraint 稳定。\\
+Grasp & 9 尺寸 $\times$ 3 区域 $\times$ seeds & 双侧接触、抬升、5 s 保持、slip/drop、姿态对齐与尺寸边界。\\
+Pick-place & 左右各 100 seeds & 成功率 $\ge99\%$、wrong/collateral move 0、超时和恢复。\\
+Concurrent & 100 seeds & 两臂搬不同物体；任务完成、最小距离、调度等待时间。\\
+Handover & 每方向 100 seeds & 成功率 $\ge95\%$、receiver stable、load transfer、掉落/robot contact 0。\\
+Cross-table & 每方向 100 seeds & 端到端成功、必须 handover、错误直达 0。\\
+Causal programs & ID 与各 holdout & program/subtask 成功、合法替代顺序、无 privileged key、matched seed。\\
+Rendering & 固定 seeds/全部 camera & key、尺寸、intrinsics/extrinsics、左右身份、遮挡、数值/图像 tolerance。\\
+Replay & 每类失败及成功 corpus & state/event/failure code 一致；requested/executed action 可追踪。\\
+Soak & $\ge100,000$ physics steps & RSS slope、吞吐、NaN、能量爆炸、connection/resource leak。\\
+\bottomrule
+\end{longtable}
+
+\subsection{指标定义}
+
+\begin{itemize}
+  \item penetration：所有 prevent pair 的 contact distance $< -\epsilon_d$ 次数；
+        $\epsilon_d$ 明确记录，不能只用 API 布尔值。
+  \item collateral motion：非目标物体相对 reset settled pose 的位移/旋转超过
+        容差；报告最大值而非仅 pass/fail。
+  \item tracking：稳态窗口内 P50/P95/max 的 $e_p,e_R$，并单独报告 rejected action，
+        防止“全部拒绝所以零 tracking error”。
+  \item success rate：同时给成功数、总数和 Wilson 95\% CI；skipped/error 不进入
+        成功率分母并单列，release gate 不允许 system error。
+  \item determinism：事件序列、failure code、终态语义完全一致；连续 state 在
+        规定绝对/相对容差内一致。
+\end{itemize}
+
+\subsection{每条 episode 的原子产物}
+
+至少保存：run/episode id、git/asset/config hash、seed streams、program/split/domain、
+requested/executed action 与 $\alpha$、两臂 q/qdot/EE/jaw、三相机时间戳、object
+poses、contacts/forces、closest pair、grasp/handover/safety events、success/failure、
+异常 traceback。失败另存短视频和可直接运行的 replay manifest。先写临时目录，
+校验完成后原子 rename，避免中断留下“看似完整”的 episode。
+
+\section{CI、配置、可观测性与发布要求}
+
+\begin{itemize}
+  \item 提供锁定的 Python/PyBullet/NumPy 依赖方案和 submodule preflight；CI 从
+        clean checkout 初始化依赖，不能依赖开发机已有 conda 状态。
+  \item CPU DIRECT tests 是 required；EGL/GPU 是 optional lane；GUI 永不成为 CI
+        前置条件。
+  \item 每个 config 字段有单位、范围、默认来源；正式 acceptance 不接受未知字段
+        或隐式 engine default。
+  \item structured log 使用固定 event schema，不靠自由文本解析；指标至少覆盖
+        control latency、IK residual、action reject rate、closest distance、contact
+        force、grasp state dwell、episode failure 分布。
+  \item capability registry 区分 declared、constructible、validated；只有对应
+        acceptance artifact 通过才能把 task 标记为 implemented。
+  \item release artifact 包含 PDF/JSON 报告、机器信息、依赖锁、URDF/config hash、
+        测试 seed 列表和失败 replay；禁止只提供聚合成功率。
+\end{itemize}
+
+\section{风险、备选路线与停止条件}
+
+\begin{longtable}{L{0.23\textwidth}L{0.12\textwidth}L{0.54\textwidth}}
+\toprule
+风险 & 等级 & 缓解/停止条件 \\
+\midrule
+\endhead
+中央区实际安全工作空间过小 & 高 & P0 在写 manipulation 代码前完成 joint+collision workspace；允许基座沿 $x$ 内移最多 5 cm，但必须重新冻结几何和相机，不做隐式微调。\\
+PyBullet DLS IK 跳解/奇异 & 高 & current-q rest bias、FK residual、joint continuity；仍不达标时引入 IKFast 候选，不降低门禁。\\
+接触参数导致滑落/爆炸 & 高 & 小范围、版本化 physics calibration matrix；禁止用 object constraint 兜底。连续两轮无法达到 P4 门禁时暂停 handover，先解决单臂物理。\\
+72 mm 方块难抓 & 中高 & 首版缩放到 68.8 mm 上限并做 yaw alignment；只有 margin/99\% gate 通过后扩大。\\
+离散碰撞漏检 & 高 & 对 joint interpolation 采样，采样密度按最大 link displacement 限制；记录 real-step penetration。必要时 shadow collision world。\\
+旧任务被 V2 重构破坏 & 中 & facade、contract tests、旧 implemented task golden rollout；禁止同 PR 同时迁移全部 env wrappers。\\
+双仓库逻辑复制漂移 & 中 & simulator-free schema/fixtures 加 hash；兼容层集中放置，不在多个 expert 中复制常量。\\
+“高成功率”由大量 reject 伪造 & 中 & success 同时报告 reject/timeout/path length/tracking；全 hold 不可能满足 program deadline。\\
+仿真成功被误当成真机可用 & 高 & 文档和 task status 明确 simulation-only；真机另需时钟、限速、急停、碰撞阈值、标定和硬件在环验证。\\
+\bottomrule
+\end{longtable}
+
+\section{需求追踪与 Definition of Done}
+
+\subsection{需求追踪}
+
+\begin{longtable}{L{0.28\textwidth}L{0.34\textwidth}L{0.30\textwidth}}
+\toprule
+用户目标 & 实现位置 & 证明 \\
+\midrule
+\endhead
+理解 alpha\_gym 设计和产品差距 & Sections 3--4；runtime V2/CI/provenance & 架构审计表、clean-checkout test report\\
+保留双小球 benchmark 价值 & compatibility + scene/program modules & 相同 seed/task ontology/split audit 测试\\
+替换为双 Franka & PyBullet world/robot/controller/supervisor & 可达性、跟踪、碰撞和抓取验收\\
+真实物体交互 & physics profile + grasp detector & 无 object constraint、双侧接触、lift/hold/drop tests\\
+双臂协作 & router + handover protocol & 双向 100 seeds、load-transfer evidence\\
+最终 simulation 测试 & acceptance harness & 原子 artifacts、矩阵报告、100k soak\\
+\bottomrule
+\end{longtable}
+
+\subsection{完成定义}
+
+只有以下条件全部满足，\code{causal\_pybullet\_dual\_franka\_v1} 才算实现：
+
+\begin{enumerate}
+  \item clean checkout 可按锁定步骤安装、构造并运行 DIRECT acceptance；
+  \item SceneSpec 中两台独立 Panda 都被运行时按名称消费，不存在“只用第一台”；
+  \item 14D 动作、坐标、单位、arm order、camera keys 和 manifest 固定且有测试；
+  \item 全部运动来自 IK + motor control，全部物体运动来自接触动力学；
+  \item 禁止 object attachment constraint 的自动审计通过；
+  \item P0--P6 所有门禁达标，system error 为零，失败均可结构化回放；
+  \item 旧 implemented tasks 的兼容回归通过；
+  \item 文档、配置、测试结果、URDF 和代码 hash 同步归档。
+\end{enumerate}
+
+在此之前不开始正式数据生成。否则生成的数据会把未冻结的动作、碰撞或抓取
+偏差固化进模型，返工成本远高于先完成 simulation gate。
+
+\section{建议评审顺序}
+
+建议按以下顺序审阅并批准，避免一次讨论所有参数：
+
+\begin{enumerate}
+  \item 先批准“两个 Panda leaf instances + Runtime V2 + 独立 benchmark”的
+        架构方向；
+  \item 再批准坐标、基座、14D action、240/20 Hz、三相机和方块缩放；
+  \item 以 P0 workspace artifact 复核基座是否需要内移；
+  \item 以 P4 calibration artifact 冻结 friction、force、grasp thresholds；
+  \item 以 P5/P6 acceptance 报告决定是否进入数据生成阶段。
+\end{enumerate}
+
+本文的首选实现不是“寻找现成双臂环境”，而是复用成熟的单 Panda 资产与控制
+实践，把 alpha\_gym 缺失的双臂协调层做成可测试的公共能力。这既满足当前
+causal benchmark，又避免下一个双臂任务再次复制一套私有 simulator。
+
+\section{参考资料}
+
+\begin{enumerate}
+  \item \href{https://github.com/bulletphysics/bullet3/blob/master/examples/pybullet/gym/pybullet_data/franka_panda/panda.urdf}{PyBullet 官方 Panda URDF}。
+  \item \href{https://github.com/bulletphysics/bullet3/blob/master/examples/pybullet/gym/pybullet_robots/panda/panda_sim_grasp.py}{PyBullet 官方 Panda 抓取示例}。
+  \item \href{https://github.com/bulletphysics/bullet3/blob/master/docs/pybullet_quickstart_guide/PyBulletQuickstartGuide.md.html}{PyBullet Quickstart Guide}。
+  \item \href{https://github.com/qgallouedec/panda-gym/blob/master/panda_gym/envs/robots/panda.py}{panda-gym Panda controller}。
+  \item \href{https://github.com/qgallouedec/panda-gym/blob/master/panda_gym/pybullet.py}{panda-gym simulation wrapper}。
+  \item \href{https://github.com/caelan/pybullet-planning/blob/master/examples/test_franka.py}{pybullet-planning Franka 示例与 IKFast 说明}。
+  \item \href{https://frankarobotics.github.io/docs/robot_specifications.html}{Franka 官方 Control Interface Specification and Robot Limits}。
+  \item \href{https://frankarobotics.github.io/docs/doc/franka_ros/franka_description/doc/index.html}{Franka collision description}。
+  \item \href{https://pmc.ncbi.nlm.nih.gov/articles/PMC8984145/}{双 Panda 中央协调/分布式低层控制实验}。
+\end{enumerate}
+
+\end{document}

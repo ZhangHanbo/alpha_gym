@@ -1,0 +1,741 @@
+\documentclass[11pt,a4paper,fontset=fandol]{ctexart}
+
+\usepackage[a4paper,margin=1.75cm]{geometry}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{array,booktabs,longtable,tabularx,multirow}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{listings}
+\usepackage{fancyhdr}
+\usepackage{lastpage}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit}
+
+\definecolor{navy}{RGB}{32,66,105}
+\definecolor{teal}{RGB}{28,120,112}
+\definecolor{softblue}{RGB}{235,243,250}
+\definecolor{softgreen}{RGB}{235,247,242}
+\definecolor{softorange}{RGB}{252,242,229}
+\definecolor{softred}{RGB}{250,235,235}
+\definecolor{graytext}{RGB}{75,80,88}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=navy,
+  urlcolor=teal,
+  citecolor=teal,
+  pdftitle={Dual-Flexiv Tabletop Rearrangement Benchmark Design},
+  pdfauthor={Codex}
+}
+\setlist[itemize]{leftmargin=2em,itemsep=0.18em,topsep=0.32em}
+\setlist[enumerate]{leftmargin=2.2em,itemsep=0.18em,topsep=0.32em}
+\renewcommand{\arraystretch}{1.18}
+\setlength{\headheight}{14pt}
+\setlength{\emergencystretch}{3em}
+\Urlmuskip=0mu plus 1mu
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\pass}{\textcolor{teal}{\textbf{PASS}}}
+\newcommand{\fail}{\textcolor{red!65!black}{\textbf{FAIL}}}
+
+\lstdefinestyle{report}{
+  basicstyle=\ttfamily\small,
+  columns=fullflexible,
+  frame=single,
+  breaklines=true,
+  keepspaces=true,
+  showstringspaces=false,
+  backgroundcolor=\color{gray!4},
+  rulecolor=\color{gray!35}
+}
+\lstset{style=report}
+\setcounter{tocdepth}{2}
+
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{Dual-Flexiv Tabletop Rearrangement Benchmark}
+\rhead{设计与预注册 v1.0}
+\cfoot{\thepage/\pageref{LastPage}}
+
+\title{\textbf{双 Flexiv 桌面物体重排 Benchmark\\任务、规划、数据与评测设计}}
+\author{Codex}
+\date{2026-09-13（Asia/Singapore）}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+本文冻结一套简洁的双机械臂桌面物体重排（tabletop object rearrangement）benchmark。场景仅包含盘子、碗、杯子三个刚性物体，开放托盘、开放收纳盒和一个棱柱关节抽屉三个目标容器。任务的离散操作集合固定为四类：\code{PICK}、\code{PLACE}、\code{OPEN}、\code{CLOSE}。任务与运动规划采用标准的 Task and Motion Planning（TAMP）表述：PDDL typed STRIPS 子集描述离散状态与操作，逆运动学和碰撞检测给出连续可行性，RRT-Connect 产生无碰撞关节空间路径，闭环控制器执行接触操作。
+
+v1 共定义 8 个且仅 8 个端到端任务模板，覆盖 1--3 个目标物、抽屉初始开启/关闭、独立子目标的不同执行顺序以及双臂调度。Pilot 数据集固定为 5 个 split、每个 15 条、合计 75 条 episode。主评测指标为模板宏平均的 \code{success\_at\_end}；同时报告逐模板成功率、目标条件满足比例、离散计划有效率、原子技能成功率、执行时间、路径长度、碰撞和掉落。本文不定义不透明的综合分数。
+
+文档还记录了一个生成数据前必须解决的几何问题：当前预览场景中盘子的最大水平尺寸为约 $274.5$ mm，而托盘有效内腔仅约 $252\times172$ mm，盘子无法被真实放入。托盘有效内腔必须扩大到至少 $285\times285$ mm，并重新通过容量、碰撞、可达性和相机可见性验证。除该项外，本设计保持已审阅的简洁布局：抽屉位于机器人正对面的桌边，画面不渲染地板和背墙。
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+\section{设计结论与冻结范围}
+
+\subsection{Benchmark 定义}
+
+给定自然语言目标、同步视觉观测和双臂本体状态，机器人需要将桌面上的刚性物体放入其指定容器；当目标容器是抽屉时，机器人必须通过真实把手接触打开抽屉，完成放置后再将抽屉关闭。Benchmark ID 建议固定为：
+
+\begin{center}
+\path{dual_flexiv_tabletop_rearrangement_v1}
+\end{center}
+
+这是一个刚性物体操作与可动关节物体操作相结合的 TAMP benchmark，而不是家庭清洁、餐具清洗、装配或工具使用 benchmark。TAMP 在本文中采用文献中的通常含义：离散任务规划与连续运动规划共同决定可执行操作序列和机器人轨迹\cite{garrett2021tamp}。
+
+\subsection{术语合同}
+
+为避免自定义术语造成歧义，本文只使用以下标准层级：
+
+\begin{longtable}{L{0.18\textwidth}L{0.75\textwidth}}
+\toprule
+术语 & 本文含义 \\
+\midrule
+\endhead
+Task & 一个 episode 的初始状态、目标条件和终止条件。\\
+Predicate & 描述离散世界状态的布尔关系，例如 \code{holding}、\code{in}、\code{open}。\\
+Operator / action schema & PDDL 中带参数、前置条件和效果的离散操作模式。\\
+Ground action & 已绑定具体机械臂、物体和容器的 PDDL 操作。\\
+Skill & 实现某个 ground action 的闭环机器人控制器。\\
+Motion plan & 配置空间中满足关节限位和碰撞约束的连续路径。\\
+Partial-order plan & 只规定必要先后关系的计划；互不依赖的操作可以换序或并行。\\
+Episode & 从 reset 到成功、失败或超时的一次完整运行。\\
+Split & 具有明确采样分布且互不泄漏的一组 episode。\\
+\bottomrule
+\end{longtable}
+
+接近、接触、闭合、抬升、运输、释放和验证是 skill controller 的执行阶段，不作为新的原子操作类型。手臂选择与并行调度也不增加操作类型。
+
+\subsection{冻结合同}
+
+\begin{longtable}{L{0.22\textwidth}L{0.25\textwidth}L{0.45\textwidth}}
+\toprule
+项目 & 冻结值 & 说明 \\
+\midrule
+\endhead
+机器人 & 2 台 Flexiv Rizon + UMI3 夹爪 & 保留现有双臂 Runtime、IK、相机和 20D 动作接口。\\
+桌面 & $1.20\times0.80$ m & 抽屉位于机器人正对面的桌边；不渲染地板和背墙。\\
+物体类别 & 3 类 & 盘子、碗、杯子；全部为刚体。\\
+目标容器 & 3 类 & 开放托盘、开放收纳盒、单层抽屉。\\
+离散操作 & 4 类 & \code{PICK}、\code{PLACE}、\code{OPEN}、\code{CLOSE}。\\
+任务模板 & 8 个 & 本文第~\ref{sec:tasks} 节给出完整列表；v1 不允许临时新增。\\
+目标物数量 & 1--3 个 & 不引入碎屑、液体、布料、工具或嵌套容器。\\
+规划表示 & PDDL typed STRIPS + TAMP & 连续 grasp、placement、IK 与 collision constraints 由采样器和运动规划器验证。\\
+Pilot & $5\times15=75$ episodes & 用于工程验证和初始基线；规模不足以支撑大模型训练结论。\\
+主指标 & \code{success\_at\_end} & 按任务模板宏平均；必须同时报告原始成功次数。\\
+\bottomrule
+\end{longtable}
+
+\subsection{明确排除}
+
+v1 不包含堆叠、插槽插入、旋盖、按钮、翻盖、清扫、擦拭、倾倒、工具使用、柔性物体、流体、易碎物体、人机协作和力控装配。若未来加入其中任意一项，必须发布新的 major version，不能悄悄扩展本版本的操作集合。
+
+\section{物理场景与几何门禁}
+
+\subsection{已审阅场景}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.92\textwidth]{../artifacts/dual_flexiv_tabletop_rearrangement_scene_v1/scene_review_contact_sheet.png}
+  \caption{当前简化场景：斜视、俯视与抽屉开启状态。抽屉位于机器人正对面的桌边；地板和背墙不进入渲染。}
+\end{figure}
+
+桌面坐标系使用右手系，$z$ 轴竖直向上。桌面中心为 $(0,-1.05,0.66)$ m，桌面上表面高度为 $0.70$ m。左后侧为开放托盘，右后侧为开放收纳盒，前侧中央为单层抽屉。物体只从经验证的左右初始采样区域产生，不得与容器、抽屉扫掠体积或其他物体重叠。
+
+\subsection{物体--容器兼容关系}
+
+兼容关系是静态 PDDL 谓词 \code{compatible}，v1 只允许三种映射：
+
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+物体类别 & 目标容器 & 目标姿态约束 \\
+\midrule
+盘子 & 开放托盘 & 平放，完全位于有效内腔内。\\
+碗 & 开放收纳盒 & 开口向上，完全位于有效内腔内。\\
+杯子 & 抽屉 & 直立，完全位于抽屉内腔内。\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+不允许把颜色当作目标语义；颜色和纹理只能帮助区分实例。目标关系由任务定义和容器几何共同决定。
+
+\subsection{发现的 G0 阻断项：托盘容量}
+
+当前 GSO 盘子视觉网格的轴对齐尺寸约为 $274.5\times274.0\times33.3$ mm，当前托盘碰撞内腔约为 $252\times172$ mm。因此，\code{PLACE(plate,tray)} 在现有几何上不具备真实可行解。这一问题不能通过放宽成功阈值、关闭碰撞或直接写入 \code{in} 谓词规避。
+
+正式实现必须满足：
+
+\begin{equation}
+  W_{\mathrm{tray,in}} \ge W_{\mathrm{plate,max}} + 2m_c,\qquad
+  D_{\mathrm{tray,in}} \ge D_{\mathrm{plate,max}} + 2m_c,
+\end{equation}
+
+其中容量余量固定为 $m_c=5$ mm。因此托盘有效内腔至少应为 $285\times285$ mm。推荐将外部占地调整到约 $320\times320$ mm，并同步向桌面前侧移动盘子的初始采样区；修改后必须重新运行布局不重叠、双臂可达、碰撞和相机可见性测试。
+
+\subsection{G0 几何与动力学检查}
+
+任一 scene seed 只有同时通过以下检查，才允许进入规划和数据生成：
+
+\begin{enumerate}
+  \item 所有模型的长度单位、质量、惯量、摩擦和关节限位为有限且合理的数值；
+  \item 每个物体在目标容器中至少存在一个满足容量余量的稳定 placement；
+  \item 每个初始物体至少存在一个无碰撞抓取候选和至少一条有效 IK 解；
+  \item 每个目标 placement 至少可由一只机械臂到达；抽屉把手在关闭和开启状态均可到达；
+  \item 抽屉全行程 swept volume 不与固定场景、初始物体或机器人基座相交；
+  \item 物理 settle 后物体不倾倒、不穿透且不会离开桌面；
+  \item 所有操作对象和接触区域至少被一个任务相机看到。
+\end{enumerate}
+
+视觉网格与碰撞几何可以分离，但成功判定必须基于经过审计的碰撞几何和连续状态，不能基于渲染像素或动画状态。
+
+\section{形式化任务定义}
+
+\subsection{连续状态与控制输入}
+
+连续状态写为
+
+\begin{equation}
+x_t=\left(q_t,\dot q_t,w_t,T^W_{E_R,t},T^W_{E_L,t},
+\{T^W_{o,t},v_{o,t},\omega_{o,t}\}_{o\in O},q_{d,t},\dot q_{d,t},\mathcal C_t\right),
+\end{equation}
+
+其中 $q,\dot q$ 为双臂关节位置和速度，$w$ 为夹爪宽度，$T^W_E\in SE(3)$ 为末端执行器位姿，$T^W_o\in SE(3)$ 为物体位姿，$q_d$ 为抽屉棱柱关节位置，$\mathcal C_t$ 为接触集合。
+
+现有控制边界保持为 20D UMI 相对末端动作，右臂在前、左臂在后：
+
+\begin{equation}
+a_t=\left[\Delta p_R^E,\,r_{R,6D},\,g_R,\,
+               \Delta p_L^E,\,r_{L,6D},\,g_L\right]\in\mathbb R^{20}.
+\end{equation}
+
+$\Delta p^E\in\mathbb R^3$ 是末端坐标系中的平移增量，$r_{6D}\in\mathbb R^6$ 是连续 6D 旋转表示，$g\in[0,1]$ 是归一化夹爪开度。每步动作必须经过增量限幅、IK 有效性和关节限位检查；任一机械臂的 IK 失败时该双臂动作不得部分提交。
+
+\subsection{离散状态}
+
+PDDL 使用以下类型和谓词：
+
+\begin{lstlisting}
+Types:
+  arm
+  movable_object
+  receptacle
+  drawer - receptacle
+
+Predicates:
+  (handempty ?a - arm)
+  (holding ?a - arm ?o - movable_object)
+  (on-table ?o - movable_object)
+  (in ?o - movable_object ?r - receptacle)
+  (open ?d - drawer)
+  (closed ?d - drawer)
+  (accessible ?r - receptacle)
+  (compatible ?o - movable_object ?r - receptacle)
+\end{lstlisting}
+
+开放托盘和开放收纳盒在初始状态始终满足 \code{accessible}。抽屉只有在 \code{open} 时满足 \code{accessible}。\code{compatible} 是静态事实。连续的 grasp、placement、IK 和 collision-free feasibility 不伪装成布尔真值，而由 TAMP 中的连续采样和验证过程处理。
+
+\subsection{目标条件}
+
+任务目标是 PDDL goal conjunction：
+
+\begin{equation}
+G=\bigwedge_{(o,r)\in M}\operatorname{in}(o,r)
+\ \land\ 
+\begin{cases}
+\operatorname{closed}(d), & \exists(o,d)\in M,\\
+\top, & \text{otherwise,}
+\end{cases}
+\end{equation}
+
+其中 $M$ 是任务指定的物体--容器映射，$d$ 是抽屉。任务语言不指定左臂或右臂；手臂分配属于规划解的一部分。
+
+\section{完整任务列表}\label{sec:tasks}
+
+v1 仅包含下表 8 个模板。所有目标物初始时都位于桌面；v1 不从容器中取物、不纠正已错放的物体、不堆叠物体。
+
+\small
+\begin{longtable}{L{0.07\textwidth}L{0.18\textwidth}L{0.26\textwidth}L{0.11\textwidth}L{0.24\textwidth}}
+\toprule
+ID & 自然语言任务 & 初始状态与目标 & 最短操作数 & 必要偏序约束 \\
+\midrule
+\endhead
+T01 & 把盘子放进托盘。 & 盘子在桌面；盘子在托盘内。 & 2 & \code{PICK(plate)} $\prec$ \code{PLACE(plate,tray)}。\\
+T02 & 把碗放进收纳盒。 & 碗在桌面；碗在开放收纳盒内。 & 2 & \code{PICK(bowl)} $\prec$ \code{PLACE(bowl,bin)}。\\
+T03 & 把杯子放进已经打开的抽屉，然后关上抽屉。 & 抽屉初始开启；杯子在抽屉内且抽屉关闭。 & 3 & \code{PICK} $\prec$ \code{PLACE} $\prec$ \code{CLOSE}。\\
+T04 & 打开抽屉，把杯子放进去，然后关上抽屉。 & 抽屉初始关闭；杯子在抽屉内且抽屉关闭。 & 4 & \code{OPEN} $\prec$ \code{PLACE(mug,drawer)} $\prec$ \code{CLOSE}；\code{PICK(mug)} $\prec$ \code{PLACE}。\\
+T05 & 把盘子放进托盘，并把碗放进收纳盒。 & 两物体在桌面；两个 \code{in} 目标。 & 4 & 两条 \code{PICK}$\prec$\code{PLACE} 分支相互独立。\\
+T06 & 把盘子放进托盘，把杯子放进抽屉并关好。 & 抽屉初始关闭；两个 \code{in} 目标和 \code{closed}。 & 6 & 盘子分支独立；抽屉分支满足 T04 的偏序。\\
+T07 & 把碗放进收纳盒，把杯子放进抽屉并关好。 & 抽屉初始关闭；两个 \code{in} 目标和 \code{closed}。 & 6 & 碗分支独立；抽屉分支满足 T04 的偏序。\\
+T08 & 把盘子、碗和杯子分别放进托盘、收纳盒和抽屉，并关好抽屉。 & 抽屉初始关闭；三个 \code{in} 目标和 \code{closed}。 & 8 & 三条对象分支；抽屉开闭约束包围杯子的 \code{PLACE}。\\
+\bottomrule
+\end{longtable}
+\normalsize
+
+“最短操作数”使用单位操作代价并按顺序 action count 计算；它不等于双臂并行执行的 makespan。T05--T08 接受所有满足前置条件、效果和连续可行性的动作顺序，不把某条专家轨迹当作唯一正确计划。
+
+\section{四类原子操作与技能实现}
+
+\subsection{PDDL 操作模式}
+
+\begin{lstlisting}
+(:action pick
+ :parameters (?a - arm ?o - movable_object)
+ :precondition (and (handempty ?a) (on-table ?o))
+ :effect (and (holding ?a ?o)
+              (not (handempty ?a))
+              (not (on-table ?o))))
+
+(:action place
+ :parameters (?a - arm ?o - movable_object ?r - receptacle)
+ :precondition (and (holding ?a ?o)
+                    (accessible ?r)
+                    (compatible ?o ?r))
+ :effect (and (in ?o ?r)
+              (handempty ?a)
+              (not (holding ?a ?o))))
+
+(:action open
+ :parameters (?a - arm ?d - drawer)
+ :precondition (and (handempty ?a) (closed ?d))
+ :effect (and (open ?d) (accessible ?d) (not (closed ?d))))
+
+(:action close
+ :parameters (?a - arm ?d - drawer)
+ :precondition (and (handempty ?a) (open ?d))
+ :effect (and (closed ?d) (not (open ?d))
+              (not (accessible ?d))))
+\end{lstlisting}
+
+这四个 action schema 兼容 PDDL 2.1 的 typed STRIPS 子集\cite{foxlong2003pddl}. 不需要为“盘子放置”“碗放置”或“杯子放置”增加新的 action schema；对象类别、目标位姿集合和验证阈值由 \code{PLACE} 的连续参数决定。
+
+\subsection{Skill controller 合同}
+
+\small
+\begin{longtable}{L{0.10\textwidth}L{0.20\textwidth}L{0.30\textwidth}L{0.30\textwidth}}
+\toprule
+Skill & 连续前置条件 & 执行方法 & 成功验证 \\
+\midrule
+\endhead
+\code{PICK} & 至少一个合法 grasp；pre-grasp 和 approach 路径无碰撞；夹爪可包络物体。 & grasp sampling；IK；RRT-Connect 到 pre-grasp；笛卡尔直线接近；闭合夹爪；竖直抬升。 & 两侧指尖与物体形成有效接触；抬升高度至少 $50$ mm；物体相对末端位姿在 $0.5$ s 内稳定；桌面支撑接触消失。\\
+\code{PLACE} & 持有物体；目标 receptacle 可访问；至少一个 placement 对整个物体提供容量和碰撞余量。 & 采样目标 $SE(3)$ 位姿；RRT-Connect 到 pre-place；低速下放；打开夹爪；撤离。 & 物体完全处于有效目标区域；姿态满足类别约束；速度阈值连续满足 $1.0$ s；夹爪已释放且撤离不扰动物体。\\
+\code{OPEN} & 抽屉关闭；把手抓取位姿和拉动路径可达；扫掠空间无障碍。 & 到达 pre-grasp；抓住把手；沿棱柱关节轴执行约束笛卡尔运动；释放把手。 & $q_d\ge0.90q_{d,\max}$ 且 $|\dot q_d|<0.01$ m/s 持续 $0.25$ s。\\
+\code{CLOSE} & 抽屉开启；抽屉内物体不突出；关闭路径无夹物。 & 抓把手或推前板；沿关节轴反向运动；末段降低速度；释放并撤离。 & $q_d\le5$ mm 且 $|\dot q_d|<0.01$ m/s 持续 $0.25$ s；抽屉与内部物体无持续穿透。\\
+\bottomrule
+\end{longtable}
+\normalsize
+
+\subsection{抓取与放置表示}
+
+抓取候选表示为物体坐标系到末端坐标系的刚体变换 $T^o_E\in SE(3)$，并附带夹爪开度、接近方向和碰撞余量。放置候选表示为目标容器坐标系中的有效位姿集合 $\mathcal X_r\subset SE(3)$。TAMP 规划器必须为每个 ground action 选择连续参数：
+
+\begin{equation}
+\theta_{\mathrm{pick}}=(T^o_E,q_{\mathrm{pre}},\tau),\qquad
+\theta_{\mathrm{place}}=(T^W_o,q_{\mathrm{pre}},\tau),
+\end{equation}
+
+其中 $\tau$ 是无碰撞路径。RRT-Connect 作为默认单查询路径规划算法，其双树连接策略沿用原始定义\cite{kuffner2000rrtconnect}。笛卡尔接近、抬升、下放和抽屉关节轴运动仍需逐步 swept-volume collision checking。
+
+\subsection{禁止的执行捷径}
+
+在 episode reset 完成后，以下行为一律使 episode 无效：
+
+\begin{itemize}
+  \item 直接重置物体 $SE(3)$ 位姿或抽屉关节位置；
+  \item 使用 fixed constraint 将物体吸附到夹爪；
+  \item 抓取期间关闭被抓物体或机器人--场景碰撞；
+  \item 未发生把手或前板接触便直接调用抽屉位置电机完成开闭；
+  \item 根据专家 action 名称直接写 \code{holding}、\code{in}、\code{open}、\code{closed} 或成功布尔值；
+  \item 在失败后隐藏状态跳转，再将后续片段标记为正常专家演示。
+\end{itemize}
+
+\section{Task and Motion Planning 流程}
+
+\subsection{规划与执行}
+
+\begin{center}
+\begin{tikzpicture}[
+  node distance=0.55cm,
+  box/.style={draw=navy,rounded corners,fill=softblue,minimum width=12.4cm,minimum height=0.82cm,align=center},
+  arr/.style={-{Latex[length=2.2mm]},draw=navy,thick}
+]
+\node[box] (s0) {初始连续状态 $x_0$ 与目标条件 $G$};
+\node[box,below=of s0] (sym) {状态抽象：由传感器/仿真真值计算 PDDL 初始事实};
+\node[box,below=of sym] (task) {离散任务规划：产生 ground-action sequence 或 partial-order plan};
+\node[box,below=of task] (sample) {连续参数采样：grasp、placement、arm assignment、IK};
+\node[box,below=of sample] (motion) {运动规划：RRT-Connect + collision checking};
+\node[box,below=of motion] (exec) {闭环执行：控制、接触、状态估计与逐操作验证};
+\node[box,below=of exec] (goal) {重新计算 goal predicates，成功或触发 replanning/失败终止};
+\foreach \x/\y in {s0/sym,sym/task,task/sample,sample/motion,motion/exec,exec/goal}{\draw[arr] (\x) -- (\y);}
+\draw[arr,dashed] (goal.east) -- ++(0.7,0) |- (task.east);
+\end{tikzpicture}
+\end{center}
+
+离散规划器首先搜索最少 ground actions 的计划；连续规划器依次验证 grasp、placement、IK 和 collision constraints。若某个离散绑定没有连续可行解，规划器必须回溯到其他手臂、抓取、目标位姿或动作顺序，不能在执行时强行穿过碰撞体。
+
+\subsection{偏序与双臂调度}
+
+对每个物体 $o$，必要约束为
+
+\begin{equation}
+\operatorname{PICK}(o)\prec\operatorname{PLACE}(o,r).
+\end{equation}
+
+若 $r$ 是抽屉，则另有
+
+\begin{equation}
+\operatorname{OPEN}(d)\prec\operatorname{PLACE}(o,d)\prec\operatorname{CLOSE}(d).
+\end{equation}
+
+独立分支可以换序或分配给不同机械臂。并行执行必须增加标准的资源互斥约束：同一机械臂一次只能执行一个 skill；同一物体不能被两臂同时操作；双臂预测 swept volumes 不得相交。v1 不宣称任务具有双臂必要性；双臂只用于研究任务分配、并行执行和碰撞避免。必须同时报告单臂和双臂基线，量化双臂对 makespan 与成功率的实际影响。
+
+\subsection{失败与 replanning}
+
+每个 ground action 执行后均从物理状态重新计算效果。只有效果真实成立才推进计划。若 skill 失败但场景仍处于有效状态，允许从当前状态在线 replanning；一次 ground action 最多两次执行尝试，整条 episode 最多两次 replanning。超过预算立即终止并记录失败原因。失败动作和恢复动作必须保留，但不能进入普通行为克隆窗口。
+
+\section{Benchmark 评测轨道}
+
+为了区分离散规划、连续规划、感知与控制误差，发布四个标准评测轨道。每条结果必须注明轨道，不能跨轨道直接比较。
+
+\begin{longtable}{L{0.20\textwidth}L{0.30\textwidth}L{0.42\textwidth}}
+\toprule
+评测轨道 & 输入与输出 & 主要问题 \\
+\midrule
+\endhead
+Symbolic Planning & 输入 PDDL problem；输出 ground-action sequence。 & 计划是否满足前置条件、效果与 goal，操作数是否最优。\\
+State-based TAMP & 输入 ground-truth 物体/抽屉/机器人状态与任务；输出并执行离散和连续计划。 & 排除视觉感知误差后，TAMP 与控制是否可行。\\
+Vision-based Policy & 输入三路 RGB、proprioception、上一动作和自然语言；输出 20D 控制动作。 & 端到端视觉操作能力；这是主学习评测轨道。\\
+Atomic Skill & 输入单个参数化 ground action 与 ground-truth 连续目标；执行一个 \code{PICK}/\code{PLACE}/\code{OPEN}/\code{CLOSE}。 & 定位失败来自哪个基本操作。\\
+\bottomrule
+\end{longtable}
+
+可选 RGB-D 轨道必须独立报告。语义分割、物体真值位姿、接触真值和目标容器真值位姿不得混入 Vision-based Policy 输入；这些信息只用于 state-based 轨道、专家和评分。
+
+\section{观测、动作与数据标注}
+
+\subsection{观测合同}
+
+每个控制时刻同步记录：
+
+\begin{itemize}
+  \item \code{base\_0\_rgb}、\code{right\_wrist\_0\_rgb}、\code{left\_wrist\_0\_rgb}；
+  \item 每台机械臂的 $q$、$\dot q$、末端 $SE(3)$ 位姿和夹爪宽度；
+  \item 上一时刻实际执行的 20D 动作；
+  \item episode 自然语言任务。
+\end{itemize}
+
+仿真真值额外保存但不作为视觉轨道输入：物体位姿与 twist、抽屉 $q_d,\dot q_d$、逐接触点信息、相机内外参、实例分割、深度、PDDL 状态和 ground action 边界。所有相机帧、proprioception、动作和物理状态必须共享单调时间戳或物理 step 编号。
+
+\subsection{最小标注 schema}
+
+\begin{lstlisting}
+Episode-level:
+  episode_id, split, task_id, seed
+  instruction_zh, instruction_en
+  object_asset_ids, receptacle_asset_ids, layout_id
+  initial_pddl_state, goal_pddl, discrete_plan
+  success_at_end, success_once, failure_code
+  planner_time_s, execution_time_s, replanning_count
+
+Step-level:
+  timestamp, physics_step, control_step
+  rgb[3], depth[3], camera_intrinsics, camera_extrinsics
+  qpos, qvel, tcp_pose_wxyz, gripper_width_m
+  object_pose_wxyz, object_twist, drawer_q, drawer_qdot
+  requested_action[20], executed_action[20]
+  contacts, collision_events
+  ground_action_id, skill_type, skill_phase
+  imitation_mask
+\end{lstlisting}
+
+若生成 horizon-16 action chunk，窗口不得跨越 ground-action 边界、失败边界、replanning 边界或 episode 终点；否则同一个监督目标会混合不同闭环意图。
+
+\subsection{演示数据准入}
+
+专家 episode 只有在最终 goal、每个 skill effect、无非法状态修改、轨迹完整性和视频同步全部通过后，才能进入成功演示集合。失败和恢复 episode 单独保留用于 failure analysis 或 recovery learning，默认 \code{imitation\_mask=0}。
+
+\section{Pilot 数据集与 split}
+
+\subsection{规模与模板配额}
+
+Pilot 固定 5 个 split，每个 15 条，共 75 条。每个 split 内使用完全相同的模板配额：
+
+\begin{center}
+\begin{tabular}{c*{8}{c}c}
+\toprule
+任务 & T01 & T02 & T03 & T04 & T05 & T06 & T07 & T08 & 合计 \\
+\midrule
+episode 数 & 2 & 2 & 1 & 2 & 2 & 2 & 2 & 2 & 15 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+因此每个 split 都覆盖全部 8 个模板和全部 4 个原子操作。seed 在所有 split 间互不重叠，物体初始位姿由 rejection sampling 产生并经过 G0 检查；失败不能通过换 seed 静默替换，必须先留下失败记录与原因。
+
+\subsection{五个 split}
+
+\noindent\begin{tabularx}{\textwidth}{L{0.24\textwidth}L{0.20\textwidth}Y}
+\toprule
+Split & 分布 & 约束 \\
+\midrule
+\code{train\_id} & canonical 布局与 GSO 物体实例 & 15 条成功专家演示；用于 pipeline smoke test 和小规模行为克隆。\\
+\code{validation\_id} & 与 train 相同支持域，不同 seed & 仅用于模型选择；初始位姿不得与 train 重复。\\
+\code{test\_id} & 与 train 相同支持域，不同 seed & 测试标签冻结；禁止根据结果修改策略。\\
+\code{test\_layout\_ood} & 托盘与开放收纳盒左右位置互换；抽屉仍位于正对面 & 只改变容器位姿和手臂分配压力，不改变类别、操作集合或目标关系；所有配置重新做可达与碰撞检查。\\
+\code{test\_asset\_ood} & 使用保留的 YCB 盘、碗、杯实例 & 保持对象类别、尺度范围、质量范围和容器布局不变；资产实例不得出现在其他 split。\\
+\bottomrule
+\end{tabularx}
+
+由于每个 split 只有 15 条，Pilot 的目标是验证 benchmark 定义、物理因果、专家、记录和评分，不用于声称统计饱和或训练通用策略。正式版本扩大规模时必须保持任务模板、谓词、操作集合和指标定义不变。
+
+\subsection{防止数据泄漏}
+
+以下任一共享都视为泄漏：完全相同的 scene seed、物体初始位姿、目标 placement、专家轨迹、渲染帧、视觉增强源 episode 或 Asset-OOD 物体实例。仅共享机器人模型、容器类别定义、PDDL domain 和控制器实现不构成泄漏。
+
+\section{成功条件}
+
+\subsection{物体放置成功}
+
+对物体 $o$ 和目标 receptacle $r$，\code{in(o,r)} 只有同时满足以下条件才为真：
+
+\begin{enumerate}
+  \item 物体的审计碰撞几何完全位于 receptacle 的有效内部区域，边界余量至少 $3$ mm；
+  \item 盘子平放，碗和杯子开口/轴向朝上；物体上方向与世界 $+z$ 的夹角不超过 $15^\circ$；
+  \item $\|v_o\|_2<0.02$ m/s 且 $\|\omega_o\|_2<0.20$ rad/s 连续保持 $1.0$ s；
+  \item 物体不由任一夹爪持有，且不存在持续穿透或悬空。
+\end{enumerate}
+
+若物体曾进入目标但在 episode 结束前被碰出，\code{success\_once} 可以为真，但 \code{success\_at\_end} 必须为假。
+
+\subsection{抽屉成功}
+
+\code{open(drawer)} 在 $q_d\ge0.90q_{d,\max}$ 时为真；\code{closed(drawer)} 在 $q_d\le5$ mm 时为真。两者均要求 $|\dot q_d|<0.01$ m/s 连续 $0.25$ s，并使用滞回避免在阈值附近抖动。关抽屉时，杯子必须保持在有效内腔且不能与柜体发生持续穿透。
+
+\subsection{Episode 成功与终止}
+
+令 $G_i$ 为 episode $i$ 的 PDDL goal conjunction，$x_{T_i}$ 为终止状态：
+
+\begin{equation}
+S_i^{\mathrm{end}}=\mathbb I\left[G_i\bigl(\Phi(x_{T_i})\bigr)=\mathrm{true}
+\ \land\ \text{all stability conditions hold}\right].
+\end{equation}
+
+达到目标并保持 $1.0$ s 后正常终止。以下情况失败终止：目标物掉落桌外、达到硬碰撞阈值、物体或抽屉发生不可恢复穿透、超过 retry/replanning budget。达到最大 control steps 但未成功则记为 truncated 和 failure，不能计为成功。
+
+\section{Metrics 定义}\label{sec:metrics}
+
+\subsection{主指标}
+
+主排行榜指标是任务模板宏平均的 final success rate：
+
+\begin{align}
+\operatorname{SR}_{t} &= \frac{1}{N_t}\sum_{i:\,\operatorname{task}(i)=t} S_i^{\mathrm{end}},\\
+\operatorname{MacroSR} &= \frac{1}{|\mathcal T|}\sum_{t\in\mathcal T}\operatorname{SR}_{t},
+\qquad \mathcal T=\{\mathrm{T01},\ldots,\mathrm{T08}\}.
+\end{align}
+
+同时报告每个 split 的 micro-average、成功次数/总次数和 $95\%$ Wilson score interval。采用 final success 是为了防止策略短暂达到目标后又破坏结果；ManiSkill 的标准评测同样区分 \code{success\_once} 与 \code{success\_at\_end}\cite{maniskill_eval}。
+
+\subsection{任务完成与规划指标}
+
+\begin{longtable}{L{0.27\textwidth}L{0.50\textwidth}L{0.15\textwidth}}
+\toprule
+Metric & 定义 & 方向 \\
+\midrule
+\endhead
+\code{success\_at\_end} & 终止时全部目标条件同时成立且稳定。 & 越高越好\\
+\code{success\_once} & episode 任一时刻全部目标条件曾同时成立且稳定。 & 越高越好\\
+Goal-condition satisfaction & $|G_i|^{-1}\sum_{g\in G_i}\mathbb I[g(\Phi(x_{T_i}))]$；用于失败任务的部分完成分析。 & 越高越好\\
+Plan validity rate & 输出计划能从 PDDL 初态逐步满足所有前置条件并到达 goal 的比例。 & 越高越好\\
+Action-count optimality & $C(\pi^*)/C(\pi)$，其中 $C$ 为 ground-action 数，$\pi^*$ 是最短有效计划；无效计划记 0。 & 越高越好\\
+Planning time & 从接收 problem 到输出第一条完整计划的 wall-clock time。 & 越低越好\\
+Replanning count & 每条 episode 由于执行效果不成立而重新规划的次数。 & 越低越好\\
+\bottomrule
+\end{longtable}
+
+\subsection{原子技能指标}
+
+对 $k\in\{\code{PICK},\code{PLACE},\code{OPEN},\code{CLOSE}\}$，报告：
+
+\begin{equation}
+\operatorname{SkillSR}_{k}=\frac{\#\text{成功完成且 effect 成立的 }k\text{ 次调用}}
+{\#\text{执行的 }k\text{ 次调用}}.
+\end{equation}
+
+另外按 object category、负责机械臂、首次尝试/重试和 split 分层报告。\code{PICK} 还报告 grasp retention（抬升后稳定保持）；\code{PLACE} 报告释放后稳定放置；\code{OPEN}/\code{CLOSE} 报告抽屉关节终点误差。
+
+\subsection{连续误差与效率}
+
+\begin{longtable}{L{0.27\textwidth}L{0.50\textwidth}L{0.15\textwidth}}
+\toprule
+Metric & 定义 & 汇总 \\
+\midrule
+\endhead
+Placement position error & $d_p(o,r)=\inf_{T\in\mathcal X_r}\|p_o-p(T)\|_2$，即到合法目标位姿集合的距离。 & median / 95th percentile\\
+Orientation error & $d_R(R_o,\mathcal X_r)=\inf_{R\in\mathcal R_r}\cos^{-1}((\operatorname{tr}(R^\top R_o)-1)/2)$。 & median / 95th percentile\\
+Drawer joint error & 开启目标为 $|q_d-q_{d,\max}|$，关闭目标为 $|q_d|$。 & median / 95th percentile\\
+Execution time & 从第一条控制动作到成功或终止的 simulation time；另记录 wall-clock time。 & median / IQR\\
+End-effector path length & $\sum_t\|p_{E,t+1}-p_{E,t}\|_2$，左右臂分别及合计报告。 & mean / median\\
+Joint-space path length & $\sum_t\|q_{t+1}-q_t\|_2$。 & mean / median\\
+Makespan & 双臂调度从首个 ground action 开始到最后一个 action effect 成立的时间。 & median / IQR\\
+\bottomrule
+\end{longtable}
+
+路径和时间只在任务成功样本上作为条件效率报告，同时必须给出所有 episode 的 timeout rate，避免失败样本被排除后产生选择偏差。
+
+\subsection{物理约束与安全诊断}
+
+\begin{itemize}
+  \item \textbf{Drop rate}：目标物离开桌面支撑范围或高度低于桌面边缘的 episode 比例；
+  \item \textbf{Unintended collision rate}：除规定的指尖--目标物、夹爪--把手、物体--目标容器接触外，出现碰撞的 control-step 比例；
+  \item \textbf{Peak unintended normal force}：PyBullet 报告的非预期接触法向力最大值；该数值仅作仿真诊断，不解释为真实机器人安全认证；
+  \item \textbf{Joint-limit violation rate}：请求或执行状态越过冻结关节限位的比例；
+  \item \textbf{Action clipping rate}：平移、旋转或夹爪命令被 Runtime 限幅的 control-step 比例；
+  \item \textbf{IK rejection rate}：因任一机械臂 IK 无效而整条 20D 双臂动作未提交的比例；
+  \item \textbf{Non-target displacement}：当前 skill 未操作的其他目标物的最大平移和旋转变化。
+\end{itemize}
+
+这些诊断不组合成单一分数。主指标相同的模型，才使用执行时间、路径长度和约束违反率作次级比较。
+
+\subsection{统计报告协议}
+
+每次提交至少使用 5 个独立 policy seeds；每个 seed 在完全相同的 75 个冻结 episode 上运行一次。成功率给出原始计数、均值和 $95\%$ Wilson interval；连续指标给出 median、IQR 和 95th percentile。模型比较使用相同 episode 的 paired bootstrap confidence interval。不得只报告最好 seed。
+
+\section{基线与消融}
+
+正式发布至少提供以下基线：
+
+\begin{enumerate}
+  \item \textbf{Shortest-path PDDL baseline}：仅用于 Symbolic Planning 轨道，验证所有 problem 可解并给出 $C(\pi^*)$；
+  \item \textbf{Ground-truth-state TAMP baseline}：PDDL planner + grasp/placement sampling + IK + RRT-Connect + 四个闭环 skill controller；
+  \item \textbf{Vision-based behavior cloning baseline}：三路 RGB、proprioception 和任务文本到 20D action；
+  \item \textbf{Single-arm ablation}：限制只使用一只机械臂，量化双臂对成功率、路径长度和 makespan 的影响；
+  \item \textbf{No-replanning ablation}：首次 skill effect 不成立即失败，用于量化在线 replanning 的贡献；
+  \item \textbf{State-based vs vision-based comparison}：保持规划器和控制器相同，仅替换状态估计来源。
+\end{enumerate}
+
+双臂版本只有在同一冻结 episode 上相对单臂版本显著缩短 makespan 或提高成功率时，才能声称双臂带来收益；不得声称这些任务单臂无法完成。
+
+\section{失败分类与可重复性}
+
+\subsection{失败代码}
+
+失败原因使用标准工程分类，不用自由文本替代结构化标签：
+
+\begin{center}
+\begin{tabularx}{0.96\textwidth}{L{0.29\textwidth}Y}
+\toprule
+代码 & 含义 \\
+\midrule
+\code{INVALID\_TASK\_PLAN} & PDDL 计划前置条件无效或未达到 goal。\\
+\code{NO\_GRASP} & 候选抓取均不满足几何或碰撞条件。\\
+\code{IK\_FAILURE} & 目标位姿无有效逆运动学解。\\
+\code{MOTION\_PLANNING\_FAILURE} & 在预算内未找到无碰撞路径。\\
+\code{GRASP\_FAILURE} & 未形成有效抓取或抬升后滑落。\\
+\code{PLACEMENT\_FAILURE} & 释放后不在目标区域、倾倒或不稳定。\\
+\code{DRAWER\_OPEN\_FAILURE} & 未达到开启阈值。\\
+\code{DRAWER\_CLOSE\_FAILURE} & 未达到关闭阈值或发生夹物。\\
+\code{COLLISION} & 出现超过阈值的非预期碰撞。\\
+\code{DROP} & 目标物掉落桌外。\\
+\code{TIMEOUT} & 达到最大 control steps。\\
+\code{DATA\_INTEGRITY\_FAILURE} & 时间戳、帧、动作、标注或文件不完整。\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{可重复性}
+
+每条 episode 固定并记录 scene seed、planner seed、controller seed、asset hashes、PDDL domain hash、代码 commit、PyBullet 版本、物理步长、控制频率、相机参数、阈值版本和硬件/软件环境。相同配置必须能够重新生成相同初态、离散计划和确定性渲染；随机运动规划的路径可能不同，但结果应满足相同验证合同。
+
+\section{实施顺序与发布门禁}
+
+\subsection{实施顺序}
+
+\begin{enumerate}
+  \item \textbf{修复容器容量}：扩大托盘，调整左侧初始采样区，重渲染审阅图；
+  \item \textbf{冻结任务与 PDDL}：实现 8 个模板、domain、problem generator、plan validator；
+  \item \textbf{实现几何验证}：目标容量、稳定 placement、grasp、IK、collision 和 swept volume 检查；
+  \item \textbf{实现四个 skills}：先逐技能多 seed 验收，再串联端到端任务；
+  \item \textbf{接入 TAMP}：离散计划、连续参数回溯、双臂资源互斥和在线 replanning；
+  \item \textbf{实现 scorer}：完全从物理状态重算 predicates、终止条件和第~\ref{sec:metrics} 节指标；
+  \item \textbf{生成 75 条 Pilot}：每个 split 先生成 manifest，失败不静默替换；
+  \item \textbf{逐条审阅}：自动 gate + 视频抽检 + 前后状态图；发布报告含所有失败和修复记录。
+\end{enumerate}
+
+\subsection{发布门禁}
+
+\begin{longtable}{L{0.08\textwidth}L{0.72\textwidth}L{0.12\textwidth}}
+\toprule
+Gate & 条件 & 要求 \\
+\midrule
+\endhead
+G0 & 尺度、容量、质量、惯量、关节、可达性、碰撞和相机可见性通过。 & 100\% \\
+G1 & 8 个 PDDL problem 均有有效最短计划；所有生成 binding 均通过 plan validation。 & 100\% \\
+G2 & 四个 atomic skills 在每类对象/状态的专项测试中达到冻结阈值；不得使用 teleport/fixed constraint。 & 100\% 合法\\
+G3 & 8 个任务模板均有至少 5 个不同 seed 的端到端成功运行。 & 全覆盖\\
+G4 & 成功判定可由 raw physics state 独立重算，且与在线结果一致。 & 100\% 一致\\
+G5 & requested/executed action、三相机、proprioception、ground action 和接触标注时间同步。 & 0 缺帧\\
+G6 & split seed、轨迹、渲染 lineage 和 Asset-OOD 实例无泄漏。 & 0 泄漏\\
+G7 & 75/75 条 Pilot 有完整 manifest、审计结果、失败代码和最终状态快照。 & 100\% 完整\\
+G8 & 无字幕前后画面可以辨认目标物是否进入正确容器，抽屉是否最终关闭。 & 人工通过\\
+\bottomrule
+\end{longtable}
+
+Pilot 不要求 75 条全部成功才允许报告 benchmark；但成功专家演示集中的每一条必须成功，失败 episode 必须留在独立失败集合且明确标注。若某任务只能通过放宽成功阈值或关闭碰撞通过，则该任务配置应从 population 删除，而不是修改评测规则。
+
+\section{审阅时需要确认的冻结项}
+
+本版本建议一次性确认以下 6 项；确认后不再扩展范围：
+
+\begin{enumerate}
+  \item 三种固定目标映射：盘子到托盘、碗到开放收纳盒、杯子到抽屉；
+  \item 8 个任务模板及最短操作数；
+  \item 只保留 \code{PICK}/\code{PLACE}/\code{OPEN}/\code{CLOSE} 四种操作；
+  \item 5 个 split、每个 15 条的 Pilot 配额；
+  \item 以模板宏平均 \code{success\_at\_end} 为主指标，不使用综合分数；
+  \item 先修复托盘容量，再开始实现 planner、skills 和数据生成。
+\end{enumerate}
+
+在这 6 项冻结后，多样性仅来自物体初始 $SE(3)$ 位姿、手臂分配、合法动作顺序、layout OOD 和 asset OOD；不再通过增加对象类别或操作类型扩大复杂度。
+
+\section*{参考文献}
+\addcontentsline{toc}{section}{参考文献}
+\begin{thebibliography}{9}
+
+\bibitem{garrett2021tamp}
+C. R. Garrett, R. Chitnis, R. Holladay, B. Kim, T. Silver,
+L. P. Kaelbling, and T. Lozano-P\'erez,
+``Integrated Task and Motion Planning,''
+\emph{Annual Review of Control, Robotics, and Autonomous Systems},
+vol. 4, pp. 265--293, 2021.
+\url{https://doi.org/10.1146/annurev-control-091420-084139}
+
+\bibitem{foxlong2003pddl}
+M. Fox and D. Long,
+``PDDL2.1: An Extension to PDDL for Expressing Temporal Planning Domains,''
+\emph{Journal of Artificial Intelligence Research}, vol. 20, pp. 61--124, 2003.
+\url{https://doi.org/10.1613/jair.1129}
+
+\bibitem{kuffner2000rrtconnect}
+J. J. Kuffner Jr. and S. M. LaValle,
+``RRT-Connect: An Efficient Approach to Single-Query Path Planning,''
+\emph{Proceedings of the IEEE International Conference on Robotics and Automation},
+pp. 995--1001, 2000.
+\url{https://www.clear.rice.edu/comp450/papers/kuffner_lavalle_00.pdf}
+
+\bibitem{maniskill_eval}
+ManiSkill Documentation,
+``Learning from Demonstrations: Evaluation,'' accessed 2026-09-13.
+\url{https://maniskill.readthedocs.io/en/latest/user_guide/learning_from_demos/setup.html}
+
+\end{thebibliography}
+
+\end{document}

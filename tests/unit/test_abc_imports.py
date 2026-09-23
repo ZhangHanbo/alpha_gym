@@ -15,7 +15,7 @@ def test_abc_classes_present():
 def test_embodiment_spec_minimal():
     spec = EmbodimentSpec(
         name="franka",
-        urdf_path="third_party/ManiSkill/mani_skill/assets/robots/panda/panda.urdf",
+        urdf_path="pybullet_data://franka_panda/panda.urdf",
         base_link="panda_link0",
         ee_link="panda_hand",
     )

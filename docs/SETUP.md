@@ -1,79 +1,76 @@
-# SETUP
+# Setup
 
-## Conda environments
+## Locked development environment
 
-alpha_gym uses two conda envs because alpha_review needs Python 3.12 and
-ManiSkill needs Python 3.10 (and they don't compose cleanly).
-
-| Env | Python | Purpose | Required packages |
-|---|---|---|---|
-| `alpha_research` | 3.12 | running alpha_review surveys | llmutils + mediatoolkits + alpha_review (all editable) |
-| `maniskill` | 3.10 | alpha_gym sim + tests | mani_skill 3.x + alpha_gym editable + pytest |
+Python 3.10 or newer is required. Both environments use CPU PyBullet DIRECT;
+no ManiSkill, SAPIEN, Isaac Lab, Gymnasium or CUDA runtime is required.
 
 ```bash
-# alpha_research env (already exists in user's setup)
-conda activate alpha_research
-pip install -e /home/zhb/projects/llmutils
-pip install -e /home/zhb/projects/mediatoolkits
-pip install -e /home/zhb/projects/alpha_review
-
-# maniskill env
-conda activate maniskill
-PYTHONPATH= pip install -e ".[dev,pybullet]"
+uv sync --frozen --extra dev --extra data --extra video --extra flexiv-rearrangement
+uv run --frozen pytest -q
+uv run --frozen ruff check alpha_gym tests
+uv run --frozen mypy alpha_gym
 ```
 
-## PYTHONPATH gotcha
+Optional extras:
 
-The user's shell exports
-```
-PYTHONPATH=/home/zhb/anaconda3/envs/arobot/lib/python3.8/site-packages:...
-```
-which leaks Python 3.8 site-packages into every other env. Always prefix
-alpha_gym commands with `PYTHONPATH=` to mask it:
+| Extra | Purpose |
+|---|---|
+| `video` | MP4 recording and Franka acceptance videos |
+| `flexiv-rearrangement` | MPlib planning and T08 recording |
+| `asset-build` | Rebuild Flexiv visual LOD; unnecessary for shipped assets |
+| `data` | Parquet datasets and video IO |
+| `learning` | Torch BC training and checkpoint evaluation |
+| `dev` | Tests, lint, typing, package builds |
+| `all` | Union of runtime optional features; add `dev` separately |
+
+The default package includes PyBullet (with Panda meshes), NumPy, PyYAML and
+Pillow. The Flexiv model and its visual LOD are package data.
+
+## T08 task planner
+
+The environment itself does not need the task planner. Full T08 execution
+requires PDDLStream and a Fast Downward release build. The authoritative
+revisions and required local patch are in:
+
+- `alpha_gym/benchmarks/causal_dual_flexiv_tabletop_rearrangement/pddl/pddlstream.lock.json`
+- `alpha_gym/benchmarks/causal_dual_flexiv_tabletop_rearrangement/pddl/pddlstream_temp_dir.patch`
+
+PDDLStream revision: `2c7d6f514b07ed018e18710192aa0f91c2e70ee2`.
+Fast Downward revision: `11e98c555c58a44d42a28a76174620d421de2d3b`.
+Build Fast Downward with its `build.py` in `downward/`; CMake and a C++ compiler
+are required. Its `builds/release/bin/translate` must be present.
+
+The required change in `pddlstream/algorithms/downward.py` is
+`temp_path = temp_dir`, replacing the upstream current-directory TEMP_DIR
+assignment. The runtime checks for this change before launching the isolated
+solver subprocess. Preserve this patch when updating the checkout.
+
+The default checkout is `third_party/pddlstream`. An external checkout can be
+selected with `ALPHA_GYM_PDDLSTREAM_ROOT`; this is also the setup for a
+wheel-only installation. No other third-party simulator checkout is used.
+
+## Assets
+
+Panda assets come from the pinned PyBullet wheel. Flexiv resolves the packaged
+`alpha_gym/assets/r1_dual_flexiv_umi3_lod_v1` first unless an explicit override
+is configured with `ALPHA_GYM_R1_DUAL_FLEXIV_ASSET_DIR`.
+
+T08 uses optional prepared Google Scanned Objects assets from
+`~/.cache/alpha_gym/dual_flexiv_tabletop_rearrangement/v1` (under XDG_CACHE_HOME
+when configured). A clean installation can create and step the scene with
+primitive fallback objects; the canonical physical T08 acceptance requires
+the audited convex object assets. A fallback scene is not equivalent evidence
+for the canonical acceptance run. See the task's `assets.py` and manifest.
+
+## Running
 
 ```bash
-PYTHONPATH= pytest -q tests/
-PYTHONPATH= python -m alpha_gym.benchmarks.evaluation.runner --episodes 5
-PYTHONPATH= python -m alpha_gym.baselines.train_bc --dataset /tmp/demos --epochs 1
+uv run --frozen python -m tools.preflight_dual_franka --json
+uv run --frozen python -m tools.validate_dual_franka --profile quick
+uv run --frozen alpha-gym-flexiv-t08 --output-dir artifacts/t08
+uv run --frozen alpha-gym-eval --tasks all --episodes 1 --policy zero
 ```
 
-## Isaac Lab
-
-Not installed by default. Tests using the IsaacLab backend gate on
-`pytest.importorskip("isaaclab")`. Install per NVIDIA's docs at
-https://isaac-sim.github.io/IsaacLab/main/source/setup/installation/.
-
-## Submodules
-
-```bash
-git submodule update --init --recursive
-```
-
-Submodules under `third_party/` (~400 MB total clone):
-- ManiSkill (Apache-2.0)
-- LEAP_Hand_Sim (MIT)
-- LIBERO (MIT)
-- RoboCasa (MIT)
-- stretch_mujoco (Apache-2.0)
-
-PartNet-Mobility, DexGraspNet 2.0, GAPartNet, HomeRobot are recorded in
-`docs/REPO_INTEGRATION.md` and added on demand at the start of their M4
-task suites.
-
-## CUDA / GPU
-
-ManiSkill 3 prefers a CUDA device. The eval matrix and any task with
-`obs_mode="rgb+depth+state"` will fail on a CUDA-less box with
-`RuntimeError: failed to find device "cuda"`. Workarounds:
-
-1. Pass `device="cpu"` to `ManiSkillBackend(...)` — works for some envs but
-   not those that hard-require CUDA renderers.
-2. Use `obs_mode="state"` to avoid the renderer entirely.
-3. Run on a CUDA-enabled machine (or WSL2 with NVIDIA-CUDA passthrough).
-
-## Asset downloads
-
-ManiSkill prompts interactively to download missing asset bundles
-(YCB, RoboCasa kitchens, PartNet-Mobility). For non-interactive runs
-either pre-download via `python -m mani_skill.utils.download_asset <name>`
-or set `MS_ASSET_DIR=/path/to/predownloaded`.
+The last command exercises the generic evaluation path with a zero policy.
+Use dedicated experts for successful manipulation examples.

@@ -62,7 +62,7 @@ def _stack_split(episodes, indices) -> tuple[np.ndarray, np.ndarray]:
     return np.concatenate(feats, axis=0), np.concatenate(acts, axis=0)
 
 
-def _norm_constants(ds, qpos: np.ndarray, actions: np.ndarray) -> dict[str, list[float]]:
+def _norm_constants(ds, qpos: np.ndarray, actions: np.ndarray) -> dict[str, Any]:
     """Normalization constants from meta/stats.json, else from the arrays."""
     from alpha_gym.baselines.dataset_io import load_stats
 

@@ -13,8 +13,8 @@ language_conditioned="free_form" and mobile_base="wheeled"``. See
 
 from __future__ import annotations
 
-import logging
 from collections.abc import Callable, Mapping, Sequence
+from copy import deepcopy
 from dataclasses import dataclass, field
 from typing import Any, Literal
 
@@ -77,11 +77,11 @@ class TaskSpec:
     # Honesty flag — REQUIRED at registration (see ImplementationStatus).
     # Default "" is invalid on purpose: register() rejects unlabeled tasks.
     implementation_status: str = ""
-    # Owned SceneSpec name (alpha_gym/scenes/library/<scene>.yaml). When set,
-    # the task runs through the scene interpreters on ANY backend and
-    # sim_kwargs carries only per-backend residuals (obs_mode, device, ...).
+    # Optional owned SceneSpec name (alpha_gym/scenes/library/<scene>.yaml).
+    # The declared runtime factory owns assembly and supported projections.
     scene: str | None = None
-    sim_backend: str = "maniskill"      # DEFAULT backend (make() can override)
+    sim_backend: str = "pybullet"      # DEFAULT backend (make() can override)
+    runtime_id: str | None = None        # explicit RuntimeV2 factory id
     sim_kwargs: dict[str, Any] = field(default_factory=dict)
     asset_uris: Sequence[str] = ()      # registry names or absolute URIs
     reset: ResetSpec = field(default_factory=ResetSpec)
@@ -114,63 +114,65 @@ BIMANUALS: tuple = ("single_arm", "bimanual", "multi")
 GENERALIZATION_AXES: tuple = ("object", "instance", "scene", "instruction", "embodiment")
 
 
-_log = logging.getLogger(__name__)
-_warned_reset_fields: set = set()
+def reset_options(spec: ResetSpec) -> dict[str, Any]:
+    """Serialize and validate ResetSpec for the simulator reset pipeline."""
+
+    from alpha_gym.simulations.reset import (
+        normalize_object_placements,
+        validate_randomization_keys,
+    )
+
+    if not isinstance(spec.qpos_overrides, Mapping):
+        raise TypeError("ResetSpec.qpos_overrides must be a mapping")
+    result: dict[str, Any] = {}
+    if spec.qpos_overrides:
+        result["qpos_overrides"] = deepcopy(dict(spec.qpos_overrides))
+    if spec.object_placements:
+        normalize_object_placements(spec.object_placements)
+        result["object_placements"] = deepcopy(spec.object_placements)
+    keys = validate_randomization_keys(spec.randomization_keys)
+    if keys:
+        result["randomization_keys"] = keys
+    return result
 
 
-def make_backend(spec: TaskSpec, backend: str | None = None):
-    """Instantiate a SimBackend for `spec` (optionally on a non-default backend).
+def make_backend(
+    spec: TaskSpec,
+    backend: str | None = None,
+    *,
+    sim_kwargs_override: Mapping[str, Any] | None = None,
+):
+    """Build the declared Runtime V2 and retain the SimBackend facade API.
 
-    Imports are lazy so callers without a particular backend installed can
-    still import the spec module. ``spec.horizon`` is forwarded as the env's
-    ``max_episode_steps`` (unless sim_kwargs overrides it) so the declared
-    horizon actually governs truncation instead of the env's registered
-    default.
-
-    Owned-scene tasks (``spec.scene``) load their SceneSpec, pass the
-    capability gate (UnsupportedRobotError with suggestions when the robot
-    isn't loadable on the chosen backend), and run through the per-sim scene
-    interpreters — the same scene on any backend.
+    Runtime factories own scene assembly. Removed legacy simulator adapters
+    are never used as fallback for an undeclared task/runtime combination.
     """
     from alpha_gym.simulations.embodiments import get as get_embodiment
+    from alpha_gym.simulations.runtime_registry import build_runtime, get_runtime_factory
+    from alpha_gym.simulations.runtime_v2 import RuntimeV2SimBackendAdapter
 
-    backend = backend or spec.sim_backend
-    embodiment = get_embodiment(spec.embodiment_name)
-
-    if spec.task_id not in _warned_reset_fields and (
-        spec.reset.qpos_overrides or spec.reset.object_placements
-    ):
-        _warned_reset_fields.add(spec.task_id)
-        _log.warning(
-            "task %s declares ResetSpec qpos_overrides/object_placements, "
-            "which no backend consumes yet (spec.reset.seed IS honored as "
-            "the task's seed offset)", spec.task_id,
-        )
-
+    if spec.runtime_id is None:
+        raise ValueError(f"task {spec.task_id!r} requires an explicit RuntimeV2 runtime_id")
+    factory = get_runtime_factory(spec.runtime_id)
     kwargs = dict(spec.sim_kwargs)
+    if sim_kwargs_override:
+        kwargs.update(sim_kwargs_override)
+    kwargs.setdefault("seed", spec.reset.seed if spec.reset.seed is not None else 0)
     kwargs.setdefault("max_episode_steps", spec.horizon)
-
-    if spec.scene:
-        from alpha_gym.scenes import SceneSpec
-        from alpha_gym.scenes.support import assert_supported
-
-        scene = SceneSpec.from_library(spec.scene)
-        assert_supported(scene, backend)
-        kwargs["scene_spec"] = scene
-        kwargs.pop("env_id", None)
-        kwargs.pop("robot_uids", None)
-
-    name = backend
-    if name == "maniskill":
-        from alpha_gym.simulations.maniskill_backend import ManiSkillBackend
-
-        return ManiSkillBackend(embodiment=embodiment, **kwargs)
-    if name == "pybullet":
-        from alpha_gym.simulations.pybullet_backend import PyBulletBackend
-
-        return PyBulletBackend(embodiment=embodiment, **kwargs)
-    if name == "isaaclab":
-        from alpha_gym.simulations.isaaclab_backend import IsaacLabBackend
-
-        return IsaacLabBackend(embodiment=embodiment, **kwargs)
-    raise ValueError(f"unknown sim_backend {name!r}")
+    if int(kwargs["max_episode_steps"]) <= 0:
+        raise ValueError("max_episode_steps must be positive")
+    runtime = build_runtime(spec.runtime_id, backend=backend or spec.sim_backend, **kwargs)
+    try:
+        adapter = RuntimeV2SimBackendAdapter(
+            runtime,
+            action_adapter=factory.action_adapter,
+            embodiment=get_embodiment(spec.embodiment_name),
+            primary_robot=factory.primary_robot,
+            owns_runtime=True,
+            default_camera=factory.default_camera,
+        )
+        adapter.configure_reset(reset_options(spec.reset))
+        return adapter
+    except Exception:
+        runtime.close()
+        raise

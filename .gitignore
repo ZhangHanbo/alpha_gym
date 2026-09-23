@@ -3,3 +3,26 @@
 **egg-info**
 *.mp4
 output/*
+
+# Local run products and caches
+artifacts/
+temp/
+statistics/
+eval_out/
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+build/
+dist/
+
+# Databases, journals, logs, and document intermediates
+*.db
+*.db-wal
+*.db-shm
+*.wal
+*.shm
+*.log
+*.aux
+*.out
+*.toc
+*.synctex.gz

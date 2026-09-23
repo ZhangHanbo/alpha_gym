@@ -13,7 +13,7 @@ from alpha_gym.simulations.embodiments import REGISTRY as EMBODIMENTS
 
 
 def test_registry_populated():
-    assert len(REGISTRY) >= 30
+    assert len(REGISTRY) == 2
 
 
 @pytest.mark.parametrize("task_id", sorted(REGISTRY))
@@ -24,7 +24,7 @@ def test_spec_fields(task_id):
     assert spec.embodiment_name in EMBODIMENTS, (
         f"{task_id} references unknown embodiment {spec.embodiment_name!r}"
     )
-    assert spec.sim_backend in {"maniskill", "isaaclab", "pybullet"}
+    assert spec.sim_backend in {"pybullet"}
     assert spec.horizon > 0
     assert spec.success is not None
     # The honesty flag is mandatory and first-class (register() enforces it;
@@ -35,16 +35,9 @@ def test_spec_fields(task_id):
 def test_implemented_tasks_form_the_working_benchmark():
     implemented = [t for t in list_tasks()
                    if get(t).implementation_status == "implemented"]
-    # The working core: 3 object_centric + 3 articulated + 2 dexterous.
     assert set(implemented) == {
-        "object_centric.franka_tabletop",
-        "object_centric.peg_in_hole",
-        "object_centric.stack_blocks",
-        "articulated.door_open",
-        "articulated.drawer_open",
-        "articulated.faucet_turn",
-        "dexterous.allegro_inhand_cube",
-        "dexterous.trifinger_rotate_cube",
+        "object_centric.causal_dual_franka_v1",
+        "long_horizon.causal_dual_flexiv_t08_v1",
     }
 
 
@@ -64,3 +57,13 @@ def test_unlabeled_registration_rejected():
     with pytest.raises(ValueError, match="implementation_status"):
         register(TaskSpec(task_id="test.unlabeled", direction="object_centric",
                           embodiment_name="franka"))
+
+
+def test_public_registry_values_cannot_mutate_registered_specs():
+    task_id = "object_centric.causal_dual_franka_v1"
+    exposed = REGISTRY[task_id]
+    exposed.horizon = 1
+    exposed.sim_kwargs["poison"] = True
+    fresh = get(task_id)
+    assert fresh.horizon == 1600
+    assert "poison" not in fresh.sim_kwargs

@@ -12,7 +12,7 @@ on initial states no demo ever saw.
 Richer axes (novel_object / novel_instance / novel_scene /
 novel_instruction / novel_embodiment) require per-task definitions — an
 object-set partition, a scene list, an instruction generator. None of the
-currently wired smoke envs exposes those hooks through reset options, so
+currently registered runtime factories exposes those hooks through reset options, so
 NO task registers them yet; requesting one raises `UnsupportedSplitError`
 and the eval runner exits non-zero. A split name must never silently fall
 back to train numbers — that is a research-integrity hazard (a paper could
@@ -20,10 +20,10 @@ report a "generalization gap" that is pure noise).
 
 To add a per-task split, register it in ``_PER_TASK_EXTRA``:
 
-    register_split("object_centric.franka_tabletop", Split(
+    register_split("object_centric.causal_dual_franka_v1", Split(
         name="novel_object", seed_lo=2000, seed_hi=3000,
         reset_options={"object_set": "test"},
-        description="held-out YCB objects"))
+        description="held-out object configurations"))
 """
 
 from __future__ import annotations

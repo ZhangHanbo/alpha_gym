@@ -1,46 +1,24 @@
-"""New asset URI schemes + per-backend URDF variant resolution."""
-
 from pathlib import Path
 
 import pytest
 
 from alpha_gym.assets import registry as ar
-from alpha_gym.simulations.embodiments import get as get_embodiment
-from alpha_gym.simulations.embodiments import resolve_urdf
+from alpha_gym.simulations.embodiments import get, resolve_urdf
 
 
-def test_maniskill_asset_uri():
-    pytest.importorskip("mani_skill")
-    path = ar.resolve("maniskill_asset://robots/panda/panda_v2.urdf")
-    assert path.exists()
-    assert path.name == "panda_v2.urdf"
+def test_pybullet_and_packaged_asset_uris():
+    assert ar.resolve("pybullet_data://franka_panda/panda.urdf").is_file()
+    assert ar.resolve("local://alpha_gym/assets/textures/flexiv_powder_coat_v1.png").is_file()
 
 
-def test_partnet_uri_resolves_when_downloaded():
-    path_root = Path.home() / ".maniskill" / "data" / "partnet_mobility" / "dataset"
-    if not path_root.exists():
-        pytest.skip("partnet assets not downloaded")
-    some_id = next(p.name for p in path_root.iterdir() if p.is_dir())
-    path = ar.resolve(f"partnet://{some_id}")
-    assert path.name == "mobility.urdf" and path.exists()
+@pytest.mark.parametrize("name", ["franka", "dual_franka", "dual_flexiv_umi3"])
+def test_retained_urdf_resolution(name):
+    assert Path(resolve_urdf(get(name), "pybullet")).is_file()
+    with pytest.raises(ValueError, match="unsupported backend"):
+        resolve_urdf(get(name), "maniskill")
 
 
-def test_partnet_uri_missing_gives_actionable_error():
-    with pytest.raises(FileNotFoundError, match="download_asset"):
-        ar.resolve("partnet://999999999")
-
-
-def test_pybullet_data_uri():
-    pytest.importorskip("pybullet_data")
-    path = ar.resolve("pybullet_data://franka_panda/panda.urdf")
-    assert path.exists()
-
-
-def test_franka_urdf_variant_per_backend():
-    pytest.importorskip("pybullet_data")
-    emb = get_embodiment("franka")
-    ms = resolve_urdf(emb, "maniskill")
-    pb = resolve_urdf(emb, "pybullet")
-    assert ms.endswith("panda_v2.urdf")            # default path
-    assert pb.endswith("franka_panda/panda.urdf")  # obj-mesh variant
-    assert Path(pb).exists()
+@pytest.mark.parametrize("uri", ["partnet://1000", "maniskill_asset://robots/panda/panda_v2.urdf"])
+def test_removed_asset_routes_fail_explicitly(uri):
+    with pytest.raises(ValueError, match="Unsupported asset URI"):
+        ar.resolve(uri)

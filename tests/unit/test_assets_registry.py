@@ -1,33 +1,26 @@
-"""Asset registry sanity tests."""
+"""Assets required by the retained dual-arm environments."""
+
+import pytest
 
 from alpha_gym.assets.registry import AssetRecord, all_records, register, resolve
 
 
 def test_default_records_present():
-    names = set(all_records().keys())
-    must_have = {"panda_v2_urdf", "leap_hand_urdf", "stretch_mjcf",
-                 "ycb_meshes", "partnet_mobility_index", "robocasa_kitchens"}
-    missing = must_have - names
-    assert not missing, f"missing seed assets: {missing}"
+    assert {"panda_urdf", "dual_flexiv_umi3_urdf", "flexiv_powder_coat_v1"} <= set(all_records())
+    assert not ({"leap_hand_urdf", "stretch_mjcf", "robocasa_kitchens"} & set(all_records()))
 
 
-def test_resolve_submodule_uri():
-    p = resolve("panda_v2_urdf")
-    assert "third_party/ManiSkill" in str(p) or "third_party\\ManiSkill" in str(p)
+def test_resolve_robot_assets():
+    for name in ("panda_urdf", "dual_flexiv_umi3_urdf"):
+        assert resolve(name).is_file()
 
 
 def test_register_overwrites_in_place():
-    rec1 = AssetRecord(name="__roundtrip_test__", uri="file:///tmp/x",
-                       sim_format="urdf", license="MIT")
-    register(rec1)
-    assert all_records()["__roundtrip_test__"].uri == "file:///tmp/x"
-    rec2 = AssetRecord(name="__roundtrip_test__", uri="file:///tmp/y",
-                       sim_format="urdf", license="MIT")
-    register(rec2)
+    register(AssetRecord(name="__roundtrip_test__", uri="file:///tmp/x", sim_format="urdf", license="MIT"))
+    register(AssetRecord(name="__roundtrip_test__", uri="file:///tmp/y", sim_format="urdf", license="MIT"))
     assert all_records()["__roundtrip_test__"].uri == "file:///tmp/y"
 
 
 def test_resolve_unknown_uri_raises():
-    import pytest
     with pytest.raises(ValueError):
         resolve("not-a-known-name-or-uri")

@@ -1,37 +1,16 @@
-"""Episode generators.
-
-A `Generator` rolls out a single episode and returns a fully-populated
-`Episode`. Three concrete kinds:
-
-- `ScriptedGenerator` — accepts a Python callable `policy(obs) -> action`
-  (motion-planner, P-controller, RL student, anything stateless).
-- `TeleopGenerator` — wraps a ``alpha_gym.baselines.teleop.TeleopDriver``.
-- `IngestGenerator` — wraps a third-party HDF5/RLDS path. Replays the
-  recorded actions through our env and asserts the final state matches
-  within tolerance (catches sim-version drift on ingest).
-
-Success is decided by ``success_registry.evaluate_step`` — the SAME code
-path the eval runner uses — with sticky per-step semantics recorded in
-``Episode.successes``. A truncated-but-successful demo therefore passes
-``require_success`` (the old ``terminated and reward>0`` heuristic rejected
-such demos).
-
-A future `MimicGenGenerator` (M8) will live alongside these once the
-``mimicgen`` submodule is added.
-"""
+"""Simulator-independent scripted and injected-driver episode generators."""
 
 from __future__ import annotations
 
 from collections.abc import Callable
 from dataclasses import dataclass
-from pathlib import Path
 from typing import Any, Protocol, runtime_checkable
 
 import numpy as np
 
 from alpha_gym.baselines.dataset_io import Episode
 from alpha_gym.benchmarks._spec import TaskSpec
-from alpha_gym.simulations.obs_utils import obs_to_qpos, scalarize
+from alpha_gym.simulations.obs_utils import backend_qpos, scalarize
 
 
 @runtime_checkable
@@ -64,15 +43,6 @@ def _rollout(
     """
     from alpha_gym.benchmarks import success_registry
 
-    def _read_qpos(current_obs) -> np.ndarray:
-        # The middleware state API is exact and works for every obs_mode
-        # (state obs is a flat tensor obs_to_qpos cannot parse); stub
-        # backends without the API fall back to obs parsing.
-        try:
-            return np.asarray(backend.get_robot_qpos(), dtype=np.float32).reshape(-1)
-        except (AttributeError, NotImplementedError):
-            return obs_to_qpos(current_obs)
-
     obs = backend.reset(seed=seed)
     qpos_buf: list[np.ndarray] = []
     action_buf: list[np.ndarray] = []
@@ -85,7 +55,7 @@ def _rollout(
         if action is None:
             continue
         action = np.asarray(action, dtype=np.float32)
-        qpos_buf.append(_read_qpos(obs))
+        qpos_buf.append(backend_qpos(backend, obs))
         action_buf.append(action)
         obs, reward, terminated, truncated, info = backend.step(action)
         r = scalarize(reward)
@@ -101,9 +71,7 @@ def _rollout(
         if done_t or bool(scalarize(truncated)):
             break
     if not qpos_buf:
-        raise RuntimeError(
-            f"{generation_method} produced zero steps; act_fn returned None each tick"
-        )
+        raise RuntimeError(f"{generation_method} produced zero steps; act_fn returned None each tick")
     return Episode(
         qpos=np.stack(qpos_buf, axis=0).astype(np.float32),
         action=np.stack(action_buf, axis=0).astype(np.float32),
@@ -133,15 +101,22 @@ class ScriptedGenerator:
     def generate(self, *, seed: int, language_instruction: str | None = None) -> Episode:
         from alpha_gym.benchmarks._spec import make_backend
 
-        backend = (self.backend_factory or (lambda: make_backend(self.spec)))()
+        backend = (
+            self.backend_factory()
+            if self.backend_factory is not None
+            else make_backend(self.spec, sim_kwargs_override={"seed": seed})
+        )
         try:
             if hasattr(self.policy, "bind"):
                 # Planned experts bind to the backend for state-API access
                 # and reset their phase machine at every episode.
                 self.policy.bind(backend, self.spec)
             return _rollout(
-                self.spec, backend, self.policy,
-                seed=seed, language_instruction=language_instruction,
+                self.spec,
+                backend,
+                self.policy,
+                seed=seed,
+                language_instruction=language_instruction,
                 generation_method=f"scripted:{self.name}",
             )
         finally:
@@ -166,12 +141,19 @@ class TeleopGenerator:
     def generate(self, *, seed: int, language_instruction: str | None = None) -> Episode:
         from alpha_gym.benchmarks._spec import make_backend
 
-        backend = (self.backend_factory or (lambda: make_backend(self.spec)))()
+        backend = (
+            self.backend_factory()
+            if self.backend_factory is not None
+            else make_backend(self.spec, sim_kwargs_override={"seed": seed})
+        )
         self.driver.start()
         try:
             return _rollout(
-                self.spec, backend, self.driver.step,
-                seed=seed, language_instruction=language_instruction,
+                self.spec,
+                backend,
+                self.driver.step,
+                seed=seed,
+                language_instruction=language_instruction,
                 generation_method=f"teleop:{getattr(self.driver, 'name', 'unknown')}",
             )
         finally:
@@ -185,48 +167,4 @@ class TeleopGenerator:
 # ────────────────────────────────────────────────────────────────────────────
 
 
-@dataclass
-class IngestGenerator:
-    """Replay an upstream HDF5/RLDS demo through our env (verifies physics agreement)."""
-
-    spec: TaskSpec
-    upstream_path: Path
-    adapter_name: str           # "libero_hdf5" | "robocasa_hdf5" | "rlds_tfrecord" | "dexgraspnet_npz"
-    episode_index: int = 0
-    name: str = "ingest"
-
-    def generate(self, *, seed: int, language_instruction: str | None = None) -> Episode:
-        adapter = _load_adapter(self.adapter_name)
-        ep = adapter.read_episode(self.upstream_path, self.episode_index)
-        # Tag provenance.
-        ep.task_id = ep.task_id or self.spec.task_id
-        ep.generation_method = f"ingest:{self.adapter_name}"
-        ep.source = str(self.upstream_path)
-        if language_instruction and not ep.language_instruction:
-            ep.language_instruction = language_instruction
-        return ep
-
-
-def _load_adapter(name: str):
-    """Lazy-load an adapter module from ``alpha_gym.baselines.data_gen.adapters``."""
-    if name == "libero_hdf5":
-        from alpha_gym.baselines.data_gen.adapters import libero_hdf5
-        return libero_hdf5
-    if name == "robocasa_hdf5":
-        from alpha_gym.baselines.data_gen.adapters import robocasa_hdf5
-        return robocasa_hdf5
-    if name == "rlds_tfrecord":
-        from alpha_gym.baselines.data_gen.adapters import rlds_tfrecord
-        return rlds_tfrecord
-    if name == "dexgraspnet_npz":
-        from alpha_gym.baselines.data_gen.adapters import dexgraspnet_npz
-        return dexgraspnet_npz
-    raise ValueError(f"unknown adapter {name!r}")
-
-
-__all__ = [
-    "Generator",
-    "ScriptedGenerator",
-    "TeleopGenerator",
-    "IngestGenerator",
-]
+__all__ = ["Generator", "ScriptedGenerator", "TeleopGenerator"]

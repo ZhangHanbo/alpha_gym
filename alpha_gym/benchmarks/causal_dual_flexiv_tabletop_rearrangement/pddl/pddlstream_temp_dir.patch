@@ -1,0 +1,17 @@
+diff --git a/pddlstream/algorithms/downward.py b/pddlstream/algorithms/downward.py
+index a27a3f3..6e93d51 100644
+--- a/pddlstream/algorithms/downward.py
++++ b/pddlstream/algorithms/downward.py
+@@ -451,8 +451,10 @@ def run_search(temp_dir, planner=DEFAULT_PLANNER, max_planner_time=DEFAULT_MAX_T
+     #except subprocess.CalledProcessError as e:
+     #    print(e)
+ 
+-    #temp_path = temp_dir
+-    temp_path = os.path.join(os.getcwd(), TEMP_DIR) # TODO: temp dir?
++    # Respect the caller-provided directory.  Upstream's fallback to the
++    # process-wide ``TEMP_DIR`` both reads plans from the wrong solve and can
++    # clear an unrelated repository ``temp/`` directory.
++    temp_path = temp_dir
+     for filename in os.listdir(temp_path):
+         if filename.startswith(SEARCH_OUTPUT):
+             safe_remove(os.path.join(temp_path, filename))

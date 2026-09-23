@@ -5,37 +5,51 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "alpha_gym"
 version = "0.6.0"
-description = "Multi-sim robotics research framework: dexterous grasping, object-centric manipulation + sim2real, articulated object modeling, long-horizon mobile manipulation."
+description = "Dual-Franka and dual-Flexiv robotics benchmarks on PyBullet with Runtime V2 contracts."
 requires-python = ">=3.10"
 dependencies = [
-    "numpy",
-    "gymnasium",
-    "mani_skill",
-    "torch",
+    "numpy>=1.22,<2",
+    "pybullet==3.2.7",
     "pyyaml",
+    "pillow>=10",
 ]
 
+[project.scripts]
+alpha-gym-eval = "alpha_gym.benchmarks.evaluation.runner:main"
+alpha-gym-build-flexiv-lod = "alpha_gym.asset_pipeline.flexiv_lod:main"
+alpha-gym-flexiv-t08 = "alpha_gym.benchmarks.causal_dual_flexiv_tabletop_rearrangement.runner:main"
+alpha-gym-franka-acceptance-video = "alpha_gym.benchmarks.causal_dual_franka.acceptance_video:main"
+
 [project.optional-dependencies]
-isaaclab = []
-pybullet = ["pybullet>=3.2"]
-data = [
-    "pyarrow>=15",
-    "imageio>=2.31",
-    "imageio-ffmpeg>=0.4.9",
-    "h5py>=3.10",
+video = ["imageio>=2.31", "imageio-ffmpeg>=0.4.9", "opencv-python-headless>=4.8,<5"]
+flexiv-rearrangement = [
+    "imageio>=2.31", "imageio-ffmpeg>=0.4.9", "mplib==0.1.1", "trimesh>=4",
 ]
-teleop = ["pyspacemouse>=1.1"]
-dev = ["pytest>=8", "pytest-asyncio", "ruff", "mypy"]
+asset-build = ["pymeshlab>=2023.12,<2025", "trimesh>=4"]
+data = ["pyarrow>=15", "imageio>=2.31", "imageio-ffmpeg>=0.4.9"]
+learning = ["torch"]
+dev = ["pytest>=8", "pytest-asyncio", "ruff", "mypy", "build"]
 all = [
-    "pyarrow>=15", "imageio>=2.31", "imageio-ffmpeg>=0.4.9", "h5py>=3.10",
-    "pybullet>=3.2", "pyspacemouse>=1.1",
+    "pyarrow>=15", "imageio>=2.31", "imageio-ffmpeg>=0.4.9",
+    "opencv-python-headless>=4.8,<5", "mplib==0.1.1", "trimesh>=4",
+    "pymeshlab>=2023.12,<2025", "torch",
 ]
 
 [tool.setuptools.packages.find]
 include = ["alpha_gym*"]
 
 [tool.setuptools.package-data]
-alpha_gym = ["py.typed", "envs/uplook_scenes/*.json", "assets/provenance.yaml"]
+alpha_gym = [
+    "py.typed", "assets/provenance.yaml",
+    "assets/textures/*.png", "scenes/library/*.yaml",
+    "assets/r1_dual_flexiv_umi3_lod_v1/**/*",
+    "benchmarks/causal_dual_flexiv_tabletop_rearrangement/assets/*.srdf",
+    "benchmarks/causal_dual_flexiv_tabletop_rearrangement/assets/*.png",
+    "benchmarks/causal_dual_flexiv_tabletop_rearrangement/assets/*.svg",
+    "benchmarks/causal_dual_flexiv_tabletop_rearrangement/pddl/*.pddl",
+    "benchmarks/causal_dual_flexiv_tabletop_rearrangement/pddl/*.json",
+    "benchmarks/causal_dual_flexiv_tabletop_rearrangement/pddl/*.patch",
+]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
@@ -43,11 +57,8 @@ filterwarnings = ["ignore::DeprecationWarning"]
 markers = [
     "slow: takes >30s",
     "gpu: requires CUDA",
-    "requires_maniskill: skips if mani_skill missing",
-    "requires_isaaclab: skips if isaaclab missing",
     "requires_pyarrow: skips if pyarrow missing",
-    "requires_libero: skips if LIBERO env not buildable",
-    "requires_h5py: skips if h5py missing",
+    "requires_pybullet: skips if pybullet missing",
     "e2e: end-to-end test",
     "regression: golden-trace / determinism",
 ]
@@ -57,13 +68,36 @@ line-length = 110
 target-version = "py310"
 extend-exclude = ["third_party", "surveys", "search_cache"]
 
+[tool.mypy]
+python_version = "3.10"
+warn_unused_configs = true
+warn_redundant_casts = true
+warn_unused_ignores = true
+check_untyped_defs = true
+no_implicit_optional = true
+exclude = ["third_party/", "artifacts/", "temp/"]
+
+[[tool.mypy.overrides]]
+module = [
+    "imageio.*",
+    "mplib.*",
+    "pymeshlab.*",
+    "pyarrow.*",
+    "pybullet.*",
+    "pybullet_data.*",
+    "pddlstream.*",
+    "torch.*",
+    "trimesh.*",
+    "yaml.*",
+]
+ignore_missing_imports = true
+
 [tool.ruff.lint]
 select = ["E", "W", "F", "I", "UP"]
 ignore = ["E741"]
 
 [tool.ruff.lint.per-file-ignores]
 "tests/conftest.py" = ["E402"]
-"tests/unit/test_dr_handlers_unit.py" = ["E402"]   # imports after pytest.importorskip
 "tests/unit/test_state_projection.py" = ["E402"]   # imports after pytest.importorskip
 "alpha_gym/benchmarks/__init__.py" = ["E402"]
 "examples/*" = ["E402"]

@@ -5,8 +5,7 @@ The DR API is one entry point — ``apply(backend, spec)`` — that every
 where keys come from the COLOSSEUM-aligned 14-axis vocabulary
 (see ``alpha_gym/benchmarks/evaluation/perturbations.py``).
 
-Backends implement per-axis handlers named ``_dr_<key>`` (the ManiSkill set
-lives in ``alpha_gym.simulations.domain_randomization.maniskill``). A handler
+Backends may implement per-axis handlers named ``_dr_<key>``. A handler
 that understands an axis but cannot apply it to the CURRENT scene (no
 sensors, GPU-initialized sim, no table, …) raises `DRSkip` with a reason;
 ``apply`` records it in the returned `DRReport` instead of failing the run.
@@ -26,7 +25,7 @@ from dataclasses import dataclass, field
 from typing import Any
 
 # Canonical key vocabulary. COLOSSEUM 14 axes + a few legacy names that
-# tasks/object_centric/franka_tabletop.py already declares.
+# declarative ResetSpec contracts may reference.
 KNOWN_KEYS: set[str] = {
     # Original M5 keys (kept for backward compat)
     "lighting", "texture", "dynamics", "camera_intrinsics", "camera_extrinsics",
@@ -35,6 +34,7 @@ KNOWN_KEYS: set[str] = {
     "lighting_intensity", "lighting_color",
     "background_texture",
     "table_height", "table_friction",
+    "ground_friction",
     "distractor_count",
     "camera_pose", "rgb_noise", "depth_noise",
 }

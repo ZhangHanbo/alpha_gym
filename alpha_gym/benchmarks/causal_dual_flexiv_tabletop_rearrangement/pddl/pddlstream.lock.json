@@ -1,0 +1,12 @@
+{
+  "schema": "alpha_gym.pddlstream_lock.v1",
+  "source": "https://github.com/caelan/pddlstream.git",
+  "commit": "2c7d6f514b07ed018e18710192aa0f91c2e70ee2",
+  "license": "GPL-3.0",
+  "downward": {
+    "source": "https://github.com/caelan/downward.git",
+    "commit": "11e98c555c58a44d42a28a76174620d421de2d3b"
+  },
+  "required_patch": "pddlstream_temp_dir.patch",
+  "isolation": "subprocess"
+}

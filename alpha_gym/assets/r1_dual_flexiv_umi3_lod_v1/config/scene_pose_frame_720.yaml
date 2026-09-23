@@ -1,0 +1,19 @@
+source_frame: 720
+units: radians
+joint_positions:
+  left_joint1: 1.3672168124
+  left_joint2: 1.19713898601
+  left_joint3: 0.835079197014
+  left_joint4: 1.77427204521
+  left_joint5: 0.478196376611
+  left_joint6: 1.34996453959
+  left_joint7: 0.227875239317
+  left_gripper_joint: 0
+  right_joint1: 1.26638248503
+  right_joint2: 1.39550620666
+  right_joint3: 0.610567552947
+  right_joint4: 1.72440270377
+  right_joint5: 1.06575318683
+  right_joint6: 1.08457583898
+  right_joint7: 0.0281929995537
+  right_gripper_joint: 0

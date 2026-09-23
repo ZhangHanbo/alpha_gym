@@ -1,15 +1,6 @@
-"""Franka Panda + parallel gripper embodiment.
-
-URDF: third_party/ManiSkill/mani_skill/assets/robots/panda/panda_v2.urdf
-ManiSkill `robot_uids`: "panda" (or "panda_wristcam"). When using the
-ManiSkill backend the URDF is resolved automatically via the registry, so
-the urdf_path here is primarily for non-ManiSkill backends (PyBullet,
-Isaac Lab) that load URDFs directly.
-"""
+"""Panda arm component for dual-Franka scenes; assets ship with PyBullet."""
 
 from __future__ import annotations
-
-from pathlib import Path
 
 import numpy as np
 
@@ -19,9 +10,7 @@ from alpha_gym.simulations.base import (
     EmbodimentSpec,
 )
 
-_REPO_ROOT = Path(__file__).resolve().parents[3]
-_PANDA_URDF = (_REPO_ROOT / "third_party" / "ManiSkill" / "mani_skill"
-               / "assets" / "robots" / "panda" / "panda_v2.urdf")
+_PANDA_URDF = "pybullet_data://franka_panda/panda.urdf"
 
 
 def franka_spec() -> EmbodimentSpec:
@@ -29,11 +18,10 @@ def franka_spec() -> EmbodimentSpec:
         name="panda",
         urdf_path=str(_PANDA_URDF),
         base_link="panda_link0",
-        ee_link="panda_hand_tcp",
+        ee_link="panda_grasptarget",
         fingertip_links=("panda_leftfinger", "panda_rightfinger"),
         # pd_joint_pos: raw joint-position targets (7 arm + 1 gripper) — the
-        # action space shared by the planning executor, expert demos, BC
-        # training, and eval (one representation end to end).
+        # component joint layout; dual-arm policies use the runtime action contract.
         controller_layout=ControllerLayout(
             name="pd_joint_pos",
             slices={"arm": (0, 7), "gripper": (7, 8)},
@@ -63,13 +51,5 @@ def franka_spec() -> EmbodimentSpec:
             ],
             dtype=np.float32,
         ),
-        extras={
-            "maniskill_robot_uids": "panda",
-            "real_robot_driver": "franka_polymetis",  # placeholder for sim2real
-            # PyBullet cannot load ManiSkill's .glb-mesh URDF — use the
-            # obj-mesh variant that ships with pybullet_data.
-            "urdf_variants": {"pybullet": "pybullet_data://franka_panda/panda.urdf"},
-            # SRDF beside the ManiSkill URDF (mplib planning; see planning/).
-            "srdf_path": str(_PANDA_URDF).replace(".urdf", ".srdf"),
-        },
+        extras={"backend": "pybullet", "component_only": True},
     )

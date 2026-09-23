@@ -1,39 +1,38 @@
-"""make_backend forwards spec.horizon as max_episode_steps.
+"""Both retained factories must honor the public horizon and action contracts."""
 
-Uses a kwargs-capturing stub in place of ManiSkillBackend — no sim spawned.
-The audited bug: PickCube's registered TimeLimit (50) silently truncated
-every episode while specs declared horizon 120.
-"""
-
+import numpy as np
 import pytest
 
-import alpha_gym.simulations.maniskill_backend as msb
-from alpha_gym.benchmarks import get
-from alpha_gym.benchmarks._spec import make_backend
+from alpha_gym.benchmarks import get, list_tasks, make
+from alpha_gym.benchmarks._spec import TaskSpec, make_backend
 
 
-class _Capture:
-    captured = None
+@pytest.mark.parametrize("task_id", list_tasks())
+def test_explicit_horizon_and_both_arms(task_id):
+    spec, backend = make(task_id, sim_kwargs_override={"seed": 3, "max_episode_steps": 2})
+    try:
+        backend.reset(seed=3)
+        assert len(backend.runtime.robot_names) == 2
+        initial = backend.get_state()
+        action = np.zeros(backend.embodiment.controller_layout.action_dim)
+        assert backend.step(action)[3] is False
+        assert backend.step(action)[3] is True
+        backend.set_state(initial)
+        assert backend.step(action)[3] is False
+        assert backend.step(action)[3] is True
+        backend.reset(seed=3)
+        assert backend.step(action)[3] is False
+    finally:
+        backend.close()
 
-    def __init__(self, **kwargs):
-        _Capture.captured = kwargs
+
+def test_missing_runtime_has_no_legacy_fallback():
+    spec = TaskSpec(task_id="test.unwired", direction="object_centric", embodiment_name="dual_franka")
+    with pytest.raises(ValueError, match="explicit RuntimeV2"):
+        make_backend(spec)
 
 
-@pytest.fixture()
-def capture_backend(monkeypatch):
-    monkeypatch.setattr(msb, "ManiSkillBackend", _Capture)
-    _Capture.captured = None
-    return _Capture
-
-
-def test_horizon_forwarded(capture_backend):
-    spec = get("object_centric.franka_tabletop")
-    make_backend(spec)
-    assert capture_backend.captured["max_episode_steps"] == spec.horizon
-
-
-def test_explicit_sim_kwargs_win(capture_backend, monkeypatch):
-    spec = get("object_centric.franka_tabletop")
-    monkeypatch.setitem(spec.sim_kwargs, "max_episode_steps", 33)
-    make_backend(spec)
-    assert capture_backend.captured["max_episode_steps"] == 33
+def test_removed_backend_is_not_silently_ignored():
+    from alpha_gym.simulations.runtime_registry import UnsupportedRuntimeBackendError
+    with pytest.raises(UnsupportedRuntimeBackendError):
+        make_backend(get("object_centric.causal_dual_franka_v1"), backend="maniskill")

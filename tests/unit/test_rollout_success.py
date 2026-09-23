@@ -46,14 +46,17 @@ def test_truncated_but_successful_demo_is_successful():
     # Predicate fires at step 2 via projected info; episode never terminates
     # (pure truncation at horizon). Old heuristic → False; new path → True.
     spec = TaskSpec(
-        task_id="test.stub", direction="object_centric", embodiment_name="franka",
+        task_id="test.stub",
+        direction="object_centric",
+        embodiment_name="franka",
         horizon=4,
-        success=SuccessSpec(name="object_in_target_zone",
-                            extras={"distance_threshold_m": 0.05}),
+        success=SuccessSpec(
+            name="test.distance", predicate=lambda obs, info, extras: info["object_to_target_dist"] <= 0.05
+        ),
     )
     infos = [
         {"object_to_target_dist": 0.5},
-        {"object_to_target_dist": 0.01},   # inside threshold from step 2 on
+        {"object_to_target_dist": 0.01},  # inside threshold from step 2 on
         {"object_to_target_dist": 0.01},
         {"object_to_target_dist": 0.01},
     ]
@@ -65,14 +68,17 @@ def test_truncated_but_successful_demo_is_successful():
 
 def test_sticky_success_survives_leaving_the_zone():
     spec = TaskSpec(
-        task_id="test.stub", direction="object_centric", embodiment_name="franka",
+        task_id="test.stub",
+        direction="object_centric",
+        embodiment_name="franka",
         horizon=3,
-        success=SuccessSpec(name="object_in_target_zone",
-                            extras={"distance_threshold_m": 0.05}),
+        success=SuccessSpec(
+            name="test.distance", predicate=lambda obs, info, extras: info["object_to_target_dist"] <= 0.05
+        ),
     )
     infos = [
         {"object_to_target_dist": 0.01},
-        {"object_to_target_dist": 0.9},    # left the zone again
+        {"object_to_target_dist": 0.9},  # left the zone again
         {"object_to_target_dist": 0.9},
     ]
     ep = _gen(spec, infos).generate(seed=0)
@@ -82,8 +88,11 @@ def test_sticky_success_survives_leaving_the_zone():
 
 def test_no_spec_falls_back_to_info_flag():
     spec = TaskSpec(
-        task_id="test.stub", direction="object_centric", embodiment_name="franka",
-        horizon=3, success=None,
+        task_id="test.stub",
+        direction="object_centric",
+        embodiment_name="franka",
+        horizon=3,
+        success=None,
     )
     infos = [{}, {"success": True}, {}]
     ep = _gen(spec, infos).generate(seed=0)
@@ -92,10 +101,13 @@ def test_no_spec_falls_back_to_info_flag():
 
 def test_predicate_negative_stays_negative():
     spec = TaskSpec(
-        task_id="test.stub", direction="object_centric", embodiment_name="franka",
+        task_id="test.stub",
+        direction="object_centric",
+        embodiment_name="franka",
         horizon=3,
-        success=SuccessSpec(name="object_in_target_zone",
-                            extras={"distance_threshold_m": 0.05}),
+        success=SuccessSpec(
+            name="test.distance", predicate=lambda obs, info, extras: info["object_to_target_dist"] <= 0.05
+        ),
     )
     # Env even claims native success — the declared predicate must win.
     infos = [{"object_to_target_dist": 0.5, "success": True}] * 3

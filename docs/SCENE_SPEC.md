@@ -1,133 +1,41 @@
-# Scene Architecture: SceneSpec → Interpreters → Middleware → Planning
+# SceneSpec and Runtime V2
 
-alpha_gym owns its scenes. A task is no longer a simulator env-id: it is a
-**SceneSpec** (YAML) loaded by a **per-simulator interpreter**, driven
-through **one middleware API**, with **sim-agnostic motion planning** on
-top. The same scene + seed produces the same named entities and the same
-initial placements on every backend.
+The schema and the separation between tasks, scenes, robot models and runtime
+implementations remain intact. Only dual-Franka and dual-Flexiv environments
+are shipped.
 
-```
-scenes/library/*.yaml   (L1: unified description; robots stay standard URDF)
-        │
-scenes/interpreters/    (L2: maniskill / pybullet / isaaclab loaders)
-        │
-SimBackend middleware   (L3: reset/step + named-entity state API + projection)
-        │
-alpha_gym/planning/     (L4: mplib planner + per-sim executors + experts)
-```
+- `TaskSpec` declares identity, embodiment, backend, runtime factory, reset,
+  horizon, success criterion and taxonomy.
+- `SceneSpec` retains robot, entity, camera, workspace, dynamics, task-binding
+  and seeded-spawn fields. Quaternions use wxyz; conversion helpers are shared.
+- `SimRuntimeV2` exposes named robot/entity state, typed action commands,
+  contacts, cameras, reset, snapshots and close.
+- `RuntimeV2SimBackendAdapter` serves existing evaluation and data consumers.
+  It does not infer a primary arm for ambiguous single-robot accessors.
 
-## L1 — SceneSpec (`alpha_gym/scenes/spec.py`)
+## Concrete assembly
 
-Format decision: **own YAML schema referencing standard URDF robot files**.
-URDF alone cannot describe worlds/cameras/task semantics; SDF has no SAPIEN
-path; USD is unreadable by PyBullet — so the scene schema is ours and the
-robot leaves stay URDF (per-backend variants where mesh formats force it:
-PyBullet loads obj/stl/dae only, so e.g. Franka uses `pybullet_data`'s
-obj-mesh panda via `extras["urdf_variants"]["pybullet"]`).
+The only YAML library scene is `causal_dual_franka_v1`. Its two `franka`
+components are named `left` and `right`. `CausalSceneSpec.to_scene_spec()`
+adds the seeded objects and uses `DualFrankaWorld.from_scene_spec()` to build
+physics. Different scene seeds require different runtime instances.
 
-A scene declares: `workspace` (owned table with top at z=0 + ground, robot
-base at the ORIGIN — an mplib planning constraint), `robots` (embodiment
-references), `entities` (box/sphere/cylinder/mesh/urdf/site with seeded
-`spawn` distributions), `cameras`, and the **task bindings**:
+Flexiv uses the combined R1/UMI3 model. `TabletopRearrangementWorld` builds its
+containers, drawer and task objects from the typed `RearrangementScene`.
+The registered factory owns this assembly; it is not a generic SceneSpec
+interpreter for arbitrary robots.
 
-```yaml
-task:
-  success: {name: cube_lifted_to_target, extras: {lift_threshold_m: 0.10}}
-  projection:                       # predicate keys ← NAMED entity state
-    cube_pose: {entity: cube, attr: pos}
-    target_xy: {entity: goal, attr: pos.xy}
-    object_to_target_dist: {distance: [cube, goal]}
-    door_qpos: {entity: cabinet, attr: joint_qpos, joint: joint_0}
-    rot_error_rad: {rot_error: [cube, goal]}
-```
+Legacy single-arm scene interpreters have been removed. New implementations
+should register an explicit Runtime V2 factory and validate the declared
+scene features before construction. `scenes.support` only advertises the
+retained implementations.
 
-Spawn sampling runs in the middleware with the episode seed
-(`sample_spawns`) — every simulator receives the SAME concrete poses.
-Quaternions are wxyz everywhere, canonicalized to the qw≥0 hemisphere
-(PyBullet canonicalizes; SAPIEN returns as-set; q ≡ −q).
+## Action and camera contracts
 
-Asset URIs: `partnet://<id>`, `maniskill_asset://<rel>`,
-`maniskill_data://<rel>`, `pybullet_data://<rel>`, `submodule://`,
-`file://`, `http(s)://` — resolved by `alpha_gym/assets/registry.py`.
+| Runtime | Action | Cameras |
+|---|---|---|
+| Dual Franka | 14 values: left/right world-frame translation, rotation-vector delta and jaw width in metres | overhead and two wrist views |
+| Dual Flexiv | 20 values: right/left relative TCP translation, rotation-6D and normalized gripper | base, two wrists; T08 adds topdown |
 
-## L2 — Interpreters (`alpha_gym/scenes/interpreters/`)
-
-- **maniskill.py** — one generic registered env `AlphaGymScene-v1` builds
-  any spec (`scene.actors` / `scene.articulations` are the handles).
-- **pybullet.py** — direct construction; xyzw↔wxyz confined to this file.
-- **isaaclab.py** — TWO layers: `translate_scene` (pure-python cfg plan,
-  unit-tested everywhere) and `assemble` (**verify on Isaac box**). Isaac
-  Sim does not install on this WSL2 machine — the documented pip attempt
-  (`isaacsim-core` from pypi.nvidia.com, isolated venv) fails at the
-  package level, as NVIDIA does not support WSL2. Finish `assemble` +
-  `IsaacLabBackend.reset/step` on an Isaac-capable machine; every Isaac
-  claim in the code is marked.
-
-## L3 — Middleware
-
-`SimBackend` (unchanged reset/step/close/apply_dr contracts) gains the
-**named-entity state API**: `entity_names`, `get_entity_pose` (7D wxyz),
-`set_entity_pose`, `get_joint_qpos`, `get_joint_open_frac`,
-`get_robot_qpos`. `scenes/projection.py` evaluates a spec's bindings
-through that API into `info` each step — success evaluation is therefore
-IDENTICAL code on every simulator (the per-ManiSkill-env-id projector
-system was deleted).
-
-`make(task_id, backend=...)` / runner `--backend {maniskill,pybullet,isaaclab}`
-runs any owned-scene task on any backend that passes the **capability
-gate** (`scenes/support.py`): robot registered/loadable, assets present,
-mesh formats valid — otherwise `UnsupportedRobotError` naming which
-backends DO support the robot and what to install/convert (with
-close-match suggestions for uid typos).
-
-## L4 — Planning (`alpha_gym/planning/`)
-
-`MotionPlanner` wraps mplib 0.1.1 (URDF in → joint trajectories out; the
-simulator is not involved, so ONE planner serves every backend). Executors
-turn trajectory rows into per-sim joint-position targets 1:1 with control
-steps. Baked-in mplib gotchas: explicit SRDF required (autogeneration is
-refused), `current_qpos` copied (in-place mutation), move-group-only rows,
-robot base at origin.
-
-Bindable experts (`planning/experts/`) get `bind(backend, spec)` per
-episode from the generator/runner and read exact state through the
-middleware. `PickCubeExpert` (plan → screw-descend → grasp → lift-to-goal):
-
-- succeeds 3/3 on ManiSkill AND 3/3 on PyBullet at the same scene/seed;
-- scores **1.00** through the runner CLI over random train-split seeds
-  (`--policy scripted:pick_cube_expert`);
-- open-loop replay of a recorded demo reproduces success with 0.0000 qpos
-  drift (determinism pin, tested).
-
-## Honest findings (measured, tested, documented)
-
-- **Single-frame MLP BC is closed-loop unstable on contact-precise tasks**:
-  qpos-error feedback with gain > 1 (exponential divergence from t≈20),
-  not fixed by tight fitting, a time feature, or input-noise augmentation
-  (`train_bc --qpos-noise`). This is the known motivation for
-  action-chunking/diffusion policies — the M7 roadmap item. BC is asserted
-  mechanically end-to-end; no success-rate is claimed for it.
-- **Cross-sim physics differs** even with identical geometry, thresholds,
-  and initial states: cross-backend rows measure sim transfer, never the
-  "same experiment" (per-cell `sim` column records the engine).
-- In-hand tasks' success switched from the upstream envs' criteria to
-  alpha_gym's rot-error predicate on OWNED sampled goals — a benchmark
-  version change, recorded in the task metadata.
-
-## Adding a scene / running cross-backend
-
-```bash
-# any owned-scene task, any backend
-python -m alpha_gym.benchmarks.evaluation.runner \
-    --filter "implementation_status=implemented" --episodes 5 \
-    --backend pybullet --out-dir eval_out/pb
-
-# expert demos on either sim
-python -m tools.data_gen.collect --task object_centric.franka_tabletop \
-    --method scripted --out demos/pick  # + collect(policy=PickCubeExpert(), backend=...)
-```
-
-New scene: drop a YAML in `alpha_gym/scenes/library/`, reference an
-embodiment + predicates that exist, and every interpreter can load it —
-`tests/unit/test_isaac_translation.py::test_every_library_scene_translates`
-and the cross-sim parity suite pick it up automatically.
+Do not reuse one robot's flat action vector for the other. Use the typed
+`hold_action()` / `hold_umi_action()` helpers and named robot accessors.

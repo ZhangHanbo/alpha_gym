@@ -13,13 +13,13 @@ def test_no_filter_passthrough():
 
 
 def test_direction_filter():
-    out = filter_tasks(list_tasks(), "direction=articulated")
-    assert out and all(t.startswith("articulated.") for t in out)
+    out = filter_tasks(list_tasks(), "direction=long_horizon")
+    assert out and all(t.startswith("long_horizon.") for t in out)
 
 
 def test_and_semantics():
-    out = filter_tasks(list_tasks(), "direction=object_centric,embodiment_name=franka")
-    assert "object_centric.franka_tabletop" in out
+    out = filter_tasks(list_tasks(), "direction=object_centric,embodiment_name=dual_franka")
+    assert "object_centric.causal_dual_franka_v1" in out
     assert all(t.startswith("object_centric.") for t in out)
 
 

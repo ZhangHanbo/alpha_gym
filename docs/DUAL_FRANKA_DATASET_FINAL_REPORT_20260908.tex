@@ -1,0 +1,378 @@
+\documentclass[11pt,a4paper,fontset=fandol]{ctexart}
+
+\usepackage[a4paper,margin=2.0cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{array,booktabs,longtable,tabularx}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{fancyhdr}
+\usepackage{lastpage}
+\usepackage{listings}
+\usepackage{seqsplit}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!55!black,
+  urlcolor=blue!60!black,
+  pdftitle={Dual-Franka Composition Dataset Final Generation and G2 Validation Report},
+  pdfauthor={Codex}
+}
+\setlist[itemize]{leftmargin=2em,itemsep=0.25em,topsep=0.4em}
+\setlist[enumerate]{leftmargin=2.2em,itemsep=0.25em,topsep=0.4em}
+\renewcommand{\arraystretch}{1.18}
+\setlength{\headheight}{14pt}
+\setlength{\emergencystretch}{3em}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\pass}{\textcolor{green!45!black}{\textbf{PASS}}}
+\newcommand{\warn}{\textcolor{orange!80!black}{\textbf{WARN}}}
+
+\lstdefinestyle{report}{
+  basicstyle=\ttfamily\small,
+  columns=fullflexible,
+  frame=single,
+  breaklines=true,
+  keepspaces=true,
+  showstringspaces=false,
+  backgroundcolor=\color{gray!4},
+  rulecolor=\color{gray!35}
+}
+\lstset{style=report}
+\setcounter{tocdepth}{1}
+
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{双 Franka 组合泛化数据集}
+\rhead{最终生成与 G2 验证报告}
+\cfoot{\thepage/\pageref{LastPage}}
+
+\title{\textbf{双 Franka 组合泛化数据集\\最终生成、恢复与 G2 验证报告}}
+\author{Codex}
+\date{2026-09-08（Asia/Singapore）}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\code{causal\_pybullet\_dual\_franka\_composition\_v1} 已完成全量生成与正式 G2
+发布门禁。最终数据包含 12,900 个物理闭环 episode、64,100 个语义段、
+16,022,048 个 H16/stride-4 窗口、63,397,322 个控制动作和 807 个原子 shard；
+train/validation/五个 test split 均与冻结 population 精确一致。所有轨迹均来自双 Franka
+PyBullet 闭环执行，使用 14D 世界坐标 Cartesian action、240/20 Hz 固定步进、中央碰撞
+supervisor、真实双指接触和 direct/中央台面 relay 路由；物体 attachment constraint 数为零。
+
+规范内六层审计全部通过：schema 与任务身份、物理 rollout 证据、语义标签、动作窗口转换、
+split/slot 泄漏、文件 checksum 与真实 DataLoader 均为 \pass。另使用用户指定的
+\code{hbtools/skills/roblearn-data} 审计器独立复核 12,900 条 episode manifest 和 64,100 条
+segment manifest，结果同为 \pass。恢复过程通过 episode 级原子 checkpoint 保证 exactly-once；
+最终无缺失、重复、半成品 shard 或终止失败。数据根目录约 24.91 GB，
+\code{COMPLETE.json} 已发布，\code{progress.json} 状态为 \code{complete\_g2\_pass}。
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+\section{最终结论}
+
+\begin{tabularx}{\textwidth}{L{4.0cm}YL{2.0cm}}
+\toprule
+门禁 & 最终证据 & 状态 \\
+\midrule
+Canonical population & 12,900/12,900 episode；807/807 shard & \pass \\
+跨层计数 & 64,100 segment；16,022,048 window；63,397,322 action & \pass \\
+物理与控制 & 双 Panda、真实接触、碰撞监督；attachment constraint = 0 & \pass \\
+时序与窗口 & $s_t\to a_t^{\mathrm{executed}}\to s_{t+1}$；跨边界窗口为 0 & \pass \\
+数据隔离 & 七个 split 精确对账；slot--semantic 最大频率 0.11773 & \pass \\
+Artifact & 807 个 shard checksum 全量重算；无重复 sample key & \pass \\
+真实 DataLoader & workers 0/2、双 rank、resume、drop-last 与 shape 检查 & \pass \\
+外部审计 & hbtools episode/segment manifest audit & \pass \\
+仓库回归 & Ruff 通过；280 passed、1 skipped & \pass \\
+发布标记 & \code{COMPLETE.json} = PASS；\code{complete\_g2\_pass} & \pass \\
+\bottomrule
+\end{tabularx}
+
+\paragraph{唯一跳过项。}
+测试环境缺少 Vulkan/GLVND 驱动，因此 ManiSkill renderer 探测为 1 skipped；本数据集的
+生成、重放和证据均使用 PyBullet/TinyRenderer，不受该项影响。它仍是未来进行 ManiSkill
+视觉后端验收前需要关闭的环境风险。
+
+\section{冻结数据与协议}
+
+\subsection{位置、规模与原子结构}
+
+\begin{lstlisting}
+/home/zhb/datasets/alpha_gym/
+  causal_pybullet_dual_franka_composition_v1
+\end{lstlisting}
+
+\begin{center}
+\begin{tabular}{lrr}
+\toprule
+指标 & 最终值 & 目标值 \\
+\midrule
+Episode & 12,900 & 12,900 \\
+Semantic segment & 64,100 & 64,100 \\
+H16/stride-4 sample & 16,022,048 & 协议推导值 \\
+Executed action & 63,397,322 & 轨迹聚合值 \\
+Shard & 807 & 807 \\
+Task definition & 258 & 258 \\
+数据文件 & 16,971 & --- \\
+目录字节数 & 24,907,557,283 & --- \\
+终止失败 & 0 & 0 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+每个 shard 包含 \code{manifest.json}、\code{episodes.jsonl}、
+\code{segment\_labels.jsonl}、\code{samples.parquet}、\code{audit.json} 和 episode 轨迹。
+manifest 固化局部计数、动作一阶/二阶统计和全部文件 SHA-256。全量验证重新计算每个 shard
+的 checksum，而不是信任生成时结果。
+
+\subsection{Split 与任务族}
+
+\begin{center}
+\begin{tabular}{lrr}
+\toprule
+Split & Episode & 语义 \\
+\midrule
+train & 6,600 & 132 个训练程序，每个 50 replicas \\
+validation & 300 & 6 个验证程序，每个 50 replicas \\
+test\_id & 1,200 & 已见程序、新 matched scene \\
+test\_composition & 1,200 & 未见有序组合 \\
+test\_paraphrase & 1,200 & 已见程序、新语言表述 \\
+test\_semantic & 1,200 & 未见三子句语义宏 \\
+test\_visual & 1,200 & 已见程序、视觉 OOD \\
+\midrule
+合计 & 12,900 & 五个 test split 均为独立 1,200 条 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+任务种类计数为：atomic 1,800；seen pair 4,200；multi-solution 600；validation 300；
+五个评测族合计 6,000。评估侧 1,200 个 matched-scene group 均含五种干预，组内结构与
+初始机器人配置严格相同，仅改变受测因素。
+
+\subsection{双臂协作路由}
+
+受限于左右 Panda 的物理可达域，每个语义移动由中央调度器在 direct 与中央台面 relay 间
+确定性选择。relay 扩展 motion phase，但不改变任务子句、semantic segment 或成功谓词。
+
+\begin{center}
+\begin{tabular}{lr}
+\toprule
+路由 & 语义段数 \\
+\midrule
+left direct & 18,511 \\
+right direct & 16,583 \\
+left $\rightarrow$ right table handover & 14,638 \\
+right $\rightarrow$ left table handover & 14,368 \\
+\midrule
+合计 & 64,100 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+两种 relay 都使用中央台面物理交接：donor 放置并卸载，receiver 重新观测、抓取和继续执行。
+数据中不存在把物体约束到夹爪的捷径。
+
+\section{中断恢复与 exactly-once}
+
+\subsection{恢复协议}
+
+早期长跑在 shard 尚未封装时受到外部会话终止。生成器因此升级为 episode 级原子提交：
+
+\begin{enumerate}
+  \item 每个 episode 在临时目录生成 trajectory、metadata、segments、samples、stats 与 manifest；
+  \item 完成长度、边界、样本和 SHA-256 检查后，以原子 rename 发布 checkpoint；
+  \item 恢复时同时验证 episode identity、configuration hash 和文件 checksum；
+  \item shard 只聚合完整 checkpoint，聚合成功后才清理对应 checkpoint；
+  \item 不完整临时目录永远不计入 population。
+\end{enumerate}
+
+真实 kill/restart 演练确认：中断前封存的 episode 在恢复后 trajectory SHA-256 不变，最终 2/2
+identity 唯一、无重复、无漏样本。全量续跑最终复用了 9,264 条已完成 episode，补齐剩余
+3,636 条并封装为 807 个 shard；发布时 checkpoint 与临时目录均清空。
+
+\subsection{配置与源码未漂移}
+
+协议记录的 16 个核心生成源文件在发布前逐一执行 SHA-256 校验，16/16 为 OK；包括双 Franka
+environment/expert、PyBullet action/config/franka/grasp/supervisor/world，以及 composition 的
+schema/plans/scene/rollout/samples/dataset/validator。Panda URDF、依赖版本、仿真配置和任务目录
+也在协议中冻结。
+
+全量审计阶段发现 canonical validator 对同一 NPZ 字段重复解压，导致约 2 小时仅扫描至
+第 104 个 shard。为不改变被冻结的 validator，新增了一个非生成契约启动器，仅在单个
+\code{NpzFile} 生命周期内缓存成功读取的数组，然后调用原始 \code{validate\_dataset}。
+逐元素等价 smoke test 通过；canonical \code{validate.py} 的 SHA-256 始终保持不变。
+
+\section{六层 G2 验证结果}
+
+\subsection{Layer 1：schema 与静态身份}
+
+\begin{itemize}
+  \item 12,900 episode identity 与冻结的 episode plan 按全局 index 完全一致；
+  \item 258 个任务定义与 catalog hash 一致；无重复 episode ID；
+  \item 807 个 shard index 连续，局部/全局计数与 metadata 一致。
+\end{itemize}
+
+\subsection{Layer 2：物理 rollout 与同步视觉}
+
+每个 episode 在生成时经过物理成功谓词、目标/非目标对象、禁碰穿透、载荷保持和真实接触门禁。
+验证侧又从七个 split 各选 3 个 episode，共 21 条，按冻结状态轨迹同步还原：
+
+\begin{itemize}
+  \item 世界坐标正俯视相机；
+  \item 左腕 145\textdegree{} 等距鱼眼近似；
+  \item 右腕 145\textdegree{} 等距鱼眼近似；
+  \item 三张图全部来自同一 recorded $T+1$ frame。
+\end{itemize}
+
+证据视频为 H.264、816$\times$288、12 fps、1,008 帧、84 秒；视频与所有静帧都记录
+SHA-256，完整审计重新验证这些哈希。
+
+\subsection{Layer 3：语义标签}
+
+64,100 个 semantic segment 与每条 trajectory 的 segment ID、任务子句、route stage 和合法
+multi-solution sequence 对齐。multi-solution 的合法子目标顺序被保留，不把其中一个合法解
+误标为唯一答案。
+
+\subsection{Layer 4：窗口与时间语义}
+
+对 16,022,048 个窗口执行全量检查：
+
+\begin{itemize}
+  \item 动作契约为 $s_t\rightarrow a_t^{\mathrm{executed}}\rightarrow s_{t+1}$；
+  \item horizon = 16，stride = 4，每个动作对应 12 个 physics step；
+  \item window 跨 semantic boundary 数为 0；跨 route-stage boundary 数为 0；
+  \item action mask 精确重复到 14 个动作维度；padding 区非零动作数为 0；
+  \item 每个有效 chunk 元素与原始 trajectory 的 executed action 以 $10^{-7}$ 绝对容差匹配；
+  \item 14 个动作维度方差均非零。
+\end{itemize}
+
+\subsection{Layer 5：split 与泄漏}
+
+七个 split 数量精确匹配。训练集 9 个物理 slot 与 9 个 semantic ID 的最大条件频率为
+0.117727，低于冻结阈值 0.18。另发布 deterministic
+\code{composition1000\_v1} 视图：覆盖全部 132 个训练任务，每任务 7--8 个 episode，选择
+SHA-256 固定，便于低成本对照实验。
+
+\subsection{Layer 6：artifact 与真实 DataLoader}
+
+\begin{itemize}
+  \item 807 个 shard 全文件 checksum 通过；16,022,048 个 sample key 全局唯一；
+  \item DataLoader 在 \code{num\_workers=0} 与 2 下首 batch 顺序一致；
+  \item 两个 distributed rank 的前 512 个 index 交集为 0；
+  \item seed 20260906、cursor 37 的 resume 顺序精确重放；
+  \item batch shape：proprioception $8\times14$，action/mask $8\times16\times14$；
+  \item policy 可见字段严格限制为 task、history、observation reference 和 proprioception。
+\end{itemize}
+
+\section{闭环重试与轨迹扩充}
+
+12,693/12,900 个 episode 首次生成成功，首试通过率为 98.40\%；207 个 episode 至少经过一次
+确定性 corrective retry，重试后 12,900/12,900 全部成功。总 rejected attempt 为 305，
+最大成功 attempt index 为 14，低于上限 16；每次失败都保留 failure code 与 corrective seed。
+
+\begin{center}
+\begin{tabular}{lr@{\qquad}lr}
+\toprule
+Failure code & 次数 & Failure code & 次数 \\
+\midrule
+TRACKING\_TIMEOUT & 188 & SAFETY\_REJECT & 49 \\
+WRONG\_TARGET & 27 & PAYLOAD\_LOST\_IN\_TRANSFER & 17 \\
+COLLATERAL\_OBJECT\_MOTION & 13 & ASSERTIONERROR & 4 \\
+FORBIDDEN\_PENETRATION & 4 & GRASP\_UNSTABLE & 2 \\
+GRASP\_NO\_BILATERAL\_CONTACT & 1 & 合计 & 305 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+轨迹扩充覆盖 approach offset 4/8/12 cm（21,404/21,360/21,336 段）、contact offset
+2/4/6 cm（21,590/21,404/21,106 段）、42,510 次 failed-close recovery 和 4,063 个边界初始
+配置。这些是闭环 corrective 行为覆盖，不是数据集内的失败 episode。
+
+\section{hbtools 独立审计与仓库回归}
+
+按 \code{hbtools/skills/roblearn-data} 的发布流程，使用其
+\code{scripts/audit\_records.py} 对聚合 manifest 执行独立审计：
+
+\begin{center}
+\begin{tabular}{lrl}
+\toprule
+对象 & 数量 & 结果 \\
+\midrule
+Episode manifest & 12,900 & \pass \\
+Segment manifest & 64,100 & \pass \\
+Auditor SHA-256 & \multicolumn{2}{l}{\code{8cdef2c36dd9f319a9cd274b9c72d91037e6440cb2ce6e89e52a749782b3560a}} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+最后执行仓库级回归：Ruff 全通过；PyTest 280 passed、1 skipped、0 failed。新增缓存启动器也通过
+Ruff 和 NPZ 逐字段等价 smoke test。
+
+\section{发布产物与哈希}
+
+\begin{longtable}{L{4.1cm}L{10.4cm}}
+\toprule
+产物/契约 & SHA-256 或说明 \\
+\midrule
+\endfirsthead
+\toprule
+产物/契约 & SHA-256 或说明 \\
+\midrule
+\endhead
+Configuration & \seqsplit{eb31a082668abe8e8d1d8513bafbfea0f8051ea4ce16adc44baec1fd8c10a925} \\
+Implementation bundle & \seqsplit{b7be7a5100ef8111b311ee7b24318f827826372fbaf860ca7aab513cafe31bd4} \\
+Task catalog & \seqsplit{95feb8428d7c554d47a012909db2abca3a02bf20a15e991c7194a072929a27e6} \\
+Protocol（canonical） & \seqsplit{6e75f2ba4ca7293b61ae3c1371d3deb3149a13ea4141d6e96425698094172b5d} \\
+Metadata（canonical） & \seqsplit{8a1b1d12873c6819b53df4fb9635c6bf3fabd41c64d0930d98e6acfe48c39ff6} \\
+Audit（canonical） & \seqsplit{f6a61cc209e1720bdfb3c6f782377a4e49cad3e74c2869c3d4d74400a12d00d1} \\
+Composition1000 selection & \seqsplit{1396a47fd80c1be7db75c7acafed13343e3e12179bd32eb202d091260a09cb14} \\
+Visual audit video & \seqsplit{d74f35197609cb67ac1839cf6d17fded5d9438d763f6697c42078b964652d419} \\
+hbtools episode report & \seqsplit{18c34e70e822eeca934f4b5d1eff790af9502ba57b8f3ebb7ab9e2dbfbe421fb} \\
+hbtools segment report & \seqsplit{486f9335522a961188841f51e447c0ef69916afb3c989c155f79afe53f77f3d2} \\
+\code{COMPLETE.json} 文件 & \seqsplit{63b5a2ce82036b9360f0249a204a3a940f29bbe440d6ca81746f28976405e6ff} \\
+\bottomrule
+\end{longtable}
+
+主要发布文件：
+
+\begin{itemize}
+  \item \code{metadata.json}：全局 episode/segment/sample/action/shard/split 计数；
+  \item \code{protocol.json}：时序、样本、可见字段、恢复、源码与仿真契约；
+  \item \code{audit.json}：六层 G2 证据、重试、泄漏、loader 与动作统计；
+  \item \code{COMPLETE.json}：最终 PASS 及 canonical hash 汇总；
+  \item \code{views/composition1000\_v1.json}：任务平衡的 1,000-episode 固定视图；
+  \item \code{evidence/synchronized\_visual\_audit.mp4}：同步三相机证据视频；
+  \item \code{evidence/hbtools\_roblearn\_data/}：外部 manifest 审计报告。
+\end{itemize}
+
+\section{剩余风险与使用边界}
+
+\begin{itemize}
+  \item RGB 由状态轨迹确定性重渲染；视频是派生 sidecar，不是逐帧预物化在每个训练 sample 中；
+  \item TinyRenderer 的可重复视觉并不等价于真实相机域或 sim-to-real 保真；
+  \item ManiSkill/Vulkan 后端尚需在具备 GLVND/Vulkan 驱动的机器上另行关闭渲染门禁；
+  \item 本发布证明的是 PyBullet 双 Franka benchmark、轨迹与训练 artifact 的一致性，不代表
+        真实 Franka 力矩/阻抗控制已经部署；
+  \item 训练、评估和统计必须按现有 split/manifest 使用，不能跨 split 重采样或以 scene 指纹
+        重新混洗后宣称同一 benchmark。
+\end{itemize}
+
+\section{最终判定}
+
+\begin{center}
+\fbox{\parbox{0.91\textwidth}{
+\centering
+\Large\textbf{Release Gate: \pass}\\[0.6em]
+\normalsize
+12,900/12,900 episode 与 807/807 shard 已完成；六层 G2、hbtools manifest 审计、
+真实 DataLoader 检查、同步可视化和仓库回归全部通过。数据集可作为
+\code{causal\_pybullet\_dual\_franka\_composition\_v1} 冻结版本进入训练与评测。
+}}
+\end{center}
+
+\end{document}

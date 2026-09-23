@@ -1,8 +1,9 @@
 """Declarative projection evaluator against a fake backend (no sim)."""
 
 import numpy as np
+import pytest
 
-from alpha_gym.scenes.projection import evaluate
+from alpha_gym.scenes.projection import StateUnavailableError, evaluate
 from alpha_gym.scenes.spec import ProjectionBinding, yaw_to_quat_wxyz
 
 
@@ -48,12 +49,20 @@ def test_all_binding_forms():
     assert abs(out["rot_error_rad"] - np.pi / 2) < 1e-9
 
 
-def test_failed_binding_skipped_not_raised():
+def test_partial_projection_must_be_explicit():
     out = evaluate({
         "good": ProjectionBinding(entity="cube", attr="pos"),
         "bad": ProjectionBinding(entity="ghost", attr="pos"),
-    }, _FakeBackend())
+    }, _FakeBackend(), allow_partial=True)
     assert "good" in out and "bad" not in out
+
+
+def test_failed_binding_is_strict_by_default():
+    with pytest.raises(StateUnavailableError):
+        evaluate(
+            {"bad": ProjectionBinding(entity="ghost", attr="pos")},
+            _FakeBackend(),
+        )
 
 
 def test_empty_bindings():

@@ -1,48 +1,38 @@
-"""Success-predicate registry tests."""
+"""Runtime success flags retain explicit error semantics."""
 
 import numpy as np
+import pytest
 
-from alpha_gym.benchmarks import success_registry
-
-
-def test_get_known_predicate():
-    pred = success_registry.get("door_open_threshold")
-    assert callable(pred)
+from alpha_gym.benchmarks import success_registry as sr
 
 
-def test_evaluate_unknown_returns_false():
-    # evaluate() is tolerant — unknown name → False, never raise.
-    assert success_registry.evaluate("nonsense", {}, {}, {}) is False
+@pytest.mark.parametrize(
+    "value, expected", [(False, False), (True, True), (0, False), (np.array([True]), True)]
+)
+def test_native_success(value, expected):
+    assert sr.evaluate("native_success", {}, {"success": value}, {}) is expected
 
 
-def test_door_open_threshold_uses_extras():
-    obs = {"door_qpos": 0.6}
-    assert success_registry.evaluate("door_open_threshold", obs, {}, {"door_qpos_threshold": 0.5})
-    assert not success_registry.evaluate(
-        "door_open_threshold", {"door_qpos": 0.4}, {}, {"door_qpos_threshold": 0.5})
+def test_missing_success_is_configuration_error():
+    with pytest.raises(sr.MissingSuccessInputError):
+        sr.evaluate("native_success", {}, {}, {})
 
 
-def test_object_in_target_zone_falls_back_to_info_success():
-    """Predicate must not crash when expected obs key is missing."""
-    assert success_registry.evaluate("object_in_target_zone", {}, {"success": True}, {})
-    assert not success_registry.evaluate("object_in_target_zone", {}, {"success": False}, {})
+def test_non_scalar_success_is_configuration_error():
+    with pytest.raises(sr.MissingSuccessInputError):
+        sr.evaluate("native_success", {}, {"success": [True, False]}, {})
 
 
-def test_cube_lifted_to_target_threshold():
-    obs = {"cube_pose": np.array([0.0, 0.0, 0.10]), "target_xy": (0.0, 0.0)}
-    assert success_registry.evaluate("cube_lifted_to_target", obs, {},
-                                     {"lift_threshold_m": 0.05})
-    obs = {"cube_pose": np.array([0.10, 0.10, 0.10]), "target_xy": (0.0, 0.0)}
-    # |xy| > radius
-    assert not success_registry.evaluate("cube_lifted_to_target", obs, {},
-                                         {"lift_threshold_m": 0.05, "target_xy_radius_m": 0.05})
+def test_removed_predicate_is_not_a_valid_benchmark():
+    with pytest.raises(sr.UnknownSuccessPredicateError):
+        sr.evaluate("door_open_threshold", {}, {}, {})
 
 
-def test_predicate_robust_to_exceptions():
-    """A predicate that crashes during evaluation returns False, not raises."""
-
+def test_predicate_bug_is_not_counted_as_task_failure(monkeypatch):
     def boom(obs, info, extras):
         raise RuntimeError("bad inputs")
 
-    success_registry.register("__boom_for_test", boom)
-    assert success_registry.evaluate("__boom_for_test", {}, {}, {}) is False
+    monkeypatch.setitem(sr.REGISTRY, "test.boom", boom)
+    with pytest.raises(sr.SuccessPredicateError) as exc:
+        sr.evaluate("test.boom", {}, {}, {})
+    assert isinstance(exc.value.__cause__, RuntimeError)

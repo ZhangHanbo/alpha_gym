@@ -1,0 +1,840 @@
+{
+  "arm_sources": {
+    "left": {
+      "joints": 8,
+      "links": 9,
+      "source": "C:\\Users\\yibo\\Documents\\openpi ui\\control_panel\\static\\assets\\flexiv\\flexiv_Rizon4_kinematics.urdf",
+      "source_sha256": "B7E03302AB362E7AC1DB9D666C6585CA3906670EAA7E944D1F545C30929D04FC"
+    },
+    "right": {
+      "joints": 8,
+      "links": 9,
+      "source": "C:\\Users\\yibo\\Documents\\openpi ui\\control_panel\\static\\assets\\flexiv\\flexiv_Rizon4R_kinematics.urdf",
+      "source_sha256": "40EFA19FC4414179FD0E598A15F2901DC7AD9B14C3620598C3E380CAA4766FB4"
+    }
+  },
+  "assembled_closed_frame": 264,
+  "asset_variant": "visual_lod_v1",
+  "dof": {
+    "left_arm": 7,
+    "left_gripper": 1,
+    "right_arm": 7,
+    "right_gripper": 1,
+    "total": 16
+  },
+  "files": {
+    "LICENSES/FLEXIV_ASSET_SOURCE.md": {
+      "bytes": 1662,
+      "sha256": "0547e35fe495633a5f7bebada38e2f175f08d43644c9c68da1d8f134f4944f0d"
+    },
+    "LICENSES/FLEXIV_LICENSE": {
+      "bytes": 11357,
+      "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+    },
+    "LICENSES/R1_UMI3_SOURCE_NOTE.txt": {
+      "bytes": 149,
+      "sha256": "80e231f57e8048fcddf0d4e46c0b22a0c2be3365350c334c0e3783c652a06b1f"
+    },
+    "config/scene_pose_frame_264.yaml": {
+      "bytes": 536,
+      "sha256": "f775e98a4fb590a39bec563d105f48913547edcb7bc3360ac986d4ffca47ebf3"
+    },
+    "config/scene_pose_frame_720.yaml": {
+      "bytes": 536,
+      "sha256": "e66c15b76295bfa4521a2c73621ac6c806b853aa16976aabdce4d0c604c91fd0"
+    },
+    "meshes/flexiv/Rizon4/collision/link0.stl": {
+      "bytes": 2584,
+      "sha256": "9238a0f8f81c932d176817f8d82dd0826f7821a343a518c9d65bd5eb676329bb"
+    },
+    "meshes/flexiv/Rizon4/collision/link0.stl.convex.stl": {
+      "bytes": 2584,
+      "sha256": "98017667f7b4dd32e6448e7cbfb19defceb6d90fd086d81a58002c3777ba4f39"
+    },
+    "meshes/flexiv/Rizon4/collision/link1.stl": {
+      "bytes": 2684,
+      "sha256": "31975c916fbf47b222da29d47d5232d731c8a11cac4bf90dd7bc284d02029976"
+    },
+    "meshes/flexiv/Rizon4/collision/link1.stl.convex.stl": {
+      "bytes": 2684,
+      "sha256": "7d3ab6a22059328b7edb3ba7a5302db4c10e991e4a70773ff732f30ab23a9a41"
+    },
+    "meshes/flexiv/Rizon4/collision/link2.stl": {
+      "bytes": 3184,
+      "sha256": "8e2d6386918c643435123eaf3bb5cfff6bcc0a6a9d13a274232194f671dac5b1"
+    },
+    "meshes/flexiv/Rizon4/collision/link2.stl.convex.stl": {
+      "bytes": 3184,
+      "sha256": "6b708055e3fd68b36ec1d18a1808acbdb751339837d9c548821f7c44beb1e8b5"
+    },
+    "meshes/flexiv/Rizon4/collision/link3.stl": {
+      "bytes": 2784,
+      "sha256": "7b8ccb311a38cad76874040b8d35169b475f33c3bc9117565094ebbccb5db8ae"
+    },
+    "meshes/flexiv/Rizon4/collision/link3.stl.convex.stl": {
+      "bytes": 2784,
+      "sha256": "8b64f609d168dd284359b44438d98925a01f224a0d0ae3efba35585a23370d67"
+    },
+    "meshes/flexiv/Rizon4/collision/link4.stl": {
+      "bytes": 2984,
+      "sha256": "c400b13596476f3487548d5059c48538c1d3a391bdbae038f8acb6620b04fa48"
+    },
+    "meshes/flexiv/Rizon4/collision/link4.stl.convex.stl": {
+      "bytes": 2984,
+      "sha256": "a9028b94f965e674dcf289421f42a31266c94d3a2f43974ec2e6912e5e646f08"
+    },
+    "meshes/flexiv/Rizon4/collision/link5.stl": {
+      "bytes": 3084,
+      "sha256": "d2dcdaa26c69369f307315302b79bccf03f75dfed3dd7c0a0b2aa8f2274237ab"
+    },
+    "meshes/flexiv/Rizon4/collision/link5.stl.convex.stl": {
+      "bytes": 3084,
+      "sha256": "ab1ded19ee71abdf97b3955a18e3cdc00dea313d7269963ce370c122049161b7"
+    },
+    "meshes/flexiv/Rizon4/collision/link6.stl": {
+      "bytes": 3484,
+      "sha256": "7cb50135bd29505c3c798ad3ec3d43bb3f3a08ec37be96fee2797df9a9597b60"
+    },
+    "meshes/flexiv/Rizon4/collision/link6.stl.convex.stl": {
+      "bytes": 3484,
+      "sha256": "dd2e8db21deb3a6f6818467f7350dc7d0e4b5f53293ba22bd7d64378af77ed5d"
+    },
+    "meshes/flexiv/Rizon4/collision/link7.stl": {
+      "bytes": 2984,
+      "sha256": "ea7f3b31e500a41d19c5ef1ac35d570d445baebef35eaae691df2f33886a0111"
+    },
+    "meshes/flexiv/Rizon4/collision/link7.stl.convex.stl": {
+      "bytes": 2984,
+      "sha256": "24c7dcc766f08e6dd18cf3e886aeb845a3cc9d172bea5f2ccb0c3e23ab74ee41"
+    },
+    "meshes/flexiv/Rizon4/visual/link0.dae": {
+      "bytes": 417481,
+      "sha256": "30b72646a72c87f3fd420e70f0def84da7bd0e8be9825c8f7c282acca5d1ff90"
+    },
+    "meshes/flexiv/Rizon4/visual/link0.mtl": {
+      "bytes": 163,
+      "sha256": "c5d64ee2eaff489b22a9d1a8ffdf11530dd67f5d8b70a52e66765b6df5f89c03"
+    },
+    "meshes/flexiv/Rizon4/visual/link0.obj": {
+      "bytes": 539246,
+      "sha256": "88b894c63b60e1ff5977567d6692c5036b34a6aaae975c4d76269a755cd517c0"
+    },
+    "meshes/flexiv/Rizon4/visual/link1.dae": {
+      "bytes": 344414,
+      "sha256": "92326c540982bf6e0cf2c77f16461e697e170a4e87037183f7c3ff2acad63966"
+    },
+    "meshes/flexiv/Rizon4/visual/link1.mtl": {
+      "bytes": 373,
+      "sha256": "75572b503cc6536ad6f8d8db2e0f61aa8379574c528c1f7e210f02384ad92324"
+    },
+    "meshes/flexiv/Rizon4/visual/link1.obj": {
+      "bytes": 404319,
+      "sha256": "e5121b1cc40e3b6161adfb98d4ae55bceb3fe1a2417420df028aff8a3c06899a"
+    },
+    "meshes/flexiv/Rizon4/visual/link2.dae": {
+      "bytes": 360060,
+      "sha256": "08f2531fde7abce4a287cb7884be789f866194a5db720e790fe77cbea7c35295"
+    },
+    "meshes/flexiv/Rizon4/visual/link2.mtl": {
+      "bytes": 373,
+      "sha256": "75572b503cc6536ad6f8d8db2e0f61aa8379574c528c1f7e210f02384ad92324"
+    },
+    "meshes/flexiv/Rizon4/visual/link2.obj": {
+      "bytes": 426229,
+      "sha256": "c0bbf0f1c6cc4c2905d93a96ae3c83dc3bb54759505ce8139edd7894147bc549"
+    },
+    "meshes/flexiv/Rizon4/visual/link3.dae": {
+      "bytes": 340470,
+      "sha256": "05d1c3c427bb58629a0fa3b5ecce584d4ab037745e0f3a2fefe17ca5b68d5832"
+    },
+    "meshes/flexiv/Rizon4/visual/link3.mtl": {
+      "bytes": 373,
+      "sha256": "75572b503cc6536ad6f8d8db2e0f61aa8379574c528c1f7e210f02384ad92324"
+    },
+    "meshes/flexiv/Rizon4/visual/link3.obj": {
+      "bytes": 399050,
+      "sha256": "6633fdeb7acdd03ea60fecd871056b653294d3a31277d38f497c430234c416df"
+    },
+    "meshes/flexiv/Rizon4/visual/link4.dae": {
+      "bytes": 340516,
+      "sha256": "d0744db91112487d706aeea1fd9066fadd9d8dd89fda8af0ca499580027503c1"
+    },
+    "meshes/flexiv/Rizon4/visual/link4.mtl": {
+      "bytes": 373,
+      "sha256": "75572b503cc6536ad6f8d8db2e0f61aa8379574c528c1f7e210f02384ad92324"
+    },
+    "meshes/flexiv/Rizon4/visual/link4.obj": {
+      "bytes": 399052,
+      "sha256": "c014c41b23f3bd1b906e9183350d952e0ae11aa71db26f2d9cb31ff71397b853"
+    },
+    "meshes/flexiv/Rizon4/visual/link5.dae": {
+      "bytes": 328708,
+      "sha256": "e3d43db52bf01300d46ea0a6e7068e0b323167dbff1a9938828ab36b79f8029e"
+    },
+    "meshes/flexiv/Rizon4/visual/link5.mtl": {
+      "bytes": 373,
+      "sha256": "75572b503cc6536ad6f8d8db2e0f61aa8379574c528c1f7e210f02384ad92324"
+    },
+    "meshes/flexiv/Rizon4/visual/link5.obj": {
+      "bytes": 385272,
+      "sha256": "d00ef1db1b91df8920d708890df9f6f7caeda387fcaeb14a895c3494a9b45604"
+    },
+    "meshes/flexiv/Rizon4/visual/link6.dae": {
+      "bytes": 504766,
+      "sha256": "c92de3adc5df97e5a24b18dffe90b447f77d48aa52a7b28fe0f4a9ffefd88300"
+    },
+    "meshes/flexiv/Rizon4/visual/link6.mtl": {
+      "bytes": 373,
+      "sha256": "75572b503cc6536ad6f8d8db2e0f61aa8379574c528c1f7e210f02384ad92324"
+    },
+    "meshes/flexiv/Rizon4/visual/link6.obj": {
+      "bytes": 593257,
+      "sha256": "1fda852043d286e7128ec53e5ecdb319f94c72e47b3c12fe7744fd81d1fce14d"
+    },
+    "meshes/flexiv/Rizon4/visual/link7.dae": {
+      "bytes": 343032,
+      "sha256": "c611398bc5b46cdb6c831a5f111885cf2ca49350952681187600b2d5a0c311d7"
+    },
+    "meshes/flexiv/Rizon4/visual/link7.mtl": {
+      "bytes": 210,
+      "sha256": "165d85bffe30c2fc90cc0806e4552818672d5a2bb15370f6b4cbafd191254978"
+    },
+    "meshes/flexiv/Rizon4/visual/link7.obj": {
+      "bytes": 406383,
+      "sha256": "c4344c79beb9622599df1e60bd1b43fc0147014ab075ff3738a186774000d0d7"
+    },
+    "meshes/flexiv/Rizon4/visual/ring.mtl": {
+      "bytes": 213,
+      "sha256": "2c5473b19323ae5d55342dcdc40a5ca80ee12e5824236a85953e1acdca3c16af"
+    },
+    "meshes/flexiv/Rizon4/visual/ring.obj": {
+      "bytes": 7391,
+      "sha256": "deb861566fb3897318bacafcde8e4c73c6bf73831dde6169586d03ccdc15d2dc"
+    },
+    "meshes/flexiv/Rizon4R/collision/link0.stl": {
+      "bytes": 2584,
+      "sha256": "9238a0f8f81c932d176817f8d82dd0826f7821a343a518c9d65bd5eb676329bb"
+    },
+    "meshes/flexiv/Rizon4R/collision/link0.stl.convex.stl": {
+      "bytes": 2584,
+      "sha256": "98017667f7b4dd32e6448e7cbfb19defceb6d90fd086d81a58002c3777ba4f39"
+    },
+    "meshes/flexiv/Rizon4R/collision/link1.stl": {
+      "bytes": 2684,
+      "sha256": "31975c916fbf47b222da29d47d5232d731c8a11cac4bf90dd7bc284d02029976"
+    },
+    "meshes/flexiv/Rizon4R/collision/link1.stl.convex.stl": {
+      "bytes": 2684,
+      "sha256": "7d3ab6a22059328b7edb3ba7a5302db4c10e991e4a70773ff732f30ab23a9a41"
+    },
+    "meshes/flexiv/Rizon4R/collision/link2.stl": {
+      "bytes": 3184,
+      "sha256": "8e2d6386918c643435123eaf3bb5cfff6bcc0a6a9d13a274232194f671dac5b1"
+    },
+    "meshes/flexiv/Rizon4R/collision/link2.stl.convex.stl": {
+      "bytes": 3184,
+      "sha256": "6b708055e3fd68b36ec1d18a1808acbdb751339837d9c548821f7c44beb1e8b5"
+    },
+    "meshes/flexiv/Rizon4R/collision/link3r.stl": {
+      "bytes": 2784,
+      "sha256": "cdccbc4ca276cdd54cbd0e3fe80e618ef059c65afd58365a76f1a40544bd18c6"
+    },
+    "meshes/flexiv/Rizon4R/collision/link3r.stl.convex.stl": {
+      "bytes": 2784,
+      "sha256": "0e6e49dd1cb93dd3b0639f0fa36ea033ced47a68b0a7e9f0899c71034bd652ac"
+    },
+    "meshes/flexiv/Rizon4R/collision/link4r.stl": {
+      "bytes": 2984,
+      "sha256": "ec26af6c593cca5e6c505490e0f0f726f90a796ca5f8fb4a973576a2ebe35452"
+    },
+    "meshes/flexiv/Rizon4R/collision/link4r.stl.convex.stl": {
+      "bytes": 2984,
+      "sha256": "d4c820e65313b09b1db7ae0732a4c498ed1e64de13b9d50a5ab35bb9d1d1ef32"
+    },
+    "meshes/flexiv/Rizon4R/collision/link5.stl": {
+      "bytes": 3084,
+      "sha256": "d2dcdaa26c69369f307315302b79bccf03f75dfed3dd7c0a0b2aa8f2274237ab"
+    },
+    "meshes/flexiv/Rizon4R/collision/link5.stl.convex.stl": {
+      "bytes": 3084,
+      "sha256": "ab1ded19ee71abdf97b3955a18e3cdc00dea313d7269963ce370c122049161b7"
+    },
+    "meshes/flexiv/Rizon4R/collision/link6r.stl": {
+      "bytes": 3084,
+      "sha256": "6b7adf3d39adf598d61c3b535f2a4955d80c46502d43fbbdbbeeff9ecaf0405c"
+    },
+    "meshes/flexiv/Rizon4R/collision/link6r.stl.convex.stl": {
+      "bytes": 3084,
+      "sha256": "411cf3a9355e3101bdaed7f993065b33c91a6b03699a99aedacbd1119880c6de"
+    },
+    "meshes/flexiv/Rizon4R/collision/link7.stl": {
+      "bytes": 2984,
+      "sha256": "ea7f3b31e500a41d19c5ef1ac35d570d445baebef35eaae691df2f33886a0111"
+    },
+    "meshes/flexiv/Rizon4R/collision/link7.stl.convex.stl": {
+      "bytes": 2984,
+      "sha256": "24c7dcc766f08e6dd18cf3e886aeb845a3cc9d172bea5f2ccb0c3e23ab74ee41"
+    },
+    "meshes/flexiv/Rizon4R/visual/link0.mtl": {
+      "bytes": 163,
+      "sha256": "c5d64ee2eaff489b22a9d1a8ffdf11530dd67f5d8b70a52e66765b6df5f89c03"
+    },
+    "meshes/flexiv/Rizon4R/visual/link0.obj": {
+      "bytes": 523465,
+      "sha256": "cad1499eec74c0b09bcc95024fc8d471cc4903b5a58695ffc3f89d274417195d"
+    },
+    "meshes/flexiv/Rizon4R/visual/link1.mtl": {
+      "bytes": 373,
+      "sha256": "75572b503cc6536ad6f8d8db2e0f61aa8379574c528c1f7e210f02384ad92324"
+    },
+    "meshes/flexiv/Rizon4R/visual/link1.obj": {
+      "bytes": 390328,
+      "sha256": "12846fab417d82121fce45af347a6e642a57c6fc5415c4976dc8e4dbd09a2ef3"
+    },
+    "meshes/flexiv/Rizon4R/visual/link2.mtl": {
+      "bytes": 373,
+      "sha256": "75572b503cc6536ad6f8d8db2e0f61aa8379574c528c1f7e210f02384ad92324"
+    },
+    "meshes/flexiv/Rizon4R/visual/link2.obj": {
+      "bytes": 412856,
+      "sha256": "208a6e9a5d48a010736ef0164ad5c6b00368bb942cbea1203d8e6de89c23abeb"
+    },
+    "meshes/flexiv/Rizon4R/visual/link3r.mtl": {
+      "bytes": 373,
+      "sha256": "75572b503cc6536ad6f8d8db2e0f61aa8379574c528c1f7e210f02384ad92324"
+    },
+    "meshes/flexiv/Rizon4R/visual/link3r.obj": {
+      "bytes": 407737,
+      "sha256": "1657f48615834abaeeb9295ec60454b02beb2e6c13905b3f5204439b5ef1a37f"
+    },
+    "meshes/flexiv/Rizon4R/visual/link4r.mtl": {
+      "bytes": 373,
+      "sha256": "75572b503cc6536ad6f8d8db2e0f61aa8379574c528c1f7e210f02384ad92324"
+    },
+    "meshes/flexiv/Rizon4R/visual/link4r.obj": {
+      "bytes": 409785,
+      "sha256": "f80f661ca72c1429e65d391e4b520aaddf4d2cf639d4fb9371a5048c025ee1f2"
+    },
+    "meshes/flexiv/Rizon4R/visual/link5.mtl": {
+      "bytes": 373,
+      "sha256": "75572b503cc6536ad6f8d8db2e0f61aa8379574c528c1f7e210f02384ad92324"
+    },
+    "meshes/flexiv/Rizon4R/visual/link5.obj": {
+      "bytes": 371896,
+      "sha256": "bb26268f30516a43964be76bd9773f64fb5348aa4de354cb91d37746d6c5dce6"
+    },
+    "meshes/flexiv/Rizon4R/visual/link6r.mtl": {
+      "bytes": 385,
+      "sha256": "432fa84904f75fdb104e44ecd905a5f9f34f9b80c0ed7f5f16d58961b77ec5cd"
+    },
+    "meshes/flexiv/Rizon4R/visual/link6r.obj": {
+      "bytes": 584103,
+      "sha256": "b38000aafa82b6f7039888551bdb9fcc3bf03f6a41745fd95da9fde4f8902952"
+    },
+    "meshes/flexiv/Rizon4R/visual/link7.mtl": {
+      "bytes": 210,
+      "sha256": "165d85bffe30c2fc90cc0806e4552818672d5a2bb15370f6b4cbafd191254978"
+    },
+    "meshes/flexiv/Rizon4R/visual/link7.obj": {
+      "bytes": 336940,
+      "sha256": "4934d7b96dd0f4ed564e491e3b85da6e996a5af6de64f1807e240da27e560d59"
+    },
+    "meshes/flexiv/Rizon4R/visual/ring.mtl": {
+      "bytes": 213,
+      "sha256": "2c5473b19323ae5d55342dcdc40a5ca80ee12e5824236a85953e1acdca3c16af"
+    },
+    "meshes/flexiv/Rizon4R/visual/ring.obj": {
+      "bytes": 7391,
+      "sha256": "deb861566fb3897318bacafcde8e4c73c6bf73831dde6169586d03ccdc15d2dc"
+    },
+    "meshes/grippers/contact_pad_compact.obj": {
+      "bytes": 923,
+      "sha256": "8ae6f264c94f137d90b1471796d2004300f38d8a2361ba836c186d91a3350ed5"
+    },
+    "meshes/grippers/contact_pad_support_negative.obj": {
+      "bytes": 2397,
+      "sha256": "29c2cda0a7bec5028486d4ad821ce785827565cef0ad5027414fc8f5d90571a6"
+    },
+    "meshes/grippers/contact_pad_support_positive_connected.obj": {
+      "bytes": 5079,
+      "sha256": "feda0e90546c20929549a340dbf1325bfe6def0c59c171410bca1d394121b239"
+    },
+    "meshes/grippers/left_gripper_base.collision.obj": {
+      "bytes": 11141369,
+      "sha256": "1e0f28d5a514f8068173c780a89838b909d82ff2ee956a208ceac89562cd776c"
+    },
+    "meshes/grippers/left_gripper_base.lod.mtl": {
+      "bytes": 1224,
+      "sha256": "67a2d280764f4757c01557892ad80528a50fbb794be1f5789f7ed820ac1c71af"
+    },
+    "meshes/grippers/left_gripper_base.lod.obj": {
+      "bytes": 173944,
+      "sha256": "4f82829136bcd42c3ed4df7bf46c3664924029867fabe71e916097d9651d01db"
+    },
+    "meshes/grippers/left_gripper_moving_finger.collision.obj": {
+      "bytes": 1788909,
+      "sha256": "210c059baf3bfb4054acf7ca34008e02196d090d89436dcba9cbf1229b6aab25"
+    },
+    "meshes/grippers/left_gripper_moving_finger.lod.mtl": {
+      "bytes": 624,
+      "sha256": "b1f4b707543905184d0d5c190d00cca9d52c4f93adaf3e71d0dbf1bdbe554561"
+    },
+    "meshes/grippers/left_gripper_moving_finger.lod.obj": {
+      "bytes": 50847,
+      "sha256": "d43f8839cacd538bb82a797c60cc4fb4bb0e35247e02198f1683d316bc769706"
+    },
+    "meshes/grippers/right_gripper_base.collision.obj": {
+      "bytes": 11118113,
+      "sha256": "c94878b8f3c4ec1f5cf96a6225f7e546d9d13e706e9c53ab2cdc426356d55f0a"
+    },
+    "meshes/grippers/right_gripper_base.lod.mtl": {
+      "bytes": 1224,
+      "sha256": "67a2d280764f4757c01557892ad80528a50fbb794be1f5789f7ed820ac1c71af"
+    },
+    "meshes/grippers/right_gripper_base.lod.obj": {
+      "bytes": 172185,
+      "sha256": "b9847bc07c68e23b195895821d5e34361e7a897348d57987c3a128106e1ddb7b"
+    },
+    "meshes/grippers/right_gripper_moving_finger.collision.obj": {
+      "bytes": 1805214,
+      "sha256": "b291c55c5359457c943cb89eae31740425b1567e6194c609685b281530c826b5"
+    },
+    "meshes/grippers/right_gripper_moving_finger.lod.mtl": {
+      "bytes": 624,
+      "sha256": "b1f4b707543905184d0d5c190d00cca9d52c4f93adaf3e71d0dbf1bdbe554561"
+    },
+    "meshes/grippers/right_gripper_moving_finger.lod.obj": {
+      "bytes": 48461,
+      "sha256": "d7c0cf55b999da85a43ad7ec76aff3a08b5c0cdcbe0b7cc89e917cfed5495b5d"
+    },
+    "meshes/r1/r1_rack.collision.obj": {
+      "bytes": 1132779,
+      "sha256": "b881f33f5abc04c9b8691c280576aebcd35f7b6024329026f1be231daea21fd7"
+    },
+    "meshes/r1/r1_rack.lod.mtl": {
+      "bytes": 1070,
+      "sha256": "d4cdae111563929c85fc597c3fceb73f44ce0483ef8eafcc3383c9aa0f01945d"
+    },
+    "meshes/r1/r1_rack.lod.obj": {
+      "bytes": 280507,
+      "sha256": "66bad8e13c3cd60a8cc59cbb322ce9230da080b82b99ab52367127f9c93df26b"
+    },
+    "urdf/r1_dual_flexiv_umi3.urdf": {
+      "bytes": 27726,
+      "sha256": "f8e5323c8c018e1b0550f1587da38c0fdea9521ff721afe24fa2fc6751ead9b0"
+    }
+  },
+  "gripper": {
+    "kinematics": {
+      "left": {
+        "base_mesh_objects": 108,
+        "hinge_flange_m": [
+          -0.021209996193647385,
+          -2.195853721076446e-09,
+          0.1304999589920044
+        ],
+        "mount_determinant_in_blender": -0.9999999403953552,
+        "moving_mesh_objects": 15,
+        "opening_axis_flange": [
+          9.685755486543712e-08,
+          -1.0,
+          2.9802322387695312e-08
+        ]
+      },
+      "right": {
+        "base_mesh_objects": 108,
+        "hinge_flange_m": [
+          -0.021210039034485817,
+          1.3996736214494376e-08,
+          0.1304999738931656
+        ],
+        "mount_determinant_in_blender": 0.9999997615814209,
+        "moving_mesh_objects": 15,
+        "opening_axis_flange": [
+          -1.0523945803697643e-07,
+          -1.0,
+          1.769513247040777e-08
+        ]
+      }
+    },
+    "opening_limit_deg": 59.197557,
+    "opening_limit_rad": 1.033192278787017,
+    "zero_definition": "closed"
+  },
+  "mesh_exports": {
+    "left_gripper_base": {
+      "bounds_max_m": [
+        0.03200006112456322,
+        0.032000016421079636,
+        0.22193101048469543
+      ],
+      "bounds_min_m": [
+        -0.12286738306283951,
+        -0.11546074599027634,
+        -3.236294787711813e-08
+      ],
+      "mtl": "C:\\Users\\yibo\\Documents\\blender动画制作\\urdf_exports\\r1_dual_flexiv_umi3\\meshes\\grippers\\left_gripper_base.mtl",
+      "mtl_sha256": "67A2D280764F4757C01557892AD80528A50FBB794BE1F5789F7ED820AC1C71AF",
+      "obj": "C:\\Users\\yibo\\Documents\\blender动画制作\\urdf_exports\\r1_dual_flexiv_umi3\\meshes\\grippers\\left_gripper_base.obj",
+      "sha256": "985919017EEF96BDE0575EE13B3B191D3202ABD53173E1586A1998D58F772BE8",
+      "source_object_count": 108,
+      "triangles": 1332827,
+      "vertices": 666510
+    },
+    "left_gripper_moving_finger": {
+      "bounds_max_m": [
+        0.03261720761656761,
+        0.018999986350536346,
+        0.0962652713060379
+      ],
+      "bounds_min_m": [
+        -0.020582253113389015,
+        -0.019000038504600525,
+        -0.01351836882531643
+      ],
+      "mtl": "C:\\Users\\yibo\\Documents\\blender动画制作\\urdf_exports\\r1_dual_flexiv_umi3\\meshes\\grippers\\left_gripper_moving_finger.mtl",
+      "mtl_sha256": "B1F4B707543905184D0D5C190D00CCA9D52C4F93ADAF3E71D0DBF1BDBE554561",
+      "obj": "C:\\Users\\yibo\\Documents\\blender动画制作\\urdf_exports\\r1_dual_flexiv_umi3\\meshes\\grippers\\left_gripper_moving_finger.obj",
+      "sha256": "3185CACB8B16178959FCEFD2EAF653C5CA139C8A740FD46F7DC4091D66C0431B",
+      "source_object_count": 15,
+      "triangles": 158650,
+      "vertices": 79326
+    },
+    "r1_rack": {
+      "bounds_max_m": [
+        0.5520000457763672,
+        3.725290298461914e-09,
+        1.252000093460083
+      ],
+      "bounds_min_m": [
+        -0.5520000457763672,
+        -0.7096710801124573,
+        -0.07092103362083435
+      ],
+      "mtl": "C:\\Users\\yibo\\Documents\\blender动画制作\\urdf_exports\\r1_dual_flexiv_umi3\\meshes\\r1\\r1_rack.mtl",
+      "mtl_sha256": "D4CDAE111563929C85FC597C3FCEB73F44CE0483EF8EAFCC3383C9AA0F01945D",
+      "obj": "C:\\Users\\yibo\\Documents\\blender动画制作\\urdf_exports\\r1_dual_flexiv_umi3\\meshes\\r1\\r1_rack.obj",
+      "sha256": "79FE862694688143960BEB8AF4B4E95600FA9E63788F64DACD163649A6CE49B6",
+      "source_object_count": 77,
+      "triangles": 1055350,
+      "vertices": 527193
+    },
+    "right_gripper_base": {
+      "bounds_max_m": [
+        0.031999990344047546,
+        0.11546071618795395,
+        0.22193104028701782
+      ],
+      "bounds_min_m": [
+        -0.12286747246980667,
+        -0.032000016421079636,
+        1.544884931092838e-08
+      ],
+      "mtl": "C:\\Users\\yibo\\Documents\\blender动画制作\\urdf_exports\\r1_dual_flexiv_umi3\\meshes\\grippers\\right_gripper_base.mtl",
+      "mtl_sha256": "67A2D280764F4757C01557892AD80528A50FBB794BE1F5789F7ED820AC1C71AF",
+      "obj": "C:\\Users\\yibo\\Documents\\blender动画制作\\urdf_exports\\r1_dual_flexiv_umi3\\meshes\\grippers\\right_gripper_base.obj",
+      "sha256": "D6720F4A274AF21A303BD1E5A2A6CC32E33F53987C99A31059F1846A28CD96A7",
+      "source_object_count": 108,
+      "triangles": 1332827,
+      "vertices": 666510
+    },
+    "right_gripper_moving_finger": {
+      "bounds_max_m": [
+        0.00023763046192470938,
+        0.01899993233382702,
+        0.08861337602138519
+      ],
+      "bounds_min_m": [
+        -0.052672747522592545,
+        -0.01900009997189045,
+        -0.02276647835969925
+      ],
+      "mtl": "C:\\Users\\yibo\\Documents\\blender动画制作\\urdf_exports\\r1_dual_flexiv_umi3\\meshes\\grippers\\right_gripper_moving_finger.mtl",
+      "mtl_sha256": "B1F4B707543905184D0D5C190D00CCA9D52C4F93ADAF3E71D0DBF1BDBE554561",
+      "obj": "C:\\Users\\yibo\\Documents\\blender动画制作\\urdf_exports\\r1_dual_flexiv_umi3\\meshes\\grippers\\right_gripper_moving_finger.obj",
+      "sha256": "64AED616823EE2A564F6F93931726BAC523734275F196AA0EBB7D859413B3294",
+      "source_object_count": 15,
+      "triangles": 158650,
+      "vertices": 79326
+    }
+  },
+  "pose_frames": {
+    "264": {
+      "left_gripper_joint": 0.0,
+      "left_joint1": 1.367216812403596,
+      "left_joint2": 1.1971389860112869,
+      "left_joint3": 0.8350791970135368,
+      "left_joint4": 1.7742720452113905,
+      "left_joint5": 0.47819637661056613,
+      "left_joint6": 1.349964539594031,
+      "left_joint7": 0.22787523931698475,
+      "right_gripper_joint": 0.0,
+      "right_joint1": 1.266382485030035,
+      "right_joint2": 1.3955062066558124,
+      "right_joint3": 0.6105675529474319,
+      "right_joint4": 1.7244027037675282,
+      "right_joint5": 1.0657531868266772,
+      "right_joint6": 1.0845758389823477,
+      "right_joint7": 0.028192999553736057
+    },
+    "720": {
+      "left_gripper_joint": 0.0,
+      "left_joint1": 1.367216812403596,
+      "left_joint2": 1.1971389860112869,
+      "left_joint3": 0.8350791970135368,
+      "left_joint4": 1.7742720452113905,
+      "left_joint5": 0.47819637661056613,
+      "left_joint6": 1.349964539594031,
+      "left_joint7": 0.22787523931698475,
+      "right_gripper_joint": 0.0,
+      "right_joint1": 1.266382485030035,
+      "right_joint2": 1.3955062066558124,
+      "right_joint3": 0.6105675529474319,
+      "right_joint4": 1.7244027037675282,
+      "right_joint5": 1.0657531868266772,
+      "right_joint6": 1.0845758389823477,
+      "right_joint7": 0.028192999553736057
+    }
+  },
+  "rack_world_rpy_rad": [
+    0.0,
+    -0.0,
+    1.5707963705062848
+  ],
+  "rack_world_xyz_m": [
+    -0.10499999672174454,
+    0.0,
+    -1.1299999952316284
+  ],
+  "schema": "umi3.r1_dual_flexiv_umi3.visual_lod.v1",
+  "source_blend": "C:\\Users\\yibo\\Documents\\blender动画制作\\final_blender_files\\07_UMI3_WearableData_To_DualArm_SoftFinger_WristCamera_Room_Workcell.blend",
+  "source_blend_sha256": "1AFE8AB59F2086064BC8366BE61F441BABD7BAFAC70C3AC03A736F23EC81918A",
+  "source_manifest_schema": "umi3.r1_dual_flexiv_umi3.urdf_export.v1",
+  "source_manifest_sha256": "de904672404f3a3cbd7e5896fbe3d639ef90788616efce46d6424b3c5d426d1b",
+  "source_urdf_sha256": "c79351b02350e561cf18dae2ae1a62b3370ac8391b8ca27089118045a5ee19a5",
+  "urdf": "urdf/r1_dual_flexiv_umi3.urdf",
+  "urdf_sha256": "f8e5323c8c018e1b0550f1587da38c0fdea9521ff721afe24fa2fc6751ead9b0",
+  "visual_lod": {
+    "collision_meshes": "separate_per_link",
+    "collisions": [
+      {
+        "generator_revision": 5,
+        "max_allowed_bound_error_m": 0.035,
+        "max_bound_error_m": 5.899999999670058e-08,
+        "output": "meshes/r1/r1_rack.collision.obj",
+        "output_faces": 29826,
+        "output_objects": 77,
+        "output_sha256": "b881f33f5abc04c9b8691c280576aebcd35f7b6024329026f1be231daea21fd7",
+        "source": "meshes/r1/r1_rack.obj",
+        "source_faces": 1055350,
+        "source_objects": 77,
+        "source_sha256": "79fe862694688143960beb8af4b4e95600fa9e63788f64dacd163649a6ce49b6",
+        "strategy": "simplified_per_source_object_convex_hulls",
+        "target_faces": 30000
+      },
+      {
+        "generator_revision": 5,
+        "max_allowed_bound_error_m": 0.035,
+        "max_bound_error_m": 0.0,
+        "output": "meshes/grippers/left_gripper_base.collision.obj",
+        "output_faces": 277066,
+        "output_objects": 108,
+        "output_sha256": "1e0f28d5a514f8068173c780a89838b909d82ff2ee956a208ceac89562cd776c",
+        "source": "meshes/grippers/left_gripper_base.obj",
+        "source_faces": 1332827,
+        "source_objects": 108,
+        "source_sha256": "985919017eef96bde0575ee13b3b191d3202abd53173e1586a1998d58f772be8",
+        "strategy": "per_source_object_convex_hulls",
+        "target_faces": 290000
+      },
+      {
+        "generator_revision": 5,
+        "max_allowed_bound_error_m": 0.015,
+        "max_bound_error_m": 0.0,
+        "output": "meshes/grippers/left_gripper_moving_finger.collision.obj",
+        "output_faces": 46825,
+        "output_objects": 15,
+        "output_sha256": "210c059baf3bfb4054acf7ca34008e02196d090d89436dcba9cbf1229b6aab25",
+        "source": "meshes/grippers/left_gripper_moving_finger.obj",
+        "source_faces": 158650,
+        "source_objects": 15,
+        "source_sha256": "3185cacb8b16178959fcefd2eaf653c5ca139c8a740fd46f7dc4091d66c0431b",
+        "strategy": "per_source_object_convex_hulls",
+        "target_faces": 50000
+      },
+      {
+        "generator_revision": 5,
+        "max_allowed_bound_error_m": 0.035,
+        "max_bound_error_m": 0.0,
+        "output": "meshes/grippers/right_gripper_base.collision.obj",
+        "output_faces": 277104,
+        "output_objects": 108,
+        "output_sha256": "c94878b8f3c4ec1f5cf96a6225f7e546d9d13e706e9c53ab2cdc426356d55f0a",
+        "source": "meshes/grippers/right_gripper_base.obj",
+        "source_faces": 1332827,
+        "source_objects": 108,
+        "source_sha256": "d6720f4a274af21a303bd1e5a2a6cc32e33f53987c99a31059f1846a28cd96a7",
+        "strategy": "per_source_object_convex_hulls",
+        "target_faces": 290000
+      },
+      {
+        "generator_revision": 5,
+        "max_allowed_bound_error_m": 0.015,
+        "max_bound_error_m": 0.0,
+        "output": "meshes/grippers/right_gripper_moving_finger.collision.obj",
+        "output_faces": 46904,
+        "output_objects": 15,
+        "output_sha256": "b291c55c5359457c943cb89eae31740425b1567e6194c609685b281530c826b5",
+        "source": "meshes/grippers/right_gripper_moving_finger.obj",
+        "source_faces": 158650,
+        "source_objects": 15,
+        "source_sha256": "64aed616823ee2a564f6f93931726bac523734275f196aa0ebb7d859413b3294",
+        "strategy": "per_source_object_convex_hulls",
+        "target_faces": 50000
+      }
+    ],
+    "fingertip_adapter_body_count": 0,
+    "fingertip_adapter_constraint_count": 0,
+    "fingertip_adapter_visuals": {
+      "compact": {
+        "connected_by_overlap": true,
+        "output": "meshes/grippers/contact_pad_compact.obj",
+        "output_faces": 12,
+        "output_sha256": "8ae6f264c94f137d90b1471796d2004300f38d8a2361ba836c186d91a3350ed5",
+        "watertight": true
+      },
+      "support_negative": {
+        "connected_by_overlap": true,
+        "output": "meshes/grippers/contact_pad_support_negative.obj",
+        "output_faces": 36,
+        "output_sha256": "29c2cda0a7bec5028486d4ad821ce785827565cef0ad5027414fc8f5d90571a6",
+        "watertight": true
+      },
+      "support_positive_connected": {
+        "connected_by_overlap": true,
+        "output": "meshes/grippers/contact_pad_support_positive_connected.obj",
+        "output_faces": 76,
+        "output_sha256": "feda0e90546c20929549a340dbf1325bfe6def0c59c171410bca1d394121b239",
+        "watertight": true
+      }
+    },
+    "fingertip_adapters_embedded_in_urdf": true,
+    "generator": "tools/build_dual_flexiv_visual_lod.py",
+    "geometry_lod_revision": 5,
+    "kinematics_identical_to_source": true,
+    "meshes": [
+      {
+        "generator_revision": 5,
+        "materials": [
+          "bracket",
+          "caster_metal",
+          "extrusion",
+          "fastener",
+          "mount_blue",
+          "orange",
+          "rubber"
+        ],
+        "max_allowed_bound_error_m": 0.035,
+        "max_bound_error_m": 0.0011513880000000032,
+        "output": "meshes/r1/r1_rack.lod.obj",
+        "output_faces": 3960,
+        "output_sha256": "66bad8e13c3cd60a8cc59cbb322ce9230da080b82b99ab52367127f9c93df26b",
+        "source": "meshes/r1/r1_rack.obj",
+        "source_faces": 1055350,
+        "source_objects": 77,
+        "source_sha256": "79fe862694688143960beb8af4b4e95600fa9e63788f64dacd163649a6ce49b6",
+        "strategy": "quadric_edge_collapse",
+        "target_faces": 4000
+      },
+      {
+        "generator_revision": 5,
+        "materials": [
+          "camera_housing",
+          "camera_lens",
+          "camera_mount",
+          "camera_shell",
+          "carbon",
+          "default",
+          "metal",
+          "rubber"
+        ],
+        "max_allowed_bound_error_m": 0.035,
+        "max_bound_error_m": 0.00392798300000001,
+        "output": "meshes/grippers/left_gripper_base.lod.obj",
+        "output_faces": 2210,
+        "output_sha256": "4f82829136bcd42c3ed4df7bf46c3664924029867fabe71e916097d9651d01db",
+        "source": "meshes/grippers/left_gripper_base.obj",
+        "source_faces": 1332827,
+        "source_objects": 108,
+        "source_sha256": "985919017eef96bde0575ee13b3b191d3202abd53173e1586a1998d58f772be8",
+        "strategy": "quadric_edge_collapse",
+        "target_faces": 2200
+      },
+      {
+        "generator_revision": 5,
+        "materials": [
+          "carbon",
+          "green_insert",
+          "metal",
+          "rubber"
+        ],
+        "max_allowed_bound_error_m": 0.015,
+        "max_bound_error_m": 0.0008392839999999992,
+        "output": "meshes/grippers/left_gripper_moving_finger.lod.obj",
+        "output_faces": 705,
+        "output_sha256": "d43f8839cacd538bb82a797c60cc4fb4bb0e35247e02198f1683d316bc769706",
+        "source": "meshes/grippers/left_gripper_moving_finger.obj",
+        "source_faces": 158650,
+        "source_objects": 15,
+        "source_sha256": "3185cacb8b16178959fcefd2eaf653c5ca139c8a740fd46f7dc4091d66c0431b",
+        "strategy": "quadric_edge_collapse",
+        "target_faces": 700
+      },
+      {
+        "generator_revision": 5,
+        "materials": [
+          "camera_housing",
+          "camera_lens",
+          "camera_mount",
+          "camera_shell",
+          "carbon",
+          "default",
+          "metal",
+          "rubber"
+        ],
+        "max_allowed_bound_error_m": 0.035,
+        "max_bound_error_m": 0.0016621060000000035,
+        "output": "meshes/grippers/right_gripper_base.lod.obj",
+        "output_faces": 2169,
+        "output_sha256": "b9847bc07c68e23b195895821d5e34361e7a897348d57987c3a128106e1ddb7b",
+        "source": "meshes/grippers/right_gripper_base.obj",
+        "source_faces": 1332827,
+        "source_objects": 108,
+        "source_sha256": "d6720f4a274af21a303bd1e5a2a6cc32e33f53987c99a31059f1846a28cd96a7",
+        "strategy": "quadric_edge_collapse",
+        "target_faces": 2200
+      },
+      {
+        "generator_revision": 5,
+        "materials": [
+          "carbon",
+          "green_insert",
+          "metal",
+          "rubber"
+        ],
+        "max_allowed_bound_error_m": 0.015,
+        "max_bound_error_m": 0.0006798580000000019,
+        "output": "meshes/grippers/right_gripper_moving_finger.lod.obj",
+        "output_faces": 673,
+        "output_sha256": "d7c0cf55b999da85a43ad7ec76aff3a08b5c0cdcbe0b7cc89e917cfed5495b5d",
+        "source": "meshes/grippers/right_gripper_moving_finger.obj",
+        "source_faces": 158650,
+        "source_objects": 15,
+        "source_sha256": "64aed616823ee2a564f6f93931726bac523734275f196aa0ebb7d859413b3294",
+        "strategy": "quadric_edge_collapse",
+        "target_faces": 700
+      }
+    ],
+    "visual_meshes_only": false
+  }
+}

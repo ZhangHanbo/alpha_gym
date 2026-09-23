@@ -19,9 +19,9 @@ def _make_episode(T: int = 4, qdim: int = 7, adim: int = 8, ep_idx: int = 0) -> 
         rewards=np.arange(T, dtype=np.float32),
         terminated=np.array([False] * (T - 1) + [True]),
         success=True,
-        task_id="object_centric.franka_tabletop",
+        task_id="object_centric.causal_dual_franka_v1",
         embodiment="franka",
-        sim_backend="maniskill",
+        sim_backend="pybullet",
         seed=ep_idx,
         language_instruction="pick the cube",
     )
@@ -67,7 +67,7 @@ def test_episodes_jsonl_one_line_per_ep(tmp_dataset_root: Path):
     assert len(lines) == 3
     parsed = [json.loads(line) for line in lines]
     assert {p["episode_index"] for p in parsed} == {0, 1, 2}
-    assert all(p["task_id"] == "object_centric.franka_tabletop" for p in parsed)
+    assert all(p["task_id"] == "object_centric.causal_dual_franka_v1" for p in parsed)
 
 
 def test_tasks_jsonl_dedups(tmp_dataset_root: Path):

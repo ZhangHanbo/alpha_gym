@@ -1,0 +1,1416 @@
+\documentclass[11pt,a4paper,fontset=fandol]{ctexart}
+
+\usepackage[a4paper,margin=1.9cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{array,booktabs,longtable,tabularx,multirow}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{listings}
+\usepackage{fancyhdr}
+\usepackage{lastpage}
+\usepackage{graphicx}
+\usepackage{float}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!55!black,
+  urlcolor=blue!60!black,
+  pdftitle={Dual-Flexiv Workcell Procedural Composition Benchmark Plan},
+  pdfauthor={Codex}
+}
+\setlist[itemize]{leftmargin=2em,itemsep=0.22em,topsep=0.35em}
+\setlist[enumerate]{leftmargin=2.2em,itemsep=0.22em,topsep=0.35em}
+\renewcommand{\arraystretch}{1.18}
+\setlength{\headheight}{14pt}
+\setlength{\emergencystretch}{3em}
+\Urlmuskip=0mu plus 1mu
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\must}{\textcolor{red!65!black}{\textbf{必须}}}
+\newcommand{\gate}{\textcolor{blue!60!black}{\textbf{Gate}}}
+\newcommand{\pass}{\textcolor{green!42!black}{\textbf{PASS}}}
+
+\lstdefinestyle{report}{
+  basicstyle=\ttfamily\small,
+  columns=fullflexible,
+  frame=single,
+  breaklines=true,
+  keepspaces=true,
+  showstringspaces=false,
+  backgroundcolor=\color{gray!4},
+  rulecolor=\color{gray!35}
+}
+\lstset{style=report}
+\setcounter{tocdepth}{2}
+
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{双 Flexiv 工作站组合泛化 Benchmark}
+\rhead{规划与预注册报告 v0.2}
+\cfoot{\thepage/\pageref{LastPage}}
+
+\title{\textbf{基于双 Flexiv R1/UMI3 的\\工作站程序组合泛化 Benchmark\\完整规划与预注册报告}}
+\author{Codex}
+\date{2026-09-09（Asia/Singapore）}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+本文规划一个新的双臂组合泛化 benchmark：
+\path{causal_pybullet_dual_flexiv_workcell_procedures_v1}。
+它不把“开门、拉抽屉、按按钮、推动、搬运”简单随机串接，而是把它们组织为
+准备生产、产品换型、卡料恢复、质量检查、条件分流、补料和安全停机等有实际目的的
+工作站任务。每条自然语言任务先编译为依赖当前世界状态的有限 goal graph，再展开成
+有限原子子目标，最终由双 Flexiv 的 20 维 UMI 动作闭环执行。高层任务、ground-truth
+goal graph、实际执行序列和连续动作被明确分层，因此能够区分“未理解任务”“分解错误”
+和“低层控制失败”。
+
+计划冻结 14,100 个仿真 episode：6,600 train、300 validation，以及六个各 1,200
+episode 的 test split（ID、composition、graph、state、language、visual）；另设
+180 次/模型的真实工作站匹配测试。训练集由 132 个 mission--state graph 定义、每定义
+25 个独立 source scene、每 scene 两条受约束轨迹构成。设计直接吸收此前小球 benchmark
+的经验：source population、任务选择、trajectory augmentation 和 model sample 四层分别冻结；
+弱三视角图像增强保持颜色语义；轨迹扰动必须位于技能可恢复的支持域内；注入错误动作不作为
+模仿目标，只训练纠正后缀；并为闭环策略诱发的偏移预留受控 DAgger/recovery 数据预算。
+
+本报告是实现前的预注册规划，不宣称当前 Flexiv 资产已经具备可信接触动力学。修订版采用
+``封闭碰撞几何的匀质质量属性 + 材料/总质量先验 + 少量台架辨识''作为可复现初值，不要求拆机
+逐连杆称重；但正定惯量、接触几何、摩擦/阻尼、按钮力程和实物相关性仍是正式生成数据前的
+G0 阻断条件。高层 ground truth 改用 PDDL 2.1，低层采用 motion planning 与闭环技能；推动
+技能以 PushNet 的 GRP 为候选先验，并通过仿真 trial-and-recover 处理未知接触结果。
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+\section{执行结论与冻结建议}
+
+\subsection{一句话定义}
+
+给定一句有实际生产目的的任务 $h$、当前三视角图像和机器人本体状态，模型需要推断
+当前应完成的原子子目标及其因果依赖，并用双臂闭环完成任务；benchmark 只在评分和
+ground-truth 生成侧使用仿真器 full observability。
+
+\subsection{建议冻结的核心合同}
+
+\begin{longtable}{L{0.20\textwidth}L{0.27\textwidth}L{0.45\textwidth}}
+\toprule
+项目 & 冻结值 & 理由与边界 \\
+\midrule
+\endhead
+Benchmark ID & \path{causal_pybullet_dual_flexiv_workcell_procedures_v1} &
+与旧双 Franka 方块组合数据分离；新任务本体是工作站程序。\\
+高层任务 & 8 个 mission schema、28 个参数化 mission binding &
+所有任务均有明确的实用目的，不以随机原子动作串联充当高层语义。\\
+原子本体 & 36 个离散 $z$ 类 &
+有限、可枚举、可由物理谓词独立验证；不把手臂、IK 路径或 waypoint 编入 $z$。\\
+计划表示 & PDDL 2.1 计划及其条件部分序 goal graph（DAG + branch guard + hold edge） &
+允许多解、并行和状态依赖，避免把专家一次执行顺序错误地当成唯一答案。\\
+动作合同 & 20D \code{[right 10 | left 10]} UMI 相对 TCP 动作 &
+复用现有 Hive UMI 接口；记录 requested/executed action 和所有安全裁剪。\\
+仿真 population & 14,100 episodes &
+train 6,600；validation 300；六个 test split 各 1,200。\\
+真实评测 & 180 rollouts / 被评测模型 &
+18 个冻结 task--state 配置 $\times$ 5 次独立复位 $\times$ 2 个照明条件。\\
+主结果 & Mission Success、Graph/Decomposition、Execution、Safety、Sim-to-real retention &
+不允许仅用 teacher-forced loss 或训练回放代替闭环成功率。\\
+发布门禁 & G0--G7 全部通过 &
+任一物理、标签、泄漏、split 或 DataLoader 门禁失败，数据不得标记可发布。\\
+\bottomrule
+\end{longtable}
+
+\subsection{当前不能跳过的阻断项}
+
+现有适配器在 \path{alpha_gym/simulations/pybullet/flexiv_config.py} 中明确说明：
+R1/UMI3 的质量和惯量没有硬件实测依据，\code{enable\_robot\_scene\_collisions=False}。
+因此当前视频能够证明几何、IK/FK、动作合同和相机闭环，不能证明门、抽屉、按钮和抓取的
+接触动力学可信。正式数据生成前必须完成：
+
+\begin{enumerate}
+  \item 简化且可审计的凸碰撞体，尤其是指尖、把手、按钮帽、抽屉和推动物；
+  \item 从封闭简化几何、匀质密度和厂家总质量生成质量、质心与惯量，并验证物理可行性；
+  \item 用少量可重复台架实验辨识铰链阻尼、导轨摩擦、按钮力程、桌面/夹爪接触参数；
+  \item 开启机器人--场景碰撞后的单原子技能实物相关性测试；
+  \item 门角误差 $<3^\circ$、抽屉位移误差 $<5$ mm、推动终点误差 $<10$ mm 的相关性门槛。
+\end{enumerate}
+
+\section{科学问题、变量与声明边界}
+
+\subsection{要回答的问题}
+
+本 benchmark 的核心问题是：
+
+\begin{quote}
+给定有实际目的的工作站任务和当前世界状态，机器人能否推断正确、可变且允许多解的
+双臂操作流程，并将已学会的原子技能组合到未见任务绑定、未见 goal-graph 拓扑、
+未见状态组合、语言改写、视觉域和真实工作站中？
+\end{quote}
+
+\subsection{因果变量}
+
+\begin{align*}
+h &: \text{高层 mission 与自然语言指令},\\
+s_0 &: \text{初始物理/符号状态},\\
+G^*(h,s_0) &: \text{full-observability planner 生成的合法 goal graph},\\
+z_t &: \text{当前原子子目标},\\
+o_t &: \text{部署可见的三视角 RGB(D) 与 proprioception},\\
+a_t &: \text{20D 双臂 UMI requested/executed action},\\
+D &: \text{只影响像素的渲染域},\\
+y &: \text{任务、子目标、安全和失败谓词}.
+\end{align*}
+
+科学上必须区分三种能力：
+
+\begin{enumerate}
+  \item \textbf{Mission understanding}：是否理解任务终态和不变量；
+  \item \textbf{Decomposition/planning}：是否生成正确节点、依赖、分支和合法 next-goal 集合；
+  \item \textbf{Physical execution}：给定正确 $z$ 时是否真正完成接触操作。
+\end{enumerate}
+
+本 benchmark 不自动支持未见机器人、未见工作站类别或开放词汇物体泛化的声明。真实测试只
+针对同一发布 CAD/BOM 的镜像装置；若更换门、抽屉或按钮型号，必须作为新的 OOD-Hardware
+版本单独登记。
+
+\section{工作站与真实镜像}
+
+\subsection{工作站组成}
+
+建议把工作站做成模块化小型 machine-tending cell：
+
+\begin{itemize}
+  \item 一扇带把手的安全门，门后是夹具和检查区；
+  \item 红、绿、蓝三个 SKU 抽屉，彩色面板可交换到不同物理槽位；
+  \item START、STOP、RESET、INSPECT 四个 22.5 mm 面板按钮；
+  \item input buffer、fixture、pass bin、reject bin、supply bin；
+  \item 三类颜色工件和可被推离通道的 jam puck；
+  \item 固定头部相机和左右 UMI 腕部相机。
+\end{itemize}
+
+每个装置必须有简化碰撞模型和独立视觉模型。颜色面板、物理槽位和语义 SKU 可在每个
+source scene 中独立置换，防止“蓝色永远等于右侧抽屉”。
+
+\subsection{可采购、可复刻的实物方案}
+
+建议继续采用标准件而非尺寸不稳定的玩具柜：20$\times$20 mm 铝型材机架、标准铰链、
+200 mm 抽屉导轨、22.5 mm 工业按钮、6 mm 激光切割板和 3D 打印把手/夹具。参考件包括：
+
+\begin{itemize}
+  \item MISUMI HFS5-2020 型材：\url{https://us.misumi-ec.com/pdf/fa/2019/2019_US_2688.pdf}
+  \item MISUMI HHPBSNC 系列铰链：\url{https://us.misumi-ec.com/pdf/fa/2019/2019_US_3256.pdf}
+  \item Accuride DS4501-0020 导轨：\url{https://hs-europe.accuride.com/hubfs/Datasheets/DS4501_en.pdf}
+  \item Schneider Harmony XB5AA21 按钮：
+  \href{https://shop.se.com/pro/us/en/product/push-button-harmony-xb5-plastic-flush-black-22mm-spring-return-unmarked-1no/}{产品规格页}
+\end{itemize}
+
+发布包必须包含 BOM、供应商料号、STEP、DXF、URDF、碰撞体、质量表、装配公差、限位肩、
+定位销定义、相机标定板和实物照片。门轴和抽屉端安装磁编码器，按钮读取真实触点，所有
+可动件附 AprilTag 作为独立位姿证据；不能仅用视觉分类器自己给自己打分。
+
+\section{G0 资产与接触动力学实现计划}
+
+\subsection{从 URDF/CAD 生成简化凸碰撞体}
+
+原则是 visual mesh、collision mesh 和 inertial proxy 三者分离。PyBullet/Bullet 对动态凹网格
+的可靠做法是凸包或凸分解；\code{GEOM\_FORCE\_CONCAVE\_TRIMESH} 只允许用于质量为零的静态
+背景。不能因为高精度 CAD ``能加载''，就把它直接当动态碰撞几何。
+
+冻结流水线如下：
+
+\begin{enumerate}
+  \item \textbf{解析与坐标归一化}：递归解析 URDF/xacro、mesh scale、visual/collision/inertial
+  origin 和 fixed joint；所有输入先转为米制三角网格。对每个 link 保存源文件 SHA-256、变换矩阵、
+  顶点数、面数和轴向包围盒。任何 mm/m 混淆、负尺度、镜像手性或非有限坐标均 fail closed。
+  \item \textbf{几何清理}：去重顶点/退化面，统一法向，分离 disconnected component，并检测
+  自交、孔洞和非流形边。原始 mesh 永不原地修改；clean mesh 与修复日志单独落盘。
+  \item \textbf{优先手工 primitive}：按钮帽、指尖垫、导轨、门板、抽屉盒、工件和桌面优先使用
+  box/capsule/cylinder/少量凸包。接触功能面必须由设计尺寸定义，不能让自动分解把薄壁、孔或把手
+  间隙封死。
+  \item \textbf{自动凸分解兜底}：复杂臂壳和 UMI 外壳用 CoACD；V-HACD 作为交叉基线。
+  固定工具版本、随机 seed、米制阈值、最大 hull 数和每 hull 顶点数。输出每个凸 component 为
+  独立 mesh，不能把多个 component 重新合成一个凹 OBJ 后假装它仍是凸体。
+  \item \textbf{人工审阅接触关键件}：对指尖、把手、按钮帽和抽屉口做截面叠加；必要时用 CAD
+  primitive 替换错误 hull。手工改动也必须参数化、可重建并有 hash，不能只保存 Blender 文件。
+  \item \textbf{写回 URDF}：每个移动 link 只引用 primitive/convex component；场景中完全静态、
+  不与策略直接接触的背景才可保留 concave triangle mesh。相邻 link 的允许接触对写入显式
+  self-collision matrix，不以全局关闭碰撞解决初始穿插。
+\end{enumerate}
+
+碰撞体发布验收不只看截图。对原几何和 proxy 做双向表面采样，记录 signed/unsigned distance、
+体积比和接触可达性。建议冻结以下门槛：指尖/把手/按钮帽的 $P_{95}$ 表面误差 $\leq1.5$ mm、
+最大误差 $\leq3$ mm；其余运动 link 为 $3/8$ mm；门把手有效净空、抽屉口和按钮行程不得被 hull
+闭合。另运行随机 10,000 姿态 broad/narrow-phase 对账、全部 home/skill waypoint 穿透检查和
+标准探针接触回归。所有阈值均以 benchmark 实际公差为上限；达不到时改用手工 primitive，不能
+通过放宽任务成功阈值掩盖。
+
+\subsection{匀质质量、质心与惯量假设}
+
+按建议不要求拆解机械臂逐 link 实测，而采用可复现的匀质先验。每个封闭 inertial proxy 的
+体积 $V_i$、质心 $c_i$ 和单位密度惯量 $\bar I_i$ 由三角网格积分得到；给定材料密度 $\rho_i$：
+
+\begin{equation}
+m_i=\rho_iV_i,\qquad I_i=\rho_i\bar I_i .
+\end{equation}
+
+多个固定零件用平行轴定理合并到 link inertial frame。v1 的工程先验表冻结为：铝
+$2700\,\mathrm{kg/m^3}$、钢 $7850$、亚克力 $1180$、ABS/普通打印聚合物 $1040$、桦木板
+$650$、橡胶指垫 $1100$。这些数值是\emph{建模先验而非测量真值}；BOM 声明材料优先，没有
+材料信息才使用零件类别默认值。
+
+机械臂 CAD 往往只有外壳且内部为空间/电机混合体，因此不能对 visual shell 直接乘铝密度。
+实现时为每个 link 建封闭低阶 proxy（壳体 + 关节电机/减速器等效体），先按材料赋值，再按厂家
+公开的整机/子组件质量对同一固定装配做单一比例缩放，保持质心和归一化惯量结构。若只有整机
+质量而无 link 分布，采用左右严格镜像、近端 link 质量非小于远端的冻结分配，并把这项不确定性
+进入 train-only dynamics posterior；不得为追求某条轨迹而逐 link 手调。
+
+每个惯量必须通过以下自动门禁：$m>0$、$I=I^T$、三个特征值为正、主惯量满足三角不等式、
+质心落在 proxy 或预注册内部容差内；单位缩放 $s$ 时质量和惯量分别按 $s^3$ 与 $s^5$ 变化。
+左右镜像 link 的质量与主惯量应在数值容差内相同，乘积惯量按镜像变换正确换号。门、抽屉、
+按钮和推动物则优先用实际购买件总质量；拿不到时才用上述匀质公式。G0 报告必须明确区分
+\code{measured/specification/geometry-prior/fitted} 四种 provenance。
+
+\subsection{摩擦、阻尼、按钮力程和接触参数}
+
+通用 best practice 是先用可辨识的单自由度实验，再联合验证；不能一次拟合所有参数，也不能
+把 domain randomization 当标定。PyBullet 的 physics timestep、solver iterations、ERP/CFM、
+contact breaking threshold 和控制频率在辨识前冻结，因为同一参数在不同求解器设置下未必等价。
+
+\begin{longtable}{L{0.16\textwidth}L{0.22\textwidth}L{0.27\textwidth}L{0.21\textwidth}}
+\toprule
+对象 & 台架激励与观测 & 拟合模型 & 独立验收 \\
+\midrule
+\endhead
+门铰链 & 多初始角自由衰减 + 双向慢速恒速拉动；编码器角度/力 &
+$\tau_f=b\dot q+\tau_c\operatorname{sign}(\dot q)$，另含止挡 &
+未参与拟合的初角；终角 $<3^\circ$ \\
+抽屉导轨 & 双向 breakaway、5/20/50 mm/s 恒速和释放；位移/拉力 &
+Coulomb + viscous + 静摩擦带，端部限位单独建模 &
+未见速度/负载；终点 $<5$ mm \\
+按钮 & 力传感器 0.5 mm/s 压入/释放，至少 20 次 &
+分段线性弹簧阻尼 + 行程止挡 + 触发/释放滞回 &
+峰值力、触发位移、回弹时间与数字触点 \\
+桌面--物体 & 倾斜起滑 + 多方向恒速拖动 &
+静/动 lateral friction；rolling/spinning 默认零，只有证据才开启 &
+未见方向/质量的滑距与偏航 \\
+指尖--把手/物体 & 法向夹紧后渐增切向载荷，记录起滑 &
+接触摩擦 + 合理 restitution/contact stiffness/damping &
+未见夹紧力的 slip threshold \\
+\bottomrule
+\end{longtable}
+
+拟合使用 train-calibration trials，20\% 冻结为 calibration holdout；真实 benchmark test rollout
+不得进入参数更新。先逐模块网格/贝叶斯搜索，再用多原子轨迹联合验证，并报告参数相关性和
+多组近似等价解。若参数不可辨识，冻结能包住 holdout 的最窄区间，在每个 episode 开始采样一次
+并全程保持；随机化范围不得超出实物重复测量或供应商公差。发布 nominal、posterior interval、
+原始传感器 CSV、拟合脚本、求解器配置和 holdout 残差。
+
+\subsection{模型资产来源与许可策略}
+
+最终 benchmark 的 canonical 资产应尽量来自实际购买件的厂家 CAD 或按公开尺寸自行参数化，
+以确保实物镜像，而不是从通用数据集挑一个“长得像”的模型：
+
+\begin{itemize}
+  \item \textbf{Flexiv/UMI3}：继续复用 \path{hive-umi-openpi/simulation/r1_dual_flexiv_umi3}
+  原始 URDF/mesh，记录来源、许可证和所有 SHA-256，不在报告中重新声称所有权；
+  \item \textbf{机架、铰链和标准机械件}：从 MISUMI 官方 CAD 页面按最终料号下载 STEP/DXF/IGES；
+  下载通常需要注册。发布时若许可不允许再分发，则发布料号、参数化替代件和重建脚本；
+  \item \textbf{按钮}：Schneider XB5AA21 官方产品页提供 STEP 和多视图 DXF；collision 使用按
+  面板开孔、按钮帽直径和行程重建的 primitive，visual 可用官方 CAD 的经许可派生物；
+  \item \textbf{抽屉导轨}：Accuride DS4501-0020 官方 datasheet 作为孔位/行程尺寸依据；抽屉盒、
+  门板、把手、fixture、bin 和 jam puck 由 benchmark 发布 OpenSCAD/CadQuery + DXF/STEP 源；
+  \item \textbf{可搬运工件}：优先购买普通彩色块并发布自建参数化模型。YCB 官方 Object and Model
+  Set 可作为具有真实对应物、扫描和贴图的可选扩展，但 v1 主榜不应因对象缺货而漂移；
+  \item \textbf{原型候选}：SAPIEN 官方 PartNet-Mobility 提供约 2K 个带运动标注和渲染材质的
+  articulated models，可用于验证门/抽屉导入管线和建立对照场景；它们不替代最终标准件，并且
+  下载注册、使用条款和可再分发性必须逐项审计。
+\end{itemize}
+
+资产 manifest 至少包含：
+\begin{lstlisting}
+source_url, vendor, part_number, downloaded_at, license,
+redistribution, source_sha256, unit, source_to_link_transform,
+visual_sha256, collision_sha256, inertial_sha256
+\end{lstlisting}
+来源不明、许可不明、只有截图或无法买到
+实物的资产不得进入 canonical v1；可以进入研究用 prototype，但必须使用不同 asset ID 和结果表。
+
+\section{四层任务语义}
+
+\subsection{分层原则}
+
+\begin{lstlisting}
+Natural-language mission h
+        |
+        v
+State-conditioned Goal Graph G*(h, s0)
+        |
+        v
+Atomic semantic goals z
+        |
+        v
+Route stages and 20-D dual-arm UMI actions
+\end{lstlisting}
+
+高层指令只陈述任务目的，例如“把工作站从绿色产品换型为红色，并恢复生产”，不泄露
+“先按 STOP、再开哪个抽屉”的答案。goal graph 由当前状态决定；同一句话在夹具为空、
+门已打开或错误工件仍在夹具时，可以产生不同但都正确的图。
+
+\subsection{不属于高层语义的内容}
+
+以下内容不得编码进 mission ID 或 $z$：左右臂、抓握姿态、IK 路径、approach waypoint、
+力控增益、重试次数、换手、门把手抓取方式。它们属于 route/scheduler/execution metadata。
+同一个 goal graph 允许不同手臂分配和运动轨迹。
+
+\section{有限符号状态与成功谓词}
+
+\subsection{特权状态}
+
+ground-truth planner 的符号状态由仿真 full state 确定性提取：
+
+\begin{lstlisting}
+mode              in {idle, running, stopped, fault}
+active_sku        in {none, red, green, blue}
+door_state        in {closed, transition, open}
+drawer_state[c]   in {closed, transition, open}
+fixture_part      in {empty, red, green, blue}
+part_region[p]    in {input, fixture, drawer_c, pass, reject, supply, lost}
+jam_location      in {none, input, fixture, output}
+inspection_latch  in {unset, pass, fail}
+button_event[b]   in {false, true}
+arm_holding[r/l]  in {none, part_id}
+\end{lstlisting}
+
+所有离散状态都有双阈值和滞回区，避免一个浮点值在边界附近反复改变标签。
+
+\subsection{物理谓词}
+
+建议首版冻结以下可同时映射到仿真和实物的阈值：
+
+\begin{itemize}
+  \item 门：closed $\leq5^\circ$，open $\geq70^\circ$；中间区域不算完成；
+  \item 抽屉：closed $\leq5$ mm，open $\geq110$ mm；
+  \item 按钮：数字触点出现有效上升沿，并持续至少 100 ms；
+  \item 搬运：物体中心和朝向进入目标容积并保持 10 个 control tick；
+  \item 推动：jam puck 中心进入指定 clear polygon 并保持 10 个 control tick；
+  \item collateral：未指令装置越过状态阈值或未指令物体移动超过 15 mm 即违规；
+  \item 安全：掉出台面、持续超力、机架碰撞、夹伤、双臂碰撞或关节越界均失败。
+\end{itemize}
+
+真实阈值必须大于传感器噪声的三倍并小于操作容差；若标定后需要修改，须升 dataset schema，
+不能在看过测试结果后改阈值。
+
+\section{36 个原子子目标}
+
+统一写为 $z=\mathrm{Goal}(operator, referent, desired\_state)$。首版有限集合如下。
+
+\begin{longtable}{L{0.21\textwidth}L{0.39\textwidth}L{0.10\textwidth}L{0.20\textwidth}}
+\toprule
+Family & 离散参数化 & 数量 & 物理完成条件 \\
+\midrule
+\endhead
+SET\_DOOR & safety door $\times$ \{open, closed\} & 2 & 门角进入阈值并保持。\\
+SET\_DRAWER & SKU $\in\{R,G,B\}$ $\times$ \{open, closed\} & 6 & 对应抽屉位移进入阈值。\\
+PRESS & \{START, STOP, RESET, INSPECT\} & 4 & 对应数字触点有效上升沿。\\
+MOVE\_PART & SKU $\times$ 六条合法 source--destination arc & 18 & 物体从源容积离开并稳定进入目标容积。\\
+PUSH\_CLEAR & jam location $\in\{$input, fixture, output$\}$ & 3 & jam puck 稳定进入对应 clear polygon。\\
+WAIT\_RESULT & \{pass, fail\} & 2 & 检查锁存值达到分支 guard；它是零动作语义节点。\\
+HOLD\_OPEN & safety door & 1 & 在被守护节点执行期间门角持续 $\geq60^\circ$。\\
+\midrule
+合计 & & 36 & \\
+\bottomrule
+\end{longtable}
+
+六条 MOVE\_PART arc 对每种 SKU 分别是：drawer$\rightarrow$fixture、
+fixture$\rightarrow$drawer、input$\rightarrow$fixture、fixture$\rightarrow$pass、
+fixture$\rightarrow$reject、supply$\rightarrow$drawer。不存在的 source--destination 组合不能靠
+笛卡尔积自动产生。
+
+\section{有实际意义的高层任务目录}
+
+\begin{longtable}{L{0.22\textwidth}L{0.16\textwidth}L{0.12\textwidth}L{0.40\textwidth}}
+\toprule
+Mission schema & 参数 & Binding 数 & 任务目的 \\
+\midrule
+\endhead
+\path{PREPARE_BATCH} & SKU & 3 & 装载指定 SKU，闭合安全装置并启动一批生产。\\
+CHANGEOVER & old SKU, new SKU，二者不同 & 6 & 退回旧工件，装入新工件并恢复生产。\\
+\shortstack[l]{RECOVER\_\\JAM} & input, fixture, output & 3 & 停机、清除指定位置卡料、复位并恢复。\\
+\path{CHECK_PART} & SKU & 3 & 对夹具上的工件发起检查并取得锁存结果。\\
+\shortstack[l]{SORT\_\\REPORTED\_PART} & SKU, pass/fail & 6 & 按已知质检结果把工件送到 pass/reject 区。\\
+RESTOCK & SKU & 3 & 从 supply 补充指定料仓并恢复安全状态。\\
+\path{SAFE_SHUTDOWN} & 无 & 1 & 停机、清空夹具、闭合门和所有抽屉。\\
+\shortstack[l]{INSPECT\_\\AND\_SORT} & SKU & 3 & 检查并根据运行时结果条件分流工件。\\
+\midrule
+合计 & & 28 & \\
+\bottomrule
+\end{longtable}
+
+CHECK\_PART 与 SORT\_REPORTED\_PART 并非随意拆出的动作组合：前者对应质检站生成判定，
+后者对应 MES/人工已经给出判定后的分流工单。它们在训练中提供完整局部子图；
+INSPECT\_AND\_SORT 将二者组合成测试时未见的条件宏流程。
+
+\section{Goal graph 的形式语义}
+
+\subsection{图结构}
+
+ground truth 为 $G^*=(V,E_c,E_h,B,R)$：
+
+\begin{itemize}
+  \item $V$：原子 $z$ 节点；已经满足且无需事件证据的状态目标不进入图；
+  \item $E_c$：因果/先后边，例如门打开后才可访问 fixture；
+  \item $E_h$：hold/guard 边，例如执行隐藏按钮时另一只手必须持续保持门；
+  \item $B$：由可观测运行结果触发的条件分支；
+  \item $R$：资源和互斥集合，例如同一把手、同一通道、同一只手不能并行占用。
+\end{itemize}
+
+合法执行不是一条唯一序列，而是满足所有边、branch guard、资源约束和不变量的任一拓扑
+调度。每个决策点保存 \code{valid\_next\_z\_ids}；评测不要求复制专家碰巧选择的顺序。
+
+\subsection{ID 图例：PREPARE\_BATCH(blue)}
+
+初态：工位停止、fixture 为空、蓝色抽屉关闭、安全门关闭。
+
+\begin{lstlisting}
+d1 OPEN(drawer_blue) ----+
+                         +--> d3 MOVE(blue, drawer->fixture) --+
+d2 OPEN(safety_door) ----+                                    |
+                                                              +--> d6 PRESS(START)
+d3 --> d4 CLOSE(drawer_blue) ---------------------------------+
+d3 --> d5 CLOSE(safety_door) ---------------------------------+
+\end{lstlisting}
+
+$d_1$ 与 $d_2$ 可以并行；$d_4$ 与 $d_5$ 也可以并行。若蓝色抽屉初态已打开，$d_1$
+被省略，而不是执行一次“toggle”。
+
+\subsection{ID 图例：CHANGEOVER(red, green)}
+
+\begin{lstlisting}
+c0 PRESS(STOP)
+ |\
+ +--> c1 OPEN(safety_door) --> c3 MOVE(red, fixture->drawer_red) --+
+ +--> c2 OPEN(drawer_green) ---------------------------------------+--> c4 MOVE(green, drawer->fixture)
+                                                                      |\
+                                                                      +--> c5 CLOSE(drawer_green) --+
+                                                                      +--> c6 CLOSE(safety_door) ---+--> c7 PRESS(START)
+\end{lstlisting}
+
+真实图还会包含打开/关闭红色抽屉的节点；上图只省略绘图细节，不省略机器可读标签。
+若初态 fixture 已为空，则退回旧件的子图被删除；若错误 SKU 在 fixture，中间图由状态规划器
+改写为先归还实际工件，不能继续使用按 mission 参数硬编码的旧图。
+
+\subsection{ID 图例：RECOVER\_JAM(output)}
+
+\begin{lstlisting}
+j0 PRESS(STOP) -> j1 OPEN(safety_door) -> j2 PUSH_CLEAR(output)
+  -> j3 CLOSE(safety_door) -> j4 PRESS(RESET) -> j5 PRESS(START)
+\end{lstlisting}
+
+卡料位置决定推动方向和 clear polygon，但不改变 PUSH\_CLEAR 的离散语义规则。若设备已经
+处于 stopped，不需要重复 STOP；若安全门必须由一臂保持才能触及 RESET，则图用 HOLD edge
+而不是把“左手保持”写入 $z$。
+
+\subsection{Graph OOD 图例：INSPECT\_AND\_SORT(green)}
+
+\begin{lstlisting}
+q0 PRESS(INSPECT) -> q1 WAIT_RESULT
+                         |-- [pass] --> q2 PRESS(STOP) --> q3 OPEN(door)
+                         |                            --> q4 MOVE(green, fixture->pass)
+                         |                            --> q5 CLOSE(door)
+                         |
+                         +-- [fail] --> q6 PRESS(STOP) --> q7 OPEN(door)
+                                                      --> q8 MOVE(green, fixture->reject)
+                                                      --> q9 CLOSE(door)
+\end{lstlisting}
+
+训练见过 CHECK\_PART 和两种 SORT\_REPORTED\_PART 的全部节点与局部边，但不见完整的
+“检查后按结果分支”图。因此该 split 测试组合/条件规划，而不是新动作技能。
+
+\subsection{Graph OOD 图例：SAFE\_SHUTDOWN}
+
+\begin{lstlisting}
+s0 PRESS(STOP) ------------------------------+
+ |                                           |
+ +--> if fixture occupied:                   |
+      s1 OPEN(door) -> s2 OPEN(owner_drawer) |
+      -> s3 MOVE(fixture->owner_drawer)       |
+                                              v
+             {CLOSE(all open drawers), CLOSE(door)} -> terminal SAFE
+\end{lstlisting}
+
+该图根据真实初态展开 4--9 个节点；终态要求设备停止、fixture 为空、门与所有抽屉关闭。
+
+\section{ID/OOD split 及对应图定义}
+
+\subsection{任务因子化}
+
+每个 task definition 冻结为：
+
+\begin{equation*}
+T=(\text{mission schema},\text{binding},\text{discrete state template},
+\text{graph signature},\text{surface family},\text{render domain}).
+\end{equation*}
+
+graph signature 至少包含节点多重集、typed-edge 多重集、深度、最大 antichain、fork/join 数、
+branch 数、hold 数和资源冲突模式。只有明确说明哪个因子变化，才能使用 OOD 名称。
+
+\subsection{132 个训练 definition 的确定性构成}
+
+训练只使用 22 个 mission binding：PREPARE 3 个、四个已见 CHANGEOVER 方向、
+RECOVER 3 个、CHECK 3 个、SORT 6 个和 RESTOCK 3 个。definition 数不是随机凑出，
+而由下面的 binding--state covering catalog 精确给定：
+
+\begin{center}
+\begin{tabular}{lrrr}
+\toprule
+Family & Binding & 每 binding 状态模板 & Definition \\
+\midrule
+PREPARE\_BATCH & 3 & 6 & 18 \\
+CHANGEOVER（训练方向） & 4 & 12 & 48 \\
+RECOVER\_JAM & 3 & 8 & 24 \\
+CHECK\_PART & 3 & 6 & 18 \\
+SORT\_REPORTED\_PART & 6 & 3 & 18 \\
+RESTOCK & 3 & 2 & 6 \\
+\midrule
+合计 & 22 & --- & 132 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+状态模板通过确定性 constrained covering-array 生成：优先覆盖所有单事实、所有会改变
+前置/省略节点的两事实组合、所有 graph depth 和并行宽度，同时满足 primitive/edge/arm/slot
+频次门槛。生成脚本和 solver seed 必须冻结，最终 132 行显式写入 catalog；运行时不得再随机
+决定某个 definition 属于 train 还是 test。
+
+\begin{longtable}{L{0.14\textwidth}L{0.21\textwidth}L{0.21\textwidth}L{0.34\textwidth}}
+\toprule
+Split & 保持不变 & 唯一改变 & 典型 graph \\
+\midrule
+\endhead
+validation & 训练 mission、binding、graph、domain & 新 scene seed & 训练中已见图。\\
+\path{test_id} & 训练 mission、binding、graph、language、domain & 新 scene、physics 和执行 seed & 24 个已见 graph definition。\\
+\path{test_composition} & 原子节点、局部边、schema、颜色边缘分布 & 仅留出 G$\rightarrow$R、B$\rightarrow$G 完整绑定 & 换型图同构；old/new 联合未见。\\
+\path{test_graph} & 全部原子节点和局部边 & 完整宏图与 branch/fork-join 组合 & 18 个 INSPECT\_AND\_SORT 图 + 6 个 SAFE\_SHUTDOWN 图。\\
+\path{test_state} & mission、binding、language、domain & 未见初态事实联合 & 同一句 mission 省略已满足节点或加入 fixture 清理子图。\\
+\path{test_language} & $h$ 的逻辑式、$s_0$、$G^*$、physics、render & 只换人工审核的等义表达 & 与 matched test\_id 图逐实例相同。\\
+\path{test_visual} & $h$、$s_0$、$G^*$、physics、expert action & 只换像素域 $D$ & 与 matched test\_id 轨迹逐帧同状态、同动作。\\
+\path{test_real} & mission、CAD/BOM、阈值含义 & PyBullet 到真实镜像装置 & 18 个预注册 task--state 图。\\
+\bottomrule
+\end{longtable}
+
+\subsection{训练与 OOD-C 的精确 mission 约束}
+
+训练换型方向至少包含 red$\rightarrow$green、green$\rightarrow$blue、
+blue$\rightarrow$red 和 red$\rightarrow$blue；OOD-C 只留出 green$\rightarrow$red 与
+blue$\rightarrow$green。由此训练中每种颜色都作为 old 和 new 出现，开/关各抽屉、装入和
+退回各 SKU、STOP/START 及所有 typed causal edge 均已出现；测试只留出完整有向绑定。
+
+OOD-G 的 INSPECT\_AND\_SORT 和 SAFE\_SHUTDOWN 整体不进入训练。训练中的 CHECK\_PART、
+SORT\_REPORTED\_PART、CHANGEOVER 和 PREPARE\_BATCH 必须覆盖它们的全部原子节点和每种
+局部因果边。preflight 若发现任何 OOD-G 节点或 typed edge 在训练中为零频次，则 split 无效。
+
+\subsection{OOD-S 的 24 个状态模板}
+
+从已见 mission/binding 中选 24 个新的事实联合，覆盖以下四类，每类 6 个：
+
+\begin{enumerate}
+  \item 目标抽屉已开、其他装置正常：图删除一个前置节点；
+  \item fixture 含错误 SKU 且其 owner drawer 关闭：图加入归还子图；
+  \item 一个非目标抽屉已开：图加入 collateral 恢复节点；
+  \item mission 的一个目标状态已满足但另一个安全不变量未满足：图需要 skip + repair。
+\end{enumerate}
+
+每个单独事实及其引起的局部节点/边必须在 train 出现，只有事实联合未见。不能把新的 jam 类型、
+新的装置或超出训练连续支持域的位姿混入 OOD-S。
+
+\section{利用 full observability 生成 ground-truth plan}
+
+\subsection{两条严格隔离的数据通路}
+
+\begin{lstlisting}
+Privileged path: simulator state -> predicate extractor -> symbolic planner
+                 -> G* / scorer / audit only
+
+Deployable path: RGB(D) + proprio + mission text -> model -> z/action
+\end{lstlisting}
+
+任何 body ID、真实门角、抽屉位移、object region、inspection truth、contact pair、plan node、
+future frame 或 scorer 内部状态都不得进入模型前向。实现时对特权字段加 taint/provenance，
+模型边界使用递归 allowlist，而不是只检查顶层 key。
+
+\subsection{确定性谓词提取器}
+
+在 $t=0$ 从 PyBullet 读取全部关节状态、刚体位姿、速度、接触、按钮约束和工位逻辑位，经过
+冻结阈值、滞回和稳定时长得到符号状态 $s_0$。同一 state snapshot 的 canonical JSON 必须
+产生唯一 \code{state\_fingerprint\_sha256}；独立重算器应得到字节一致的事实集合。
+
+\subsection{领域模型}
+
+采用标准 PDDL 2.1 typed domain 作为唯一 high-level 语义源，不再维护一套语义可能漂移的
+STRIPS/HTN 私有格式。原因是任务包含持续占用一只手的 HOLD、可并行双臂动作、动作时长和资源
+mutex；PDDL 2.1 的 durative action 与 over-all condition 能直接表达这些约束。为保持有限、可审计，
+门角、抽屉位移和物体位置在 high level 离散为 \code{open/closed}、\code{in/out} 和有限 region；
+连续值只供谓词提取器和低层控制使用，不让符号 planner 操作任意实数。
+
+发布一个冻结的 \path{domain.pddl}，每个 episode 从 $h,s_0$ 生成一个 \path{problem.pddl}。每个
+原子 durative action 声明：
+
+\begin{lstlisting}
+operator_id
+typed parameters
+preconditions
+add/delete effects
+continuous success predicate
+safety invariants
+required resources
+expected cost range
+eligible-arm set (execution hint, not semantic identity)
+\end{lstlisting}
+
+例如“另一只手保持门开时按门后按钮”的骨架为：
+
+\begin{lstlisting}
+(:durative-action press-behind-open-door
+ :parameters (?a - arm ?b - button ?d - door)
+ :duration (= ?duration 1)
+ :condition (and (at start (free ?a))
+                 (over all (door-open ?d))
+                 (at start (behind ?b ?d)))
+ :effect (and (at start (not (free ?a)))
+              (at end (free ?a))
+              (at end (pressed ?b))))
+\end{lstlisting}
+
+真实 domain 还要显式写出另一臂的 \code{holding-open}、资源占用、门/抽屉互斥区和安全不变量；
+上例只是语义示意。mission catalog 只给 PDDL goal 和 invariant，不给动作清单。已经满足的状态目标
+由初始 facts 自然消去；修复节点由 precondition/effect 搜索自然引入。
+
+\subsection{求解器、验证器与版本锁定}
+
+实现固定为三层，而不是依赖单一 planner：
+
+\begin{enumerate}
+  \item 用 Unified Planning 作为 PDDL 构建/能力检查前端，Tamer 处理含 numeric/durative action 的
+  temporal problem；若实际 domain 最终不需要 numeric fluent，也仍保留 durative/over-all 语义；
+  \item 把每个问题编译出无时长、无数值但保持 add/delete/precondition 的 classical projection，
+  用 Fast Downward \code{seq-opt-lmcut} 求最短代价 witness，检查可达性、无多余循环和离散 effect；
+  Fast Downward 官方不支持 temporal/numeric PDDL，因此\must 不得把它当主 temporal solver；
+  \item 所有 Tamer temporal plan 用独立 VAL 验证，固定 \code{-t 0.001}；再由本地 typed symbolic
+  replay 按离散 effect 重算最终 facts。三个结果任一不一致即 G2 失败。
+\end{enumerate}
+
+冻结 PDDL 版本、Unified Planning/Tamer/Fast Downward/VAL commit 或容器 digest、命令行、超时、
+随机 seed 和 stdout/stderr hash。planner timeout 是数据生成失败，不得退化为手写答案。
+
+\subsection{搜索、分支与多解}
+
+\begin{enumerate}
+  \item Fast Downward 的 classical projection 给出 $J_{\min}$；本 benchmark 每个 ground problem
+  的可执行 action instance 很少，因此用独立 bounded state enumerator 枚举
+  $J\leq J_{\min}+2$ 且不重复 symbolic state 的安全计划。零/负代价 action 禁止，避免无限循环；
+  \item Tamer 为每个候选偏序生成 temporal witness，并用 VAL 验证 overlap、over-all invariant、
+  duration 和资源冲突；没有 temporal witness 的 classical sequence 从合法集合删除；
+  \item 对 INSPECT 这类运行时结果，PDDL 2.1 本身不是 contingent planner。生成器在 observation
+  action 后为每个允许结果分别实例化 successor \path{problem.pddl} 并求解，再合并成带 guard 的
+  branch graph；不得让 planner 偷看尚未发生的 inspection truth 后只生成一条分支；
+  \item 从 action precondition/effect 的 producer--consumer 关系恢复因果边，加入 hold edge、
+  causal threat、resource mutex 和全局安全不变量；
+  \item 对可交换节点做偏序压缩，形成 DAG；保存合法 plan trace 的 compact hash set，不在训练样本中
+  展开指数数量的拓扑排序；
+  \item 在每个可达 symbolic state 上重放所有合法剩余计划，计算
+  \code{valid\_next\_z\_ids}，作为多解监督和评分依据。
+\end{enumerate}
+
+PDDL 的 effect 是候选的符号预期，不是物理标签。执行 action 后只有冻结的物理谓词持续成立才提交
+symbolic effect；超时、接触失败或 collateral violation 时保持/更新实际 facts，触发 recovery 或从
+当前状态重新生成 problem。任一图存在环、无理由边、未覆盖 branch、PDDL/VAL/replay 不一致或无法
+达到 mission goal，均 fail closed。
+
+\subsection{避免 planner shortcut}
+
+planner 可以看 full state，但模型不可以。必须运行四组反事实测试：
+
+\begin{itemize}
+  \item 固定合法模型输入、修改特权 body ID/评分器缓存，模型输出应位级不变；
+  \item 固定 $s_0$ 和图像、改变 mission，初始相机图必须相同而 planner 图应按预期改变；
+  \item 固定 mission 和物理状态、只改变 $D$，$G^*$ 与 expert action 必须字节相同；
+  \item 删除任一部署输入外字段后模型仍可运行；添加未知/tainted 字段必须被拒绝。
+\end{itemize}
+
+\section{从 goal graph 到双臂执行动作}
+
+\subsection{调度器}
+
+调度器只从当前已满足节点中选择 \code{valid\_next\_z\_ids}，再根据可达性、碰撞余量、资源锁、
+预计时长和当前持物状态分配左右臂。语义标签中不固定手臂；对双臂均可执行的节点，训练数据要
+覆盖两种 arm assignment，避免 $z$ 与手臂形成 shortcut。
+
+并行节点只有在无共享资源且最小距离门禁通过时才真正并行。HOLD\_OPEN 使用一臂持续满足
+谓词，另一臂执行被守护节点；记录 hold violation 和完成时间差。
+
+\subsection{模型驱动的 motion-planning 公共层}
+
+除 push 外，专家共享一套 ``候选末端约束--IK--碰撞自由 transit--受约束 contact motion--物理
+验证'' 管线。规划场景从当前 PyBullet 状态重建，包含双臂、夹爪、所有工作站 link、可动物体和
+当前允许接触矩阵。自由空间段默认采用 OMPL RRTConnect，固定 seed 和 time budget，并保留失败
+原因；最终轨迹重新时间参数化到 Flexiv 速度/加速度限制，再转成 20D UMI 相对 TCP 小步执行。
+
+OMPL/MoveIt 的常用离散碰撞检查不是连续碰撞检查，因此不能只验 waypoint。每条 edge 按
+``任何关节步长不超过 $1^\circ$ 且任一 link 表面扫掠不超过 2 mm'' 的更严格条件插值，取两者
+产生的更多样本；对指尖--按钮/把手的最后 30 mm 接近段用 0.5 mm Cartesian 步长。shortcut、
+smoothing 和 time parameterization 后必须重新全量碰撞检查。双臂并发轨迹在共同时间轴插值并
+检查 inter-arm distance；只分别规划左右臂再拼接不算通过。
+
+允许在 motion-planning scene 中把已确认抓取物登记为 attached collision object，以便正确避障，
+但 PyBullet 物理世界中\must 依靠指尖接触和夹紧力持物；禁止创建 fixed constraint 伪造抓取。
+执行时每个控制周期比较计划/实测 TCP、关节、接触和目标装置状态；超出 tube、接触丢失或控制
+饱和即停住，重新读取状态后 recovery/replan，不能继续回放失效的开环轨迹。
+
+\subsection{原子专家}
+
+每个 $z$ 由反馈有限状态机执行：
+
+\begin{lstlisting}
+APPROACH -> ALIGN -> CONTACT -> ACTUATE -> VERIFY -> RETREAT
+                              \-> RECOVER -> CONTACT (bounded retries)
+\end{lstlisting}
+
+\begin{itemize}
+  \item door：从把手 affordance frame 枚举上下/侧向抓取，RRTConnect 到 pregrasp，直线接近并
+  夹持；随后按门轴生成小角度圆弧 TCP waypoint，持续闭环门角并允许切向顺应；失败时退回安全角、
+  重抓而非重置门；
+  \item drawer：从把手枚举抓取，沿测得 prismatic axis 做 2 mm waypoint 的约束拉/推；根据实际
+  位移而非 TCP 行程终止，检测侧向载荷、jam 和到端撞限位；
+  \item button：沿按钮法线规划 pre-contact/contact，低速压入；同时要求按钮 joint travel、合法
+  contact pair 和数字触点经过去抖后的上升沿，保持时间达标后沿原法线撤回；
+  \item move/grasp/place：按 mesh affordance 枚举抓取帧，做 IK/碰撞/夹宽/重力稳定评分；执行
+  pregrasp--接近--物理闭合--双指接触/随动确认--transport--缓放--稳定检测--撤离；
+  \item push：由下节的 GRP-seeded trial-and-recover policy 选择接触点、方向和长度，逐推重观测；
+  \item wait：不产生机器人动作，只等待工位结果锁存并选择 branch。
+\end{itemize}
+
+专家不得 teleport 物体、强制改关节值或用 attachment constraint 伪造抓取。所有接触操作经过
+相同的 PyBullet dynamics step；若接触资产尚未通过 G0，不得生成“正式成功”轨迹。
+
+\subsection{推动专家：GRP 先验 + 仿真 trial-and-recover}
+
+PushNet 论文中的 Greedy Reactive Policy（GRP）对平移使用一个非常清楚的基线：假设 COM 在
+几何中心，每步让推杆穿过几何中心朝目标推进 2.5 cm。论文也显示它对非对称几何、偏心质量和
+旋转容易过冲，整体表现明显低于带交互历史的 PushNet。因此 v1 不照搬 GRP 作为确定专家，而把它
+作为候选提议中心，再用可审计的短时 PyBullet rollout 和真实执行反馈选择/恢复。
+
+对当前推动物平面状态 $x=(p_x,p_y,\theta)$、目标 clear polygon $\mathcal G$ 和障碍集合，执行：
+
+\begin{lstlisting}
+for k in range(max_pushes=20):
+    if footprint_inside(goal_polygon, margin=5mm, hold=10): success
+    subgoal = clamp_to_free_corridor(nearest_interior_point(goal), 25mm)
+    candidates = GRP_through_centroid(subgoal)
+               + hull_contacts x direction_offsets(-20,-10,0,10,20 deg)
+               x push_lengths(10, 15, 25mm)
+    reject candidates without reachable pre-contact, support, or clearance
+    for u in candidates (deterministic order):
+        clone current physics state; simulate approach/push/retreat H steps
+        score = 1.0*goal_distance + 0.3*yaw_error
+              + 4.0*collateral + 4.0*edge_risk
+              + 2.0*contact_loss + 0.1*effort
+    execute best admissible u in the canonical world; re-observe
+    if progress < 2mm or unexpected yaw/contact/collision:
+        tabu(contact,direction); halve length; shift contact; retry
+fail with explicit code after 6 consecutive recoveries or 20 pushes
+\end{lstlisting}
+
+候选接触点来自物体二维凸包/可达边界，不从目标区域内部或被墙挡住的一侧凭空接触；起点在轮廓
+外一个 pusher 半径加 2 mm，终点越过接触点。单次 rollout 使用固定 physics substep，禁止通过
+reset object pose 清除失败。克隆世界只供专家选择，不写入 deployable observation；其 seed、候选、
+预测状态和代价完整写入 privileged planning ledger。主世界实际执行后的状态才是真实训练轨迹。
+
+实际 trial 若安全但未改善目标，可以保留在 recovery 数据中：其动作位置加
+\code{imitation\_mask=0}，后续从真实偏移状态产生的纠正动作可作为监督；发生碰撞、掉落或越界的
+attempt 只进入 reject ledger。只有实际改善量 $\geq2$ mm、不增大 yaw/collateral 风险且属于最终
+成功 episode 的 push 才可作正 imitation target。这样既采集 ``试错后恢复''，又不会教模型复制
+明知无效的探测动作。若任务只要求平移，yaw 仅作为防倾覆/过窄通道安全项，不偷偷增加语义目标。
+
+\subsection{低层实现的 corner-case 门禁}
+
+\begin{longtable}{L{0.20\textwidth}L{0.34\textwidth}L{0.38\textwidth}}
+\toprule
+环节 & Corner case & 必须的检测与处置 \\
+\midrule
+\endhead
+URDF/mesh & mm/m 比例、link origin 与 mesh origin 混淆、左右镜像手性错误 &
+单位/AABB/已知标记点回归；左右 FK 与 CAD landmark 对账，失败即停止。\\
+凸分解 & 非流形、自交、薄指尖消失、把手孔/抽屉口被 hull 封死、component 被重新合并为凹 mesh &
+几何修复日志、截面/净空测试、凸性测试、component 数和双向距离门禁。\\
+碰撞过滤 & 初始相邻 link 穿插，因而过度禁用 self collision &
+只对白名单相邻对放行；随机姿态检查未列 pair；策略接触件不得全局忽略。\\
+惯量 & 空/开放 visual shell、零/奇异/非正定惯量、镜像乘积惯量错误、fixed assembly 重复计质量 &
+封闭 inertial proxy、特征值/三角不等式/总质量守恒、左右镜像和能量 sanity test。\\
+参数辨识 & 摩擦与阻尼互相补偿、静/动摩擦混淆、solver 设置改变后参数失效 &
+单因素多速度双向激励；冻结 solver；holdout 残差和参数相关性报告。\\
+PDDL & closed-world 漏事实、类型/颜色--槽位混淆、初态已满足、矛盾 goal、不可达 problem &
+schema/type checker、canonical facts、reachability proof；不可达实例不重采样成“成功”。\\
+PDDL 分支 & planner 偷看未来 inspection、漏 outcome、同时 action 破坏 over-all invariant &
+每 outcome 独立 successor problem；VAL temporal 验证；branch coverage 精确计数。\\
+运动规划 & waypoint 间穿障、窄通道漏检、IK branch flip、平滑后重新碰撞 &
+固定 edge 分辨率、连续 densification、关节跳变门禁、每次 post-process 重验。\\
+抓取/放置 & 单指擦碰被判 grasp、过宽 allowed collision、附着状态与物理持物不一致、落后未稳定 &
+双指/随动/夹宽三证据；最小接触白名单；物理 slip 检测；稳定 10 周期再提交 effect。\\
+门/抽屉 & 接触丢失、末端走直线却要求圆弧、撞机械止挡、重抓时门回弹 &
+关节真值闭环、约束路径、力/位置阈值、从实际新状态重规划。\\
+按钮 & 擦边触碰、弹跳多次计数、持续按住却重复触发、错误按钮被碰 &
+合法 pair + travel + 去抖 rising edge；每 episode/event ID 锁存；collateral 立即失败。\\
+推动 & 后侧不可达、靠墙/桌边、非对称/偏心、静摩擦不动、旋转过冲、失去接触、碰到第二物体 &
+候选 reachability/footprint/edge 检查；短 rollout；tabu + 缩短/换接触；有界失败而非 teleport。\\
+仿真克隆 & save/restore 未覆盖 solver/cache/RNG，候选次序导致非确定性 &
+双次 replay hash；显式 seed；若状态恢复不一致，改用独立 physics client 重建。\\
+数据标签 & 计划期望 effect 当成真值、失败 trial 被当专家、recovery 越过语义边界 &
+只由执行后谓词提交；mask 失败动作；跨 node/branch 必须重新规划和切段。\\
+\bottomrule
+\end{longtable}
+
+\subsection{动作与时间契约}
+
+复用 \path{alpha_gym/simulations/pybullet/flexiv_umi_action.py}：
+
+\begin{lstlisting}
+[right translation(3), right rotation-6D(6), right gripper(1),
+ left  translation(3), left  rotation-6D(6), left  gripper(1)]
+\end{lstlisting}
+
+translation 和 rotation 均在当前 TCP 局部坐标，目标通过 $T^{world}_{tcp,t}
+T^{tcp}_{rel}$ 组合。建议 physics 240 Hz、control/dataset 20 Hz，每个 action 固定 12 个
+physics substep。轨迹同时保存 requested action、safety-bounded executed action、状态 $s_t$、
+动作 $a_t$ 和 $s_{t+1}$，训练目标只使用 executed action。
+
+\subsection{失败、重试与发布}
+
+原子专家可以执行有界 recovery；若完整 episode 失败，保留 reject record 并以确定性 retry seed
+重跑，绝不剪切失败前缀再伪装为成功 episode。正式 canonical population 只含通过全部谓词的
+episode，但 rejected attempts、失败代码、耗时和 seed 必须进入审计侧车文件。
+
+\section{数据 population 与规模}
+
+\subsection{精确 episode 规模}
+
+\begin{longtable}{L{0.15\textwidth}rL{0.28\textwidth}L{0.35\textwidth}}
+\toprule
+Split & Episode & 构成 & 用途 \\
+\midrule
+\endhead
+train & 6,600 & 132 graph definitions $\times$ 25 source scenes $\times$ 2 trajectory variants & 参数学习、normalization。\\
+validation & 300 & 6 seen definitions $\times$ 50 new scenes & checkpoint/threshold 选择；不用于训练。\\
+\path{test_id} & 1,200 & 24 seen definitions $\times$ 50 new scenes & 同分布闭环基线。\\
+\path{test_composition} & 1,200 & 24 held binding definitions $\times$ 50 matched scenes & 未见换型绑定。\\
+\path{test_graph} & 1,200 & 24 held macro-graph definitions $\times$ 50 matched scenes & 未见完整 DAG/branch。\\
+\path{test_state} & 1,200 & 24 held state-conjunction definitions $\times$ 50 matched scenes & 状态依赖重规划。\\
+\path{test_language} & 1,200 & 与 test\_id 一一配对 & 只改变等义表述。\\
+\path{test_visual} & 1,200 & 与 test\_id 一一配对 & 只改变像素域。\\
+\midrule
+仿真合计 & 14,100 & 282 task definitions 的冻结 population & 不含失败 attempts。\\
+真实测试 & 180/模型 & 18 配置 $\times$ 5 resets $\times$ 2 lighting & 最终 sim-to-real；不用于调参。\\
+\bottomrule
+\end{longtable}
+
+六个仿真 test split 的 task index 与 scene seed 成组对应。language/visual 与 ID 必须复用相同
+物理初态和控制随机流；composition/graph/state 尽可能用同 index 的 nuisance seed，便于配对估计。
+
+\subsection{为什么使用 25 source scenes $\times$ 2 variants}
+
+此前小球 ACT 数据采用 $50$ tasks $\times5$ source scenes $\times20$ trajectory augmentations。
+它证明了训练分布可记忆，但没有换来同量级 scene/task 泛化；过多同 scene 轨迹会放大相关样本，
+不能替代结构场景覆盖。因此新计划把每个 graph definition 的大部分预算用于 25 个独立 source
+scene，只在每个 scene 上生成两条轨迹。这样 scene/state/布局覆盖优先于在同一场景重复画曲线。
+
+\subsection{节点、动作和窗口规模}
+
+episode 数和 definition 数在运行前冻结；semantic node、action 和 H16 window 数必须由实际
+物理 rollout 推导，不能为了命中预估值复制或截断。设计目标为：
+
+\begin{itemize}
+  \item goal graph 4--9 个语义节点，预计约 7--10 万个 semantic segment；
+  \item episode control horizon 上限 1,600，按 graph 长度给出预注册动态预算；
+  \item H16、stride 4 窗口不得跨 semantic node、route stage 或 branch boundary；
+  \item pilot 完成后由 catalog preflight 发布“精确期望节点/动作/窗口数”，再启动全量生成。
+\end{itemize}
+
+\section{多样性与标注一致性的平衡}
+
+\subsection{四层 population 必须分别冻结}
+
+\begin{enumerate}
+  \item \textbf{Source population}：全部合法 mission--state--scene 候选；
+  \item \textbf{Selection}：132/6/24 个 definition 和每个 definition 的 source scene；
+  \item \textbf{Trajectory augmentation}：路径、接触、恢复和 arm assignment 的具体 variant；
+  \item \textbf{Model samples}：窗口索引、mask、训练顺序和 epoch augmentation seed。
+\end{enumerate}
+
+目录名、文件数或“约 6,600 条”不能代替 manifest。四层都要有唯一 identity、父子 provenance、
+期望数量和 SHA-256。
+
+\subsection{训练 episode 的两条轨迹}
+
+每个 source scene 固定生成 A0 和 A1：
+
+\begin{itemize}
+  \item A0（50\% 全训练集）：无注入错误的多解 nominal expert；在合法拓扑序、arm assignment、
+  抓取位和目标安全内部做分层采样；
+  \item A1（50\%）：按 source hash 固定分成 60\% alternate route、30\% recoverable state
+  correction、10\% contact retry。因此全训练集期望为 50\% nominal、30\% alternate、
+  15\% correction、5\% contact retry。
+\end{itemize}
+
+这保证多数数据仍位于正常执行分布，同时 20\% episode 含明确恢复监督，减少策略轻微偏移后立刻
+进入无监督 OOD 区域。
+
+\subsection{支持域 tube，而非任意大噪声}
+
+轨迹增强必须在每个技能的可恢复 tube 内，并在 pilot 后按实测成功曲线冻结。建议初值：
+
+\begin{longtable}{L{0.22\textwidth}L{0.32\textwidth}L{0.38\textwidth}}
+\toprule
+增强类型 & 候选范围 & 语义保护 \\
+\midrule
+\endhead
+free-space 路线 & 横向 20--60 mm；姿态 $\leq5^\circ$；平滑 minimum-jerk/B\'ezier &
+起终点不变、碰撞余量通过、路径长度比受限。\\
+pre-contact & 横向 10--25 mm、轴向 20--50 mm、姿态 $\leq3^\circ$ &
+不得跨到另一把手/按钮/物体的吸引域。\\
+contact correction & 2--6 mm 或 $1$--$3^\circ$ 的可检测 miss &
+注入前缀不作为 action target，只训练观测到偏差后的纠正后缀。\\
+目标区 & 在成功区域安全内部分层覆盖 &
+距 predicate 边界至少 $3\sigma$ 且至少 10 mm；跨边界必须重规划/重标，不得沿用旧标签。\\
+idle arm & 5--20 mm 平滑 random walk、姿态 $\leq3^\circ$ &
+保持资源/碰撞余量，不固定“另一只手永远不动”。\\
+物理参数 & 只在硬件测量置信区间内变化 &
+禁止用宽 domain randomization 掩盖未标定动力学。\\
+\bottomrule
+\end{longtable}
+
+每个扰动样本都必须重新闭环执行和重算谓词。若扰动改变离散初态或合法 graph，则要么作为新的
+source state 重新规划并换标签，要么拒绝；绝不能为了数据量保持旧标签。
+
+\subsection{policy-induced recovery 数据}
+
+小球 benchmark 的 corrective 数据虽做到 2,000/2,000 expert replay success，但训练后 nominal
+closed-loop 仍可为 0/100，说明“随机化成功轨迹”不等于覆盖策略自身错误。新 benchmark 采用
+两阶段恢复策略：
+
+\begin{enumerate}
+  \item 首版 canonical train 中预留上述 20\% 合成恢复 episode；
+  \item baseline 模型只在 train source scenes 上闭环 rollout，聚类其偏移状态；由 expert 从这些
+  状态恢复，形成最多为 canonical train 20\% 的 \code{recovery\_v1} 附加层；
+  \item 收集规则、预算和模型 checkpoint 在打开 validation/test 前冻结；不根据测试失败定向补数；
+  \item 注入错误动作全部 mask，训练只学习 recovery suffix，避免行为克隆学会主动犯错；
+  \item canonical 与 recovery 层分别报告，消融时必须能移除 recovery 层。
+\end{enumerate}
+
+\subsection{视觉增强}
+
+沿用小球 benchmark 中经过约束的三视角同步弱增强：brightness/contrast/saturation 各 $0.05$、
+hue $0.01$、scale 下限 $0.98$、translation fraction $0.01$。同一时刻三路相机共享全部增强
+参数。颜色参与指称时禁止颜色置换和强 hue；增强前后由冻结颜色分类器和像素统计检查语义不变。
+
+视觉 OOD 数据不通过训练 augmentation 模拟，而是从同一状态轨迹重新渲染；必须证明 $s_t$、
+$G^*$ 和 expert actions 位级相同，仅 RGB 改变。
+
+\subsection{覆盖与去 shortcut 指标}
+
+train population 发布前至少满足：
+
+\begin{itemize}
+  \item 每个 36 类 $z$ 出现 $\geq300$ 个 segment；每个用于 OOD 的 typed edge 出现 $\geq200$ 次；
+  \item 对可双臂执行的 $z$，最大 $P(arm\mid z)\leq0.75$；
+  \item 三个可交换物理槽位中最大 $P(slot\mid semantic\ entity)\leq0.40$；
+  \item 每种颜色、mission family、graph depth、branch outcome、route type 和 recovery type 有上下界；
+  \item source scene 有效样本量单独报告；同 scene 的两条轨迹不能被当成两个独立统计 cluster；
+  \item 任何一个 nuisance feature 对 $z$ 的简单分类准确率显著高于语义可解释上限时触发人工审计。
+\end{itemize}
+
+\section{标签与数据格式}
+
+\subsection{Episode manifest}
+
+\begin{lstlisting}
+schema_version, episode_id, split, task_definition_id
+mission_schema, mission_binding, instruction_zh, instruction_en
+scene_seed, physics_seed, expert_seed, augmentation_id
+initial_state_fingerprint, graph_id, graph_sha256
+valid_plan_equivalence_class, actual_topological_schedule
+trajectory_path, trajectory_sha256, visual_domain
+success, failure_code, rejected_attempt_ids
+\end{lstlisting}
+
+\subsection{Graph label}
+
+\begin{lstlisting}
+nodes: [{node_id, z_id, parameters, branch_guard, predicate_id}]
+causal_edges: [{src, dst, reason, fluent}]
+hold_edges: [{holder, guarded, predicate}]
+resource_mutex: [{node_a, node_b, resource}]
+initial_facts, mission_goals, invariants
+valid_next_sets_by_symbolic_state
+planner_version, domain_hash, predicate_hash
+\end{lstlisting}
+
+\subsection{Trajectory arrays}
+
+每帧至少保存三路 RGB(D)、TCP pose、关节状态、夹爪宽度和时间戳；审计层额外保存完整 object/
+device state、contact、force proxy、symbolic facts。每动作保存 requested/executed 20D action、
+clipping、node ID、route stage、branch、arm assignment 和 success-predicate trace。
+
+训练视图必须通过显式 allowlist 删除 privileged state、graph answer、object ID、目标区域真值、
+phase/segment ID 和 future observation。标签文件可以存在于数据根目录，但 DataLoader 不得把它们
+拼进模型输入。
+
+\subsection{窗口时序}
+
+固定 $o_t\rightarrow a_t^{executed}\rightarrow o_{t+1}$。H16 窗口要求：
+
+\begin{itemize}
+  \item 不跨 semantic node、route stage、branch 或 episode；
+  \item valid length、mask 和 zero padding 精确一致；
+  \item 每个 action 与原始 trajectory 的 executed action 逐元素一致，目标容差 $10^{-7}$；
+  \item gripper target 的时间定义单独断言，禁止 midpoint/next-state 混淆；
+  \item worker 0/2、双 rank、resume、drop-last 下索引集合精确可审计。
+\end{itemize}
+
+\section{模型接口与诊断轨道}
+
+\subsection{正式 deployable 输入}
+
+模型只接收：当前三视角图像、双臂 proprioception、历史的部署可见观测和高层自然语言任务。
+不提供 ground-truth $z$、graph、branch outcome（除非它通过相机/真实设备信号可观察）、对象 ID
+或 simulator state。
+
+\subsection{三条互补轨道}
+
+\begin{enumerate}
+  \item \textbf{Plan-only}：模型输出 graph 或当前 valid next-goal 分布；不执行机器人；
+  \item \textbf{Oracle-plan execution}：控制器收到正确当前 $z$，测量纯低层执行能力；
+  \item \textbf{End-to-end}：模型从 $h,o_{\leq t}$ 预测 $z$/action 并闭环完成任务，是主榜。
+\end{enumerate}
+
+另报告 predicted-plan + oracle atomic expert，区分“分解错误”和“动作失败”。oracle 模式都是诊断上界，
+不得与 deployable 结果混写。
+
+\section{Metrics}
+
+\subsection{主指标}
+
+\begin{enumerate}
+  \item \textbf{Mission Success}：任务终态、不变量、顺序/branch 与 collateral 全部通过；
+  \item \textbf{End-to-end success by split}：ID、C、G、S、L、V、Real 分别报告；
+  \item \textbf{Composition gap}：$Success_{ID}-Success_{shift}$，配对 scene bootstrap；
+  \item \textbf{Sim-to-real retention}：$Success_{real}/Success_{matched\ sim}$，同时报告绝对差。
+\end{enumerate}
+
+\subsection{分解与 graph 指标}
+
+\begin{itemize}
+  \item next-goal valid-set accuracy（预测落入任一合法 next set 即正确）；
+  \item node precision/recall/F1 和参数 binding accuracy；
+  \item typed causal-edge F1、hold-edge F1、branch guard accuracy；
+  \item graph exact match（对可交换节点做 canonicalization）与 normalized graph edit distance；
+  \item complete legal-plan rate、illegal-order rate、unnecessary-node rate、missed-repair rate；
+  \item decomposition-conditioned mission success：graph 正确时的执行成功率。
+\end{itemize}
+
+\subsection{执行、安全和效率指标}
+
+\begin{itemize}
+  \item atomic predicate success、每 primitive family 成功率、首次成功率与 recovery 成功率；
+  \item goal completion ratio、最长合法前缀、branch-specific completion；
+  \item wrong-object、wrong-device、collateral、drop、collision、over-force、limit clipping 和 timeout rate；
+  \item action 数、wall time、路径长度、能耗 proxy、replan 次数、双臂同时运动占比；
+  \item Parallel 完成时间差、Guard 保持率、资源冲突率；
+  \item 门角、抽屉位移、推动终点和放置姿态的终端误差。
+\end{itemize}
+
+\subsection{统计报告}
+
+使用五个预注册训练 seed：17、29、43、71、101。每项报告 per-seed 值、均值、标准差和 95\%
+置信区间。闭环 success 用层级 bootstrap 同时重采样训练 seed、task definition 和 source scene；
+ID--shift 差值在同一 matched-scene group 内配对重采样。单个固定分母比例另给 Wilson interval。
+不得把 frame、window 或同一 source scene 的两个 trajectory variant 当作独立样本。
+
+主假设和一个主比较在打开 test 前冻结；多个次要比较使用 Holm 校正。失败 split 必须保留失败原因
+分布，不能只报告总体平均。
+
+\section{正式 evaluation protocol}
+
+\begin{enumerate}
+  \item 先冻结 source/selection/augmentation/sample manifests、代码 hash、阈值、model configs、seed、
+  action budget 和统计脚本；
+  \item normalization、词表、图原型、教师表征和 recovery collection 只能读取 train；
+  \item checkpoint 仅按 validation 的预注册指标选择；所有正式 checkpoint 冻结后才解除 test 结果屏蔽；
+  \item 各模型使用完全相同的相机分辨率、预处理、动作归一化、control frequency、最大步数、
+  随机流和安全裁剪；
+  \item test\_language/test\_visual 与 ID 做实例级配对；visual 的物理状态和 expert action 必须相同；
+  \item 闭环按动态预算执行：$B(G)=\min(1600,\max(480,180|V|+120n_{hold}))$ control steps；
+  \item 模型输出越界先记录 raw violation，再由同一个 safety layer 裁剪；不能让某模型获得特殊恢复规则；
+  \item 每个 rollout 原子落盘、可断点续跑；worker/partition 不进入结果 identity；
+  \item smoke、training replay、validation、test 和 real 分开命名与汇总，训练回放不得称为 ID；
+  \item 真实测试前冻结 calibration 与模型；真实 rollout 不回流调参，失败后不得现场修改阈值重算。
+\end{enumerate}
+
+\subsection{必须报告的四个诊断干预}
+
+\begin{itemize}
+  \item correct/shuffled/fixed $z$，保持观测、noise 和时间一致；
+  \item correct/shuffled graph node order，只在合法/非法边界内做预注册置换；
+  \item 改变高层文字但固定 oracle $z$ 时，exclusive controller 输出应位级或数值容差内不变；
+  \item 修改 $D$ 时状态/plan/expert action 不变，报告 \code{do(D)} 相对 action RMS。
+\end{itemize}
+
+\section{生成与发布门禁}
+
+\begin{longtable}{L{0.09\textwidth}L{0.23\textwidth}L{0.60\textwidth}}
+\toprule
+门禁 & 名称 & 必须通过的检查 \\
+\midrule
+\endhead
+G0 & 接触动力学与实物相关性 & 凸碰撞体通过几何/接触验收；匀质惯量物理可行且 provenance 完整；摩擦/阻尼/按钮力程通过 calibration holdout；单原子 sim-real 误差达标。\\
+G1 & Catalog 与 split & 28 mission、36 $z$、282 definitions 数量精确；train/OOD 原子与边覆盖证明；无 ID 泄漏。\\
+G2 & Planner soundness & PDDL type/parse 通过；Tamer temporal plan、VAL、Fast Downward classical projection 与 symbolic replay 一致；图无环、分支完备、谓词可达。\\
+G3 & Expert physical rollout & 无 teleport/physics attachment；motion path 加密碰撞复核；每个节点前提、接触、效果、collateral、安全和重放通过。\\
+G4 & Augmentation support & 所有样本保持 mission/graph label；tube、目标覆盖、arm/slot 去相关、push trial/recovery ledger 与 imitation mask 通过。\\
+G5 & 时间与标签 & state--action--next-state、node/stage boundary、H16、mask、padding 和 executed action 全量对账。\\
+G6 & Artifact 与 DataLoader & shard checksum、唯一 key、exact population、workers/ranks/resume/drop-last/shape 全通过。\\
+G7 & 视觉、泄漏与真实镜像 & 三相机同步证据；taint/反事实测试；BOM/CAD/标定 hash；真实协议冻结。\\
+\bottomrule
+\end{longtable}
+
+每层输出独立 JSON 审计和 SHA-256。最终 \code{COMPLETE.json} 只有在 G0--G7 全部 \pass 后
+生成；平均成功率再高也不能覆盖门禁失败。
+
+\subsection{人工可视化检查}
+
+自动校验之外，每个 split 至少分层抽取 3 个 episode，生成同步 head/right-wrist/left-wrist MP4，
+画面叠加 mission、当前合法 next-goal 集、实际 node、route stage、装置真值和 predicate 状态。
+人工核验对象指称、相机自遮挡、接触位置、branch、双臂协调和标签边界。人工抽查是补充证据，
+不替代全量程序验证。
+
+\section{实现路线图}
+
+\begin{longtable}{L{0.11\textwidth}L{0.24\textwidth}L{0.57\textwidth}}
+\toprule
+阶段 & 交付物 & 完成定义 \\
+\midrule
+\endhead
+P0.1 & 资产获取与 provenance & 冻结实际料号、下载许可、原始 CAD/URDF hash、参数化自建 STEP/DXF 与 BOM。\\
+P0.2 & collision/inertial build & primitive + CoACD/V-HACD 可重复流水线；表面误差、净空、凸性、正定惯量、总质量守恒全部通过。\\
+P0.3 & 单模块参数辨识 & 门/抽屉/按钮/桌面/指尖训练标定与 20\% holdout 达标；solver 和 posterior 固定。\\
+P0.4 & dynamics-ready integration & 开启机器人--场景碰撞；单原子 sim-real 门角/位移/推动误差达到 G0。\\
+P1 & ontology、predicate、mission catalog & 28 mission/36 $z$ 的 schema、JSON catalog、PDDL facts 与单元测试。\\
+P2 & PDDL planner 与 graph validator & domain/problem 生成；Tamer + VAL + Fast Downward projection + bounded replay 对全部 $h,s_0$ 一致。\\
+P3 & motion-planning skills 与双臂 scheduler & grasp/place/button/door/drawer 路径规划、加密碰撞复核；每 family 至少 500 个 pilot rollout。\\
+P4 & GRP-seeded push expert & 候选生成、克隆 rollout、trial/recover/tabu、失败 mask 和 determinism audit；至少 1,000 个分层 push pilot。\\
+P5 & population preflight & 282 definitions、split leakage、覆盖和精确期望计数冻结。\\
+P6 & 660-episode pilot（正式 train 的 10\%） & 数据/标签/DataLoader/可视化 G1--G7 dry run。\\
+P7 & 全量 14,100 episode & 原子 shard、可恢复生成、全量 checksum 和拒绝账本。\\
+P8 & baseline 与 train-only recovery layer & recovery collection 规则先冻结；不读取 validation/test 结果。\\
+P9 & 五 seed 训练与仿真评测 & checkpoint 先冻结再打开测试；完成配对统计和干预。\\
+P10 & 真实镜像 180 rollouts/模型 & 无调参回流；输出 retention、误差和失败 taxonomy。\\
+\bottomrule
+\end{longtable}
+
+建议的代码边界：
+
+\begin{lstlisting}
+alpha_gym/benchmarks/causal_dual_flexiv_workcell/
+  ontology.py          # finite state, z and mission schemas
+  predicates.py        # full-state -> facts and physical success
+  pddl/domain.pddl     # canonical typed PDDL 2.1 domain
+  pddl/problem.py      # h,s0 -> per-episode PDDL problem
+  planner.py           # UP/Tamer + FD projection + VAL orchestration
+  graph.py             # canonicalization, valid next sets, replay
+  assets.py            # workcell identities and hashes
+  collision/           # primitive/CoACD build and geometry audit
+  dynamics/            # inertial proxies, priors and sysid
+  motion/              # planning scene, RRTConnect, constrained paths
+  experts/             # door/drawer/button/move/hold
+  experts/push_grp_recovery.py
+  scheduler.py         # arm assignment, resources, parallel/guard
+  plans.py             # frozen definitions and scene seeds
+  rollout.py           # feedback execution and reject records
+  samples.py           # H16 conversion and allowlisted model view
+  dataset.py           # sharding, checkpoints, manifests
+  validate.py          # G0--G7 audit
+tools/
+  preflight_dual_flexiv_workcell.py
+  generate_dual_flexiv_workcell.py
+  validate_dual_flexiv_workcell.py
+  render_dual_flexiv_workcell_evidence.py
+\end{lstlisting}
+
+\section{不可违反的原则}
+
+\begin{enumerate}
+  \item 高层任务必须有现实目的；不得用随机 $z$ 串联冒充 mission；
+  \item PDDL 是 high-level 唯一语义源；planner effect 不能代替执行后的物理真值；
+  \item OOD 必须单因素、可证伪；不得把新技能、新几何、新语言和新视觉混成一个 split；
+  \item full observability 只用于 ground truth、expert 和 scorer，不得进入模型；
+  \item 绝对状态目标优先于 toggle/relative 指令；
+  \item goal graph 表示所有合法顺序，不能把一条专家轨迹当唯一答案；
+  \item 所有标签来自实际执行后的物理状态，不来自 planner 的期望 effect；
+  \item 任何 augmentation 改变离散状态时必须重新规划/重标或拒绝；
+  \item 注入失败动作不得成为 imitation target；
+  \item train recovery 数据只能来自 train scene，且收集规则必须在打开 test 前冻结；
+  \item 颜色语义任务禁止强 hue/颜色置换；三视角 augmentation 必须同步；
+  \item test 只在 checkpoint、阈值、预算和统计计划冻结后打开；
+  \item 训练回放、oracle、smoke、ID、OOD 和 real 结果必须分开命名；
+  \item 当前碰撞关闭的 Flexiv runtime 不得用于声称接触 benchmark 已完成；
+  \item 动态 link 禁止使用凹三角网格碰撞；collision、visual、inertial 几何必须分离并分别审计；
+  \item 匀质密度是显式先验，不得伪装成实测；质量、惯量和接触参数必须带 provenance；
+  \item push 的 GRP 只作 proposal prior；任何无效 trial 不得成为正 imitation target；
+  \item 数据完整性必须由 exact population、hash 和真实 DataLoader 证明；
+  \item 真实数据不得回流调参；如需修复协议，升版本并重做完整评测。
+\end{enumerate}
+
+\section{主要风险与降级决策}
+
+\begin{longtable}{L{0.23\textwidth}L{0.45\textwidth}L{0.24\textwidth}}
+\toprule
+风险 & 诊断信号 & 降级/修复 \\
+\midrule
+\endhead
+接触仿真不可信 & 单原子 sim-real 误差超 G0 & 停止生成；不以 domain randomization 掩盖。\\
+碰撞 proxy 失真 & 把手净空闭合、指尖漏接触或随机姿态误碰 & 改用手工 primitive；不放宽成功阈值。\\
+惯量先验不稳定 & 非正定、总质量漂移或低层控制出现高频振荡 & 修复 inertial proxy/尺度并重做 G0；不逐轨迹调参。\\
+PDDL 工具语义不一致 & Tamer/VAL/FD projection/replay 的 goal 或代价不一致 & 冻结失败实例并修 domain/compiler；禁止手工替换 plan。\\
+GRP 几何中心偏置 & 非对称物体反复 yaw 过冲或进展 $<2$ mm & 启用 rollout 候选/历史 tabu；仍失败则 reject，不重置物体。\\
+高层任务仍像动作清单 & 指令可直接逐字恢复 $z$ 序列 & 重写为 mission 终态；让图依赖 $s_0$。\\
+OOD 引入新原子技能 & test 节点/edge 训练频次为零 & split preflight fail；重选 held graph。\\
+多解被错标 & 合法策略因次序不同被判错 & 用 DAG/valid-next-set 和 predicate success 评分。\\
+轨迹增强过强 & 大量 perturbation 跨 predicate/可达边界 & 缩小 tube；跨界样本重规划或拒绝。\\
+轨迹增强过窄 & train replay 高、new-scene ID 低 & 增加 source scene，不先堆同 scene 曲线；加入受控 recovery。\\
+arm/slot shortcut & $P(arm\mid z)$ 或 $P(slot\mid entity)$ 超门槛 & 重平衡 arm assignment 和可交换面板/槽位。\\
+长时误差累积 & oracle-plan 成功高而 end-to-end 低 & 单独改进 planner/termination，不篡改低层评分。\\
+真实装配漂移 & AprilTag/encoder 与 CAD 偏差超公差 & 重新定位装配；保留为 setup failure，不改成功阈值。\\
+测试污染 & recovery 或阈值在看 test 后更新 & 本版本作废并升版本重新冻结。\\
+\bottomrule
+\end{longtable}
+
+\section{最终发布清单}
+
+正式发布至少包含：
+
+\begin{itemize}
+  \item ontology/domain/mission/graph catalogs 及 canonical hashes；
+  \item train/validation/test 的 definition、scene、augmentation、window manifests；
+  \item 14,100 个 episode、rejected-attempt ledger、全量 checksum；
+  \item privileged audit view 与无泄漏 model view；
+  \item H16 index、normalization、DataLoader exactness 证据；
+  \item 每个 split 的同步三相机 MP4/still 和哈希；
+  \item G0--G7 audit、\code{COMPLETE.json}、代码/资产/阈值 hash；
+  \item BOM、CAD、URDF、质量/摩擦表、相机与编码器标定；
+  \item 五 seed 模型结果、逐 rollout JSON、bootstrap samples 和失败 taxonomy；
+  \item 真实 180-rollout protocol、原始传感器记录、matched-sim 对照和 retention 报告。
+\end{itemize}
+
+\section{结论}
+
+推荐的 benchmark 不再问“模型能否按顺序开门再按按钮”，而是问“模型能否为一个真实、有目的的
+工作站 mission，根据当前状态推断正确 goal graph，并用双臂完成它”。28 个 mission binding、
+36 个原子 $z$、状态依赖 DAG、单因素 ID/OOD、14,100 条仿真 population 和 180 次真实匹配
+测试共同构成可解释的实验闭环。
+
+设计中最关键的控制是把多样性限制在可恢复的训练支持域：更多独立 source scene、少量受约束
+trajectory variant、明确的 recovery 配额、错误注入 mask，以及每次扰动后的重新规划和物理重验。
+这既避免数据过于单一导致闭环轻微偏移即落入 OOD，也避免为了“看起来多样”而破坏标签一致性。
+只有当接触动力学 G0 和后续 G1--G7 全部通过时，数据才具备训练与 sim-to-real 声明资格。
+
+修订后的实现链路是可执行而非概念占位：厂家/参数化 CAD 经 primitive 或确定性凸分解生成
+collision proxy，封闭 proxy 产生带 provenance 的匀质惯量，少量台架实验收敛接触参数；PDDL 2.1
+从 full state 产生并经多工具验证的 goal graph；常规技能由 motion planning 和物理反馈执行，
+push 则由 GRP 候选、短时仿真 trial、主世界执行和有界 recovery 完成。任何一层只能向下一层
+提交已经通过独立验证的事实。
+
+\appendix
+\section{本规划复用的本地证据}
+
+\begin{itemize}
+  \item 双 Flexiv runtime 与动力学边界：
+  \path{alpha_gym/simulations/pybullet/flexiv_config.py}、
+  \path{alpha_gym/simulations/pybullet/flexiv_world.py}；
+  \item 20D Hive UMI 动作合同：
+  \path{alpha_gym/simulations/pybullet/flexiv_umi_action.py}；
+  \item 双 Flexiv 适配说明：\path{docs/DUAL_FLEXIV_PYBULLET_ADAPTER.md}；
+  \item 双 Franka composition 的 split、H16 和六层审计基线：
+  \path{alpha_gym/benchmarks/causal_dual_franka_composition/} 与
+  \path{docs/DUAL_FRANKA_DATASET_FINAL_REPORT_20260908.tex}；
+  \item 小球 benchmark 的固定协议：
+  \path{../hive-umi-openpi/examples/umi/semantic_bottleneck/causal_pybullet/BENCHMARK_PROTOCOL.md}；
+  \item source/selection/augmentation 分层、corrective data 和 policy-induced OOD 经验：
+  \path{../hive-umi-openpi/docs/actdebug.md}；
+  \item 三视角同步弱增强实现：
+  \path{../hive-umi-openpi/src/causal_pybullet_benchmark/act_v4/augmentation.py}；
+  \item 错误注入前缀 mask、只训练 recovery suffix：
+  \path{../hive-umi-openpi/src/causal_pybullet_benchmark/pi05/corrective_supervision.py}。
+\end{itemize}
+
+\section{线上调研与实现依据}
+
+以下资料只用于确定工具能力、算法边界与工程流程；下载日期为 2026-09-09。正式实现仍需把
+实际采用版本和许可写入 freeze record。
+
+\begin{itemize}
+  \item PyBullet Quickstart Guide：动态对象的 mesh collision、URDF joint/dynamics 与
+  \code{changeDynamics} 接口：
+  \href{https://github.com/bulletphysics/bullet3/blob/master/docs/pybullet_quickstart_guide/PyBulletQuickstartGuide.md.html}{官方文档}
+  \item Bullet 维护者关于动态凹网格应使用 V-HACD 的说明：
+  \href{https://github.com/bulletphysics/bullet3/issues/2867}{维护者说明}
+  \item CoACD 官方实现与参数（collision-aware approximate convex decomposition）：
+  \href{https://github.com/SarahWeiii/CoACD}{官方仓库}
+  \item V-HACD 官方实现：\href{https://github.com/kmammou/v-hacd}{官方仓库}
+  \item Gazebo/OSRF 匀质网格质量属性教程（封闭形状、正定惯量与三角不等式）：
+  \href{https://classic.gazebosim.org/tutorials?tut=inertia}{OSRF 教程}
+  \item Flexiv Rizon 官方 datasheet（整机规格/质量先验的厂家来源）：
+  \href{https://www.flexiv.com/uploaded/en/resource/file/2024/05/21/z2j772vc0g.pdf}{官方 PDF}
+  \item PDDL 2.1 原论文（时序、数值资源与并发计划验证）：
+  \href{https://doi.org/10.1613/jair.1129}{JAIR 论文}
+  \item Unified Planning 可用引擎矩阵（Tamer 支持 temporal/numeric，Fast Downward 为 classical）：
+  \href{https://unified-planning.readthedocs.io/en/stable/engines/01_available_engines.html}{引擎矩阵}
+  \item Fast Downward 官方 PDDL 支持边界（不支持 numeric/temporal）：
+  \href{https://www.fast-downward.org/23.06/documentation/pddl-support/}{PDDL 支持文档}
+  \item VAL 官方 plan validator 与 $\epsilon=0.001$ 使用说明：
+  \href{https://github.com/KCL-Planning/VAL/blob/master/applications/README.md}{VAL 使用说明}
+  \item MoveIt Task Constructor 的 generator/propagator/connector 分层与抓放示例：
+  \href{https://moveit.picknik.ai/main/doc/concepts/moveit_task_constructor/moveit_task_constructor.html}{MTC 官方文档}
+  \item MoveIt/OMPL 离散碰撞检查分辨率及非连续碰撞检查边界：
+  \href{https://moveit.github.io/moveit_tutorials/doc/ompl_interface/ompl_interface_tutorial.html}{OMPL 接口文档}
+  \item PushNet/GRP 原论文：J. K. Li, D. Hsu, W. S. Lee, RSS 2018：
+  \href{https://www.roboticsproceedings.org/rss14/p24.pdf}{RSS 2018 论文 PDF}
+  \item Dynamics Randomization：每 episode 采样并保持动力学参数的原始 sim-to-real 方案；本报告
+  只在实物证据区间内采用这一原则：
+  \href{https://xbpeng.github.io/projects/SimToReal/SimToReal_2018.pdf}{论文 PDF}
+  \item MISUMI 官方 CAD 下载格式与流程：
+  \href{https://us.misumi-ec.com/maker/misumi/cad/}{MISUMI CAD}
+  \item Schneider XB5AA21 官方 STEP/DXF 列表：
+  \href{https://eshop.se.com/ae/push-button-plastic-flush-black-22-spring-return-unmarked-1-no-xb5aa21.html}{官方 CAD 列表}
+  \item Accuride DS4501 官方尺寸/行程 datasheet：
+  \href{https://hs-europe.accuride.com/hubfs/Datasheets/DS4501_en.pdf}{官方 PDF}
+  \item YCB 官方实物与模型集：\href{https://www.ycbbenchmarks.com/}{YCB 官网}
+  \item SAPIEN 官方 PartNet-Mobility 下载入口与许可流程：
+  \href{https://sapien.ucsd.edu/downloads}{SAPIEN 下载页}
+\end{itemize}
+
+\section{Freeze record 最小字段}
+
+\begin{lstlisting}
+benchmark_id, schema_version, created_at
+ontology_hash, domain_hash, predicate_hash, planner_hash
+domain_pddl_hash, pddl_toolchain_digest, val_config_hash
+asset_manifest_hash, collision_build_hash, inertial_proxy_hash
+calibration_hash, dynamics_contract_hash, solver_config_hash
+motion_planner_hash, expert_catalog_hash, push_policy_hash
+task_catalog_hash, split_manifest_hash, scene_manifest_hash
+augmentation_contract_hash, window_index_hash, normalization_hash
+dataloader_hash, evaluation_protocol_hash, statistics_plan_hash
+expected_episode_counts, expected_definition_counts
+gates, audit_hashes, complete_status
+\end{lstlisting}
+
+\end{document}

@@ -120,7 +120,7 @@ class Episode:
 
 def _try_import_pyarrow():
     try:
-        import pyarrow  # type: ignore
+        import pyarrow
         return pyarrow
     except ImportError:
         return None
@@ -128,7 +128,7 @@ def _try_import_pyarrow():
 
 def _try_import_imageio():
     try:
-        import imageio  # type: ignore
+        import imageio
         return imageio
     except ImportError:
         return None
@@ -492,13 +492,13 @@ class AlphaGymDataset:
 
     @staticmethod
     def _write_parquet(path: Path, cols: dict[str, Any], pa) -> None:
-        import pyarrow.parquet as pq  # type: ignore
+        import pyarrow.parquet as pq
         table = pa.table(cols)
         pq.write_table(table, str(path), compression="zstd")
 
     @staticmethod
     def _read_parquet(path: Path, pa) -> dict[str, Any]:
-        import pyarrow.parquet as pq  # type: ignore
+        import pyarrow.parquet as pq
         table = pq.read_table(str(path))
         return {name: table.column(name).to_pylist() for name in table.column_names}
 

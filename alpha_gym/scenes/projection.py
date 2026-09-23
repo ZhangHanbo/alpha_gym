@@ -6,10 +6,9 @@
 middleware state API (`get_entity_pose` / `get_joint_qpos` /
 `get_joint_open_frac`), so the SAME bindings work on every backend.
 
-Tolerance contract mirrors the predicate layer: a binding that cannot be
-evaluated is SKIPPED (logged at debug), never raised — the eval matrix must
-keep going, and a missing key makes the predicate fall back visibly rather
-than crash.
+Bindings are strict by default. A missing sensor/entity is state
+unavailability; an unexpected exception remains a code error. Exploratory
+callers may opt into partial projection explicitly.
 """
 
 from __future__ import annotations
@@ -22,6 +21,10 @@ import numpy as np
 from alpha_gym.scenes.spec import ProjectionBinding, quat_geodesic_angle_wxyz
 
 log = logging.getLogger(__name__)
+
+
+class StateUnavailableError(RuntimeError):
+    """A declared projection could not read required backend state."""
 
 
 def _entity_value(binding: ProjectionBinding, backend: Any):
@@ -43,8 +46,13 @@ def _entity_value(binding: ProjectionBinding, backend: Any):
     raise ValueError(f"unknown projection attr {attr!r}")
 
 
-def evaluate(bindings: dict[str, ProjectionBinding], backend: Any) -> dict[str, Any]:
-    """Evaluate every binding through the backend state API. Never raises."""
+def evaluate(
+    bindings: dict[str, ProjectionBinding],
+    backend: Any,
+    *,
+    allow_partial: bool = False,
+) -> dict[str, Any]:
+    """Evaluate every binding through the backend state API."""
     out: dict[str, Any] = {}
     for key, binding in (bindings or {}).items():
         try:
@@ -60,9 +68,13 @@ def evaluate(bindings: dict[str, ProjectionBinding], backend: Any) -> dict[str, 
                 out[key] = quat_geodesic_angle_wxyz(qa, qb)
             else:
                 out[key] = _entity_value(binding, backend)
-        except Exception:  # noqa: BLE001 — projection is best-effort by contract
-            log.debug("projection binding %r failed", key, exc_info=True)
+        except (KeyError, NotImplementedError) as exc:
+            if not allow_partial:
+                raise StateUnavailableError(
+                    f"projection binding {key!r} cannot read required state: {exc}"
+                ) from exc
+            log.debug("projection binding %r unavailable", key, exc_info=True)
     return out
 
 
-__all__ = ["evaluate"]
+__all__ = ["StateUnavailableError", "evaluate"]

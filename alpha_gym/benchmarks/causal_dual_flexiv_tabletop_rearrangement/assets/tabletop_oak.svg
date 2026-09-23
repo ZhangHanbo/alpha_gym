@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="base" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#b9895e"/>
+      <stop offset="0.22" stop-color="#d4ad82"/>
+      <stop offset="0.48" stop-color="#c4966d"/>
+      <stop offset="0.73" stop-color="#deb98d"/>
+      <stop offset="1" stop-color="#b8865d"/>
+    </linearGradient>
+    <filter id="grain" x="-10%" y="-10%" width="120%" height="120%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.008 0.14" numOctaves="3" seed="41"/>
+      <feColorMatrix values="0.55 0 0 0 0.18  0 0.42 0 0 0.11  0 0 0.30 0 0.06  0 0 0 0.22 0"/>
+    </filter>
+  </defs>
+  <rect width="1024" height="1024" fill="url(#base)"/>
+  <rect width="1024" height="1024" filter="url(#grain)" opacity="0.34"/>
+  <g fill="none" stroke-linecap="round" opacity="0.34">
+    <path d="M-40 126 C140 75 292 176 472 122 S814 67 1060 135" stroke="#795034" stroke-width="5"/>
+    <path d="M-20 132 C164 92 300 188 488 132 S808 84 1050 146" stroke="#efd0a6" stroke-width="2"/>
+    <path d="M-30 330 C162 275 316 383 515 323 S840 282 1060 347" stroke="#795034" stroke-width="4"/>
+    <path d="M-20 522 C172 462 337 582 542 511 S838 476 1065 537" stroke="#71472e" stroke-width="5"/>
+    <path d="M-20 530 C171 481 340 596 550 526 S850 488 1060 548" stroke="#f1d2aa" stroke-width="2"/>
+    <path d="M-40 744 C138 690 326 798 515 735 S825 694 1064 756" stroke="#7d5235" stroke-width="4"/>
+    <path d="M-40 910 C136 865 312 964 503 904 S818 865 1060 923" stroke="#754a30" stroke-width="5"/>
+  </g>
+  <g stroke="#70462e" stroke-width="3" opacity="0.28">
+    <path d="M338 0V1024"/><path d="M684 0V1024"/>
+  </g>
+  <g stroke="#f0d2ab" stroke-width="1" opacity="0.45">
+    <path d="M342 0V1024"/><path d="M688 0V1024"/>
+  </g>
+</svg>

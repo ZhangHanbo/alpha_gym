@@ -1,0 +1,34 @@
+"""Exercise the installed wheel from an isolated Python process."""
+
+import importlib.util
+from pathlib import Path
+
+import numpy as np
+
+import alpha_gym
+from alpha_gym.benchmarks import list_tasks, make
+from alpha_gym.simulations.obs_utils import backend_qpos
+
+source_root = Path(__file__).resolve().parents[2]
+assert not Path(alpha_gym.__file__).resolve().is_relative_to(source_root)
+assert len(list_tasks()) == 2
+for name in ("mani_skill", "sapien", "gymnasium", "torch", "imageio", "alpha_gym.envs"):
+    assert importlib.util.find_spec(name) is None, name
+
+for task_id in list_tasks():
+    _, env = make(task_id, sim_kwargs_override={"seed": 42, "max_episode_steps": 3})
+    try:
+        observation = env.reset(seed=42)
+        assert len(env.runtime.robot_names) == 2
+        assert backend_qpos(env, observation).shape == (14,)
+        initial = env.get_state()
+        action = np.zeros(env.embodiment.controller_layout.action_dim)
+        for index in range(3):
+            assert env.step(action)[3] == (index == 2)
+        env.set_state(initial)
+        assert env.step(action)[3] is False
+        image = env.render(camera="base_0_rgb")
+        assert image.ndim == 3 and image.shape[2] == 3 and image.std() > 1
+        print(f"PASS {task_id}: reset, step, horizon, restore, both arms, RGB")
+    finally:
+        env.close()

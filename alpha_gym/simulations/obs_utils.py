@@ -1,16 +1,4 @@
-"""Shared observation/action conversion helpers.
-
-Single home for the torch→numpy, batch-squeeze, and proprioception-extraction
-logic that the interactive envs (`alpha_gym.envs`), the demo generators
-(`alpha_gym.baselines.data_gen`), and the eval runner
-(`alpha_gym.benchmarks.evaluation`) all need. Previously each site carried its
-own copy; they had already drifted.
-
-ManiSkill conventions handled here:
-- observations arrive as torch tensors with a leading batch dim (num_envs);
-- depth images are int16 **millimeters** (convert with `depth_to_meters`);
-- proprioception may live under several keys depending on obs_mode.
-"""
+"""Shared array and dual-arm observation conversion helpers."""
 
 from __future__ import annotations
 
@@ -18,9 +6,6 @@ from collections.abc import Callable
 from typing import Any
 
 import numpy as np
-
-# ManiSkill depth frames are int16 millimeters.
-DEPTH_MM_TO_M = 1.0 / 1000.0
 
 
 def to_numpy(x: Any) -> np.ndarray:
@@ -40,19 +25,6 @@ def scalarize(x: Any) -> float:
             pass
     arr = to_numpy(x)
     return float(arr.reshape(-1)[0])
-
-
-def squeeze_batch(x: Any) -> np.ndarray:
-    """Drop a leading batch dim of size 1 if present, returning numpy."""
-    arr = to_numpy(x)
-    if arr.ndim >= 1 and arr.shape[0] == 1:
-        arr = arr[0]
-    return arr
-
-
-def depth_to_meters(depth: Any) -> np.ndarray:
-    """Convert a ManiSkill int16-millimeter depth frame to float32 meters."""
-    return to_numpy(depth).astype(np.float32) * DEPTH_MM_TO_M
 
 
 def obs_to_qpos(obs: Any) -> np.ndarray:
@@ -79,6 +51,20 @@ def obs_to_qpos(obs: Any) -> np.ndarray:
     return to_numpy(v).astype(np.float32).reshape(-1)
 
 
+def backend_qpos(backend: Any, obs: Any) -> np.ndarray:
+    """Read every arm in the runtime's explicit robot order, or use legacy state."""
+    runtime = getattr(backend, "runtime", None)
+    if runtime is not None:
+        return np.concatenate([
+            np.asarray(runtime.robot_state(name).qpos, dtype=np.float32).reshape(-1)
+            for name in runtime.robot_names
+        ])
+    try:
+        return np.asarray(backend.get_robot_qpos(), dtype=np.float32).reshape(-1)
+    except (AttributeError, NotImplementedError):
+        return obs_to_qpos(obs)
+
+
 def action_dim_for(spec: Any) -> int:
     """Action dimension for a TaskSpec, derived from its embodiment's
     controller layout. Falls back to 8 with no layout (legacy default)."""
@@ -100,12 +86,10 @@ def zero_policy_for(spec: Any) -> Callable[[dict[str, Any]], np.ndarray]:
 
 
 __all__ = [
-    "DEPTH_MM_TO_M",
     "to_numpy",
     "scalarize",
-    "squeeze_batch",
-    "depth_to_meters",
     "obs_to_qpos",
+    "backend_qpos",
     "action_dim_for",
     "zero_policy_for",
 ]

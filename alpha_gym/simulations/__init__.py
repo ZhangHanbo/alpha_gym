@@ -1,9 +1,4 @@
-"""Simulator adapter layer.
-
-Exports the engine-facing `SimBackend` ABC plus the dataclass specs that
-every backend consumes. Concrete adapters (ManiSkill, Isaac Lab, PyBullet)
-are imported lazily so missing optional deps don't break the package.
-"""
+"""Simulator contracts shared by the dual-arm Runtime V2 implementations."""
 
 from alpha_gym.simulations.base import (
     CameraSpec,

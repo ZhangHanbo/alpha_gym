@@ -1,0 +1,1020 @@
+\documentclass[11pt,a4paper,fontset=fandol]{ctexart}
+
+\usepackage[a4paper,margin=2.05cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{array,booktabs,longtable,tabularx,multirow}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{listings}
+\usepackage{fancyhdr}
+\usepackage{lastpage}
+\usepackage{graphicx}
+\usepackage{float}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!55!black,
+  urlcolor=blue!60!black,
+  citecolor=blue!55!black,
+  pdftitle={Dual-Franka 组合泛化 Benchmark 重建实施方案},
+  pdfauthor={Codex}
+}
+\setlist[itemize]{leftmargin=2em,itemsep=0.24em,topsep=0.4em}
+\setlist[enumerate]{leftmargin=2.2em,itemsep=0.24em,topsep=0.4em}
+\renewcommand{\arraystretch}{1.22}
+\setlength{\headheight}{14pt}
+\setlength{\emergencystretch}{3em}
+\Urlmuskip=0mu plus 1mu
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\decision}[1]{\textcolor{blue!60!black}{#1}}
+\newcommand{\risk}[1]{\textcolor{red!65!black}{#1}}
+\newcommand{\preserve}[1]{\textcolor{green!38!black}{#1}}
+
+\lstdefinestyle{alphagym}{
+  basicstyle=\ttfamily\small,
+  columns=fullflexible,
+  frame=single,
+  breaklines=true,
+  keepspaces=true,
+  showstringspaces=false,
+  backgroundcolor=\color{gray!4},
+  rulecolor=\color{gray!35},
+  keywordstyle=\color{blue!65!black},
+  commentstyle=\color{green!40!black}
+}
+\lstset{style=alphagym}
+
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{Dual-Franka 组合泛化 Benchmark（评审稿）}
+\rhead{2026-09-06}
+\cfoot{\thepage/\pageref{LastPage}}
+
+\title{\textbf{基于 alpha\_gym 双 Franka 仿真的\\组合泛化 Benchmark 重建实施方案}}
+\author{代码审阅、协议迁移与系统设计：Codex}
+\date{评审版本 v0.1\quad 2026-09-06}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+本文给出把相邻仓库 \path{../hive-umi-openpi} 中 causal PyBullet
+组合泛化 benchmark 严格迁移到 alpha\_gym 双 Franka 物理仿真的完整实施方案。
+这里的“严格复现”不是让 Franka 伪装成可瞬移、可吸附的两个小球，而是冻结原有
+科学问题、任务本体、语言表面、split、matched-scene、合法多解、数据扩充配方、
+chunk 规则、防泄漏约束和评价口径；把因真实机械臂可达域、关节约束、碰撞与
+双指抓取而必须改变的部分，纳入显式、可审计的 embodiment migration contract。
+
+本文建议新建 \code{causal\_pybullet\_dual\_franka\_composition\_v1}：保留
+132 个训练 latent programs、6 个 validation programs、五组各 24 个 test
+programs；按每任务 50 replicas 生成完整 12,900 episode canonical population，
+并从 6,600 个 train episodes 中派生与既有 Composition-1000 相同规则的精确
+1,000-episode view。每个语义物体搬运仍是一个 segment；单臂不可跨越的任务
+由“上帝视角”中央调度器选择 direct 或中央台面 relay。relay 只展开 segment
+内部的 motion phases，不改变 $Z^*$ 序列、clause 顺序或多解集合。正式数据首版
+不用空中同时持物 handover，避免将尚不够稳定的接触模式混入组合泛化变量。
+
+方案同时冻结新的俯视主相机、两个可见夹爪的 UMI 鱼眼腕部相机、14D 世界坐标
+笛卡尔控制、真实双指接触、240/20 Hz 显式 stepping、requested/executed action、
+确定性物理回放、恢复轨迹扩充、原子分片和六层数据审计。本文是实现评审稿，
+不在本轮生成正式数据或训练模型。
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+\section{执行结论与需冻结的设计决策}
+
+\subsection{一句话结论}
+
+可在当前已验收的双 Franka PyBullet runtime 上重建原组合泛化 benchmark，
+但必须新增一层\textbf{语义不变、路径可变}的中央协作调度器。原 benchmark 的
+实验变量 $C,O,S,Z^*,A,D$ 仍然成立；变化只发生在动作与动力学的实现层，且必须
+通过迁移台账、配对回放和泄漏审计限制其影响。
+
+\subsection{建议立即冻结的十项决策}
+
+\begin{longtable}{L{0.18\textwidth}L{0.30\textwidth}L{0.44\textwidth}}
+\toprule
+决策项 & 冻结值 & 说明 \\
+\midrule
+\endhead
+新 benchmark ID & \path{causal_pybullet_dual_franka_composition_v1} &
+与现有单任务 MVP \path{causal_pybullet_dual_franka_v1} 分离；不覆盖旧双小球数据。\\
+任务本体 & 原 v4/v7 的 ProgramSpec、program ID、文本和合法多解集合 &
+132 train、6 validation、五组各 24 test programs 原样保留。\\
+数据规模 & 完整 canonical population 12,900 episodes；另派生 Composition-1000 view &
+先保留完整科学对照，再用固定 hash-rank 选择 1,000 train episodes，避免用子集替代权威数据。\\
+协作路线 & direct 优先；跨可达域使用中央台面 relay &
+首版正式数据不用空中双持 handover；air handover 仅作为诊断集，达到独立门禁后再升版。\\
+segment 语义 & 一个对象到一个 target 仍为一个 semantic segment &
+relay 只增加内部 route stages；不得为 donor/receiver 人为制造两个 $Z^*$ 标签。\\
+外部动作 & 14D world-frame：每臂 $[\Delta p(3),\Delta r_{\rm rotvec}(3),w]$ &
+$w\in[0,0.08]$ m 是物理总开口；不保留虚假 suction 语义。\\
+频率 & physics 240 Hz，control/dataset 20 Hz，H16，stride 4 &
+每个 dataset action 对应 12 个 physics steps；H16 覆盖 0.8 s。\\
+相机 & 384$\times$288 固定正俯视 + 两个 288$\times$384、145$^\circ$ UMI 鱼眼腕部相机 &
+训练适配器可统一到 192$\times$256，但原始校准、纵横比和鱼眼 mask 必须保留。\\
+抓取 & 真实双侧指尖接触、闭合稳定、抬升验证；0 object attachment constraints &
+失败闭合、滑移和掉落必须真实发生并可回放。\\
+可见性边界 & policy 只见 $(C,O_{\le t},P_{\le t})$；路线、ID、阶段、接触判定属于 privileged audit &
+“上帝视角”调度器是 expert/data generator，不是给模型增加结构化 oracle。\\
+\bottomrule
+\end{longtable}
+
+\subsection{不在 v1 同时做的事项}
+
+\begin{itemize}
+  \item 不把 air handover 作为训练分布；它会引入双持摩擦、力分配和方向不对称。
+  \item 不改任务本体、不增加新颜色、不改变 held-out composition cells。
+  \item 不用吸附、固定物体 constraint 或 resetBasePose 伪造成功轨迹。
+  \item 不在生成数据时训练视觉路由器；expert 使用 simulator state，部署策略仍从像素学习。
+  \item 不同时引入力矩级 OSC、真实 Franka 接口或跨 simulator 结果声明。
+  \item 不因个别任务困难而删 episode、换 program 或降低成功谓词；应通过路线和几何修正解决。
+\end{itemize}
+
+\section{审阅范围与权威基线}
+
+\subsection{代码证据}
+
+本方案逐项阅读并对照了：
+
+\begin{itemize}
+  \item alpha\_gym 提交 \code{7d675c785d3e}（全文哈希已在本地审计记录中保存），
+        包括 SceneSpec/TaskSpec、SimRuntimeV2、双 Franka world/controller/
+        supervisor/grasp/expert、数据 I/O、validator 和测试；
+  \item hive-umi-openpi 提交 \code{4f4567e5ae2b}（全文哈希已在本地审计记录中保存），
+        包括 \path{BENCHMARK_PROTOCOL.md}、\path{schema.py}、
+        \path{generate.py}、\path{object_expert.py}、v7 \path{gripper_world.py}、
+        \path{convert_dataset.py}、\path{dataset_validation.py}、ACT 数据适配和
+        Composition-1000 冻结配置；
+  \item 已实现并验收的双 Franka 仿真：双臂命名状态、14D Cartesian action、
+        IK/关节伺服、中央碰撞仲裁、真实夹爪接触、三相机、确定性 reset/replay、
+        direct、table relay、air handover 及 9 项可视化验收。
+\end{itemize}
+
+\subsection{版本权威顺序}
+
+原仓库同时保留 v4 的科学协议、v7 的 14D 双 gripper 数据格式，以及后续
+\path{corrective_v9}/\path{randomized_nominal_v10} rollout recipe。迁移时
+不能随意挑一个“看起来最新”的文件。权威顺序建议冻结为：
+
+\begin{enumerate}
+  \item 任务本体、split 和干预：\code{BENCHMARK\_PROTOCOL.md} + \code{schema.py}；
+  \item episode seed 和 matched-scene：\code{generate.py}；
+  \item 当前动作/轨迹扩充：v7 配置 + \code{corrective\_v9}；
+  \item 数据原子性和审计：v7 \code{convert\_dataset.py} +
+        \code{dataset\_validation.py}；
+  \item 精确 1,000 训练子集：\code{latent\_skill\_composition1000\_v1.json}；
+  \item 冲突时生成 \code{migration\_exceptions.json}，不得无记录地“择优解释”。
+\end{enumerate}
+
+\section{原 benchmark 科学契约的严格复现}
+
+\subsection{因果变量}
+
+迁移后继续使用相同实验分解：
+
+\begin{align}
+C &:= \text{natural-language program},\\
+O_t &:= \{I_t^{\rm overhead},I_t^{\rm left},I_t^{\rm right}\},\\
+S_t &:= \text{objects, robots, contacts and physical scene state},\\
+Z^* &:= (\text{color},\text{within-color size rank},\text{target}),\\
+A_t &:= [a_t^L,a_t^R]\in\mathbb{R}^{14},\\
+D &:= \text{rendering domain parameters only}.
+\end{align}
+
+其中语义类数仍为 $3\times3\times3=27$。物理 object slot 与 semantic ID
+必须独立随机；初始三幅图在 matched scene 内不能泄漏当前 program 选择。
+
+\subsection{训练任务 132 个，原样保留}
+
+\begin{longtable}{L{0.18\textwidth}L{0.47\textwidth}L{0.24\textwidth}}
+\toprule
+类别 & 构造 & 数量 \\
+\midrule
+\endhead
+atomic-color & 3 colors $\times$ 3 targets & 9 \\
+atomic-source & 3 initial regions $\times$ 3 targets & 9 \\
+atomic-rank & largest/smallest $\times$ count $\{1,2,3\}$ $\times$ 3 targets & 18 \\
+seen ordered pairs & color/source/rank 各 28 个训练 cells & 84 \\
+multi-solution & any color，count $\{1,2\}$ 的固定 12 个 programs & 12 \\
+\midrule
+合计 & 36 atomic + 84 pairs + 12 any-color & 132 \\
+\bottomrule
+\end{longtable}
+
+ordered-pair 每个 family 的候选为 $6\times6=36$ 网格。composition coordinates
+严格冻结为
+\[
+\mathcal H=\{(i,i)\mid i=0,\ldots,5\}\cup\{(2,1),(5,4)\},
+\]
+每 family 留出 8 个，共 24 composition programs。validation coordinates
+仍为 $(0,1)$ 与 $(3,4)$，它们属于训练已见 programs。任何重新编号、排序或
+Python iteration-order 变化都必须触发 catalog hash 不一致。
+
+\subsection{评测 split 原样保留}
+
+\begin{longtable}{L{0.18\textwidth}L{0.19\textwidth}L{0.20\textwidth}L{0.20\textwidth}r}
+\toprule
+Split & latent program & language & scene/domain & programs \\
+\midrule
+\endhead
+validation & seen & canonical & new / ID & 6 \\
+test\_id & seen & canonical & new / ID & 24 \\
+test\_composition & unseen conjunction & canonical & paired / ID & 24 \\
+test\_paraphrase & seen & held-out paraphrase & paired / ID & 24 \\
+test\_semantic & unseen 3-clause macro & abstract surface & paired / ID & 24 \\
+test\_visual & seen & canonical & paired / OOD pixels & 24 \\
+\bottomrule
+\end{longtable}
+
+semantic macro 继续由 color/source 两个 family、6 个 target permutations、
+forward/reverse 两种 clause 顺序组成，共 $2\times6\times2=24$。它们引入
+未见的 program category 和 length，但所有 atomic clauses 与 $Z^*$ 均已在训练出现。
+
+\subsection{episode 数量和 matched-scene}
+
+每 program 使用 50 replicas：
+
+\begin{align}
+N_{\rm train}&=132\times50=6,600,\\
+N_{\rm val}&=6\times50=300,\\
+N_{\rm each\ test}&=24\times50=1,200,\\
+N_{\rm all}&=6,600+300+5\times1,200=12,900.
+\end{align}
+
+五个 test splits 的相同 \code{task\_index, replica\_index} 使用同一结构 seed，
+且
+\[
+g=\code{task\_index}\times50+\code{replica\_index}\in[0,1199]
+\]
+作为 \code{matched\_scene\_group}。test\_id/paraphrase/visual 使用对应已见
+program；composition/semantic 使用不同 program，但仍复用同一结构场景。
+
+\subsection{多解与顺序语义}
+
+\begin{itemize}
+  \item clause 顺序固定，不允许 route optimizer 重排两个或三个 clauses；
+  \item color/source clause 内的对象顺序继续允许合法排列；rank clause 服从原选择规则；
+  \item any-color 的合法序列是满足 count 的所有 ordered subsets，不以单条 expert 顺序作唯一标签；
+  \item primary success 是最终谓词和 collateral 条件，不是与 sampled expert trajectory 完全一致；
+  \item route 是每个对象 segment 内的实现细节，不进入 legal semantic sequence。
+\end{itemize}
+
+\section{“严格复现”的迁移台账}
+
+\subsection{三类约束}
+
+\begin{longtable}{L{0.15\textwidth}L{0.34\textwidth}L{0.43\textwidth}}
+\toprule
+类别 & 内容 & 验证方式 \\
+\midrule
+\endhead
+\preserve{P：必须完全保留} &
+program IDs/顺序、文本、selector/target mapping、split membership、replica 数、
+matched group、合法多解、semantic $Z^*$、H16/stride-4、数据泄漏白名单 &
+与旧仓库生成 frozen JSON catalog，逐字节/hash 对照；不一致即失败。\\
+\decision{R：受控重解释} &
+物体尺寸/可用生成区域、action 最后一维、真实动力学、segment 内阶段、腕相机随真实手臂运动、
+collateral 数值阈值 &
+每项有 version、理由、定量门禁和 paired audit；不允许隐式改变。\\
+\risk{F：明确禁止} &
+删困难任务、按 split 改 route、吸附物体、把 privileged route/ID 喂给模型、
+用 target metadata 控制 runtime、OOD 改摩擦或物理状态、人工挑成功 seed &
+静态扫描、运行时断言、intervention 和全量 manifest 审计。\\
+\bottomrule
+\end{longtable}
+
+\subsection{必须显式记录的已知差异}
+
+\begin{enumerate}
+  \item 原颜色 ID 顺序为 \code{green, red, blue}；当前 MVP 是
+        \code{red, green, blue}。新 benchmark 必须提供 \code{LegacyColorId}
+        显式映射并让 catalog 与原本一致，不能沿用 MVP 数组下标。
+  \item 原方块半边长为 0.027--0.043 m；Panda 版本乘 0.8，变为
+        0.0216--0.0344 m，即边长 43.2--68.8 mm，保留九档顺序。
+  \item 原 source 中心 $y=0.30$、半高 0.205 m；当前可抓版本为
+        $y=0.24$、半高 0.16 m。保留三 region 与每 color/source 一一覆盖，
+        但几何合同升版为 \code{franka\_reachable\_scene\_v1}。
+  \item 原 v7 每手最后一维为 $\{-1,+1\}$ suction；新动作同为 14D，
+        但最后一维是连续夹爪总开口 $w$（米）。同维不等于同语义，必须换 contract 名。
+  \item 原 operation cameras 是可独立移动的小球相机；新腕相机固定在
+        \code{panda\_hand}。任务无关 home 原则保留，运动与真实手臂绑定。
+  \item 原非目标位移阈值 $10^{-5}$ m 对直接设置物体位置合理；真实接触中需区分
+        “未发生非目标接触”与静置数值漂移，见第~\ref{sec:success} 节。
+\end{enumerate}
+
+\section{新三相机观察契约}
+
+\subsection{俯视主相机}
+
+第三视角已改为固定世界坐标正俯视：
+\[
+e=(0,-0.02,2.05),\qquad t=(0,-0.02,0),\qquad
+u=(0,1,0),\qquad \mathrm{FOV}=50^\circ.
+\]
+原始分辨率为 $384\times288$，projection 为 pinhole，calibration ID 为
+\code{fixed\_world\_overhead\_v1}。它必须同时看见完整桌面、两臂、三个 source
+和三个 target pads；不得根据 task 改变 eye/target。
+
+\IfFileExists{../output/dual_franka_overhead_v3_preview.png}{
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.94\textwidth]{../output/dual_franka_overhead_v3_preview.png}
+  \caption{冻结候选：正俯视全局视角与两个 UMI 鱼眼腕部视角。视频中的排版不属于训练输入。}
+\end{figure}
+}{}
+
+\subsection{腕部 UMI 相机}
+
+左右腕相机均为 $288\times384$ 竖屏、$145^\circ$ 等距鱼眼近似，挂载在
+\code{panda\_hand} 局部 $z=0.0584$ m，near plane 为 0.008 m。验收要求：
+
+\begin{itemize}
+  \item 两个夹爪手指在 home、approach、grasp、transport、relay/regrasp 中持续可见；
+  \item 原先由 near plane 切过手指导致的两道灰线不得出现；
+  \item 鱼眼圆外像素使用冻结 mask 和背景值，不随 task 改变；
+  \item camera extrinsics 每帧从真实 link pose 与固定 mount 求得；
+  \item 左右相机不可交换，calibration hash 与 robot name 一起进入 manifest。
+\end{itemize}
+
+\subsection{训练 resize 与增强}
+
+原始帧先按相机独立的 calibration-aware resize/crop 转为三幅
+$192\times256$ policy views；禁止把竖屏腕图直接拉伸。训练增强延续原配置：
+brightness/contrast/saturation 0.05，hue 0.01，scale minimum 0.98，translation
+fraction 0.01。每个 sample 的三个 views 共享同一组随机参数，以保持颜色语义和
+跨视角一致性；鱼眼有效 mask 不参与颜色统计。
+
+\subsection{visual OOD 的物理隔离}
+
+$D$ 只允许改变背景、桌面视觉材质、灯光、camera jitter/FOV 的冻结集合，不得改变
+mass、friction、collision、初始 state 或 expert action。推荐先生成 canonical
+physics trajectory，再用只读 full-state renderer 重放同一帧生成 ID/OOD 图像，要求：
+\[
+(S_{0:T},Z^*,A_{0:T})_{\rm ID}
+=
+(S_{0:T},Z^*,A_{0:T})_{\rm OOD}
+\]
+逐 bit 相等，仅 $O_{0:T}$ 允许不同。
+
+\section{双 Franka 可达性与中央协作模型}
+
+\subsection{不再按 source 的符号硬编码手臂}
+
+原 v7 使用 $x<0\Rightarrow$ left、否则 right，并允许小球跨越全桌。这在 Panda
+上不成立。新 expert 对每个对象姿态 $x_o$ 和目标姿态 $x_g$ 计算：
+
+\begin{align}
+F_a(x) &= \mathbf 1[\mathrm{IK}_a(x)\ \text{valid, collision-free}],\\
+m_a(x) &= \min_j \min(q_j-q_j^{\min},q_j^{\max}-q_j),\\
+c_a(\tau) &= \min_{t,b}\mathrm{distance}(\mathrm{robot}_a(t),b),
+\end{align}
+
+其中 $a\in\{L,R\}$，$b$ 覆盖另一臂、桌面和非目标物体。一个 direct route 只有在
+pregrasp、grasp、lift、target-above、descend、retreat 全部有有效 branch 时才成立。
+
+\subsection{路线集合}
+
+对每个 semantic segment 只允许如下路线：
+
+\begin{enumerate}
+  \item \code{L\_DIRECT} 或 \code{R\_DIRECT}：同一臂完成 pick-place；
+  \item \code{L\_RELAY\_R}：左臂放到共享台面，撤离，右臂重抓并放置；
+  \item \code{R\_RELAY\_L}：方向相反；
+  \item \code{AIR\_HANDOVER\_*}：只属于 diagnostic population，不进入 v1 正式 train/test。
+\end{enumerate}
+
+路线评分为
+\[
+J(r)=w_1N_{\rm control}(r)+w_2\frac{1}{m_{\min}(r)+\epsilon}
++w_3\frac{1}{c_{\min}(r)+\epsilon}+w_4N_{\rm ownership}(r)
++w_5N_{\rm recovery}(r),
+\]
+先按 feasibility 过滤，再选择最小 $J$，相同分数用固定 route name 排序。路线选择只
+依赖当前物理状态和冻结几何，不得读取 split 或 model result。
+
+\subsection{共享 relay 区}
+
+在中央双臂共同可达区冻结一个经过网格验证的 relay slot bank，例如
+\[
+\mathcal R=\{(0,-0.20),(0,-0.08),(0,0.04)\}\ \mathrm m.
+\]
+最终数值由 P1 workspace sweep 冻结。每次选择满足以下条件且分数最优的 slot：
+
+\begin{itemize}
+  \item donor place 与 receiver top-grasp 均有足够 joint margin；
+  \item 当前与目标目标物体、已完成物体的平面 clearance 大于冻结阈值；
+  \item donor retreat 后再允许 receiver 进入，任何时刻只有一个臂占用 relay token；
+  \item slot 选择不直接由 color/rank/target ID 决定，避免 route visual shortcut；
+  \item 使用后立即清空；若 object 未被 receiver 成功拾取，则 slot 仍保持占用并进入 recovery。
+\end{itemize}
+
+\subsection{上帝视角资源调度器}
+
+“上帝视角”在实现中应是一个拥有 simulator ground truth 的 deterministic expert
+coordinator，而不是模型输入中的结构化 oracle。它维护五类资源：
+
+\begin{center}
+\begin{tabularx}{0.96\textwidth}{L{0.17\textwidth}Y Y}
+\toprule
+资源 & 状态 & 不变量 \\
+\midrule
+left/right arm & HOME, ACTIVE, DOCKED, RECOVERING & 每臂仅执行中央提交的一份目标 \\
+object owner & NONE, LEFT, TABLE, RIGHT & 任一物体至多一个 owner \\
+relay zone & FREE, RESERVED, OCCUPIED & receiver 不得在 donor 释放并撤离前进入 \\
+target slot & FREE, FILLED & 已完成物体不得成为后续 active target \\
+semantic cursor & clause/object index & 只在谓词验证后前进 \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+所有双臂动作在一个 control tick 原子提交给 \code{DualFrankaSupervisor}。若安全缩放
+$\alpha<1$，dataset 同时记录 requested 与 executed action；若被拒绝，两臂保持并进入
+显式 recovery，不允许一只臂偷偷执行半步。
+
+\section{协作闭环有限状态机}
+
+\subsection{episode 级流程}
+
+\begin{lstlisting}[language={},caption={上帝视角 deterministic expert 主流程}]
+reset_to_task_independent_home(scene_seed, arm_seed)
+program = resolve_language_to_frozen_program(task_id)
+for clause in program.clauses:                 # clause order immutable
+    for object in choose_legal_objects(clause, expert_seed):
+        route = plan_feasible_route(world_state, object, clause.target)
+        run_semantic_segment(route)
+        require(target_predicate(object, clause.target))
+        require(no_forbidden_collateral())
+require(all_program_predicates())
+commit_episode_atomically()
+\end{lstlisting}
+
+\subsection{direct segment}
+
+\begin{enumerate}
+  \item \code{SEGMENT\_START}：两腕相机处于 task-independent home/dock；冻结 $Z^*$；
+  \item \code{ASSIGN}：选择 left 或 right，另一臂进入固定外侧 dock；
+  \item \code{PREGRASP/APPROACH}：视觉持续可见，末端姿态与方块 yaw 的四重对称解对齐；
+  \item \code{CLOSE/GRASP\_VERIFY}：检测双侧指尖接触、闭合稳定、无错误物体接触；
+  \item \code{LIFT/TRANSFER/DESCEND}：每步闭环重算误差，supervisor 检查 joint/collision；
+  \item \code{OPEN/RELEASE\_VERIFY}：确认物体静止在 semantic target slot；
+  \item \code{RETRACT/HOME}：active arm 回到任务无关 home，segment 才能结束。
+\end{enumerate}
+
+\subsection{table-relay segment}
+
+跨桌任务仍只有一个 $Z^*$，内部阶段为：
+
+\begin{enumerate}
+  \item donor \code{PREGRASP $\rightarrow$ GRASP $\rightarrow$ LIFT}；receiver 保持 dock；
+  \item donor \code{RELAY\_TRANSFER $\rightarrow$ RELAY\_DESCEND $\rightarrow$ OPEN}；
+  \item \code{RELAY\_RELEASE\_VERIFY}：物体 owner 从 donor 变为 TABLE；
+  \item donor 完全 \code{RETRACT/DOCK}，释放 relay token 的 arm-entry barrier；
+  \item receiver \code{PREGRASP $\rightarrow$ CLOSE $\rightarrow$ REGRASP\_VERIFY}；
+  \item owner 从 TABLE 变为 receiver；receiver \code{LIFT $\rightarrow$ TARGET}；
+  \item receiver \code{OPEN/RELEASE\_VERIFY/RETRACT}；
+  \item 最终 target predicate 通过后 semantic cursor 加一。
+\end{enumerate}
+
+这一路线刻意避免双臂同时持物。它仍体现协作：两个受限工作空间通过物理中继完成同一
+长程子目标，同时比 air handover 更适合大规模、可重复的数据生成。
+
+\subsection{所有对象任务的顺序与并发}
+
+正式数据\textbf{保持原 expert 的逐对象顺序执行}。现有“同时搬两个物体”仅保留在
+runtime acceptance，不进入组合泛化 dataset，因为并发会让 next-subgoal、segment
+boundary 和 legal sequence 变成部分序，改变原科学问题。中央调度器可预先计算后续路线，
+但物理执行和标签仍为单 semantic segment 串行。
+
+\subsection{失败与恢复}
+
+有限状态机必须包含：
+
+\begin{itemize}
+  \item \code{IK\_REPLAN}：换方块 yaw 对称 branch、降低单步长度或退回 staging；
+  \item \code{SAFETY\_RETREAT}：碰撞预测拒绝后沿已验证逆轨迹撤退；
+  \item \code{GRASP\_MISS}：打开、上抬、重新对准，禁止把物体吸到手中；
+  \item \code{SLIP\_RECOVERY}：若物体仍在桌面且未碰非目标，重新定位；否则 episode 失败；
+  \item \code{RELAY\_REGRASP}：receiver 失败时 donor 不再进入；receiver 独占 relay recovery；
+  \item \code{FAIL\_CLOSED}：超时、非目标接触、非法 owner、持续穿透或 predicate 不可恢复时拒绝落盘。
+\end{itemize}
+
+\section{动作、状态与物理契约}
+
+\subsection{14D 控制}
+
+对 $a\in\{L,R\}$：
+\[
+a_t^a=[\Delta x,\Delta y,\Delta z,\Delta r_x,\Delta r_y,\Delta r_z,w],.
+\]
+$\Delta r$ 为世界坐标 rotation vector，通过 quaternion exponential map 组合，不直接
+累加 Euler angle。每步限制和单位必须写入 manifest；夹爪字段是 desired total width
+而不是 delta。中央 supervisor 输出
+\[
+A_t^{\rm exec}=\alpha_t A_t^{\rm req},\qquad \alpha_t\in[0,1],
+\]
+但 gripper width 根据安全状态进行明确的 hold/target 语义，不做无意义线性缩放。
+
+训练 target 使用 \path{executed_action}，因为它与下一 observation 的物理变化一致；
+\path{requested_action} 只用于安全和 expert 质量审计。正式 expert nominal steps 应有
+$\alpha=1$；频繁 clamp 表示路径规划有缺陷，不能当作正常监督。
+
+\subsection{policy proprioception}
+
+定义无 shortcut 的 14D 状态：
+\[
+P_t=[p_L(3),r_L(3),w_L,p_R(3),r_R(3),w_R].
+\]
+不得包含 object pose、object ID、target ID、route、phase、contact truth 或 success。
+关节 $q,\dot q$、接触和 object state 完整存入 privileged trajectory sidecar，用于物理
+回放与审计，不默认作为策略输入。
+
+\subsection{物理成功抓取}
+
+抓取状态从真实接触推导，至少满足：
+
+\begin{align}
+N_{\rm left\ finger}&\ge1,\qquad N_{\rm right\ finger}\ge1,\\
+F_{n,L},F_{n,R}&\ge F_{\min},\\
+|w_{t-k:t}-\bar w|&\le\epsilon_w,\\
+z_o-z_{\rm table}&\ge h_{\rm lift},\\
+\|v_o\|&\le v_{\max}\quad\text{during hold window}.
+\end{align}
+
+只有满足 bilateral contact + stable close + lift/hold 才进入 \code{GRASPED}；单指碰撞、
+仅闭合到零或瞬时夹住不算。两指 gear constraint 可保留，object attachment constraint
+计数必须为零。
+
+\subsection{成功与 collateral}
+\label{sec:success}
+
+program success 为所有请求谓词成立，且未请求对象无实质移动：
+\[
+\mathrm{Success}=\bigwedge_{(o,t)\in G}\mathrm{InTarget}(o,t)
+\land\bigwedge_{u\notin G}\neg\mathrm{Collateral}(u).
+\]
+
+真实物理下 collateral 使用双门槛：
+
+\begin{itemize}
+  \item 强门槛：非目标对象与机器人发生非允许接触、离开原 source/已完成 target，直接失败；
+  \item 漂移门槛：无接触静置位移 $\le\epsilon_{\rm drift}$，阈值由 100k-step null-action
+        分布的 99.9 percentile 加裕量预注册，不能看 test 后调整；
+  \item 同时继续报告原 $10^{-5}$ m 指标作为可比诊断，但不把纯数值微漂移误报成语义失败。
+\end{itemize}
+
+\section{轨迹扩充：严格保留意图，改成可执行 Franka 版本}
+
+\subsection{原四种 recipe 的迁移}
+
+\begin{longtable}{L{0.23\textwidth}L{0.28\textwidth}L{0.41\textwidth}}
+\toprule
+Recipe & 原语义 & Franka 实现 \\
+\midrule
+\endhead
+\code{nominal\_v7} & 固定 home，无注入恢复 & 固定镜像 q-home；只走 nominal direct/relay FSM。\\
+\path{randomized_nominal_v10} & 随机初始 gripper，30\% 边界 & 从 collision-free joint-state bank 采样；30\% 来自 workspace margin 最低分位。\\
+\code{recovery\_v8} & 加 2/4/6 cm contact miss，4/6 cm 有失败 suction &
+末端在物体局部切平面偏移 2/4/6 cm；真实闭合并验证未形成稳定 bilateral grasp，再退回重抓。\\
+\code{corrective\_v9} & 再加 25/50/75\% route point、4/8/12 cm off-path 与 turning point &
+在 IK/collision 可行的路径切平面注入同分布偏移，保留零动作 turning point、corrective suffix 和一 nominal bridge step。\\
+\bottomrule
+\end{longtable}
+
+正式生成默认仍为 \code{corrective\_v9}，但写入新的 implementation ID
+\code{franka\_corrective\_v1}，防止误以为与吸附小球位级相同。
+
+\subsection{随机初始状态}
+
+原小球可从桌面任意笛卡尔位姿开始，Franka 则不可。需要为每只手臂离线建立
+初态配置库（\code{InitialConfigBank}）：
+
+\begin{enumerate}
+  \item 在 joint limits 内低差异采样 $q$；
+  \item FK 得到 EE pose，过滤自碰、桌面、臂间和物体碰撞；
+  \item 按 workspace margin、joint margin、可见性分层；
+  \item 70\% 从 interior strata、30\% 从 boundary strata 采样；
+  \item 用 scene seed + expert seed 决定索引，reset 前设置；episode 开始后禁止瞬移；
+  \item 每个 seed pair 的左右初态组合唯一，且 minimum arm-arm clearance 达标。
+\end{enumerate}
+
+\subsection{off-path approach correction}
+
+设 nominal approach path 为 $\gamma(s)$，$s\in[0,1]$。按原 recipe 选择
+$s\in\{0.25,0.50,0.75\}$、$d\in\{0.04,0.08,0.12\}$ m，在局部路径法平面采样
+单位向量 $n$，候选为
+\[
+x_{\rm off}=\gamma(s)+dn.
+\]
+必须通过 IK、joint margin、visibility 和 swept collision 检查。若不可行，按冻结角度序列
+尝试其他 $n$，不得降低 $d$ 后假装实现原扰动；全部不可行则重新采样 episode 的
+expert seed，并记录 rejected candidate。执行顺序严格为 off-path、零动作 turning point、
+corrective suffix、一个 nominal bridge step。
+
+\subsection{接触失败恢复}
+
+2/4/6 cm offset 以物体 yaw 对齐的 EE frame 定义，记录 requested 与 realized offset。
+4/6 cm case 必须至少发生一次真实的 close attempt 且不满足稳定抓取状态；随后 open、retreat、
+回到 pregrasp、重新 approach。2 cm 可形成近接触，但必须进入 recovery phase 并完成重新对准。
+严禁用“未调用 attachment API”冒充失败，因为新系统本来就没有 attachment API。
+
+\subsection{relay 对轨迹扩充的影响}
+
+同一个 semantic segment 可含 donor 与 receiver 两段 grasp。数据必须同时存：
+
+\begin{itemize}
+  \item \code{semantic\_segment\_id}：从对象选中到最终 target 完成，始终不变；
+  \item \code{route\_stage\_id}：donor-pick、relay-place、donor-dock、receiver-regrasp、target-place；
+  \item \code{motion\_phase\_id}：approach/close/transport/release/retract/recovery；
+  \item \code{owner\_id}：NONE/LEFT/TABLE/RIGHT，仅 privileged；
+  \item \code{active\_arm\_mask}：用于审计，不进入 policy input。
+\end{itemize}
+
+action chunk 不跨 \code{semantic\_segment\_id}；为避免一个 H16 chunk 穿过 owner transfer
+造成多模态目标，建议也不跨 \code{route\_stage\_id}，短尾部零 padding 并用完整 mask。
+这个规则相对旧 v7 更严格，必须记录在 migration exception 中。
+
+\section{数据生成架构}
+
+\subsection{模块边界}
+
+建议在 alpha\_gym 新增：
+
+\begin{lstlisting}[language={},caption={建议代码结构}]
+alpha_gym/benchmarks/causal_dual_franka_composition/
+  legacy_schema.py          # exact task ontology and split catalog
+  catalog_parity.py         # cross-repo frozen parity checks
+  scene.py                  # discrete semantics + Franka geometry mapping
+  plans.py                  # episode/matched-scene seeds
+  reachability.py           # IK/collision feasibility atlas
+  routing.py                # direct/relay deterministic planner
+  coordinator.py            # ownership/resource FSM
+  recipes.py                # nominal/random/recovery/corrective recipes
+  expert.py                 # closed-loop physical rollout
+  recorder.py               # synchronized trajectory and camera recorder
+  samples.py                # H16, stride-4, boundary-safe chunking
+  format.py                 # manifests, sidecars, hashes
+  validate.py               # six-layer audit
+tools/
+  generate_dual_franka_composition.py
+  validate_dual_franka_composition.py
+  derive_composition1000_view.py
+\end{lstlisting}
+
+任务 schema 不能运行时 import 相邻仓库，否则发布、CI 和哈希权威不稳定。应将精确语义
+移植到 alpha\_gym，并把旧仓库生成的 canonical catalog JSON 作为 test fixture；每次改动
+比较 hash 和逐字段 diff。
+
+\subsection{生成流水线}
+
+\begin{enumerate}
+  \item 载入冻结 task catalog 与 episode plans；
+  \item 从 scene seed 生成离散颜色/尺寸顺序/source assignment；
+  \item 使用独立 geometry RNG 生成 Franka 可抓位置与 yaw，避免改变离散随机流；
+  \item 运行全 program feasibility preflight，不可行为实现失败而不是跳过；
+  \item 用 ground-truth expert 生成 requested/executed actions 和完整状态；
+  \item 逐 segment 做 semantic/contact/safety validation；
+  \item 生成三相机 ID 视频；test\_visual 从同一状态轨迹只读 rerender OOD；
+  \item 构造 H16/stride-4 samples 和 masks；
+  \item 写临时 shard，校验 checksum/audit 后原子 rename；
+  \item 全量 cross-shard、split、matched-scene 和 leakage audit；
+  \item 写 \code{COMPLETE.json}；任一步失败写 \code{FAILED.json}，禁止部分数据冒充完成。
+\end{enumerate}
+
+\subsection{确定性与随机流隔离}
+
+建议每类随机性使用命名 seed stream：
+
+\begin{align}
+s_{\rm discrete}&=H(\text{scene seed},\texttt{discrete}),\\
+s_{\rm geometry}&=H(\text{scene seed},\texttt{franka geometry v1}),\\
+s_{\rm render}&=H(\text{scene seed},D),\\
+s_{\rm expert}&=H(\text{program id},\text{replica},\texttt{expert}),\\
+s_{\rm recipe}&=H(s_{\rm expert},\texttt{corrective v9}),\\
+s_{\rm augment}&=H(\text{sample key},\text{epoch},\text{train seed}).
+\end{align}
+
+增加 yaw、route 或渲染参数不得消耗 discrete RNG 的序列，否则 semantic assignment 会悄然改变。
+
+\subsection{并行与可恢复执行}
+
+每个 worker 只拥有一个 PyBullet client；episode 是最小确定性单元，shard 默认 64 episodes。
+调度顺序不能影响 seed。根目录使用独占 run lock；既有 shard 只有在 configuration hash、
+manifest、payload checksums 和 audit 全通过时才能复用。中断后从第一个不完整 shard 恢复，
+不得 append 到损坏 parquet/mp4。
+
+\section{数据格式与可见性白名单}
+
+\subsection{episode manifest}
+
+每个 episode 至少保存：
+
+\begin{itemize}
+  \item episode/task/program/split/replica/matched-scene IDs 与中英文本；
+  \item scene discrete spec、Franka geometry spec、domain 与全部 hashes；
+  \item rollout recipe、route summary、initial joint configuration IDs；
+  \item legal semantic sequences、realized semantic sequence；
+  \item success、failure code、physics/control steps、minimum distances；
+  \item URDF/config/camera/task catalog/protocol/implementation hashes。
+\end{itemize}
+
+\subsection{trajectory arrays}
+
+\begin{longtable}{L{0.31\textwidth}L{0.25\textwidth}L{0.34\textwidth}}
+\toprule
+字段 & 形状示例 & 用途 \\
+\midrule
+\endhead
+\code{requested\_action} & $(T,14)$ & expert 意图和 clamp 审计 \\
+\code{executed\_action} & $(T,14)$ & policy training target \\
+\code{qpos,qvel} & $(T+1,18)$ per two Pandas & 物理重放/诊断 \\
+\code{ee\_pose\_wxyz} & $(T+1,2,7)$ & FK/相机/动作重构 \\
+\code{gripper\_width} & $(T+1,2)$ & 连续夹爪状态 \\
+\code{object\_pose} & $(T+1,9,7)$ & privileged semantic/physics audit \\
+\code{object\_velocity} & $(T+1,9,6)$ & settle/slip 判断 \\
+\code{contact\_summary} & variable sidecar & 指尖/桌面/非目标接触 \\
+\code{safety\_scale,codes} & $(T,)$ + sidecar & supervisor 审计 \\
+\code{semantic\_segment\_id} & $(T,)$ & subgoal boundary \\
+\code{route\_stage/motion\_phase} & $(T,)$ & privileged trajectory analysis \\
+\code{owner,active\_arm} & $(T+1,)$ & 协作 FSM 不变量 \\
+\code{camera timestamps} & three $(T+1,)$ & 同步与掉帧检查 \\
+\bottomrule
+\end{longtable}
+
+RGB 采用 LeRobot-shaped sidecars；物理状态使用无损 float32/必要字段 float64。每帧 timestamp
+为 control step/20，严格单调；三相机同一帧的 physics/control step 必须完全相同。
+
+\subsection{deployment-visible whitelist}
+
+模型训练/闭环 runtime 的唯一白名单为：
+
+\[
+\{\texttt{task},\texttt{history},\texttt{current images},\texttt{proprioception}\}.
+\]
+
+future images、subgoal text（若只供 Teacher）、object/target ID、program AST、route、phase、segment、
+owner、contact truth、simulator state、success predicate 均默认 privileged。dataset adapter 采用
+allowlist 构造 batch，而非先读全部字段再删除。
+
+\subsection{Composition-1000 派生视图}
+
+完整 6,600 train population 生成并验收后，用原冻结规则
+\path{task_balanced_deterministic_hash_rank}、seed 1,002,028 选择恰好 1,000 个
+distinct episodes。要求：
+
+\begin{itemize}
+  \item 覆盖 132 programs，任务数差异至多 1；
+  \item 选择键基于 episode identity，不基于长度、route、成功难度或视频内容；
+  \item 原选择结果若依赖旧 episode key，则定义并冻结 old-key $\leftrightarrow$ new-key 映射；
+  \item validation 仍是完整 300；test\_composition 仍是 model-invisible 1,200；
+  \item H16 window 数重新计算，不能沿用旧 139,825，因为真实路线长度改变。
+\end{itemize}
+
+\section{防泄漏与干预协议}
+
+\subsection{静态与结构审计}
+
+\begin{itemize}
+  \item physical slot、color、size rank、source assignment 独立；训练大样本最大 slot-semantic
+        frequency 沿用原门槛（replicas 足够时 $\le0.18$）；
+  \item initial joint bank index、route、relay slot、episode length 不得成为 semantic label 的确定函数；
+  \item 同一 matched scene 的初始三相机图、proprioception、对象和机器人状态必须 bit-identical；
+  \item 不同 task 在首次 subgoal activation 前的全部 observation history 必须相同；
+  \item split name 不得传入 scene generator、routing score 或 expert controller。
+\end{itemize}
+
+\subsection{运行时干预}
+
+必须重做原 mandatory interventions：
+
+\begin{enumerate}
+  \item 改 $C$/selected program，固定 initial scene；三幅初始图和 $P_0$ bit-identical；
+  \item 改 $D$，固定状态/actions；只有 pixels 改变；
+  \item 改 $Z$，固定 $(O,P)$ 和 flow noise，报告正确/打乱/固定 code；
+  \item 固定 $(O,P,Z)$ 改全文本；exclusive controller 输出 bit-identical；
+  \item phase audit：approach/retract 不移动对象，transport 只移动当前对象；
+  \item route audit：direct 与 relay 最终实现同一 $Z^*$，planner/controller 不见 route truth；
+  \item arm-swap diagnostic：镜像几何与等价任务的成功差异在预注册容差内。
+\end{enumerate}
+
+\subsection{路线本身成为 shortcut 的防护}
+
+物理任务天然可能让跨桌 target 使用 relay，因此视频会呈现 route 差异；这是 embodiment
+因果机制，不可能完全抹除。需要控制的是\textbf{额外 shortcut}：
+
+\begin{itemize}
+  \item route 只由几何 feasibility 决定，相同 source/target 几何不因 family/text 改变；
+  \item relay slot 不按 color/rank 编码；
+  \item initial arms 不按 task 提前站位；
+  \item route metadata 不进模型；
+  \item 报告 success 分解为 direct/relay strata，并在 matched geometry 内比较模型；
+  \item composition split 中 direct/relay 比例若与 train 不同，作为明确的 secondary covariate 报告，
+        不能把 embodiment route shift 错称为纯语言 composition gap。
+\end{itemize}
+
+\section{验证与验收矩阵}
+
+\subsection{G0：catalog parity}
+
+\begin{itemize}
+  \item 任务计数精确 132/6/24/24/24/24/24；
+  \item program IDs、clauses、文本、pair coordinates、合法多解逐字段与 frozen reference 相同；
+  \item matched-scene group 0--1199 在五个 test splits 中各出现一次；
+  \item legacy color ID 显式测试通过。
+\end{itemize}
+
+\subsection{G1：几何与路线完备性}
+
+\begin{itemize}
+  \item 对计划中全部 12,900 scenes/program pairs 做快速 feasibility preflight；
+  \item 每个需移动对象至少有 direct 或 relay route；不得 split-specific skip；
+  \item left/right 单臂 workspace 热图和共同 relay atlas 落盘；
+  \item route 镜像对称率、joint margin、minimum swept clearance 达到冻结门槛；
+  \item 任一 program 的 50 replicas route failure 为零。
+\end{itemize}
+
+\subsection{G2：物理 expert}
+
+在正式全量生成前，按 object size $\times$ source $\times$ target $\times$ yaw bin
+分层抽样：
+
+\begin{longtable}{@{}L{0.21\textwidth}L{0.20\textwidth}L{0.51\textwidth}@{}}
+\toprule
+测试 & 规模 & 门槛 \\
+\midrule
+\endhead
+Reset/null action & 1,000 resets & 非法状态/初始穿透/任务相关初态均为 0 \\
+Direct grasp/place & 每 arm/size/zone 至少 100 & 成功率 $\ge99\%$，非目标接触 0 \\
+Table relay & 每方向至少 500 & 端到端 $\ge99\%$，掉落/臂间碰撞 0 \\
+Long macro & 24 macros $\times$ 20 scenes & 逐 segment 与最终 success $\ge98\%$ \\
+Corrective recovery & 每扰动 cell 至少 200 & 扰动覆盖 100\%，恢复成功 $\ge97\%$ \\
+Air handover diagnostic & 每方向 100 & $\ge95\%$ 才可保留为诊断；不影响 v1 数据门禁 \\
+Soak & $\ge100,000$ physics steps & 无泄漏、NaN、连接增长或仿真爆炸 \\
+\bottomrule
+\end{longtable}
+
+\subsection{G3：trajectory semantics}
+
+每个 episode 全量验证：action 重构 state、速度/关节限制、object owner 唯一、phase 合法、
+grasp 证据、target predicate、collateral、segment 起止、active/inactive arm、relay barrier、
+requested/executed 对齐、三相机同步。任何一个 episode 失败则 shard 不提交。
+
+\subsection{G4：轨迹扩充覆盖}
+
+\begin{itemize}
+  \item randomized/corrective recipe 的 unique initial configuration 数等于 unique seed pairs；
+  \item boundary initial arms 数大于零且接近预注册 30\%（二项置信区间）；
+  \item approach fractions 25/50/75\% 和 magnitudes 4/8/12 cm 均有覆盖；
+  \item contact offsets 2/4/6 cm 均有覆盖，4/6 cm 存在真实失败闭合；
+  \item zero-motion turning point、corrective suffix、nominal bridge 的结构计数精确；
+  \item direct 与 relay 内分别报告分布，不允许所有难例只落在一种 route。
+\end{itemize}
+
+\subsection{G5：dataset 与 split}
+
+\begin{itemize}
+  \item schema/static、physics replay、semantic labels、chunk transform、split/leakage、artifact
+        integrity 六层审计全通过；
+  \item episode 12,900，train 6,600，validation 300，每 test 1,200；
+  \item H16 chunks 不跨 boundary，mask 与 valid steps 精确；
+  \item 每个 action/proprio dimension 非常量，训练统计只来自 train；
+  \item Composition-1000 精确 1,000 distinct train episodes，selection manifest hash 冻结；
+  \item 所有 mp4/npz/parquet/jsonl 有 checksum，\code{COMPLETE.json} 指向 metadata hash。
+\end{itemize}
+
+\subsection{G6：闭环 benchmark}
+
+随机 expert replay 与 policy adapter smoke 必须覆盖全部 program family 和路线。主要指标延续原协议：
+
+\begin{itemize}
+  \item subgoal top-1、sequence exact、valid-set accuracy/coverage；
+  \item masked action loss（oracle/predicted $Z$ 分开）；
+  \item predicate-based closed-loop success 与 ID-to-shift gaps；
+  \item $do(Z)$ effect、$do(D)$ relative RMS、exclusive-text intervention；
+  \item 新增 route-stratified success、grasp miss、relay regrasp、safety reject、minimum clearance、
+        collateral contact 和 action clamp rate。
+\end{itemize}
+
+任何科学 claim 都要求对应 audit gate 通过；平均成功率不能覆盖 failed intervention。
+
+\section{可视化验收设计}
+
+\subsection{每类任务的可视化样例}
+
+正式数据生成前输出一条带状态 overlay 的 acceptance MP4，至少包含：
+
+\begin{enumerate}
+  \item atomic color/source/rank 各一条；
+  \item seen pair 三个 family 各一条；
+  \item any-color 多解一条；
+  \item composition held-out pair 一条；
+  \item semantic 3-clause macro 一条；
+  \item left-to-right 与 right-to-left relay；
+  \item 2/4/6 cm contact recovery；
+  \item 4/8/12 cm off-path correction；
+  \item safety reject and recovery；
+  \item matched ID/visual-OOD 同步对照。
+\end{enumerate}
+
+overlay 只用于验收视频，不进入训练帧。应显示 task、$Z^*$、semantic segment、route stage、
+active arm、owner、grasp/contact、supervisor scale 和 predicate；三路画面保持原始比例。
+
+\subsection{自动化视频检查}
+
+除人工抽检外，计算：桌面/所有 pads 在 overhead 的可见率、目标对象 segmentation visibility、
+夹爪在 wrist view 的像素占比、fisheye valid-mask coverage、灰线/near-plane artifact detector、
+帧时间同步和重复帧率。任何 split 的 camera failure 都不能通过重新挑 seed 隐藏。
+
+\section{实现阶段、工期与交付物}
+
+\begin{longtable}{@{}L{0.065\textwidth}L{0.27\textwidth}L{0.48\textwidth}L{0.10\textwidth}@{}}
+\toprule
+阶段 & 实现 & 主要交付物 & 工程日 \\
+\midrule
+\endhead
+P0 & 协议冻结与 migration ledger & frozen catalog、hash fixtures、协议 JSON、异常台账 & 3--4 \\
+P1 & workspace/route atlas & reachability sweep、relay slot bank、全计划 feasibility report & 4--6 \\
+P2 & composition schema + plans & 132/6/24 splits、matched seeds、legacy color mapping & 3--5 \\
+P3 & coordinator/expert FSM & direct/relay、ownership、predicate、failure taxonomy & 7--10 \\
+P4 & physical corrective recipes & joint-state bank、off-path/contact recovery、coverage audit & 6--9 \\
+P5 & recorder/format/converter & 三相机、trajectory schema、shards、resume、Composition-1000 view & 6--8 \\
+P6 & six-layer validator & replay、semantic/chunk/split/leakage/integrity、interventions & 6--9 \\
+P7 & full population generation & 12,900 episodes、ID/OOD rerender、checksums、COMPLETE & 计算资源决定 \\
+P8 & closed-loop adapter/acceptance & policy batch allowlist、metrics、可视化 MP4、最终报告 & 5--7 \\
+\midrule
+ & 代码工作合计（不含全量仿真墙钟时间） & & 40--58 \\
+\bottomrule
+\end{longtable}
+
+每阶段必须独立通过 gate 后再进入下一阶段；P7 前冻结全部协议和 threshold。全量生成的墙钟时间
+先用 132 train programs $\times$ 1 replica 的 pilot 实测，再给出 worker 数和存储预算，不能凭
+小球数据的长度估算真实 Franka。
+
+\section{风险、失败模式与缓解}
+
+\begin{longtable}{L{0.25\textwidth}L{0.32\textwidth}L{0.35\textwidth}}
+\toprule
+风险 & 影响 & 缓解 \\
+\midrule
+\endhead
+长任务 episode 过长 & macro/relay/corrective 组合造成视频和 windows 激增 &
+先统计 route-stratified horizon；不截断语义，使用分片和 mask；报告长度分布。\\
+route 与 split 分布相关 & composition gap 混入 embodiment difficulty &
+route 只由几何决定；matched scene；分层指标与 reweighting diagnostic。\\
+中央 relay 堆叠/阻塞 & 多对象任务后半段失败 &
+逐 segment 清空 relay；slot bank + occupancy；目标 slot collision-aware path。\\
+恢复扰动不可达 & 4/8/12 cm 分布被暗中缩小 &
+离线 feasibility sampling；requested/realized 双记录；不可行显式拒绝并审计。\\
+物理微漂移破坏 collateral & 大量假失败 &
+contact-based 强门槛 + 预注册 null-drift 门槛；原 $10^{-5}$ 指标保留作诊断。\\
+颜色顺序错位 & semantic ID 和文本全错但画面似乎正常 &
+LegacyColorId、catalog fixture、9 个 semantic ID 单元测试和渲染色块测试。\\
+OOD 意外改变 physics & visual test 不再是单变量干预 &
+canonical state trajectory 只读 rerender；state/action byte comparison。\\
+air handover 不稳定 & 降低数据质量、引入方向偏差 &
+v1 正式数据只用 table relay；air 独立诊断并等待升版。\\
+expert privileged 泄漏 & policy 走捷径、结论无效 &
+batch allowlist、字段 taint test、initial-observation intervention、静态扫描。\\
+单纯 overall success 掩盖尾部失败 & 小尺寸/yaw/relay/macros 被平均值隐藏 &
+全因子 cell 门槛、worst-cell 指标和零 skip 要求。\\
+\bottomrule
+\end{longtable}
+
+\section{最终验收定义}
+
+只有同时满足以下条件，才能称“组合泛化 benchmark 的双 Franka 重建完成”：
+
+\begin{enumerate}
+  \item 任务 catalog、split、文本、合法多解、matched-scene 与旧协议 parity audit 全绿；
+  \item 全 12,900 episode population 按冻结 recipe 生成完成且无 task/seed skip；
+  \item 每条轨迹可从 reset + executed actions 确定性重放并重现谓词；
+  \item object attachment constraints 为零，所有成功抓取有真实 bilateral contact 证据；
+  \item direct/relay、左右方向、尺寸/source/target/yaw、recovery cell 均达到门槛；
+  \item 三相机同步，主相机严格俯视，腕部 UMI 鱼眼可见夹爪且无灰线 artifact；
+  \item ID/OOD 配对除像素外 state/$Z^*$/actions bit-identical；
+  \item deployment batch 只含白名单字段，所有 mandatory interventions 通过；
+  \item 数据 shards、metadata、protocol、audit、selection views 和实现都有不可变 hash；
+  \item Composition-1000 view 精确、可从完整数据重建，test\_composition 保持 model-invisible；
+  \item 完整可视化 acceptance MP4 和 machine-readable report 与数据版本一起发布。
+\end{enumerate}
+
+\section{推荐实施顺序}
+
+建议批准后按以下顺序落地：先冻结 parity catalog 和 migration ledger；再完成所有 12,900
+plans 的可达性/route preflight；随后实现串行 semantic segment 的 direct/table-relay FSM；
+等 nominal 全因子验收通过后才加入 \code{corrective\_v9} 的物理恢复扩充；最后实现原子 converter、
+六层 audit 和 Composition-1000 view。这个顺序把“任务定义正确”“机器人能做”“扩充分布正确”
+三个问题逐层隔离，任何阶段失败都能得到明确责任边界。
+
+\vspace{1em}
+\noindent\textbf{评审建议：}将“语义与 split 完全保留、几何与轨迹受控重解释、table relay 作为
+正式协作路线、air handover 仅诊断、完整 population 后派生 Composition-1000”作为 v1 基线。
+若未来要研究空中交接本身，应新增 benchmark/version 和 route-controlled evaluation，不在同一
+版本静默替换台面 relay。
+
+\end{document}

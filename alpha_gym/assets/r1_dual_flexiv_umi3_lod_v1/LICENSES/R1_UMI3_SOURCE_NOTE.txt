@@ -1,0 +1,2 @@
+R1 and UMI3 meshes were extracted from user-provided project CAD-derived Blender assets.
+No additional license claim is introduced by this export.

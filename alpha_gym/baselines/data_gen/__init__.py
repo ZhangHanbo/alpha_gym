@@ -4,7 +4,6 @@ Generators (per task) → Recorder → Validator → LeRobot v2 writer → Regis
 
 Public entry points:
     alpha_gym.baselines.data_gen.collect(task_id, method, n_episodes, out, ...)
-    alpha_gym.baselines.data_gen.expand(...)         # MimicGen-style amplification (M8)
     alpha_gym.baselines.data_gen.validate(root)      # CI-callable
 
 CLIs live under ``tools/data_gen/`` and call into these functions.
@@ -12,7 +11,6 @@ CLIs live under ``tools/data_gen/`` and call into these functions.
 
 from alpha_gym.baselines.data_gen.generators import (
     Generator,
-    IngestGenerator,
     ScriptedGenerator,
     TeleopGenerator,
 )
@@ -24,7 +22,6 @@ __all__ = [
     "Generator",
     "ScriptedGenerator",
     "TeleopGenerator",
-    "IngestGenerator",
     "Recorder",
     "validate",
     "validate_episode",
