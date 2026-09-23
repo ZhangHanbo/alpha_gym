@@ -541,6 +541,24 @@
       "url": "https://sii-czxy.feishu.cn/file/A0TfbBUdmoNOyoxh5j1cUxU4nhe",
       "verified_at": "2026-09-22T09:25:31.927099+00:00",
       "owner_open_id": "ou_71c451b032d27a5b6bd409b36205a892"
+    },
+    "docs/ENVIRONMENT_SHAPING_SURVEY_20260923.md": {
+      "remote_type": "file",
+      "file_token": "D72ObEmXwotrypxdw9AcXIrqnKc",
+      "url": "https://sii-czxy.feishu.cn/file/D72ObEmXwotrypxdw9AcXIrqnKc",
+      "folder_token": "CcGRfA3bplxzD8dYSLgcyRUXntd",
+      "sha256": "970b3ed7633c3983b0375005b446f04074e7e52f437ef90cf16524cd406d8db4",
+      "verified_at": "2026-09-23T03:25:05.917924+00:00",
+      "owner_open_id": "ou_71c451b032d27a5b6bd409b36205a892"
+    },
+    "docs/ENVIRONMENT_SHAPING_RESOURCE_MATRIX_20260923.csv": {
+      "remote_type": "file",
+      "file_token": "MbZvb3j5OonRw5x4vJNcqRJ8nNh",
+      "url": "https://sii-czxy.feishu.cn/file/MbZvb3j5OonRw5x4vJNcqRJ8nNh",
+      "folder_token": "CcGRfA3bplxzD8dYSLgcyRUXntd",
+      "sha256": "7f59b2417088bf212702b113536360e79be74a84c96fdef03c92deab06f9d57b",
+      "verified_at": "2026-09-23T03:25:05.917924+00:00",
+      "owner_open_id": "ou_71c451b032d27a5b6bd409b36205a892"
     }
   },
   "project_id": "alpha_gym",
