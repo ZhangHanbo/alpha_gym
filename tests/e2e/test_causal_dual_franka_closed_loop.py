@@ -54,7 +54,8 @@ def test_center_route_clears_peer_before_choosing_arm(rank):
 
 @pytest.mark.e2e
 @pytest.mark.requires_pybullet
-def test_composition_table_lift_preserves_grasp_on_fixed_failure_seed():
+@pytest.mark.parametrize("task_id", ["test_id_02", "train_pair_04", "test_semantic_00"])
+def test_composition_fixed_failure_seeds_keep_contact_and_safety_gates(task_id):
     from alpha_gym.benchmarks.causal_dual_franka_composition.dataset import validate_rollout
     from alpha_gym.benchmarks.causal_dual_franka_composition.plans import (
         build_episode_plans,
@@ -64,9 +65,7 @@ def test_composition_table_lift_preserves_grasp_on_fixed_failure_seed():
     from alpha_gym.benchmarks.causal_dual_franka_composition.scene import make_composition_scene
 
     plan = next(
-        plan
-        for plan in build_episode_plans(train_replicas=1, eval_replicas=1)
-        if plan.task_id == "test_id_02"
+        plan for plan in build_episode_plans(train_replicas=1, eval_replicas=1) if plan.task_id == task_id
     )
     scene = make_composition_scene(plan.scene_seed, domain=plan.scene_domain)
     rollout = generate_program_rollout(
@@ -79,3 +78,11 @@ def test_composition_table_lift_preserves_grasp_on_fixed_failure_seed():
     # Apply the production collision, collateral-motion, endpoint and trace
     # gates; do not accept merely reaching the end of the controller loop.
     validate_rollout(scene, plan, rollout)
+    if task_id == "test_id_02":
+        from dataclasses import replace
+
+        # Updating the generation recipe must not silently remove corrective
+        # coverage checks from older, already generated v6 trajectories.
+        incomplete_legacy = replace(rollout, rollout_recipe="franka_corrective_v6", corrective_records=())
+        with pytest.raises(AssertionError, match="corrective coverage is incomplete"):
+            validate_rollout(scene, plan, incomplete_legacy)

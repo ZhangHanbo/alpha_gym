@@ -228,6 +228,15 @@ def validate_rollout(
     for key in action_fields:
         if key not in arrays or len(arrays[key]) != action_count:
             raise AssertionError(f"{plan.episode_id}: action field {key} is not T")
+    motor_shapes = {
+        "motor_joint_target_rad": (action_count, 2, 7),
+        "motor_gripper_width_m": (action_count, 2),
+        "motor_gripper_force_n": (action_count, 2),
+    }
+    for key, shape in motor_shapes.items():
+        if key in arrays or rollout.rollout_recipe == "franka_corrective_v7":
+            if key not in arrays or arrays[key].shape != shape:
+                raise AssertionError(f"{plan.episode_id}: motor field {key} must have shape {shape}")
     for key, value in arrays.items():
         if value.dtype.kind in "fc" and not np.isfinite(value).all():
             raise AssertionError(f"{plan.episode_id}: non-finite {key}")
@@ -288,7 +297,7 @@ def validate_rollout(
         correction_errors.append(abs(float(record["realized_approach_offset_m"]) - intended_approach))
         contact_errors.append(abs(float(record["realized_contact_xy_offset_m"]) - intended_contact))
         failed_closes += int(record["failed_close"])
-    if rollout.rollout_recipe == ROLLOUT_RECIPE:
+    if rollout.rollout_recipe.startswith("franka_corrective_v"):
         if len(rollout.corrective_records) != len(rollout.segments):
             raise AssertionError(f"{plan.episode_id}: corrective coverage is incomplete")
         if max(correction_errors, default=0.0) > 0.015:

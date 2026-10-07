@@ -145,3 +145,16 @@ collect(task_id="object_centric.peg_in_hole", method="scripted",
 ```
 
 CLI: `python -m tools.data_gen.collect --task <id> --method <method> --out <dir>`.
+
+### Physical control provenance (corrective recipe v7)
+
+New dual-Franka composition trajectories also retain `motor_joint_target_rad`
+(`T × 2 × 7`), `motor_gripper_width_m` (`T × 2`) and `motor_gripper_force_n`
+(`T × 2`), ordered left then right. These are the actual post-supervisor motor
+setpoints and per-finger force limits for each control interval, not the measured
+joint state. They are privileged replay/audit fields and are not policy inputs.
+`joint_servo_step` identifies intervals whose 14D Cartesian training label is a
+realized pose difference rather than the original motor command. The added fields
+preserve that distinction; they do not guarantee identical contact dynamics in a
+different physics engine. Existing v6 records lack these fields and remain
+readable without inventing missing motor targets or rewriting historical data.

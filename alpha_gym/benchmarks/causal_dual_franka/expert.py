@@ -812,21 +812,27 @@ class ClosedLoopDualFrankaExpert:
             raise RuntimeError("task not initialized")
         extent = float(self.env.scene.half_extents_m[self.task.physical_object_id])
         nominal_offset = float(np.clip(extent, 0.025 if self.handover_strategy == "table" else 0.022, 0.032))
-        for attempt in range(3):
+        for attempt in range(4):
             try:
+                if attempt == 3:
+                    # Exhausting local re-approaches can leave the wrist on a
+                    # poor redundancy branch. Clear the bin and re-approach
+                    # from the normal dock before the final physical attempt.
+                    self._dock(robot_name)
                 attempt_kwargs = dict(kwargs)
                 if "grasp_frame_offset_m" not in attempt_kwargs:
                     attempt_kwargs["grasp_frame_offset_m"] = (
                         nominal_offset,
                         nominal_offset - 0.004,
                         nominal_offset + 0.004,
+                        nominal_offset,
                     )[attempt]
                 self._pick(robot_name, **attempt_kwargs)
                 return
             except ExpertFailure as error:
                 if error.code not in {"GRASP_NO_BILATERAL_CONTACT", "GRASP_UNSTABLE"}:
                     raise
-                if attempt == 2:
+                if attempt == 3:
                     raise
                 self._reason(
                     f"{robot_name}_grasp_retry",
@@ -1176,6 +1182,7 @@ class ClosedLoopDualFrankaExpert:
             steps=24,
             gripper_only=True,
         )
+        self._ensure_physical_release(robot_name, np.asarray(position), label=label)
         retreat = self.env.world.robots[robot_name].ee_pose_wxyz()[:3].copy()
         retreat[2] += retreat_height_m
         try:
@@ -1213,6 +1220,118 @@ class ClosedLoopDualFrankaExpert:
             gripper_only=True,
         )
         self.env.set_allowed_contact(robot_name, False)
+
+    def _ensure_physical_release(self, robot_name: str, position: np.ndarray, *, label: str) -> None:
+        """Verify and, if needed, free open finger pads from a supported cube."""
+        if self.task is None:  # pragma: no cover - internal invariant
+            raise RuntimeError("task not initialized")
+        release_evidence = self.env.grasps.update(robot_name, self.task.object_name)
+        if release_evidence.left_finger_contact and release_evidence.right_finger_contact:
+            # A compliant descent may stop a few millimetres above support.
+            # Unload the cube onto the support before trying to slide the pads
+            # clear; the usual placement tolerance alone is not a release test.
+            gap = float(self._object_pose()[2] - np.asarray(position)[2])
+            if gap > 0.002:
+                pose = self.env.world.robots[robot_name].ee_pose_wxyz()
+                seated = pose[:3].copy()
+                seated[2] -= min(gap - 0.001, 0.025)
+                self._move_to(
+                    robot_name,
+                    seated,
+                    pose[3:],
+                    width_m=0.08,
+                    phase=f"{robot_name}_{label}_release_support",
+                    timeout=240,
+                    position_tolerance_m=0.002,
+                    orientation_tolerance_rad=0.10,
+                    max_translation_step_m=0.0015,
+                    max_rotation_step_rad=0.02,
+                )
+                self._hold_width(
+                    robot_name,
+                    0.08,
+                    phase=f"{robot_name}_{label}_release_support_settle",
+                    steps=24,
+                    gripper_only=True,
+                )
+                release_evidence = self.env.grasps.update(robot_name, self.task.object_name)
+        if release_evidence.left_finger_contact and release_evidence.right_finger_contact:
+            # A yawed cube's diagonal can exceed the 80 mm open jaw. Releasing
+            # a motor command alone does not prove that the payload is free.
+            # While the cube is supported, align the open jaws with its faces
+            # before lifting the hand; never ignore the contact in the dock.
+            robot = self.env.world.robots[robot_name]
+            pose = robot.ee_pose_wxyz()
+            obj = self._object_pose()
+            yaw = self.env.world.p.getEulerFromQuaternion((obj[4], obj[5], obj[6], obj[3]))[2]
+            orientations = [self._orientation_for(robot_name, yaw + k * math.pi / 2) for k in range(4)]
+            feasible = [
+                value for value in orientations if robot.solve_ik(pose[:3], value, exhaustive=True).valid
+            ]
+            if feasible:
+                aligned = min(
+                    feasible,
+                    key=lambda value: float(np.linalg.norm(world_rotation_delta(pose[3:], value))),
+                )
+                self._reason(
+                    f"{robot_name}_{label}_release_align",
+                    "both open fingers still contact the supported cube; align to its faces before retreat",
+                )
+                self._move_to(
+                    robot_name,
+                    pose[:3],
+                    aligned,
+                    width_m=0.08,
+                    phase=f"{robot_name}_{label}_release_align",
+                    timeout=240,
+                    position_tolerance_m=0.006,
+                    orientation_tolerance_rad=0.04,
+                    max_translation_step_m=0.002,
+                    max_rotation_step_rad=0.02,
+                )
+                self._hold_width(
+                    robot_name,
+                    0.08,
+                    phase=f"{robot_name}_{label}_release_settle",
+                    steps=12,
+                    gripper_only=True,
+                )
+            release_evidence = self.env.grasps.update(robot_name, self.task.object_name)
+            if release_evidence.left_finger_contact and release_evidence.right_finger_contact:
+                # Distal Panda pad edges can hook the upper cube rim even at
+                # the full opening target. With the cube seated on its support,
+                # lower the open hand by 15 mm to slide those edges off the rim.
+                # This is an ordinary supervised motor move, never a contact
+                # exemption, constraint change or object-state reset.
+                if float(self._object_pose()[2] - position[2]) > 0.010:
+                    raise ExpertFailure("PAYLOAD_NOT_SEATED", f"{robot_name}: cannot unhook above support")
+                pose = robot.ee_pose_wxyz()
+                unhook = pose[:3].copy()
+                unhook[2] -= 0.015
+                self._move_to(
+                    robot_name,
+                    unhook,
+                    pose[3:],
+                    width_m=0.08,
+                    phase=f"{robot_name}_{label}_release_unhook",
+                    timeout=180,
+                    position_tolerance_m=0.003,
+                    orientation_tolerance_rad=0.12,
+                    max_translation_step_m=0.0015,
+                    max_rotation_step_rad=0.02,
+                )
+                self._hold_width(
+                    robot_name,
+                    0.08,
+                    phase=f"{robot_name}_{label}_release_unhook_settle",
+                    steps=24,
+                    gripper_only=True,
+                )
+                release_evidence = self.env.grasps.update(robot_name, self.task.object_name)
+                if release_evidence.left_finger_contact and release_evidence.right_finger_contact:
+                    raise ExpertFailure(
+                        "RELEASE_JAMMED", f"{robot_name}: both open fingers still hold the cube"
+                    )
 
     def _dock(self, robot_name: str, *, synchronize_joints: bool = False) -> None:
         x = -0.46 if robot_name == "left" else 0.46

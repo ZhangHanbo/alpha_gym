@@ -27,7 +27,7 @@ from alpha_gym.simulations.pybullet.action import world_rotation_delta
 from alpha_gym.simulations.pybullet.config import DualFrankaConfig
 from alpha_gym.simulations.runtime_v2 import StepResult
 
-ROLLOUT_RECIPE = "franka_corrective_v6"
+ROLLOUT_RECIPE = "franka_corrective_v7"
 ACTION_HORIZON = 16
 SAMPLE_STRIDE = 4
 
@@ -36,8 +36,9 @@ def composition_sim_config() -> DualFrankaConfig:
     """Return the frozen simulator configuration used by this dataset."""
 
     # The source bins intentionally contain three independently randomized
-    # blocks. A 3 mm predictive margin remains strictly positive while
-    # avoiding mesh-discretization false rejects near a neighbouring cube.
+    # blocks. Preserve the frozen 1 micrometre predictive margin (half that
+    # during handover), which avoids mesh-discretization false rejects near
+    # a neighbouring cube. This is not the default runtime's larger margin.
     # Actual penetration is separately forbidden by every rollout gate.
     return DualFrankaConfig(
         max_control_steps=20_000,
@@ -106,6 +107,9 @@ class TraceRecorder:
         self.grasp_states: list[np.ndarray] = []
         self.minimum_distances: list[float] = []
         self.joint_servo_steps: list[bool] = []
+        self.motor_joint_targets: list[np.ndarray] = []
+        self.motor_width_targets: list[np.ndarray] = []
+        self.motor_gripper_forces: list[np.ndarray] = []
         self.states: list[dict[str, np.ndarray | int]] = []
         self.segments: list[SegmentRecord] = []
         self.states.append(self._snapshot())
@@ -231,6 +235,15 @@ class TraceRecorder:
         )
         self.minimum_distances.append(float(result.info.get("minimum_forbidden_distance_m", 0.0)))
         self.joint_servo_steps.append(joint_servo)
+        # Cartesian labels on joint-servo ticks describe realized motion,
+        # not the motor command that produced it. Preserve that command and
+        # its force limits separately for physical replay and engine audits.
+        robots = [self.env.world.robots[name] for name in ("left", "right")]
+        self.motor_joint_targets.append(np.asarray([r.target_qpos.copy() for r in robots]))
+        self.motor_width_targets.append(np.asarray([r.target_width_m for r in robots]))
+        self.motor_gripper_forces.append(
+            np.asarray([r.config.gripper_force_n * r.gripper_force_scale for r in robots])
+        )
         self.states.append(next_state)
 
     def _snapshot(self) -> dict[str, np.ndarray | int]:
@@ -299,6 +312,9 @@ class TraceRecorder:
                 "grasp_state": np.asarray(self.grasp_states, dtype=np.int8),
                 "minimum_forbidden_distance_m": np.asarray(self.minimum_distances, dtype=np.float32),
                 "joint_servo_step": np.asarray(self.joint_servo_steps, dtype=np.bool_),
+                "motor_joint_target_rad": np.asarray(self.motor_joint_targets, dtype=np.float64),
+                "motor_gripper_width_m": np.asarray(self.motor_width_targets, dtype=np.float64),
+                "motor_gripper_force_n": np.asarray(self.motor_gripper_forces, dtype=np.float64),
             }
         )
         return arrays
