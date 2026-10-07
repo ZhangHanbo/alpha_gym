@@ -50,3 +50,32 @@ def test_center_route_clears_peer_before_choosing_arm(rank):
         assert result.route == "left_direct"
         assert env.world.p.getNumConstraints(physicsClientId=env.world.client) == 2
         assert max(env.collateral_motion().values(), default=0.0) <= 0.015
+
+
+@pytest.mark.e2e
+@pytest.mark.requires_pybullet
+def test_composition_table_lift_preserves_grasp_on_fixed_failure_seed():
+    from alpha_gym.benchmarks.causal_dual_franka_composition.dataset import validate_rollout
+    from alpha_gym.benchmarks.causal_dual_franka_composition.plans import (
+        build_episode_plans,
+        corrective_seed_for_attempt,
+    )
+    from alpha_gym.benchmarks.causal_dual_franka_composition.rollout import generate_program_rollout
+    from alpha_gym.benchmarks.causal_dual_franka_composition.scene import make_composition_scene
+
+    plan = next(
+        plan
+        for plan in build_episode_plans(train_replicas=1, eval_replicas=1)
+        if plan.task_id == "test_id_02"
+    )
+    scene = make_composition_scene(plan.scene_seed, domain=plan.scene_domain)
+    rollout = generate_program_rollout(
+        scene,
+        plan.program,
+        expert_seed=plan.expert_seed,
+        corrective_seed=corrective_seed_for_attempt(plan, 0),
+    )
+    assert rollout.success
+    # Apply the production collision, collateral-motion, endpoint and trace
+    # gates; do not accept merely reaching the end of the controller loop.
+    validate_rollout(scene, plan, rollout)

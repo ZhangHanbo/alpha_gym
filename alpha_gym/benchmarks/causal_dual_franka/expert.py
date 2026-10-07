@@ -795,6 +795,7 @@ class ClosedLoopDualFrankaExpert:
             fallback_position_tolerance_m=0.025,
             fixed_joint_servo=self.handover_strategy == "table",
             joint_rate_scale=0.60,
+            synchronize_joints=self.handover_strategy == "table",
         )
         after_height = float(self._object_pose()[2])
         evidence = self.env.grasps.update(robot_name, self.task.object_name)
