@@ -3,28 +3,30 @@
 from __future__ import annotations
 
 import math
+from collections.abc import Callable
 from dataclasses import asdict, dataclass
 from typing import Any
 
 import numpy as np
 
+from alpha_gym.simulations.controllers import (
+    CARTESIAN_DELTA_FORCE,
+    JOINT_POSITION,
+    JOINT_VELOCITY,
+    JointPositionController,
+    JointTarget,
+    JointVelocityController,
+    decode_joint_command,
+    joint_command,
+)
 from alpha_gym.simulations.pybullet.action import (
     DualCartesianAction,
     compose_world_delta,
     decode_action,
 )
+from alpha_gym.simulations.pybullet.collision import CollisionFinding, CollisionMonitor
 from alpha_gym.simulations.pybullet.world import DualFrankaWorld
 from alpha_gym.simulations.runtime_v2 import ActionCommand, SafetyEvent
-
-
-@dataclass(frozen=True)
-class CollisionFinding:
-    code: str
-    body_a: str
-    link_a: str
-    body_b: str
-    link_b: str
-    distance_m: float
 
 
 @dataclass(frozen=True)
@@ -36,6 +38,10 @@ class SupervisorResult:
     safety_events: tuple[SafetyEvent, ...]
     ik_reports: dict[str, dict[str, Any]]
     collision_findings: tuple[CollisionFinding, ...]
+    action_contract: str
+    motor_command: np.ndarray
+    motor_contract: str
+    contact_metrics: dict[str, float]
 
 
 class DualFrankaSupervisor:
@@ -46,6 +52,8 @@ class DualFrankaSupervisor:
         self.config = world.config
         self.allowed_contact_object: dict[str, str | None] = {"left": None, "right": None}
         self.last_result: SupervisorResult | None = None
+        self.physics_observers: list[Callable[[], None]] = []
+        self.collisions = CollisionMonitor(world, self.allowed_contact_object)
 
     def set_allowed_contact(self, robot_name: str, object_name: str | None) -> None:
         if robot_name not in self.world.robots:
@@ -67,118 +75,11 @@ class DualFrankaSupervisor:
                 )
         self.world.p.performCollisionDetection(physicsClientId=self.world.client)
 
-    def _link_name(self, body_id: int, link_id: int) -> str:
-        name = self.world.body_name(body_id)
-        robot = self.world.robots.get(name)
-        if robot is None:
-            return "base"
-        return robot.link_name_by_index.get(int(link_id), f"link_{link_id}")
-
-    def _finding_from_point(self, code: str, point) -> CollisionFinding:
-        body_a, body_b = int(point[1]), int(point[2])
-        link_a, link_b = int(point[3]), int(point[4])
-        return CollisionFinding(
-            code=code,
-            body_a=self.world.body_name(body_a),
-            link_a=self._link_name(body_a, link_a),
-            body_b=self.world.body_name(body_b),
-            link_b=self._link_name(body_b, link_b),
-            distance_m=float(point[8]),
-        )
-
     def _candidate_collisions(self) -> tuple[CollisionFinding, ...]:
-        p = self.world.p
-        client = self.world.client
-        threshold = self.config.min_safe_distance_m
-        findings: list[CollisionFinding] = []
-        left, right = self.world.robots["left"], self.world.robots["right"]
-
-        # During a deliberate load transfer both hands may surround the same
-        # small object.  The normal 6 mm free-space margin is geometrically
-        # impossible near adjacent faces of the smallest supported cube, so a
-        # separately configured positive handover margin is used only while
-        # both arms are explicitly authorized to contact that same object.
-        # Negative distance (actual penetration) is never exempted.
-        shared_object = self.allowed_contact_object["left"]
-        arm_arm_threshold = (
-            self.config.handover_min_safe_distance_m
-            if shared_object is not None and shared_object == self.allowed_contact_object["right"]
-            else threshold
-        )
-
-        for point in p.getClosestPoints(
-            left.body_id,
-            right.body_id,
-            distance=arm_arm_threshold,
-            physicsClientId=client,
-        ):
-            findings.append(self._finding_from_point("ARM_ARM_CLEARANCE", point))
-
-        for robot_name, robot in self.world.robots.items():
-            # Base link is intentionally tangent to the table edge; moving links
-            # must retain clearance.
-            for point in p.getClosestPoints(
-                robot.body_id,
-                self.world.table_id,
-                distance=threshold,
-                physicsClientId=client,
-            ):
-                if int(point[3]) == -1:
-                    continue
-                findings.append(self._finding_from_point("TABLE_CLEARANCE", point))
-
-            allowed = self.allowed_contact_object[robot_name]
-            for object_name in self.world.object_names:
-                object_id = self.world.object_body_id(object_name)
-                for point in p.getClosestPoints(
-                    robot.body_id,
-                    object_id,
-                    distance=threshold,
-                    physicsClientId=client,
-                ):
-                    if object_name == allowed:
-                        # A commanded grasp necessarily brings the hand closer
-                        # than the general obstacle-clearance margin.  The two
-                        # finger links may contact the selected object. The
-                        # stock URDF's palm can also support the carried cube
-                        # within a bounded 20 mm envelope; every other link
-                        # remains forbidden from penetrating it.
-                        # Keeping positive hand/object proximity legal avoids
-                        # deadlocking an already-valid bilateral grasp.
-                        shallow_hand_contact = (
-                            self._link_name(robot.body_id, int(point[3])) == "panda_hand"
-                            and float(point[8]) >= -0.021
-                        )
-                        if (
-                            int(point[3]) in robot.fingertip_link_ids
-                            or shallow_hand_contact
-                            or float(point[8]) >= -1e-5
-                        ):
-                            continue
-                    findings.append(self._finding_from_point("OBJECT_CLEARANCE", point))
-
-            # Self-collision: only negative-distance contacts are rejected here;
-            # adjacent and fixed gripper links can legitimately be within the
-            # broader preventive clearance.
-            seen: set[tuple[int, int]] = set()
-            for point in p.getContactPoints(
-                bodyA=robot.body_id,
-                bodyB=robot.body_id,
-                physicsClientId=client,
-            ):
-                link_a, link_b = int(point[3]), int(point[4])
-                pair = (min(link_a, link_b), max(link_a, link_b))
-                if link_a == link_b or pair in seen:
-                    continue
-                seen.add(pair)
-                if float(point[8]) < -1e-5:
-                    findings.append(self._finding_from_point("SELF_COLLISION", point))
-        return tuple(findings)
+        return self.collisions.findings()
 
     def collision_findings(self) -> tuple[CollisionFinding, ...]:
-        """Public, read-only snapshot of current non-exempt collision findings."""
-
-        return self._candidate_collisions()
+        return self.collisions.findings()
 
     def _trajectory_is_safe(
         self,
@@ -264,11 +165,34 @@ class DualFrankaSupervisor:
                 )
                 return None, reports, tuple(events)
             current = robot.arm_qpos()
-            max_delta = 0.82 * robot.max_velocities / self.config.physics.control_hz
+            max_delta = (
+                self.config.joint_speed_fraction * robot.max_velocities / self.config.physics.control_hz
+            )
             targets[name] = current + np.clip(solution.qpos - current, -max_delta, max_delta)
         return targets, reports, tuple(events)
 
     def step(self, command: ActionCommand | np.ndarray) -> SupervisorResult:
+        if isinstance(command, ActionCommand) and command.contract in (JOINT_POSITION, JOINT_VELOCITY):
+            return self._step_joint_command(command)
+        from alpha_gym.simulations.pybullet.action import ACTION_CONTRACT
+
+        original = (
+            command
+            if isinstance(command, ActionCommand)
+            else ActionCommand(command, ACTION_CONTRACT, "world")
+        )
+        forces = {name: self.config.gripper_force_n for name in self.world.robot_names}
+        if original.contract == CARTESIAN_DELTA_FORCE:
+            if original.frame != "world" or original.values.shape != (16,):
+                raise ValueError("Cartesian force command must be world-frame shape (16,)")
+            for i, name in enumerate(self.world.robot_names):
+                force = float(original.values[i * 8 + 7])
+                if not 0 <= force <= self.config.max_gripper_force_n:
+                    raise ValueError("gripper force outside configured limits")
+                forces[name] = force
+            command = ActionCommand(
+                np.r_[original.values[:7], original.values[8:15]], ACTION_CONTRACT, "world"
+            )
         action = decode_action(
             command,
             max_translation_delta_m=self.config.max_translation_delta_m,
@@ -351,33 +275,40 @@ class DualFrankaSupervisor:
                 )
             )
 
-        substeps = self.config.physics.substeps_per_control
         if selected_scale > 0.0:
             target_widths = {name: action.arm(name).gripper_width_m for name in self.world.robot_names}
         else:
             # A rejected command must be atomic: holding the arm while still
             # closing its fingers would make the logged safety decision false.
             target_widths = start_width
-        for index in range(1, substeps + 1):
-            fraction = index / substeps
-            for name, robot in self.world.robots.items():
-                qpos = start[name] + fraction * (selected_targets[name] - start[name])
-                width = start_width[name] + fraction * (target_widths[name] - start_width[name])
-                robot.set_targets(qpos, width)
-            self.world.step_physics(1)
-        self.world.control_step += 1
+            forces = {
+                name: self.config.gripper_force_n * robot.gripper_force_scale
+                for name, robot in self.world.robots.items()
+            }
+        target_widths = self._limit_widths(target_widths, start_width)
+        motor = {
+            name: JointTarget("position", selected_targets[name], target_widths[name], forces[name])
+            for name in self.world.robot_names
+        }
+        metrics = self._execute(motor, start, start_width)
         executed_action = np.asarray(requested, dtype=np.float64).copy()
         for offset, name in ((0, "left"), (7, "right")):
             executed_action[offset : offset + 6] *= selected_scale
             executed_action[offset + 6] = target_widths[name]
+        if original.contract == CARTESIAN_DELTA_FORCE:
+            executed_action = np.r_[executed_action[:7], forces["left"], executed_action[7:], forces["right"]]
         result = SupervisorResult(
-            requested_action=np.asarray(requested, dtype=np.float64),
+            requested_action=original.values.copy(),
             executed_action=executed_action,
             executed_scale=selected_scale,
             accepted=selected_scale > 0.0,
             safety_events=tuple(all_events),
             ik_reports=final_reports,
             collision_findings=final_findings,
+            action_contract=original.contract,
+            motor_command=joint_command(motor).values.copy(),
+            motor_contract=JOINT_POSITION,
+            contact_metrics=metrics,
         )
         self.last_result = result
         return result
@@ -388,93 +319,176 @@ class DualFrankaSupervisor:
         target_widths: dict[str, float],
         *,
         rate_scale: float = 1.0,
+        forces: dict[str, float] | None = None,
     ) -> SupervisorResult:
-        """Servo toward named joint goals through the same atomic safety gate.
+        """Compatibility convenience for the public position-control command."""
+        forces = forces or {name: self.config.gripper_force_n for name in self.world.robot_names}
+        return self._step_joint_command(
+            joint_command(
+                {
+                    name: JointTarget("position", targets[name], target_widths[name], forces[name])
+                    for name in self.world.robot_names
+                }
+            ),
+            rate_scale=rate_scale,
+        )
 
-        This is used by the scripted acceptance expert after a Cartesian
-        waypoint has been solved once.  It prevents iterative DLS branch
-        switching while retaining rate limits, interpolated collision checks,
-        deterministic stepping, and the single-writer supervisor invariant.
-        """
-
-        if not 0.0 < rate_scale <= 1.0:
-            raise ValueError("joint waypoint rate_scale must be in (0, 1]")
-        expected = set(self.world.robot_names)
-        if set(targets) != expected or set(target_widths) != expected:
-            raise ValueError(f"joint command must contain exactly {sorted(expected)}")
+    def _step_joint_command(self, command: ActionCommand, *, rate_scale: float = 1.0) -> SupervisorResult:
+        if not np.isfinite(rate_scale) or not 0 < rate_scale <= 1:
+            raise ValueError("joint rate scale must be in (0, 1]")
+        targets = decode_joint_command(command, maximum_force_n=self.config.max_gripper_force_n)
         start = {name: robot.arm_qpos() for name, robot in self.world.robots.items()}
-        start_width = {name: robot.gripper_width() for name, robot in self.world.robots.items()}
-        goals: dict[str, np.ndarray] = {}
+        widths = {name: robot.gripper_width() for name, robot in self.world.robots.items()}
+        velocity_mode = command.contract == JOINT_VELOCITY
+        controller = JointVelocityController() if velocity_mode else JointPositionController()
+        dt = 1 / self.config.physics.control_hz
+        limited = {}
         for name, robot in self.world.robots.items():
-            goal = np.asarray(targets[name], dtype=np.float64).reshape(7)
-            if not np.isfinite(goal).all():
-                raise ValueError(f"{name} joint target must be finite")
-            goals[name] = np.clip(goal, robot.lower_limits, robot.upper_limits)
-
-        events: list[SafetyEvent] = []
-        final_findings: tuple[CollisionFinding, ...] = ()
-        selected_targets: dict[str, np.ndarray] | None = None
-        selected_scale = 0.0
+            limited[name] = controller.limit(
+                targets[name],
+                position=start[name],
+                lower=robot.lower_limits,
+                upper=robot.upper_limits,
+                max_velocity=rate_scale * self.config.joint_speed_fraction * robot.max_velocities,
+                dt=dt,
+            )
+        events = []
+        if not velocity_mode:
+            for name, target in targets.items():
+                robot = self.world.robots[name]
+                if np.any(target.values < robot.lower_limits) or np.any(target.values > robot.upper_limits):
+                    events.append(SafetyEvent("JOINT_LIMIT_CLIPPED", 1.0, 1.0, {"robot": name}))
+        findings: tuple[CollisionFinding, ...] = ()
         scale = 1.0
-        while scale >= self.config.min_action_scale - 1e-12:
-            candidate: dict[str, np.ndarray] = {}
-            for name, robot in self.world.robots.items():
-                maximum = rate_scale * 0.82 * robot.max_velocities / self.config.physics.control_hz
-                rate_limited = start[name] + np.clip(goals[name] - start[name], -maximum, maximum)
-                candidate[name] = start[name] + scale * (rate_limited - start[name])
+        selected = None
+        stationary = all(
+            np.allclose(t.values, np.zeros(7) if velocity_mode else start[n], atol=1e-12, rtol=0)
+            for n, t in limited.items()
+        )
+        opening = all(t.width_m >= widths[n] - 1e-6 for n, t in limited.items())
+        if (
+            stationary
+            and opening
+            and all(
+                f.distance_m >= -self.config.forbidden_penetration_tolerance_m
+                for f in self._candidate_collisions()
+            )
+        ):
+            selected = limited
+        while selected is None and scale >= self.config.min_action_scale - 1e-12:
+            candidate = {
+                name: (
+                    start[name] + scale * target.values * dt
+                    if velocity_mode
+                    else start[name] + scale * (target.values - start[name])
+                )
+                for name, target in limited.items()
+            }
             safe, findings = self._trajectory_is_safe(start, candidate)
             if safe:
-                selected_targets = candidate
-                selected_scale = scale
+                selected = {
+                    name: JointTarget(
+                        target.mode,
+                        scale * target.values if velocity_mode else candidate[name],
+                        target.width_m,
+                        target.force_n,
+                    )
+                    for name, target in limited.items()
+                }
                 break
-            final_findings = findings
             events.append(
                 SafetyEvent(
-                    code=findings[0].code if findings else "COLLISION_RISK",
-                    requested_scale=1.0,
-                    executed_scale=0.0,
-                    detail={"candidate_scale": scale, "findings": [asdict(f) for f in findings]},
+                    findings[0].code if findings else "COLLISION_RISK",
+                    1.0,
+                    0.0,
+                    {"findings": [asdict(f) for f in findings]},
                 )
             )
             scale *= 0.5
-
-        if selected_targets is None:
-            selected_targets = start
-            widths = start_width
+        if selected is None:
+            scale = 0.0
+            selected = {
+                name: JointTarget(
+                    target.mode,
+                    np.zeros(7) if velocity_mode else start[name],
+                    widths[name],
+                    self.config.gripper_force_n * self.world.robots[name].gripper_force_scale,
+                )
+                for name, target in targets.items()
+            }
             events.append(SafetyEvent("SAFETY_REJECT", 1.0, 0.0, {}))
-        else:
-            widths = {name: float(np.clip(target_widths[name], 0.0, 0.08)) for name in self.world.robot_names}
-            if selected_scale < 1.0:
-                events.append(SafetyEvent("ACTION_SCALED", 1.0, selected_scale, {}))
-
-        substeps = self.config.physics.substeps_per_control
-        for index in range(1, substeps + 1):
-            fraction = index / substeps
-            for name, robot in self.world.robots.items():
-                qpos = start[name] + fraction * (selected_targets[name] - start[name])
-                width = start_width[name] + fraction * (widths[name] - start_width[name])
-                robot.set_targets(qpos, width)
-            self.world.step_physics(1)
-        self.world.control_step += 1
-
-        requested = np.zeros(14, dtype=np.float64)
-        executed = requested.copy()
-        requested[[6, 13]] = [target_widths["left"], target_widths["right"]]
-        executed[[6, 13]] = [widths["left"], widths["right"]]
+        elif scale < 1:
+            events.append(SafetyEvent("ACTION_SCALED", 1.0, scale, {}))
+        limited_widths = self._limit_widths({n: t.width_m for n, t in selected.items()}, widths)
+        selected = {
+            n: JointTarget(t.mode, t.values, limited_widths[n], t.force_n) for n, t in selected.items()
+        }
+        metrics = self._execute(selected, start, widths)
+        executed = joint_command(selected)
         result = SupervisorResult(
-            requested_action=requested,
-            executed_action=executed,
-            executed_scale=selected_scale,
-            accepted=selected_scale > 0.0,
-            safety_events=tuple(events),
-            ik_reports={
-                name: {"mode": "joint_waypoint", "goal_qpos": goals[name].tolist()}
-                for name in self.world.robot_names
+            command.values.copy(),
+            executed.values.copy(),
+            scale,
+            scale > 0,
+            tuple(events),
+            {
+                name: {
+                    "mode": "joint_velocity" if velocity_mode else "joint_position",
+                    "goal_qpos": target.values.tolist(),
+                }
+                for name, target in targets.items()
             },
-            collision_findings=final_findings,
+            findings,
+            command.contract,
+            executed.values.copy(),
+            executed.contract,
+            metrics,
         )
         self.last_result = result
         return result
+
+    def _limit_widths(self, targets, start):
+        delta = self.config.gripper_width_speed_m_s / self.config.physics.control_hz
+        return {
+            n: float(np.clip(w, max(0.0, start[n] - delta), min(0.08, start[n] + delta)))
+            for n, w in targets.items()
+        }
+
+    def _execute(self, targets: dict[str, JointTarget], start, start_width) -> dict[str, float]:
+        """Single actuator writer, shared by all public commands and experts."""
+        metrics = {
+            "minimum_all_contact_distance_m": 0.0,
+            "minimum_allowed_contact_distance_m": 0.0,
+            "minimum_forbidden_distance_m": 0.0,
+            "maximum_contact_force_n": 0.0,
+            "violating_contact_count": 0.0,
+            "violating_physics_steps": 0.0,
+        }
+        substeps = self.config.physics.substeps_per_control
+        for index in range(1, substeps + 1):
+            fraction = index / substeps
+            for name, target in targets.items():
+                robot = self.world.robots[name]
+                width = start_width[name] + fraction * (target.width_m - start_width[name])
+                robot.gripper_force_scale = target.force_n / self.config.gripper_force_n
+                if target.mode == "position":
+                    robot.set_targets(start[name] + fraction * (target.values - start[name]), width)
+                else:
+                    robot.set_velocity_targets(target.values, width)
+            self.world.step_physics(1)
+            measured = self.collisions.measure()
+            for observe in tuple(self.physics_observers):
+                observe()
+            for key, value in measured.items():
+                if key.startswith("minimum"):
+                    metrics[key] = min(metrics[key], value)
+                elif key == "violating_contact_count":
+                    metrics[key] += value
+                else:
+                    metrics[key] = max(metrics[key], value)
+            metrics["violating_physics_steps"] += float(measured["violating_contact_count"] > 0)
+        self.world.control_step += 1
+        return metrics
 
 
 __all__ = ["CollisionFinding", "DualFrankaSupervisor", "SupervisorResult"]

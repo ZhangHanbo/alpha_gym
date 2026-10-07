@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from typing import Literal
 
 import numpy as np
@@ -41,13 +41,35 @@ class GraspTracker:
         self.min_force_n = float(min_force_n)
         self._stable_counts = {name: 0 for name in world.robot_names}
         self._last_object: dict[str, str | None] = {name: None for name in world.robot_names}
+        self._last_step = {name: -1 for name in world.robot_names}
+        self._cached: dict[str, GraspEvidence] = {}
         self._previous_state: dict[str, GraspState] = {name: "OPEN" for name in world.robot_names}
 
     def reset(self) -> None:
+        self._cached.clear()
         for name in self.world.robot_names:
+            self._last_step[name] = -1
             self._stable_counts[name] = 0
             self._last_object[name] = None
             self._previous_state[name] = "OPEN"
+
+    def get_state(self) -> dict:
+        return {
+            "counts": self._stable_counts.copy(),
+            "objects": self._last_object.copy(),
+            "states": self._previous_state.copy(),
+            "steps": self._last_step.copy(),
+            "evidence": {name: asdict(e) for name, e in self._cached.items()},
+        }
+
+    def set_state(self, state: dict) -> None:
+        self.reset()
+        for name in self.world.robot_names:
+            self._stable_counts[name] = int(state["counts"][name])
+            self._last_object[name] = state["objects"][name]
+            self._previous_state[name] = state["states"][name]
+            self._last_step[name] = int(state["steps"][name])
+        self._cached = {name: GraspEvidence(**row) for name, row in state["evidence"].items()}
 
     def _contacts_for(self, robot_name: str, object_name: str):
         robot = self.world.robots[robot_name]
@@ -61,6 +83,12 @@ class GraspTracker:
         return by_finger
 
     def update(self, robot_name: str, object_name: str | None) -> GraspEvidence:
+        step = self.world.physics_step
+        cached = self._cached.get(robot_name)
+        if self._last_step[robot_name] == step and cached is not None and cached.object_name == object_name:
+            return cached
+        consecutive = self._last_step[robot_name] == step - 1
+        self._last_step[robot_name] = step
         robot = self.world.robots[robot_name]
         width = robot.gripper_width()
         opposing = False
@@ -95,10 +123,10 @@ class GraspTracker:
             force = float(sum(float(c[9]) for contacts in by_finger.values() for c in contacts))
             object_height = float(self.world.entity_state(object_name).pose_wxyz[2])
 
-        if bilateral and object_name == self._last_object[robot_name]:
-            self._stable_counts[robot_name] += self.world.config.physics.substeps_per_control
+        if bilateral and consecutive and object_name == self._last_object[robot_name]:
+            self._stable_counts[robot_name] += 1
         elif bilateral:
-            self._stable_counts[robot_name] = self.world.config.physics.substeps_per_control
+            self._stable_counts[robot_name] = 1
         else:
             self._stable_counts[robot_name] = 0
         previous = self._previous_state[robot_name]
@@ -114,7 +142,7 @@ class GraspTracker:
             state = "CLOSING"
         self._last_object[robot_name] = object_name if bilateral else None
         self._previous_state[robot_name] = state
-        return GraspEvidence(
+        evidence = GraspEvidence(
             robot=robot_name,
             object_name=object_name,
             state=state,
@@ -126,6 +154,9 @@ class GraspTracker:
             gripper_width_m=width,
             object_height_m=object_height,
         )
+
+        self._cached[robot_name] = evidence
+        return evidence
 
 
 __all__ = ["GraspEvidence", "GraspState", "GraspTracker"]

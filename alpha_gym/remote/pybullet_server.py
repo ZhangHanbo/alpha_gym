@@ -18,6 +18,7 @@ from alpha_gym_remote.server import serve
 from alpha_gym.benchmarks import get, list_tasks
 from alpha_gym.benchmarks._spec import make_backend
 from alpha_gym.remote.mapping import to_wire
+from alpha_gym.simulations.controllers import JOINT_POSITION, JOINT_VELOCITY, decode_joint_command
 from alpha_gym.simulations.runtime_v2 import ActionCommand
 
 FRANKA = "object_centric.causal_dual_franka_v1"
@@ -25,7 +26,14 @@ FLEXIV = "long_horizon.causal_dual_flexiv_t08_v1"
 
 
 class PyBulletProvider:
-    def __init__(self, task_id: str = FRANKA, *, horizon: int | None = None) -> None:
+    def __init__(
+        self, task_id: str = FRANKA, *, horizon: int | None = None, control_mode: str = "cartesian"
+    ) -> None:
+        if control_mode not in {"cartesian", "position", "velocity"}:
+            raise ValueError("unsupported control mode")
+        if task_id != FRANKA and control_mode != "cartesian":
+            raise ValueError("explicit joint modes currently support the Franka backend")
+        self.control_mode = control_mode
         self.spec = get(task_id)
         if task_id not in {FRANKA, FLEXIV}:
             raise ValueError("only the two registered PyBullet tasks are supported")
@@ -58,6 +66,17 @@ class PyBulletProvider:
             "rotation": "rotvec_rad" if franka else "rot6d",
             "gripper_unit": "m" if franka else "normalized_0_closed_1_open",
         }
+        if self.control_mode in {"position", "velocity"}:
+            action = {
+                "contract": JOINT_POSITION if self.control_mode == "position" else JOINT_VELOCITY,
+                "frame": "joint",
+                "dim": 18,
+                "arm_order": ("left", "right"),
+                "joint_unit": "rad" if self.control_mode == "position" else "rad/s",
+                "gripper_unit": "m",
+                "gripper_force_unit": "N",
+                "per_arm_layout": ("joint_1..7", "width", "force_limit"),
+            }
         physics = self.world.config.physics
         return {
             "backend": "pybullet",
@@ -121,7 +140,12 @@ class PyBulletProvider:
 
     def validate_action(self, values: np.ndarray, contract: str, frame: str) -> None:
         command = ActionCommand(values, contract, cast(Literal["world", "base", "ee", "joint"], frame))
-        if self.spec.task_id == FRANKA:
+        if self.control_mode in {"position", "velocity"}:
+            spec = self.describe()["action"]
+            if contract != spec["contract"]:
+                raise ValueError("action contract differs from the configured controller")
+            decode_joint_command(command, maximum_force_n=self.world.config.max_gripper_force_n)
+        elif self.spec.task_id == FRANKA:
             from alpha_gym.simulations.pybullet.action import decode_action
 
             decode_action(command)
@@ -156,6 +180,7 @@ def main() -> None:
     parser.add_argument("--task", default=FRANKA, choices=list_tasks())
     parser.add_argument("--port", type=int, default=50051)
     parser.add_argument("--horizon", type=int)
+    parser.add_argument("--control-mode", choices=("cartesian", "position", "velocity"), default="cartesian")
     parser.add_argument("--ready-file", type=Path, help="write bound endpoint after initialization")
     args = parser.parse_args()
     stop = threading.Event()
@@ -172,7 +197,7 @@ def main() -> None:
         print(json.dumps({"ready": True, **info}), flush=True)
 
     serve(
-        lambda: PyBulletProvider(args.task, horizon=args.horizon),
+        lambda: PyBulletProvider(args.task, horizon=args.horizon, control_mode=args.control_mode),
         f"127.0.0.1:{args.port}",
         ready=ready,
         stop=stop,

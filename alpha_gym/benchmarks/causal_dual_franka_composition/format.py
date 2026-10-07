@@ -9,7 +9,7 @@ from collections.abc import Iterable
 from pathlib import Path
 from typing import Any
 
-FORMAT_VERSION = "causal_pybullet_dual_franka_composition_v1.0_sharded"
+FORMAT_VERSION = "causal_pybullet_dual_franka_composition_v2.0_sharded"
 SHARD_MANIFEST_VERSION = 1
 CAMERA_NAMES = ("base_0_rgb", "left_wrist_0_rgb", "right_wrist_0_rgb")
 POLICY_VISIBLE_FIELDS = (

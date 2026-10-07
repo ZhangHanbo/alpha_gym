@@ -3,6 +3,10 @@
 当前维护 **双 Franka Panda** 和 **双 Flexiv R1＋UMI3** 两套 PyBullet 环境。
 任务规格、场景描述、Runtime V2、控制、数据和评测层保持分离。
 
+2026-10-07 公平性修复引入明确的位置／速度电机命令与数据 v2；旧 test 集已用于开发。
+严格成功／安全门槛下，部分历史专家回归尚未通过，当前不能冻结为研究 benchmark。
+使用及兼容范围见 [控制与评测契约](docs/CONTROL_AND_EVALUATION_CONTRACT.md)。
+
 ## 可运行范围
 
 | 环境 | 注册任务 | 能力与入口 |

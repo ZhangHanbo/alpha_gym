@@ -45,6 +45,15 @@ class DualFrankaConfig:
     arm_velocity_gain: float = 1.0
     arm_force_scale: float = 1.0
     gripper_force_n: float = 20.0
+    max_gripper_force_n: float = 40.0
+    joint_speed_fraction: float = 0.82
+    gripper_width_speed_m_s: float = 0.08
+    allowed_finger_penetration_m: float = 0.002
+    forbidden_penetration_tolerance_m: float = 1e-5
+    placement_height_tolerance_m: float = 0.005
+    placement_linear_speed_m_s: float = 0.02
+    placement_angular_speed_rad_s: float = 0.2
+    placement_stable_steps: int = 5
     finger_lateral_friction: float = 2.0
     finger_spinning_friction: float = 0.08
     object_lateral_friction: float = 1.2
@@ -78,9 +87,26 @@ class DualFrankaConfig:
     wrist_camera_near_m: float = 0.008
     wrist_camera_far_m: float = 1.5
     max_control_steps: int = 1_600
+    terminate_on_success: bool = True
 
     def __post_init__(self) -> None:
         _ = self.physics.substeps_per_control
+        if self.max_control_steps < 1 or self.placement_stable_steps < 1:
+            raise ValueError("control horizon and placement stability window must be positive")
+        for name in (
+            "max_gripper_force_n",
+            "joint_speed_fraction",
+            "gripper_width_speed_m_s",
+            "allowed_finger_penetration_m",
+            "forbidden_penetration_tolerance_m",
+            "placement_height_tolerance_m",
+            "placement_linear_speed_m_s",
+            "placement_angular_speed_rad_s",
+        ):
+            if not np.isfinite(getattr(self, name)) or getattr(self, name) <= 0:
+                raise ValueError(f"{name} must be finite and positive")
+        if self.max_gripper_force_n < self.gripper_force_n or self.joint_speed_fraction > 1:
+            raise ValueError("invalid actuator force/speed limits")
         if self.schema_version != 1:
             raise ValueError(f"unsupported DualFrankaConfig schema {self.schema_version}")
         if not 0.0 < self.min_action_scale <= 1.0:

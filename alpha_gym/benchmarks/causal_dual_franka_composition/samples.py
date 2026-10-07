@@ -18,12 +18,13 @@ from alpha_gym.benchmarks.causal_dual_franka_composition.rollout import (
     ProgramRollout,
 )
 
-ACTION_DIM = 14
-PROPRIO_DIM = 14
+ACTION_DIM = 18
+PROPRIO_DIM = 16
 
 SAMPLE_SCHEMA = pa.schema(
     [
         pa.field("schema_version", pa.string(), nullable=False),
+        pa.field("action_contract", pa.string(), nullable=False),
         pa.field("sample_key", pa.string(), nullable=False),
         pa.field("episode_index", pa.int32(), nullable=False),
         pa.field("episode_id", pa.string(), nullable=False),
@@ -67,13 +68,17 @@ def route_stage_id(phase: str) -> int:
     return 6
 
 
-def _stage_runs(start: int, stop: int, phases: np.ndarray) -> list[tuple[int, int, int]]:
+def _stage_runs(
+    start: int, stop: int, phases: np.ndarray, contracts: np.ndarray
+) -> list[tuple[int, int, int]]:
     result: list[tuple[int, int, int]] = []
     cursor = start
     while cursor < stop:
         stage = route_stage_id(str(phases[cursor]))
         end = cursor + 1
-        while end < stop and route_stage_id(str(phases[end])) == stage:
+        while (
+            end < stop and route_stage_id(str(phases[end])) == stage and contracts[end] == contracts[cursor]
+        ):
             end += 1
         result.append((cursor, end, stage))
         cursor = end
@@ -106,6 +111,7 @@ def sample_rows(
             segment.action_start,
             segment.action_end,
             phases,
+            arrays["executed_action_contract"],
         ):
             for action_index in range(run_start, run_stop, stride):
                 stop = min(action_index + horizon, run_stop)
@@ -123,6 +129,7 @@ def sample_rows(
                 rows.append(
                     {
                         "schema_version": FORMAT_VERSION,
+                        "action_contract": str(arrays["executed_action_contract"][action_index]),
                         "sample_key": f"{plan.episode_id}:{segment.segment_index}:{action_index}",
                         "episode_index": int(episode_index),
                         "episode_id": plan.episode_id,

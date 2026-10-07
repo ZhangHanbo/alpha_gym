@@ -27,6 +27,7 @@ from alpha_gym.benchmarks.causal_dual_franka_composition.loader import (
     DualFrankaSampleDataset,
     collate_policy_batch,
 )
+from alpha_gym.benchmarks.causal_dual_franka_composition.normalization import training_normalizer
 from alpha_gym.benchmarks.causal_dual_franka_composition.npz import CachedNpzArchive
 from alpha_gym.benchmarks.causal_dual_franka_composition.plans import (
     build_episode_plans,
@@ -78,7 +79,7 @@ def _composition1000(root: Path, episodes: list[dict[str, Any]]) -> dict[str, An
 
 
 def _loader_audit(root: Path) -> dict[str, Any]:
-    dataset = DualFrankaSampleDataset(root)
+    dataset = DualFrankaSampleDataset(root, audit_all=True)
     batch_size = min(8, len(dataset))
     serial = DataLoader(
         dataset,
@@ -102,9 +103,9 @@ def _loader_audit(root: Path) -> dict[str, Any]:
     visible = tuple(serial_batch["policy_input"])
     if visible != POLICY_VISIBLE_FIELDS:
         raise AssertionError(f"policy allowlist drift: {visible}")
-    if serial_batch["policy_input"]["proprioception"].shape != (batch_size, 14):
+    if serial_batch["policy_input"]["proprioception"].shape != (batch_size, 16):
         raise AssertionError("bad loader proprioception batch")
-    if serial_batch["target"]["action_chunk"].shape != (batch_size, 16, 14):
+    if serial_batch["target"]["action_chunk"].shape != (batch_size, 16, 18):
         raise AssertionError("bad loader action batch")
     rank_keys: list[set[int]] = []
     for rank in (0, 1):
@@ -220,10 +221,10 @@ def validate_dataset(root: Path, *, require_complete_population: bool = True) ->
         segment_indices = table["segment_index"].to_numpy()
         stage_ids = table["route_stage_id"].to_numpy()
         valid_steps = table["valid_steps"].to_numpy()
-        masks = np.asarray(table["action_mask"].to_pylist(), dtype=np.bool_).reshape(-1, 16, 14)
-        chunks = np.asarray(table["action_chunk"].to_pylist(), dtype=np.float32).reshape(-1, 16, 14)
+        masks = np.asarray(table["action_mask"].to_pylist(), dtype=np.bool_).reshape(-1, 16, 18)
+        chunks = np.asarray(table["action_chunk"].to_pylist(), dtype=np.float32).reshape(-1, 16, 18)
         expected_mask = np.arange(16)[None, :] < valid_steps[:, None]
-        if not np.array_equal(masks, np.repeat(expected_mask[:, :, None], 14, axis=2)):
+        if not np.array_equal(masks, np.repeat(expected_mask[:, :, None], 18, axis=2)):
             raise AssertionError(f"mask failure: {shard.name}")
         if np.any(chunks[~masks] != 0.0):
             raise AssertionError(f"non-zero padding: {shard.name}")
@@ -363,17 +364,7 @@ def validate_dataset(root: Path, *, require_complete_population: bool = True) ->
             or not boundary_initial
         ):
             raise AssertionError("corrective coverage is incomplete")
-    action_count = sum(int(item["actions"]) for item in manifests)
-    action_sum = np.sum([item["action_sum"] for item in manifests], axis=0, dtype=np.float64)
-    action_square_sum = np.sum(
-        [item["action_square_sum"] for item in manifests],
-        axis=0,
-        dtype=np.float64,
-    )
-    action_mean = action_sum / max(action_count, 1)
-    action_std = np.sqrt(np.maximum(action_square_sum / max(action_count, 1) - action_mean**2, 0.0))
-    if np.any(action_std <= 1e-8):
-        raise AssertionError(f"constant action dimensions: {np.flatnonzero(action_std <= 1e-8)}")
+    normalizer = training_normalizer(manifests)
     view = _composition1000(root, episodes)
     loader = _loader_audit(root)
     audit = {
@@ -437,11 +428,7 @@ def validate_dataset(root: Path, *, require_complete_population: bool = True) ->
                 "rejection_counts": dict(rejection_counts),
             },
         },
-        "action_statistics": {
-            "count": action_count,
-            "mean": action_mean.tolist(),
-            "std": action_std.tolist(),
-        },
+        "action_statistics": normalizer,
         "unresolved_risks": [
             "RGB is reproducible from state trajectories; materialized videos are a derived sidecar",
             "TinyRenderer visual fidelity is not evidence for real-world sim-to-real transfer",

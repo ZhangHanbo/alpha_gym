@@ -225,3 +225,32 @@ def test_killed_server_is_transport_error_not_a_task_result(server_factory):
                 remote.step(hold_action())
             with pytest.raises(RemoteError, match="CLIENT_UNUSABLE"):
                 remote.robot_state("left")
+
+
+@pytest.mark.parametrize("mode", ["position", "velocity"])
+def test_explicit_joint_modes_cross_the_same_tcp_boundary(server_factory, mode):
+    from alpha_gym.simulations.controllers import JOINT_POSITION, JOINT_VELOCITY, JointTarget, joint_command
+
+    with server_factory(FRANKA, horizon=5, control_mode=mode) as (ready, _, _):
+        local = PyBulletProvider(FRANKA, horizon=5, control_mode=mode)
+        try:
+            with connect(ready["endpoint"]) as remote:
+                remote.reset(seed=0)
+                local.reset(0)
+                for _ in range(5):
+                    targets = {}
+                    for name in remote.robot_names:
+                        values = remote.robot_state(name).qpos.copy() if mode == "position" else np.zeros(7)
+                        if name == "left":
+                            values[0] += 0.005 if mode == "position" else 0.1
+                        targets[name] = JointTarget(mode, values, 0.08, 3.0)
+                    command = joint_command(targets)
+                    expected = JOINT_POSITION if mode == "position" else JOINT_VELOCITY
+                    assert command.contract == expected
+                    local.validate_action(command.values, command.contract, command.frame)
+                    equal(
+                        remote.step(command),
+                        from_wire(local.step(command.values, command.contract, command.frame)["result"]),
+                    )
+        finally:
+            local.close()

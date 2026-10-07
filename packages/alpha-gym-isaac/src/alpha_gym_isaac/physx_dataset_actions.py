@@ -34,6 +34,11 @@ def run(args):
         raise ValueError("recorded trajectory checksum mismatch")
     with np.load(source, allow_pickle=False) as f:
         data = {k: f[k] for k in f.files}
+    if data["executed_action"].ndim != 2 or data["executed_action"].shape[1] != 14:
+        raise ValueError(
+            "this legacy Cartesian replay accepts only 14D v1 trajectories; "
+            "v2 explicit joint position/velocity commands need a matching actuator adapter"
+        )
     count = len(data["executed_action"])
     if args.max_actions is not None:
         count = min(count, args.max_actions)

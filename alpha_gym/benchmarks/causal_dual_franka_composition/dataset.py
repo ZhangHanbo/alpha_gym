@@ -36,6 +36,7 @@ from alpha_gym.benchmarks.causal_dual_franka_composition.legacy_schema import (
     build_pair_splits,
     semantic_macro_programs,
 )
+from alpha_gym.benchmarks.causal_dual_franka_composition.normalization import training_sums
 from alpha_gym.benchmarks.causal_dual_franka_composition.plans import (
     DATASET_ID,
     DEFAULT_SEED_NAMESPACE,
@@ -62,6 +63,8 @@ from alpha_gym.benchmarks.causal_dual_franka_composition.scene import (
     CompositionSceneSpec,
     make_composition_scene,
 )
+from alpha_gym.benchmarks.placement import PlacementCriteria, trajectory_placement_valid
+from alpha_gym.simulations.controllers import JOINT_POSITION, JOINT_VELOCITY
 
 GENERATION_ORDER = "risk_hash_32waves_then_move_count_v2"
 
@@ -70,23 +73,8 @@ def _implementation_contract() -> dict[str, Any]:
     import pybullet_data
 
     repository = Path(__file__).resolve().parents[3]
-    relative_files = (
-        "alpha_gym/benchmarks/causal_dual_franka/env.py",
-        "alpha_gym/benchmarks/causal_dual_franka/expert.py",
-        "alpha_gym/benchmarks/causal_dual_franka/scene.py",
-        "alpha_gym/simulations/pybullet/action.py",
-        "alpha_gym/simulations/pybullet/config.py",
-        "alpha_gym/simulations/pybullet/franka.py",
-        "alpha_gym/simulations/pybullet/grasp.py",
-        "alpha_gym/simulations/pybullet/supervisor.py",
-        "alpha_gym/simulations/pybullet/world.py",
-        "alpha_gym/benchmarks/causal_dual_franka_composition/legacy_schema.py",
-        "alpha_gym/benchmarks/causal_dual_franka_composition/plans.py",
-        "alpha_gym/benchmarks/causal_dual_franka_composition/scene.py",
-        "alpha_gym/benchmarks/causal_dual_franka_composition/rollout.py",
-        "alpha_gym/benchmarks/causal_dual_franka_composition/samples.py",
-        "alpha_gym/benchmarks/causal_dual_franka_composition/dataset.py",
-        "alpha_gym/benchmarks/causal_dual_franka_composition/validate.py",
+    relative_files = tuple(
+        path.relative_to(repository).as_posix() for path in sorted((repository / "alpha_gym").rglob("*.py"))
     )
     file_hashes = {name: sha256_file(repository / name) for name in relative_files}
     urdf = Path(pybullet_data.getDataPath()) / "franka_panda" / "panda.urdf"
@@ -202,6 +190,8 @@ def validate_rollout(
         "proprioception",
         "object_pose_wxyz",
         "object_velocity",
+        "object_support_force_n",
+        "object_robot_contact_force_n",
         "contact_summary",
         "physics_step",
         "control_step",
@@ -221,6 +211,10 @@ def validate_rollout(
         "grasp_state",
         "minimum_forbidden_distance_m",
         "joint_servo_step",
+        "requested_action_contract",
+        "executed_action_contract",
+        "requested_action_dim",
+        "physical_contact_metrics",
     )
     for key in state_fields:
         if key not in arrays or len(arrays[key]) != action_count + 1:
@@ -229,12 +223,12 @@ def validate_rollout(
         if key not in arrays or len(arrays[key]) != action_count:
             raise AssertionError(f"{plan.episode_id}: action field {key} is not T")
     motor_shapes = {
-        "motor_joint_target_rad": (action_count, 2, 7),
+        "motor_joint_target": (action_count, 2, 7),
         "motor_gripper_width_m": (action_count, 2),
         "motor_gripper_force_n": (action_count, 2),
     }
     for key, shape in motor_shapes.items():
-        if key in arrays or rollout.rollout_recipe == "franka_corrective_v7":
+        if key in arrays or rollout.rollout_recipe == ROLLOUT_RECIPE:
             if key not in arrays or arrays[key].shape != shape:
                 raise AssertionError(f"{plan.episode_id}: motor field {key} must have shape {shape}")
     for key, value in arrays.items():
@@ -242,12 +236,18 @@ def validate_rollout(
             raise AssertionError(f"{plan.episode_id}: non-finite {key}")
     if actions.shape != (action_count, ACTION_DIM):
         raise AssertionError(f"{plan.episode_id}: bad action shape {actions.shape}")
-    if arrays["proprioception"].shape != (action_count + 1, 14):
+    if arrays["proprioception"].shape != (action_count + 1, 16):
         raise AssertionError(f"{plan.episode_id}: bad proprioception shape")
     if not np.all(np.diff(arrays["physics_step"]) == 12):
         raise AssertionError(f"{plan.episode_id}: physics timestamps are not 240/20 Hz")
     if not np.all(np.diff(arrays["control_step"]) == 1):
         raise AssertionError(f"{plan.episode_id}: control timestamps are not consecutive")
+    if int(arrays["control_step"][-1]) > composition_sim_config().max_control_steps:
+        raise AssertionError("episode exceeded the configured time limit")
+    if not set(arrays["executed_action_contract"]) <= {JOINT_POSITION, JOINT_VELOCITY}:
+        raise AssertionError("unrecognized actuator command contract")
+    if np.any(arrays["physical_contact_metrics"][:, 3] > 0):
+        raise AssertionError("forbidden contact occurred during a physical substep")
     widths = arrays["gripper_width_m"]
     if float(widths.min()) < -1e-3 or float(widths.max()) > 0.0805:
         raise AssertionError(f"{plan.episode_id}: gripper width out of range")
@@ -266,10 +266,16 @@ def validate_rollout(
             arrays["semantic_segment_id"][segment.action_start : segment.action_end] == segment.segment_index
         ):
             raise AssertionError(f"{plan.episode_id}: segment label drift")
-        final_position = arrays["object_pose_wxyz"][segment.action_end, segment.object_id, :3]
-        target_position = np.asarray(segment.target_position_m)
-        if float(np.max(np.abs(final_position[:2] - target_position[:2]))) > 0.10:
-            raise AssertionError(f"{plan.episode_id}: segment target predicate failed")
+        if not trajectory_placement_valid(
+            arrays,
+            object_id=segment.object_id,
+            end_index=segment.action_end,
+            half_extent_m=scene.half_extents_m[segment.object_id],
+            target=np.asarray(segment.target_position_m),
+            xy_tolerance_m=0.10,
+            criteria=PlacementCriteria(),
+        ):
+            raise AssertionError(f"{plan.episode_id}: released stable placement predicate failed")
     if expected_start != action_count:
         raise AssertionError(f"{plan.episode_id}: actions outside segments")
     legal = _legal_sequences(scene, plan)
@@ -439,6 +445,7 @@ def _checkpoint_episode(
         "initial_configuration": rollout.initial_configuration,
         "selected_objects": [list(value) for value in rollout.selected_objects],
         "trajectory": trajectory_relative.as_posix(),
+        "trajectory_sha256": sha256_file(temporary / "trajectory.npz"),
         "num_frames": len(rollout.arrays["arm_qpos"]),
         "num_actions": len(rollout.arrays["executed_action"]),
         "num_segments": len(rollout.segments),
@@ -590,14 +597,6 @@ def _assemble_shard(
         compression_level=7,
         use_dictionary=("split", "task_id", "audit_motion_phase"),
     )
-    action_sum = sum(
-        (np.asarray(item["action_sum"], dtype=np.float64) for item in stats_rows),
-        np.zeros(ACTION_DIM, dtype=np.float64),
-    )
-    action_square_sum = sum(
-        (np.asarray(item["action_square_sum"], dtype=np.float64) for item in stats_rows),
-        np.zeros(ACTION_DIM, dtype=np.float64),
-    )
     rejection_counts = sum(
         (Counter(item["rejection_counts"]) for item in stats_rows),
         Counter(),
@@ -639,8 +638,7 @@ def _assemble_shard(
         "rejected_attempts": rejected_attempt_count,
         "rejection_counts": dict(rejection_counts),
         "split_counts": dict(split_counts),
-        "action_sum": action_sum.tolist(),
-        "action_square_sum": action_square_sum.tolist(),
+        **training_sums(stats_rows),
         "checksums": shard_file_checksums(temporary),
     }
     atomic_write_json(temporary / "manifest.json", manifest)
@@ -759,7 +757,7 @@ def generate_dataset(
         "physics_hz": 240,
         "control_hz": 20,
         "teacher_endpoints": "lazy_deterministic_state_rerender",
-        "policy_action": "executed_world_cartesian_14d",
+        "policy_action": "explicit_joint_position_or_velocity_width_force_18d",
         "object_attachment_constraints": 0,
         "max_generation_attempts": max_generation_attempts,
         "generation_order": GENERATION_ORDER,
@@ -784,6 +782,8 @@ def generate_dataset(
                 atomic_write_json(path, value)
         protocol = {
             "schema_version": FORMAT_VERSION,
+            "evaluation_role": "development_regression_oracle_physics",
+            "test_contamination": "historical test_* cases were used for controller development",
             "task_catalog_sha256": canonical_json_sha256(catalog),
             "configuration_sha256": configuration["configuration_sha256"],
             "implementation_contract": implementation,
@@ -814,7 +814,7 @@ def generate_dataset(
                 "Franka geometry RNG is isolated from the exact legacy discrete RNG",
                 "table relay expands motion phases but remains one semantic segment",
                 "chunks additionally stop at route-stage boundaries",
-                "joint-waypoint stabilization is exported as realized Cartesian 14D action",
+                "actual actuator commands are labels; measured motion is audit-only",
             ],
             "generation_retry_contract": (
                 "scene, semantic selection, and initial qpos remain fixed; only corrective seed changes; "

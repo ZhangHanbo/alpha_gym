@@ -15,7 +15,7 @@ def server_factory(tmp_path):
     counter = 0
 
     @contextmanager
-    def start(task="object_centric.causal_dual_franka_v1", horizon=50, fault=False):
+    def start(task="object_centric.causal_dual_franka_v1", horizon=50, fault=False, control_mode="cartesian"):
         nonlocal counter
         counter += 1
         folder = tmp_path / str(counter)
@@ -26,6 +26,8 @@ def server_factory(tmp_path):
             command += [str(Path(__file__).with_name("fault_server.py"))]
         else:
             command += ["-m", "alpha_gym.remote.pybullet_server"]
+        if not fault:
+            command += ["--control-mode", control_mode]
         command += ["--task", task, "--horizon", str(horizon), "--port", "0", "--ready-file", str(ready)]
         with (folder / "server.log").open("w") as log:
             process = subprocess.Popen(command, stdout=log, stderr=subprocess.STDOUT)

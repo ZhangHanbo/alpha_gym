@@ -537,6 +537,9 @@ class DualFrankaWorld:
                     "gripper_width_m": robot.gripper_width(),
                     "target_qpos": robot.target_qpos.copy(),
                     "target_width_m": float(robot.target_width_m),
+                    "control_mode": robot.control_mode,
+                    "target_qvel": robot.target_qvel.copy(),
+                    "gripper_force_scale": robot.gripper_force_scale,
                 }
                 for name, robot in self.robots.items()
             },
@@ -587,6 +590,9 @@ class DualFrankaWorld:
                 np.asarray(payload.get("target_qpos", qpos), dtype=np.float64).reshape(7).copy()
             )
             robot.target_width_m = float(payload.get("target_width_m", width))
+            robot.control_mode = payload.get("control_mode", "position")
+            robot.target_qvel = np.asarray(payload.get("target_qvel", np.zeros(7))).copy()
+            robot.gripper_force_scale = float(payload.get("gripper_force_scale", 1.0))
             robot.apply_motor_targets()
         for name, payload in entities.items():
             body_id = self.object_body_id(name)

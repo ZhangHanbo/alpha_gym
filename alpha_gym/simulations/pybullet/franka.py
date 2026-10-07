@@ -108,6 +108,8 @@ class FrankaRobotRuntime:
         self.target_qpos = self.home_qpos.copy()
         self.target_width_m = 0.08
         self.gripper_force_scale = 1.0
+        self.control_mode = "position"
+        self.target_qvel = np.zeros(7, dtype=np.float64)
         self.gear_constraint_id = self._configure_dynamics()
         self.reset()
 
@@ -198,6 +200,8 @@ class FrankaRobotRuntime:
         self.target_qpos = arm.copy()
         self.target_width_m = width_m
         self.gripper_force_scale = 1.0
+        self.control_mode = "position"
+        self.target_qvel = np.zeros(7, dtype=np.float64)
         self.apply_motor_targets()
 
     def set_gripper_force_scale(self, scale: float) -> None:
@@ -265,89 +269,91 @@ class FrankaRobotRuntime:
             rest = self.home_qpos.copy()
             rest[[0, 2, 4, 6]] = (sign * 0.7, -sign * 0.8, sign * 0.5, sign * 2.0)
             rest_poses.append(rest)
-        for seed_index, rest in enumerate(rest_poses):
-            if seed_index >= 2 and (not exhaustive or any(candidate.valid for candidate in candidates)):
-                break
-            # ``restPoses`` is only a null-space preference in Bullet's DLS
-            # solver; it does not reset the solver's internal starting state.
-            # Explicitly seed the kinematic chain so this is a genuine
-            # multi-start solve instead of two calls trapped in the same local
-            # minimum.  The exact dynamic state is restored before returning.
-            for joint_id, value in zip(self.arm_joint_ids, rest, strict=True):
-                self.p.resetJointState(
+        try:
+            for seed_index, rest in enumerate(rest_poses):
+                if seed_index >= 2 and (not exhaustive or any(candidate.valid for candidate in candidates)):
+                    break
+                # ``restPoses`` is only a null-space preference in Bullet's DLS
+                # solver; it does not reset the solver's internal starting state.
+                # Explicitly seed the kinematic chain so this is a genuine
+                # multi-start solve instead of two calls trapped in the same local
+                # minimum.  The exact dynamic state is restored before returning.
+                for joint_id, value in zip(self.arm_joint_ids, rest, strict=True):
+                    self.p.resetJointState(
+                        self.body_id,
+                        joint_id,
+                        targetValue=float(value),
+                        targetVelocity=0.0,
+                        physicsClientId=self.client,
+                    )
+                result = self.p.calculateInverseKinematics(
                     self.body_id,
-                    joint_id,
-                    targetValue=float(value),
-                    targetVelocity=0.0,
+                    self.ee_link_id,
+                    targetPosition=position_world.tolist(),
+                    targetOrientation=orientation_xyzw.tolist(),
+                    lowerLimits=self.lower_limits.tolist(),
+                    upperLimits=self.upper_limits.tolist(),
+                    jointRanges=self.joint_ranges.tolist(),
+                    restPoses=rest.tolist(),
+                    jointDamping=[0.01] * 9,
+                    solver=self.p.IK_DLS,
+                    maxNumIterations=160 if seed_index < 2 else 600,
+                    residualThreshold=1e-5,
                     physicsClientId=self.client,
                 )
-            result = self.p.calculateInverseKinematics(
-                self.body_id,
-                self.ee_link_id,
-                targetPosition=position_world.tolist(),
-                targetOrientation=orientation_xyzw.tolist(),
-                lowerLimits=self.lower_limits.tolist(),
-                upperLimits=self.upper_limits.tolist(),
-                jointRanges=self.joint_ranges.tolist(),
-                restPoses=rest.tolist(),
-                jointDamping=[0.01] * 9,
-                solver=self.p.IK_DLS,
-                maxNumIterations=160 if seed_index < 2 else 600,
-                residualThreshold=1e-5,
-                physicsClientId=self.client,
-            )
-            qpos = np.asarray(result[:7], dtype=np.float64)
-            if not np.isfinite(qpos).all():
-                candidates.append(IKSolution(qpos, math.inf, math.inf, -math.inf, False, "IK_NONFINITE"))
-                continue
-            # Preserve FK when DLS returns an equivalent revolution outside
-            # a joint limit. Clipping the unwrapped angle changes the pose.
-            for index, value in enumerate(qpos) if exhaustive else ():
-                for wrapped in (value - 2 * math.pi, value + 2 * math.pi):
-                    if not self.lower_limits[index] <= value <= self.upper_limits[index] and (
-                        self.lower_limits[index] <= wrapped <= self.upper_limits[index]
-                    ):
-                        qpos[index] = wrapped
-                        break
-            qpos = np.clip(qpos, self.lower_limits, self.upper_limits)
+                qpos = np.asarray(result[:7], dtype=np.float64)
+                if not np.isfinite(qpos).all():
+                    candidates.append(IKSolution(qpos, math.inf, math.inf, -math.inf, False, "IK_NONFINITE"))
+                    continue
+                # Preserve FK when DLS returns an equivalent revolution outside
+                # a joint limit. Clipping the unwrapped angle changes the pose.
+                for index, value in enumerate(qpos) if exhaustive else ():
+                    for wrapped in (value - 2 * math.pi, value + 2 * math.pi):
+                        if not self.lower_limits[index] <= value <= self.upper_limits[index] and (
+                            self.lower_limits[index] <= wrapped <= self.upper_limits[index]
+                        ):
+                            qpos[index] = wrapped
+                            break
+                qpos = np.clip(qpos, self.lower_limits, self.upper_limits)
 
-            # FK validation is performed without advancing physics, then the
-            # exact current state (including velocities) is restored below.
-            for joint_id, value in zip(self.arm_joint_ids, qpos, strict=True):
+                # FK validation is performed without advancing physics, then the
+                # exact current state (including velocities) is restored below.
+                for joint_id, value in zip(self.arm_joint_ids, qpos, strict=True):
+                    self.p.resetJointState(
+                        self.body_id,
+                        joint_id,
+                        targetValue=float(value),
+                        targetVelocity=0.0,
+                        physicsClientId=self.client,
+                    )
+                actual_position, actual_orientation = self.ee_pose_xyzw()
+                position_error = float(np.linalg.norm(actual_position - position_world))
+                orientation_error = _quat_angle_xyzw(actual_orientation, orientation_xyzw)
+                margin = float(np.min(np.minimum(qpos - self.lower_limits, self.upper_limits - qpos)))
+                valid = (
+                    position_error <= self.config.ik_position_tolerance_m
+                    and orientation_error <= self.config.ik_orientation_tolerance_rad
+                    and margin >= -1e-8
+                )
+                candidates.append(
+                    IKSolution(
+                        qpos,
+                        position_error,
+                        orientation_error,
+                        margin,
+                        valid,
+                        "" if valid else "FK_RESIDUAL",
+                    )
+                )
+        finally:
+            for joint_id, value, velocity in zip(self.arm_joint_ids, old_q, old_dq, strict=True):
                 self.p.resetJointState(
                     self.body_id,
                     joint_id,
                     targetValue=float(value),
-                    targetVelocity=0.0,
+                    targetVelocity=float(velocity),
                     physicsClientId=self.client,
                 )
-            actual_position, actual_orientation = self.ee_pose_xyzw()
-            position_error = float(np.linalg.norm(actual_position - position_world))
-            orientation_error = _quat_angle_xyzw(actual_orientation, orientation_xyzw)
-            margin = float(np.min(np.minimum(qpos - self.lower_limits, self.upper_limits - qpos)))
-            valid = (
-                position_error <= self.config.ik_position_tolerance_m
-                and orientation_error <= self.config.ik_orientation_tolerance_rad
-                and margin >= -1e-8
-            )
-            candidates.append(
-                IKSolution(
-                    qpos,
-                    position_error,
-                    orientation_error,
-                    margin,
-                    valid,
-                    "" if valid else "FK_RESIDUAL",
-                )
-            )
-        for joint_id, value, velocity in zip(self.arm_joint_ids, old_q, old_dq, strict=True):
-            self.p.resetJointState(
-                self.body_id,
-                joint_id,
-                targetValue=float(value),
-                targetVelocity=float(velocity),
-                physicsClientId=self.client,
-            )
 
         return max(
             candidates,
@@ -362,23 +368,40 @@ class FrankaRobotRuntime:
         )
 
     def set_targets(self, qpos: np.ndarray, width_m: float) -> None:
+        self.control_mode = "position"
         self.target_qpos = np.asarray(qpos, dtype=np.float64).reshape(7).copy()
         self.target_width_m = float(np.clip(width_m, 0.0, 0.08))
+
+    def set_velocity_targets(self, velocity: np.ndarray, width_m: float) -> None:
+        self.control_mode = "velocity"
+        self.target_qvel = np.asarray(velocity, dtype=np.float64).reshape(7).copy()
+        self.target_width_m = float(width_m)
 
     def apply_motor_targets(self, qpos: np.ndarray | None = None, width_m: float | None = None) -> None:
         q = self.target_qpos if qpos is None else np.asarray(qpos, dtype=np.float64)
         width = self.target_width_m if width_m is None else float(width_m)
-        self.p.setJointMotorControlArray(
-            self.body_id,
-            self.arm_joint_ids,
-            controlMode=self.p.POSITION_CONTROL,
-            targetPositions=q.tolist(),
-            targetVelocities=[0.0] * 7,
-            forces=(self.max_forces * self.config.arm_force_scale).tolist(),
-            positionGains=[self.config.arm_position_gain] * 7,
-            velocityGains=[self.config.arm_velocity_gain] * 7,
-            physicsClientId=self.client,
-        )
+        if self.control_mode == "velocity" and qpos is None:
+            self.p.setJointMotorControlArray(
+                self.body_id,
+                self.arm_joint_ids,
+                controlMode=self.p.VELOCITY_CONTROL,
+                targetVelocities=self.target_qvel.tolist(),
+                forces=(self.max_forces * self.config.arm_force_scale).tolist(),
+                velocityGains=[self.config.arm_velocity_gain] * 7,
+                physicsClientId=self.client,
+            )
+        else:
+            self.p.setJointMotorControlArray(
+                self.body_id,
+                self.arm_joint_ids,
+                controlMode=self.p.POSITION_CONTROL,
+                targetPositions=q.tolist(),
+                targetVelocities=[0.0] * 7,
+                forces=(self.max_forces * self.config.arm_force_scale).tolist(),
+                positionGains=[self.config.arm_position_gain] * 7,
+                velocityGains=[self.config.arm_velocity_gain] * 7,
+                physicsClientId=self.client,
+            )
         for joint_id in self.finger_joint_ids:
             self.p.setJointMotorControl2(
                 self.body_id,
@@ -388,6 +411,7 @@ class FrankaRobotRuntime:
                 targetVelocity=0.0,
                 force=self.config.gripper_force_n * self.gripper_force_scale,
                 positionGain=0.25,
+                maxVelocity=self.config.gripper_width_speed_m_s / 2,
                 velocityGain=1.0,
                 physicsClientId=self.client,
             )

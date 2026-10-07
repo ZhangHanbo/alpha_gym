@@ -103,7 +103,7 @@ def validate_workspace(*, grid_size: int = 7, seed: int = 5) -> tuple[bool, dict
                     successes = []
                     for name in env.robot_names:
                         totals[name] += 1
-                        orientation = expert._orientation_for(name, 0.0)
+                        orientation = expert.orientation_for(name, 0.0)
                         solution = env.world.robots[name].solve_ik(np.asarray((x, y, z)), orientation)
                         successes.append(solution.valid)
                         if solution.valid:
@@ -133,9 +133,9 @@ def validate_tracking(*, seed: int = 6) -> tuple[bool, dict[str, Any]]:
             "right": ((0.38, -0.08, 0.42), (0.20, -0.20, 0.36)),
         }
         for name in env.robot_names:
-            orientation = expert._orientation_for(name, 0.0)
+            orientation = expert.orientation_for(name, 0.0)
             for index, target in enumerate(targets[name]):
-                expert._move_to(
+                expert.motion.move_to(
                     name,
                     np.asarray(target),
                     orientation,

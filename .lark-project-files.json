@@ -352,9 +352,9 @@
       "file_token": "OW7UbY7wUo9HnLxcSM5cuoUXnMh",
       "url": "https://sii-czxy.feishu.cn/file/OW7UbY7wUo9HnLxcSM5cuoUXnMh",
       "folder_token": "CcGRfA3bplxzD8dYSLgcyRUXntd",
-      "sha256": "fc67f40dc2f26220c3f11e2fd568155c2023de71e3e08f6479a23ba94a89257c",
+      "sha256": "533cd29833f3ffd3fed06a73a2359f89ae9db6113f65b8b4b9e570ac9f81ea03",
       "owner_open_id": "ou_71c451b032d27a5b6bd409b36205a892",
-      "verified_at": "2026-10-07T10:33:43.997286+00:00"
+      "verified_at": "2026-10-07T14:18:08.656119+00:00"
     },
     "docs/SETUP.md": {
       "remote_type": "markdown",
@@ -1163,6 +1163,33 @@
       "folder_token": "CcGRfA3bplxzD8dYSLgcyRUXntd",
       "sha256": "9cf2975ea98ce7aba31164e7b6fbd50f027a4f09ea1a4c026a790bef5bb087ac",
       "verified_at": "2026-10-07T12:11:08.352523+00:00",
+      "owner_open_id": "ou_71c451b032d27a5b6bd409b36205a892"
+    },
+    "docs/CODE_FAIRNESS_AUDIT_20261007.md": {
+      "remote_type": "markdown",
+      "file_token": "TETEbMf4NoCaFaxWbKEcs1V9nje",
+      "url": "https://sii-czxy.feishu.cn/file/TETEbMf4NoCaFaxWbKEcs1V9nje",
+      "folder_token": "CcGRfA3bplxzD8dYSLgcyRUXntd",
+      "sha256": "eedb3e5d09118c2d05e1246ce78e1ccdc323dfde155b26db2879c4b0f99cad92",
+      "verified_at": "2026-10-07T12:32:02.105641+00:00",
+      "owner_open_id": "ou_71c451b032d27a5b6bd409b36205a892"
+    },
+    "docs/CONTROL_AND_EVALUATION_CONTRACT.md": {
+      "remote_type": "markdown",
+      "file_token": "KUIKbhu7yo0oTkxVzDpc3vkQnhK",
+      "url": "https://sii-czxy.feishu.cn/file/KUIKbhu7yo0oTkxVzDpc3vkQnhK",
+      "folder_token": "CcGRfA3bplxzD8dYSLgcyRUXntd",
+      "sha256": "6db2b225f4e61f2ee7a1fb1e7a6194b26240ad1efe9e7d2498af6ebc6d37dfb8",
+      "verified_at": "2026-10-07T14:18:01.815345+00:00",
+      "owner_open_id": "ou_71c451b032d27a5b6bd409b36205a892"
+    },
+    "docs/FAIRNESS_FIXES_ACCEPTANCE_20261007.md": {
+      "remote_type": "markdown",
+      "file_token": "CxASb7k5TozVtWxkHGCc6k5RnYf",
+      "url": "https://sii-czxy.feishu.cn/file/CxASb7k5TozVtWxkHGCc6k5RnYf",
+      "folder_token": "CcGRfA3bplxzD8dYSLgcyRUXntd",
+      "sha256": "f087997a2b6653a0862dcfe8c701ad3345ca61cada0675e6e81b28ad8c432467",
+      "verified_at": "2026-10-07T14:18:05.587645+00:00",
       "owner_open_id": "ou_71c451b032d27a5b6bd409b36205a892"
     }
   },

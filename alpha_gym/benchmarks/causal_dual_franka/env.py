@@ -15,6 +15,7 @@ from alpha_gym.benchmarks.causal_dual_franka.scene import (
     CausalSceneSpec,
     make_scene_spec,
 )
+from alpha_gym.benchmarks.placement import PlacementCriteria, PlacementTracker, placement_checks
 from alpha_gym.simulations.pybullet.action import ACTION_CONTRACT
 from alpha_gym.simulations.pybullet.config import DualFrankaConfig
 from alpha_gym.simulations.pybullet.grasp import GraspEvidence, GraspTracker
@@ -28,6 +29,14 @@ from alpha_gym.simulations.runtime_v2 import (
     RobotState,
     StepResult,
 )
+
+
+class EpisodeBoundaryError(RuntimeError):
+    """The episode must be reset before another physical action."""
+
+    def __init__(self, code: str):
+        super().__init__(code)
+        self.code = code
 
 
 class CausalDualFrankaEnv:
@@ -56,7 +65,17 @@ class CausalDualFrankaEnv:
         self._last_evidence: dict[str, GraspEvidence] = {}
         self._initial_object_poses: dict[str, np.ndarray] = {}
         self._minimum_forbidden_distance_m = 0.0
+        self._safety_failed = False
         self._step_listeners: list[Callable[[StepResult], None]] = []
+        self.supervisor.physics_observers.append(self._observe_grasps)
+        self.placement = PlacementTracker(
+            PlacementCriteria(
+                height_tolerance_m=self.config.placement_height_tolerance_m,
+                max_linear_speed_m_s=self.config.placement_linear_speed_m_s,
+                max_angular_speed_rad_s=self.config.placement_angular_speed_rad_s,
+                stable_steps=self.config.placement_stable_steps,
+            )
+        )
 
     @property
     def robot_names(self) -> tuple[str, ...]:
@@ -79,6 +98,10 @@ class CausalDualFrankaEnv:
         if task.object_name not in self.world.object_names:
             raise KeyError(task.object_name)
         self.task = task
+        self.placement.reset()
+        # The task contact policy is identical for experts and learned policies.
+        for name in self.robot_names:
+            self.supervisor.set_allowed_contact(name, task.object_name)
 
     def begin_segment(self, task: MoveBlockTask) -> None:
         """Set the active task and freeze a per-segment collateral baseline."""
@@ -121,9 +144,11 @@ class CausalDualFrankaEnv:
             )
         self.event_log.clear()
         self._minimum_forbidden_distance_m = 0.0
+        self._safety_failed = False
+        self.placement.reset()
         self.grasps.reset()
-        self.supervisor.set_allowed_contact("left", None)
-        self.supervisor.set_allowed_contact("right", None)
+        for name in self.robot_names:
+            self.supervisor.set_allowed_contact(name, self.task.object_name if self.task else None)
         observation = self.world.reset(seed=self.scene.seed)
         self._initial_object_poses = {
             name: state.pose_wxyz.copy() for name, state in observation["objects"].items()
@@ -137,19 +162,54 @@ class CausalDualFrankaEnv:
         )
         return self.observation()
 
-    def _success(self) -> bool:
+    def object_contact_forces(self) -> tuple[np.ndarray, np.ndarray]:
+        support = np.zeros(len(self.world.object_names))
+        robot_force = np.zeros(len(self.world.object_names))
+        robots = {r.body_id for r in self.world.robots.values()}
+        for i, name in enumerate(self.world.object_names):
+            body = self.world.object_body_id(name)
+            for point in self.world.p.getContactPoints(bodyA=body, physicsClientId=self.world.client):
+                other, force = int(point[2]), max(0.0, float(point[9]))
+                if other == self.world.table_id:
+                    support[i] += force
+                if other in robots:
+                    robot_force[i] += force
+        return support, robot_force
+
+    def _placement_checks(self) -> dict[str, bool]:
         if self.task is None:
-            return False
+            return {}
         state = self.world.entity_state(self.task.object_name)
-        position = state.pose_wxyz[:3]
-        target = self.task.target_position
-        tolerance = float(self.task.target_tolerance_m)
-        return bool(
-            abs(position[0] - target[0]) <= tolerance
-            and abs(position[1] - target[1]) <= tolerance
-            and position[2] <= target[2] + 0.025
-            and np.linalg.norm(state.linear_velocity) <= 0.08
+        support, robot_force = self.object_contact_forces()
+        index = self.world.object_names.index(self.task.object_name)
+        return placement_checks(
+            pose=state.pose_wxyz,
+            linear_velocity=state.linear_velocity,
+            angular_velocity=state.angular_velocity,
+            half_extent_m=self.scene.half_extents_m[index],
+            target=self.task.target_position,
+            xy_tolerance_m=self.task.target_tolerance_m,
+            support_force_n=float(support[index]),
+            robot_contact_force_n=float(robot_force[index]),
+            criteria=self.placement.criteria,
         )
+
+    def _success(self) -> bool:
+        return (
+            self.task is not None
+            and not self._safety_failed
+            and self.placement.success
+            and all(self._placement_checks().values())
+            and max(self.collateral_motion().values(), default=0.0) <= 0.015
+        )
+
+    def _check_episode_boundary(self) -> None:
+        if self._safety_failed:
+            raise EpisodeBoundaryError("SAFETY_VIOLATION")
+        if self.config.terminate_on_success and self._success():
+            raise EpisodeBoundaryError("EPISODE_COMPLETE")
+        if self.world.control_step >= self.config.max_control_steps:
+            raise EpisodeBoundaryError("TIME_LIMIT")
 
     def _collateral_motion(self) -> dict[str, float]:
         if not self._initial_object_poses:
@@ -170,8 +230,10 @@ class CausalDualFrankaEnv:
         debug = self.world.observe()
         policy: dict[str, Any] = {
             "proprio": np.concatenate(
-                [debug["robots"][name].ee_pose_wxyz[:3] for name in self.world.robot_names]
-                + [np.asarray([debug["robots"][name].gripper_width_m]) for name in self.world.robot_names]
+                [
+                    np.r_[debug["robots"][name].qpos, debug["robots"][name].gripper_width_m]
+                    for name in self.world.robot_names
+                ]
             ).astype(np.float32),
             "language": self.task.instruction if self.task is not None else "",
         }
@@ -180,6 +242,7 @@ class CausalDualFrankaEnv:
         return {"policy": policy, "debug": debug}
 
     def step(self, command: ActionCommand | np.ndarray) -> StepResult:
+        self._check_episode_boundary()
         supervisor_result = self.supervisor.step(command)
         return self._finish_step(supervisor_result)
 
@@ -189,33 +252,39 @@ class CausalDualFrankaEnv:
         target_widths: dict[str, float],
         *,
         rate_scale: float = 1.0,
+        forces: dict[str, float] | None = None,
     ) -> StepResult:
         """Execute a named joint waypoint through the central supervisor."""
 
+        self._check_episode_boundary()
         supervisor_result = self.supervisor.step_joint_targets(
             targets,
             target_widths,
             rate_scale=rate_scale,
+            forces=forces,
         )
         return self._finish_step(supervisor_result)
 
-    def _finish_step(self, supervisor_result) -> StepResult:
+    def _observe_grasps(self) -> None:
         if self.task is not None:
             for robot_name in self.world.robot_names:
                 self._last_evidence[robot_name] = self.grasps.update(robot_name, self.task.object_name)
+
+    def _finish_step(self, supervisor_result) -> StepResult:
+        self._safety_failed |= supervisor_result.contact_metrics["violating_physics_steps"] > 0
+        self.placement.update(self.world.control_step, self._placement_checks())
         success = self._success()
         truncated = self.world.control_step >= self.config.max_control_steps
-        actual_findings = self.supervisor.collision_findings()
-        minimum_forbidden_distance_m = min(
-            (finding.distance_m for finding in actual_findings),
-            default=0.0,
-        )
+        minimum_forbidden_distance_m = supervisor_result.contact_metrics["minimum_forbidden_distance_m"]
         self._minimum_forbidden_distance_m = min(
             self._minimum_forbidden_distance_m,
             minimum_forbidden_distance_m,
         )
         info = {
             "success": success,
+            "safety_violation": self._safety_failed,
+            "placement": self.placement.report(),
+            "contact_metrics": supervisor_result.contact_metrics,
             "supervisor": asdict(supervisor_result),
             "grasp": {name: asdict(value) for name, value in self._last_evidence.items()},
             "collateral_motion_m": self.collateral_motion(),
@@ -229,6 +298,10 @@ class CausalDualFrankaEnv:
                 "requested_action": supervisor_result.requested_action.tolist(),
                 "executed_action": supervisor_result.executed_action.tolist(),
                 "executed_scale": supervisor_result.executed_scale,
+                "action_contract": supervisor_result.action_contract,
+                "motor_command": supervisor_result.motor_command.tolist(),
+                "motor_contract": supervisor_result.motor_contract,
+                "contact_metrics": supervisor_result.contact_metrics,
                 "safety_codes": [event.code for event in supervisor_result.safety_events],
                 "grasp_states": {name: evidence.state for name, evidence in self._last_evidence.items()},
                 "success": success,
@@ -238,7 +311,7 @@ class CausalDualFrankaEnv:
         result = StepResult(
             observation=self.observation(),
             reward=1.0 if success else 0.0,
-            terminated=success,
+            terminated=(success and self.config.terminate_on_success) or self._safety_failed,
             truncated=truncated,
             info=info,
         )
@@ -305,6 +378,13 @@ class CausalDualFrankaEnv:
     def get_state(self) -> dict[str, Any]:
         return {
             "world": self.world.get_state(),
+            "safety_failed": self._safety_failed,
+            "grasps": self.grasps.get_state(),
+            "placement": {
+                "last_step": self.placement.last_step,
+                "stable_count": self.placement.stable_count,
+                "checks": self.placement.checks.copy(),
+            },
             "minimum_forbidden_distance_m": float(self._minimum_forbidden_distance_m),
             "initial_object_poses": {name: pose.copy() for name, pose in self._initial_object_poses.items()},
         }
@@ -314,6 +394,14 @@ class CausalDualFrankaEnv:
         if not isinstance(world_state, dict):
             raise ValueError("runtime state is missing a world snapshot")
         self.world.set_state(world_state)
+        self._safety_failed = bool(state.get("safety_failed", False))
+        self.grasps.reset()
+        if "grasps" in state:
+            self.grasps.set_state(state["grasps"])
+        placement = state.get("placement", {})
+        self.placement.last_step = int(placement.get("last_step", -1))
+        self.placement.stable_count = int(placement.get("stable_count", 0))
+        self.placement.checks = dict(placement.get("checks", {}))
         self._minimum_forbidden_distance_m = float(state.get("minimum_forbidden_distance_m", 0.0))
         raw_poses = state.get("initial_object_poses", {})
         if not isinstance(raw_poses, Mapping):

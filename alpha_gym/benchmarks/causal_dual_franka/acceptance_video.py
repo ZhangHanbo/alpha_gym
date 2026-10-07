@@ -220,7 +220,7 @@ def _run_simultaneous_clip(path: Path) -> dict:
             object_names[name] = f"block_{physical_id}"
             pose = env.world.entity_state(object_names[name]).pose_wxyz
             yaw = env.world.p.getEulerFromQuaternion((pose[4], pose[5], pose[6], pose[3]))[2]
-            orientations[name] = helper._orientation_for(name, float(yaw))
+            orientations[name] = helper.orientation_for(name, float(yaw))
             pregrasp[name] = pose[:3].copy()
             pregrasp[name][2] += 0.18
             grasp[name] = pose[:3].copy()

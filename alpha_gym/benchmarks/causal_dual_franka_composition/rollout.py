@@ -23,11 +23,12 @@ from alpha_gym.benchmarks.causal_dual_franka_composition.scene import (
     semantic_subtask,
     z_id,
 )
+from alpha_gym.benchmarks.placement import trajectory_placement_valid
 from alpha_gym.simulations.pybullet.action import world_rotation_delta
 from alpha_gym.simulations.pybullet.config import DualFrankaConfig
 from alpha_gym.simulations.runtime_v2 import StepResult
 
-ROLLOUT_RECIPE = "franka_corrective_v7"
+ROLLOUT_RECIPE = "franka_corrective_v8"
 ACTION_HORIZON = 16
 SAMPLE_STRIDE = 4
 
@@ -42,21 +43,10 @@ def composition_sim_config() -> DualFrankaConfig:
     # Actual penetration is separately forbidden by every rollout gate.
     return DualFrankaConfig(
         max_control_steps=20_000,
+        terminate_on_success=False,
         min_safe_distance_m=0.000001,
         handover_min_safe_distance_m=0.0000005,
     )
-
-
-def _quat_to_rotvec(quaternion_wxyz: np.ndarray) -> np.ndarray:
-    quaternion = np.asarray(quaternion_wxyz, dtype=np.float64).copy()
-    quaternion /= max(float(np.linalg.norm(quaternion)), 1e-12)
-    if quaternion[0] < 0.0:
-        quaternion *= -1.0
-    vector_norm = float(np.linalg.norm(quaternion[1:]))
-    if vector_norm < 1e-12:
-        return np.zeros(3, dtype=np.float64)
-    angle = 2.0 * math.atan2(vector_norm, float(quaternion[0]))
-    return quaternion[1:] * (angle / vector_norm)
 
 
 @dataclass(frozen=True)
@@ -95,6 +85,11 @@ class TraceRecorder:
         self.current_z = -1
         self.requested_actions: list[np.ndarray] = []
         self.executed_actions: list[np.ndarray] = []
+        self.requested_contracts: list[str] = []
+        self.requested_dims: list[int] = []
+        self.executed_contracts: list[str] = []
+        self.realized_motion: list[np.ndarray] = []
+        self.contact_metrics: list[list[float]] = []
         self.safety_scales: list[float] = []
         self.safety_code_bits: list[int] = []
         self.semantic_segment_ids: list[int] = []
@@ -182,32 +177,39 @@ class TraceRecorder:
         supervisor = result.info["supervisor"]
         phase = self._phase()
         next_state = self._snapshot()
-        joint_servo = any(
-            report.get("mode") == "joint_waypoint" for report in supervisor.get("ik_reports", {}).values()
-        )
-        requested = np.asarray(supervisor["requested_action"], dtype=np.float32)
-        executed = np.asarray(supervisor["executed_action"], dtype=np.float32)
-        if joint_servo:
-            # Joint waypoints are an internal expert stabilization mechanism,
-            # never part of the deployment action contract.  Export the
-            # physically realized Cartesian transition as the equivalent 14D
-            # external action so a policy never sees a zero action paired with
-            # a moving robot.  The provenance bit remains privileged audit.
-            previous_pose = np.asarray(self.states[-1]["ee_pose_wxyz"])
-            next_pose = np.asarray(next_state["ee_pose_wxyz"])
-            equivalent = np.zeros(14, dtype=np.float32)
-            for arm_index, offset in enumerate((0, 7)):
-                equivalent[offset : offset + 3] = next_pose[arm_index, :3] - previous_pose[arm_index, :3]
-                equivalent[offset + 3 : offset + 6] = world_rotation_delta(
-                    previous_pose[arm_index, 3:],
-                    next_pose[arm_index, 3:],
-                )
-                widths = np.asarray(next_state["gripper_width_m"])
-                equivalent[offset + 6] = float(widths[arm_index])
-            requested = equivalent.copy()
-            executed = equivalent
+        joint_servo = supervisor["action_contract"].startswith("dual_franka_joint_")
+        raw_requested = np.asarray(supervisor["requested_action"], dtype=np.float64)
+        requested = np.zeros(18, dtype=np.float64)
+        requested[: len(raw_requested)] = raw_requested
+        # Actuator inputs are labels. Measured Cartesian motion is observation only.
+        executed = np.asarray(supervisor["motor_command"], dtype=np.float64)
+        previous_pose = np.asarray(self.states[-1]["ee_pose_wxyz"])
+        next_pose = np.asarray(next_state["ee_pose_wxyz"])
+        realized = np.zeros(14, dtype=np.float64)
+        for arm_index, offset in enumerate((0, 7)):
+            realized[offset : offset + 3] = next_pose[arm_index, :3] - previous_pose[arm_index, :3]
+            realized[offset + 3 : offset + 6] = world_rotation_delta(
+                previous_pose[arm_index, 3:], next_pose[arm_index, 3:]
+            )
+            realized[offset + 6] = np.asarray(next_state["gripper_width_m"])[arm_index]
         self.requested_actions.append(requested)
+        self.requested_dims.append(len(raw_requested))
+        self.requested_contracts.append(supervisor["action_contract"])
         self.executed_actions.append(executed)
+        self.executed_contracts.append(supervisor["motor_contract"])
+        self.realized_motion.append(realized)
+        metrics = supervisor["contact_metrics"]
+        self.contact_metrics.append(
+            [
+                metrics[k]
+                for k in (
+                    "minimum_all_contact_distance_m",
+                    "minimum_allowed_contact_distance_m",
+                    "minimum_forbidden_distance_m",
+                    "violating_physics_steps",
+                )
+            ]
+        )
         self.safety_scales.append(float(supervisor["executed_scale"]))
         codes = {event["code"] for event in supervisor["safety_events"]}
         self.safety_code_bits.append(
@@ -235,11 +237,8 @@ class TraceRecorder:
         )
         self.minimum_distances.append(float(result.info.get("minimum_forbidden_distance_m", 0.0)))
         self.joint_servo_steps.append(joint_servo)
-        # Cartesian labels on joint-servo ticks describe realized motion,
-        # not the motor command that produced it. Preserve that command and
-        # its force limits separately for physical replay and engine audits.
         robots = [self.env.world.robots[name] for name in ("left", "right")]
-        self.motor_joint_targets.append(np.asarray([r.target_qpos.copy() for r in robots]))
+        self.motor_joint_targets.append(executed.reshape(2, 9)[:, :7].copy())
         self.motor_width_targets.append(np.asarray([r.target_width_m for r in robots]))
         self.motor_gripper_forces.append(
             np.asarray([r.config.gripper_force_n * r.gripper_force_scale for r in robots])
@@ -259,8 +258,7 @@ class TraceRecorder:
             arm_qvel.append(robot_state.qvel)
             ee_pose.append(robot_state.ee_pose_wxyz)
             widths.append(robot_state.gripper_width_m)
-            proprio.extend(float(value) for value in robot_state.ee_pose_wxyz[:3])
-            proprio.extend(float(value) for value in _quat_to_rotvec(robot_state.ee_pose_wxyz[3:]))
+            proprio.extend(float(value) for value in robot_state.qpos)
             proprio.append(float(robot_state.gripper_width_m))
         object_pose = []
         object_velocity = []
@@ -279,7 +277,10 @@ class TraceRecorder:
             ),
             dtype=np.float32,
         )
+        support, robot_contact = self.env.object_contact_forces()
         return {
+            "object_support_force_n": support,
+            "object_robot_contact_force_n": robot_contact,
             "arm_qpos": np.asarray(arm_qpos, dtype=np.float32),
             "arm_qvel": np.asarray(arm_qvel, dtype=np.float32),
             "ee_pose_wxyz": np.asarray(ee_pose, dtype=np.float32),
@@ -298,8 +299,13 @@ class TraceRecorder:
         arrays = {key: np.asarray([state[key] for state in self.states]) for key in self.states[0]}
         arrays.update(
             {
-                "requested_action": np.asarray(self.requested_actions, dtype=np.float32),
-                "executed_action": np.asarray(self.executed_actions, dtype=np.float32),
+                "requested_action": np.asarray(self.requested_actions, dtype=np.float64),
+                "requested_action_dim": np.asarray(self.requested_dims, dtype=np.int8),
+                "requested_action_contract": np.asarray(self.requested_contracts, dtype="<U80"),
+                "executed_action_contract": np.asarray(self.executed_contracts, dtype="<U80"),
+                "realized_cartesian_motion": np.asarray(self.realized_motion),
+                "physical_contact_metrics": np.asarray(self.contact_metrics),
+                "executed_action": np.asarray(self.executed_actions, dtype=np.float64),
                 "safety_scale": np.asarray(self.safety_scales, dtype=np.float32),
                 "safety_code_bits": np.asarray(self.safety_code_bits, dtype=np.uint8),
                 "semantic_segment_id": np.asarray(self.semantic_segment_ids, dtype=np.int16),
@@ -312,7 +318,7 @@ class TraceRecorder:
                 "grasp_state": np.asarray(self.grasp_states, dtype=np.int8),
                 "minimum_forbidden_distance_m": np.asarray(self.minimum_distances, dtype=np.float32),
                 "joint_servo_step": np.asarray(self.joint_servo_steps, dtype=np.bool_),
-                "motor_joint_target_rad": np.asarray(self.motor_joint_targets, dtype=np.float64),
+                "motor_joint_target": np.asarray(self.motor_joint_targets, dtype=np.float64),
                 "motor_gripper_width_m": np.asarray(self.motor_width_targets, dtype=np.float64),
                 "motor_gripper_force_n": np.asarray(self.motor_gripper_forces, dtype=np.float64),
             }
@@ -415,7 +421,7 @@ def _inject_corrective_recovery(
     # Random initial configurations are task-independent.  As in the legacy
     # corrective generator, first retract the inactive hand so a centre-scene
     # perturbation is not spuriously rejected by the other random start.
-    expert._dock(inactive)
+    expert.dock(inactive)
     object_pose = env.world.entity_state(task.object_name).pose_wxyz
     _, _, object_yaw = env.world.p.getEulerFromQuaternion(
         (object_pose[4], object_pose[5], object_pose[6], object_pose[3])
@@ -496,7 +502,7 @@ def _inject_corrective_recovery(
         fallback_orientations = [
             env.world.robots[donor].ee_pose_wxyz()[3:],
             *(
-                expert._orientation_for(donor, float(object_yaw) + quarter * math.pi / 2.0)
+                expert.orientation_for(donor, float(object_yaw) + quarter * math.pi / 2.0)
                 for quarter in range(4)
             ),
         ]
@@ -511,7 +517,7 @@ def _inject_corrective_recovery(
         )
     assert off_path_orientation is not None
     expert.phase = "recovery_off_path"
-    expert._move_to(
+    expert.motion.move_to(
         donor,
         off_path,
         off_path_orientation,
@@ -528,9 +534,9 @@ def _inject_corrective_recovery(
         fixed_joint_servo=False,
     )
     realized_off_path = env.world.robots[donor].ee_pose_wxyz()[:3].copy()
-    expert._hold_width(donor, 0.08, phase="recovery_turning_point", steps=1)
+    expert.motion.hold_width(donor, 0.08, phase="recovery_turning_point", steps=1)
     try:
-        expert._move_to(
+        expert.motion.move_to(
             donor,
             pregrasp,
             orientation,
@@ -555,7 +561,7 @@ def _inject_corrective_recovery(
             np.asarray((side_sign * 0.30, 0.02, 0.40)),
             correction_high,
         ):
-            expert._move_to(
+            expert.motion.move_to(
                 donor,
                 waypoint,
                 orientation,
@@ -576,7 +582,7 @@ def _inject_corrective_recovery(
             nominal_contact,
             include_target_route=not task.requires_handover,
         )
-        expert._move_to(
+        expert.motion.move_to(
             donor,
             correction_high,
             orientation,
@@ -590,7 +596,7 @@ def _inject_corrective_recovery(
             fixed_joint_servo=True,
             joint_rate_scale=0.20,
         )
-        expert._move_to(
+        expert.motion.move_to(
             donor,
             pregrasp,
             orientation,
@@ -606,7 +612,7 @@ def _inject_corrective_recovery(
         )
     bridge = pregrasp.copy()
     bridge[2] -= 0.010
-    expert._move_to(
+    expert.motion.move_to(
         donor,
         bridge,
         orientation,
@@ -706,13 +712,13 @@ def _inject_corrective_recovery(
         )[4]
     approach_width = 0.0 if failed_close else 0.08
     if failed_close:
-        expert._hold_width(
+        expert.motion.hold_width(
             donor,
             approach_width,
             phase="recovery_failed_close_prepare",
             steps=14,
         )
-    expert._move_to(
+    expert.motion.move_to(
         donor,
         missed_contact,
         orientation,
@@ -728,17 +734,17 @@ def _inject_corrective_recovery(
     )
     realized_missed_contact = env.world.robots[donor].ee_pose_wxyz()[:3].copy()
     if failed_close:
-        expert._hold_width(donor, 0.0, phase="recovery_failed_close", steps=1)
+        expert.motion.hold_width(donor, 0.0, phase="recovery_failed_close", steps=1)
         evidence = env.grasps.update(donor, task.object_name)
         if evidence.state == "STABLE":
             raise ExpertFailure(
                 "RECOVERY_UNEXPECTED_GRASP",
                 f"{contact_magnitude:.2f} m contact miss produced stable grasp",
             )
-        expert._hold_width(donor, 0.08, phase="recovery_reopen", steps=18)
+        expert.motion.hold_width(donor, 0.08, phase="recovery_reopen", steps=18)
     retreat = missed_contact.copy()
     retreat[2] = max(float(retreat[2]) + 0.18, 0.28)
-    expert._move_to(
+    expert.motion.move_to(
         donor,
         retreat,
         orientation,
@@ -749,7 +755,7 @@ def _inject_corrective_recovery(
         fallback_position_tolerance_m=0.200,
         orientation_tolerance_rad=0.30,
     )
-    expert._move_to(
+    expert.motion.move_to(
         donor,
         pregrasp,
         orientation,
@@ -795,8 +801,8 @@ def _return_to_home(
         # home.  Driving both joint-space home vectors sequentially can sweep
         # the second elbow through the already-homed peer even though both end
         # configurations are collision-free.
-        recorder.current_expert._dock("left")
-        recorder.current_expert._dock("right")
+        recorder.current_expert.dock("left")
+        recorder.current_expert.dock("right")
     finally:
         recorder.manual_phase = None
 
@@ -923,11 +929,17 @@ def generate_program_rollout(
             recorder.close()
 
         for object_id in final_targets:
-            position = env.world.entity_state(f"block_{object_id}").pose_wxyz[:3]
-            if float(np.max(np.abs(position[:2] - final_target_positions[object_id][:2]))) > 0.10:
+            if not trajectory_placement_valid(
+                arrays,
+                object_id=object_id,
+                end_index=len(arrays["object_pose_wxyz"]) - 1,
+                half_extent_m=scene.half_extents_m[object_id],
+                target=final_target_positions[object_id],
+                xy_tolerance_m=0.10,
+                criteria=env.placement.criteria,
+            ):
                 raise ExpertFailure(
-                    "PROGRAM_PREDICATE_FAILED",
-                    f"object {object_id} is outside target {final_targets[object_id]}",
+                    "PROGRAM_PREDICATE_FAILED", f"object {object_id} is not released and stable at its target"
                 )
         unrequested = set(range(len(scene.legacy_colors))) - set(final_targets)
         max_unrequested = max(
