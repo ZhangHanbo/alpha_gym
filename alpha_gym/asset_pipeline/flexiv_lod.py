@@ -31,15 +31,11 @@ LOD_SCHEMA = "umi3.r1_dual_flexiv_umi3.visual_lod.v1"
 GEOMETRY_LOD_REVISION = 5
 URDF_RELATIVE_PATH = Path("urdf/r1_dual_flexiv_umi3.urdf")
 SOURCE_URDF_SHA256 = "c79351b02350e561cf18dae2ae1a62b3370ac8391b8ca27089118045a5ee19a5"
-DEFAULT_OUTPUT_ROOT = (
-    Path(__file__).resolve().parents[1] / "assets/r1_dual_flexiv_umi3_lod_v1"
-)
+DEFAULT_OUTPUT_ROOT = Path(__file__).resolve().parents[1] / "assets/r1_dual_flexiv_umi3_lod_v1"
 ADAPTER_VISUALS = {
     "compact": Path("meshes/grippers/contact_pad_compact.obj"),
     "support_negative": Path("meshes/grippers/contact_pad_support_negative.obj"),
-    "support_positive_connected": Path(
-        "meshes/grippers/contact_pad_support_positive_connected.obj"
-    ),
+    "support_positive_connected": Path("meshes/grippers/contact_pad_support_positive_connected.obj"),
 }
 ADAPTER_SPECS: dict[str, dict[str, Any]] = {
     "left_gripper_base": {
@@ -199,18 +195,12 @@ def _write_obj(path: Path, meshes: list[trimesh.Trimesh], material_library: str)
     for index, mesh in enumerate(meshes):
         object_name = _safe_name(str(mesh.metadata.get("name", "")), f"object_{index:03d}")
         material = getattr(getattr(mesh.visual, "material", None), "name", None) or "default"
-        lines.extend(
-            (f"o {object_name}", f"usemtl {_safe_name(str(material), 'default')}", "s 1")
-        )
+        lines.extend((f"o {object_name}", f"usemtl {_safe_name(str(material), 'default')}", "s 1"))
         lines.extend(f"v {x:.9f} {y:.9f} {z:.9f}" for x, y, z in np.asarray(mesh.vertices))
-        lines.extend(
-            f"vn {x:.9f} {y:.9f} {z:.9f}" for x, y, z in np.asarray(mesh.vertex_normals)
-        )
+        lines.extend(f"vn {x:.9f} {y:.9f} {z:.9f}" for x, y, z in np.asarray(mesh.vertex_normals))
         lines.extend(
             "f "
-            + " ".join(
-                f"{int(vertex) + vertex_offset}//{int(vertex) + normal_offset}" for vertex in face
-            )
+            + " ".join(f"{int(vertex) + vertex_offset}//{int(vertex) + normal_offset}" for vertex in face)
             for face in np.asarray(mesh.faces)
         )
         lines.append("")
@@ -244,20 +234,15 @@ def _extruded_rectangle_union(
 ) -> trimesh.Trimesh:
     """Create one watertight low-poly adapter from overlapping x/z boxes."""
 
-    x_breaks = sorted(
-        {round(value, 12) for cx, _, hx, _ in rectangles for value in (cx - hx, cx + hx)}
-    )
-    z_breaks = sorted(
-        {round(value, 12) for _, cz, _, hz in rectangles for value in (cz - hz, cz + hz)}
-    )
+    x_breaks = sorted({round(value, 12) for cx, _, hx, _ in rectangles for value in (cx - hx, cx + hx)})
+    z_breaks = sorted({round(value, 12) for _, cz, _, hz in rectangles for value in (cz - hz, cz + hz)})
     active = np.zeros((len(x_breaks) - 1, len(z_breaks) - 1), dtype=bool)
     for ix, (x0, x1) in enumerate(zip(x_breaks, x_breaks[1:])):
         for iz, (z0, z1) in enumerate(zip(z_breaks, z_breaks[1:])):
             x_mid = 0.5 * (x0 + x1)
             z_mid = 0.5 * (z0 + z1)
             active[ix, iz] = any(
-                abs(x_mid - cx) <= hx and abs(z_mid - cz) <= hz
-                for cx, cz, hx, hz in rectangles
+                abs(x_mid - cx) <= hx and abs(z_mid - cz) <= hz for cx, cz, hx, hz in rectangles
             )
 
     vertices: list[tuple[float, float, float]] = []
@@ -305,14 +290,10 @@ def _write_plain_visual_obj(path: Path, meshes: list[trimesh.Trimesh]) -> None:
     normal_offset = 1
     for mesh in meshes:
         lines.extend(f"v {x:.9f} {y:.9f} {z:.9f}" for x, y, z in np.asarray(mesh.vertices))
-        lines.extend(
-            f"vn {x:.9f} {y:.9f} {z:.9f}" for x, y, z in np.asarray(mesh.vertex_normals)
-        )
+        lines.extend(f"vn {x:.9f} {y:.9f} {z:.9f}" for x, y, z in np.asarray(mesh.vertex_normals))
         lines.extend(
             "f "
-            + " ".join(
-                f"{int(vertex) + vertex_offset}//{int(vertex) + normal_offset}" for vertex in face
-            )
+            + " ".join(f"{int(vertex) + vertex_offset}//{int(vertex) + normal_offset}" for vertex in face)
             for face in np.asarray(mesh.faces)
         )
         vertex_offset += len(mesh.vertices)
@@ -324,9 +305,8 @@ def _build_adapter_visuals(output_root: Path) -> dict[str, dict[str, object]]:
     """Build single-piece visuals matching the compound collision envelopes."""
 
     compact_main = ((0.0, 0.0, 0.009, 0.018),)
-    def support(
-        inward: float, *, connect_to_mount: bool
-    ) -> tuple[tuple[float, float, float, float], ...]:
+
+    def support(inward: float, *, connect_to_mount: bool) -> tuple[tuple[float, float, float, float], ...]:
         result: list[tuple[float, float, float, float]] = [
             (inward * 0.5, 0.0375, 0.008, 0.0195),
             (inward, 0.060, 0.018, 0.003),
@@ -372,9 +352,7 @@ def _allocate_component_budgets(
         return source_faces
     budgets = np.minimum(source_faces, int(min_component_faces))
     if int(budgets.sum()) > total_faces:
-        raise ValueError(
-            f"minimum component budget {int(budgets.sum())} exceeds target {total_faces}"
-        )
+        raise ValueError(f"minimum component budget {int(budgets.sum())} exceeds target {total_faces}")
     capacities = source_faces - budgets
     weights = np.asarray(
         [max(float(mesh.area), 1e-12) ** 0.5 for mesh in meshes],
@@ -447,10 +425,7 @@ def _decimate_meshes(
         total_faces=target_faces,
         min_component_faces=min_component_faces,
     )
-    return [
-        _decimate_component(mesh, int(budget))
-        for mesh, budget in zip(meshes, budgets, strict=True)
-    ]
+    return [_decimate_component(mesh, int(budget)) for mesh, budget in zip(meshes, budgets, strict=True)]
 
 
 def _simplify_convex_components(
@@ -482,13 +457,16 @@ def _build_collision_mesh(
 ) -> dict[str, object]:
     """Build a low-poly collision mesh without sealing gripper apertures."""
 
-    scene = cast(Any, trimesh.load(
-        source,
-        force="scene",
-        process=False,
-        split_objects=True,
-        group_material=False,
-    ))
+    scene = cast(
+        Any,
+        trimesh.load(
+            source,
+            force="scene",
+            process=False,
+            split_objects=True,
+            group_material=False,
+        ),
+    )
     source_meshes = list(scene.dump())
     if target.collision_strategy == "quadric_edge_collapse":
         collision_meshes = _decimate_meshes(
@@ -515,8 +493,7 @@ def _build_collision_mesh(
     bound_error = float(np.max(np.abs(output_bounds - source_bounds)))
     if bound_error > target.max_bound_error_m:
         raise RuntimeError(
-            f"collision bound error {bound_error:.9f} m exceeds "
-            f"{target.max_bound_error_m:.9f} m for {source}"
+            f"collision bound error {bound_error:.9f} m exceeds {target.max_bound_error_m:.9f} m for {source}"
         )
     actual_faces = int(sum(len(mesh.faces) for mesh in collision_meshes))
     if actual_faces > int(target.collision_target_faces * 1.02):
@@ -546,13 +523,16 @@ def _build_mesh(
     destination: Path,
     target: LodTarget,
 ) -> dict[str, object]:
-    scene = cast(Any, trimesh.load(
-        source,
-        force="scene",
-        process=False,
-        split_objects=True,
-        group_material=False,
-    ))
+    scene = cast(
+        Any,
+        trimesh.load(
+            source,
+            force="scene",
+            process=False,
+            split_objects=True,
+            group_material=False,
+        ),
+    )
     meshes = list(scene.dump())
     if not meshes:
         raise RuntimeError(f"no geometry found in {source}")
@@ -580,8 +560,7 @@ def _build_mesh(
     bound_error = float(np.max(np.abs(output_bounds - original_bounds)))
     if bound_error > target.max_bound_error_m:
         raise RuntimeError(
-            f"LOD bound error {bound_error:.6f} m exceeds "
-            f"{target.max_bound_error_m:.6f} m for {source}"
+            f"LOD bound error {bound_error:.6f} m exceeds {target.max_bound_error_m:.6f} m for {source}"
         )
     actual_faces = int(sum(len(mesh.faces) for mesh in simplified))
     if actual_faces > int(target.target_faces * 1.02):
@@ -614,9 +593,7 @@ def _rewrite_urdf(source: Path, destination: Path) -> None:
     tree = ET.parse(source)
     root = tree.getroot()
     visual_names = {target.relative_source.name: target.relative_output.name for target in LOD_TARGETS}
-    collision_names = {
-        target.relative_source.name: target.relative_collision.name for target in LOD_TARGETS
-    }
+    collision_names = {target.relative_source.name: target.relative_collision.name for target in LOD_TARGETS}
     visual_rewrites = 0
     collision_rewrites = 0
     for link in root.findall("link"):
@@ -686,8 +663,7 @@ def _rewrite_urdf(source: Path, destination: Path) -> None:
                 "origin",
                 {
                     "xyz": " ".join(
-                        f"{value:.6f}"
-                        for value in (origin[0] + cx, origin[1] + cy, origin[2] + cz)
+                        f"{value:.6f}" for value in (origin[0] + cx, origin[1] + cy, origin[2] + cz)
                     ),
                     "rpy": "0 0 0",
                 },
@@ -824,9 +800,7 @@ def build(source_root: Path, output_root: Path) -> dict[str, object]:
                 previous_entries = [entry for entry in entries if isinstance(entry, dict)]
             collisions = previous_manifest.get("visual_lod", {}).get("collisions", [])
             if isinstance(collisions, list):
-                previous_collision_entries = [
-                    entry for entry in collisions if isinstance(entry, dict)
-                ]
+                previous_collision_entries = [entry for entry in collisions if isinstance(entry, dict)]
         except (json.JSONDecodeError, OSError):
             previous_entries = []
 

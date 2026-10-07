@@ -30,7 +30,8 @@ def _build_runtime(
     if backend != "pybullet":
         raise ValueError(f"{RUNTIME_ID} supports only pybullet, got {backend!r}")
     env = CausalDualFrankaEnv(
-        scene=make_scene_spec(seed), gui=gui,
+        scene=make_scene_spec(seed),
+        gui=gui,
         config=replace(DualFrankaConfig(), max_control_steps=max_episode_steps),
     )
     env.set_task(make_cross_table_task(env.scene, direction="left_to_right"))

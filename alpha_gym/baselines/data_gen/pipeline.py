@@ -70,9 +70,12 @@ def collect(
         raise ValueError(f"unknown method {method!r}")
 
     rec = Recorder(out_root=out, generator=gen, fps=fps)
-    return rec.record(n_episodes=n_episodes, seeds=seeds,
-                      language_instruction=language_instruction,
-                      accept_failed=accept_failed)
+    return rec.record(
+        n_episodes=n_episodes,
+        seeds=seeds,
+        language_instruction=language_instruction,
+        accept_failed=accept_failed,
+    )
 
 
 __all__ = ["collect"]

@@ -31,9 +31,7 @@ def run(*, gui: bool, asset_root: str | None, hold_seconds: float) -> dict:
     with DualFlexivWorld(config=config, objects=(cube,), gui=gui) as world:
         initial_tcp = {name: world.robot_state(name).ee_pose_wxyz.copy() for name in world.robot_names}
         hold = world.step(hold_umi_action())
-        values = hold_umi_action(
-            right_gripper_normalized=0.9, left_gripper_normalized=0.5
-        ).values.copy()
+        values = hold_umi_action(right_gripper_normalized=0.9, left_gripper_normalized=0.5).values.copy()
         values[2] = 0.003
         command = ActionCommand(values, ACTION_CONTRACT, ACTION_FRAME)
         moved = world.step(command)

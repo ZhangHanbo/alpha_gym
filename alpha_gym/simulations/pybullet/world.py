@@ -567,9 +567,7 @@ class DualFrankaWorld:
             qpos = np.asarray(payload["qpos"], dtype=np.float64).reshape(7)
             qvel = np.asarray(payload["qvel"], dtype=np.float64).reshape(7)
             width = float(payload["gripper_width_m"])
-            for joint_id, value, velocity in zip(
-                robot.arm_joint_ids, qpos, qvel, strict=True
-            ):
+            for joint_id, value, velocity in zip(robot.arm_joint_ids, qpos, qvel, strict=True):
                 self.p.resetJointState(
                     robot.body_id,
                     joint_id,
@@ -585,9 +583,9 @@ class DualFrankaWorld:
                     targetVelocity=0.0,
                     physicsClientId=self.client,
                 )
-            robot.target_qpos = np.asarray(
-                payload.get("target_qpos", qpos), dtype=np.float64
-            ).reshape(7).copy()
+            robot.target_qpos = (
+                np.asarray(payload.get("target_qpos", qpos), dtype=np.float64).reshape(7).copy()
+            )
             robot.target_width_m = float(payload.get("target_width_m", width))
             robot.apply_motor_targets()
         for name, payload in entities.items():
@@ -601,12 +599,8 @@ class DualFrankaWorld:
             )
             self.p.resetBaseVelocity(
                 body_id,
-                linearVelocity=np.asarray(
-                    payload["linear_velocity"], dtype=np.float64
-                ).reshape(3).tolist(),
-                angularVelocity=np.asarray(
-                    payload["angular_velocity"], dtype=np.float64
-                ).reshape(3).tolist(),
+                linearVelocity=np.asarray(payload["linear_velocity"], dtype=np.float64).reshape(3).tolist(),
+                angularVelocity=np.asarray(payload["angular_velocity"], dtype=np.float64).reshape(3).tolist(),
                 physicsClientId=self.client,
             )
         self.physics_step = int(state.get("physics_step", 0))

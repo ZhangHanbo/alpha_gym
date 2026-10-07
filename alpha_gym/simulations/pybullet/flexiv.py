@@ -163,9 +163,7 @@ def verify_model_asset(asset_root: str | Path) -> str:
             path = root / relative
             if not path.is_file():
                 raise FileNotFoundError(path)
-            if hashlib.sha256(path.read_bytes()).hexdigest() != str(
-                entry.get("output_sha256", "")
-            ).lower():
+            if hashlib.sha256(path.read_bytes()).hexdigest() != str(entry.get("output_sha256", "")).lower():
                 raise RuntimeError(f"fingertip adapter visual hash mismatch: {relative}")
     required_mesh_roots = (
         root / "meshes/r1",

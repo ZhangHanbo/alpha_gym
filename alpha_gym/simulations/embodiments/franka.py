@@ -28,8 +28,7 @@ def franka_spec() -> EmbodimentSpec:
             action_dim=8,
         ),
         cameras=(
-            CameraSpec(name="hand_camera", width=320, height=240, fov=1.0,
-                       parent_link="panda_hand"),
+            CameraSpec(name="hand_camera", width=320, height=240, fov=1.0, parent_link="panda_hand"),
             CameraSpec(name="base_camera", width=512, height=384, fov=1.2),
         ),
         initial_qpos=np.array(

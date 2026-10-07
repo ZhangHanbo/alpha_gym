@@ -41,8 +41,7 @@ def test_unknown_split_name_errors():
 def test_register_split_roundtrip():
     tid = "test.fake_task"
     try:
-        register_split(tid, Split("novel_object", 2000, 3000,
-                                  reset_options={"object_set": "test"}))
+        register_split(tid, Split("novel_object", 2000, 3000, reset_options={"object_set": "test"}))
         s = get_split(tid, "novel_object")
         assert s.seed_lo == 2000
         assert s.reset_options["object_set"] == "test"

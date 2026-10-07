@@ -23,6 +23,7 @@ def resolve_urdf(embodiment, backend: str = "pybullet") -> str:
     target = embodiment.urdf_path
     if "://" in str(target):
         from alpha_gym.assets import registry as asset_registry
+
         return str(asset_registry.resolve(str(target)))
     return str(target)
 

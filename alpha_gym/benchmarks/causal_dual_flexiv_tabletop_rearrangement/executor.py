@@ -78,9 +78,7 @@ class T08PhysicalExecutor:
         # its instantaneous measured state as the next target makes gravity or
         # incidental contact accumulate into a slow drift across a long TAMP
         # episode, eventually invalidating otherwise reachable IK queries.
-        self._arm_targets = {
-            arm: world.robots[arm].arm_qpos().copy() for arm in ("left", "right")
-        }
+        self._arm_targets = {arm: world.robots[arm].arm_qpos().copy() for arm in ("left", "right")}
         self._orientations = {
             "right_plate": self._quat((math.pi, 0.0, math.pi)),
             "left_bowl": self._quat((math.pi, 0.0, 0.0)),
@@ -171,9 +169,7 @@ class T08PhysicalExecutor:
             raise RuntimeError(f"{action}/{phase}: RRTConnect failed: {motion.status}")
         self.motion_plan_count += 1
         if len(motion.qpos) > 1:
-            self.motion_path_length_rad += float(
-                np.linalg.norm(np.diff(motion.qpos, axis=0), axis=1).sum()
-            )
+            self.motion_path_length_rad += float(np.linalg.norm(np.diff(motion.qpos, axis=0), axis=1).sum())
         for index, qpos in enumerate(motion.qpos):
             self._set_targets(arm, qpos, gripper)
             self.world.step_physics(physics_steps_per_waypoint)
@@ -276,9 +272,7 @@ class T08PhysicalExecutor:
             raise RuntimeError(f"{action}/park_home: RRTConnect failed: {motion.status}")
         self.motion_plan_count += 1
         if len(motion.qpos) > 1:
-            self.motion_path_length_rad += float(
-                np.linalg.norm(np.diff(motion.qpos, axis=0), axis=1).sum()
-            )
+            self.motion_path_length_rad += float(np.linalg.norm(np.diff(motion.qpos, axis=0), axis=1).sum())
         for index, qpos in enumerate(motion.qpos):
             self._set_targets(arm, qpos, 1.0)
             self.world.step_physics(10)
@@ -380,9 +374,7 @@ class T08PhysicalExecutor:
             physicsClientId=self.world.client,
         )
         by_link = {
-            int(point[3])
-            for point in model_contacts
-            if int(point[4]) == link_id and float(point[9]) > 0.05
+            int(point[3]) for point in model_contacts if int(point[4]) == link_id and float(point[9]) > 0.05
         }
 
         fixed = self.world.model.link_index[runtime.gripper_base_link_name] in by_link
@@ -433,12 +425,8 @@ class T08PhysicalExecutor:
             waypoints=96,
         )
         pregrasp_xy = xy + np.asarray(insertion_offset_xy, dtype=np.float64)
-        approach = PoseTarget(
-            (float(pregrasp_xy[0]), float(pregrasp_xy[1]), 1.10), orientation
-        )
-        pregrasp = PoseTarget(
-            (float(pregrasp_xy[0]), float(pregrasp_xy[1]), grasp_z), orientation
-        )
+        approach = PoseTarget((float(pregrasp_xy[0]), float(pregrasp_xy[1]), 1.10), orientation)
+        pregrasp = PoseTarget((float(pregrasp_xy[0]), float(pregrasp_xy[1]), grasp_z), orientation)
         grasp = PoseTarget((float(xy[0]), float(xy[1]), grasp_z), orientation)
         self.transit(
             arm,
@@ -471,11 +459,7 @@ class T08PhysicalExecutor:
             # a measured object lift below, so this does not bypass physics.
             endpoint_tolerance_m=0.080,
             orientation_tolerance_rad=0.180,
-            stop=(
-                (lambda: self._any_jaw_contact(arm, object_name))
-                if guarded_descent
-                else None
-            ),
+            stop=((lambda: self._any_jaw_contact(arm, object_name)) if guarded_descent else None),
         )
         if np.linalg.norm(np.asarray(insertion_offset_xy, dtype=np.float64)) > 1e-9:
             self.cartesian(
@@ -528,9 +512,7 @@ class T08PhysicalExecutor:
                 np.asarray(lift.orientation_wxyz, dtype=np.float64),
             )
             if not lift_solution.valid:
-                raise RuntimeError(
-                    f"PICK {object_name}: lift IK failed: {lift_solution.reason}"
-                )
+                raise RuntimeError(f"PICK {object_name}: lift IK failed: {lift_solution.reason}")
             start_qpos = runtime.arm_qpos()
             self._arm_targets[arm] = start_qpos.copy()
             self._set_targets(arm, start_qpos, reached)
@@ -595,14 +577,12 @@ class T08PhysicalExecutor:
         def verify_loaded(phase: str, *, require_contact: bool = True) -> None:
             current_object = self._object_position(object_name)
             current_tcp = runtime.tcp_pose_wxyz()[:3]
-            relative_drift = float(
-                np.linalg.norm((current_object - current_tcp) - initial_relative)
-            )
+            relative_drift = float(np.linalg.norm((current_object - current_tcp) - initial_relative))
             if (require_contact and not contact_test()) or relative_drift > 0.045:
                 raise RuntimeError(
-                    f"PLACE {object_name}: grasp lost during {phase}; "
-                    f"relative_drift={relative_drift:.4f} m"
+                    f"PLACE {object_name}: grasp lost during {phase}; relative_drift={relative_drift:.4f} m"
                 )
+
         desired_object = np.asarray(target_object_position, dtype=np.float64)
         desired_tcp = desired_object + tcp_minus_object
         # Keep the grasp frame upright throughout loaded transport.  A free
@@ -884,11 +864,7 @@ class T08PhysicalExecutor:
 
     def _inside_drawer(self, object_name: str) -> bool:
         local = self._drawer_local_position(object_name)
-        return bool(
-            abs(local[0]) <= 0.105
-            and abs(local[1]) <= 0.060
-            and 0.035 <= local[2] <= 0.175
-        )
+        return bool(abs(local[0]) <= 0.105 and abs(local[1]) <= 0.060 and 0.035 <= local[2] <= 0.175)
 
     def actuate_drawer(self, *, opened: bool, arm: str = "right") -> None:
         action = "OPEN" if opened else "CLOSE"

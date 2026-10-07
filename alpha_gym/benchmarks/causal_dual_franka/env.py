@@ -249,17 +249,13 @@ class CausalDualFrankaEnv:
     @property
     def manifest(self) -> dict[str, Any]:
         scene_spec_payload = self.scene_spec_v2.to_dict()
-        scene_spec_encoded = json.dumps(
-            scene_spec_payload, sort_keys=True, separators=(",", ":")
-        )
+        scene_spec_encoded = json.dumps(scene_spec_payload, sort_keys=True, separators=(",", ":"))
         payload = {
             "benchmark": "causal_pybullet_dual_franka_v1",
             "action_contract": ACTION_CONTRACT,
             "scene": self.scene.to_dict(),
             "scene_spec_v2": scene_spec_payload,
-            "scene_spec_v2_sha256": hashlib.sha256(
-                scene_spec_encoded.encode("utf-8")
-            ).hexdigest(),
+            "scene_spec_v2_sha256": hashlib.sha256(scene_spec_encoded.encode("utf-8")).hexdigest(),
             "scene_sha256": self.scene.sha256,
             "config": self.config.to_dict(),
             "pybullet_api_version": int(self.world.p.getAPIVersion()),
@@ -310,9 +306,7 @@ class CausalDualFrankaEnv:
         return {
             "world": self.world.get_state(),
             "minimum_forbidden_distance_m": float(self._minimum_forbidden_distance_m),
-            "initial_object_poses": {
-                name: pose.copy() for name, pose in self._initial_object_poses.items()
-            },
+            "initial_object_poses": {name: pose.copy() for name, pose in self._initial_object_poses.items()},
         }
 
     def set_state(self, state: Mapping[str, Any]) -> None:
@@ -320,9 +314,7 @@ class CausalDualFrankaEnv:
         if not isinstance(world_state, dict):
             raise ValueError("runtime state is missing a world snapshot")
         self.world.set_state(world_state)
-        self._minimum_forbidden_distance_m = float(
-            state.get("minimum_forbidden_distance_m", 0.0)
-        )
+        self._minimum_forbidden_distance_m = float(state.get("minimum_forbidden_distance_m", 0.0))
         raw_poses = state.get("initial_object_poses", {})
         if not isinstance(raw_poses, Mapping):
             raise ValueError("initial_object_poses must be a mapping")

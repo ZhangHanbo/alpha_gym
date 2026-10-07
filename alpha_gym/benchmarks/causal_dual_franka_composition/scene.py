@@ -121,9 +121,7 @@ def make_composition_scene(seed: int, *, domain: str = "id") -> CompositionScene
         legacy_colors=tuple(int(value) for value in legacy_colors),
         half_extents_m=tuple(float(value) for value in size_pool),
         initial_sources=tuple(int(value) for value in sources),
-        initial_positions=tuple(
-            (float(row[0]), float(row[1]), float(row[2])) for row in positions
-        ),
+        initial_positions=tuple((float(row[0]), float(row[1]), float(row[2])) for row in positions),
         initial_yaws=tuple(float(value) for value in yaws),
         semantic_object_ids=tuple(int(value) for value in semantic_ids),
         domain=domain,

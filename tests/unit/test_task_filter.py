@@ -27,6 +27,7 @@ def test_generalization_axes_membership():
     all_tasks = list_tasks()
     out = filter_tasks(all_tasks, "generalization_axes=object")
     from alpha_gym.benchmarks import get
+
     for t in out:
         assert "object" in tuple(get(t).generalization_axes)
 

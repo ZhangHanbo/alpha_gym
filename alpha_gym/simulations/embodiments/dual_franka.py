@@ -20,22 +20,28 @@ def dual_franka_spec() -> EmbodimentSpec:
         base_link="dual_base",
         ee_link="left_panda_hand_tcp",
         fingertip_links=(
-            "left_panda_leftfinger", "left_panda_rightfinger",
-            "right_panda_leftfinger", "right_panda_rightfinger",
+            "left_panda_leftfinger",
+            "left_panda_rightfinger",
+            "right_panda_leftfinger",
+            "right_panda_rightfinger",
         ),
         controller_layout=ControllerLayout(
             name="dual_franka_world_delta_rotvec_width_m_v1",
             slices={
-                "left_arm": (0, 6),     "left_gripper": (6, 7),
-                "right_arm": (7, 13),   "right_gripper": (13, 14),
+                "left_arm": (0, 6),
+                "left_gripper": (6, 7),
+                "right_arm": (7, 13),
+                "right_gripper": (13, 14),
             },
             action_dim=14,
         ),
         cameras=(
-            CameraSpec(name="left_hand_camera", width=320, height=240, fov=1.0,
-                       parent_link="left_panda_hand"),
-            CameraSpec(name="right_hand_camera", width=320, height=240, fov=1.0,
-                       parent_link="right_panda_hand"),
+            CameraSpec(
+                name="left_hand_camera", width=320, height=240, fov=1.0, parent_link="left_panda_hand"
+            ),
+            CameraSpec(
+                name="right_hand_camera", width=320, height=240, fov=1.0, parent_link="right_panda_hand"
+            ),
             CameraSpec(name="overhead_camera", width=640, height=480, fov=1.2),
         ),
         # 9 qpos per arm (7 joints + 2 fingers) × 2 arms. Note qpos dim (18)

@@ -36,10 +36,7 @@ from alpha_gym.benchmarks.causal_dual_flexiv_tabletop_rearrangement.world import
 from alpha_gym.video_artifacts import probe_video, write_review_sheet
 
 DEFAULT_OUTPUT = Path("artifacts/dual_flexiv_tabletop_rearrangement_t08_e2e_v1")
-SRDF = (
-    Path(__file__).resolve().parent / "assets"
-    / "r1_dual_flexiv_umi3.srdf"
-)
+SRDF = Path(__file__).resolve().parent / "assets" / "r1_dual_flexiv_umi3.srdf"
 PHASE_LABELS = {
     "clear_table": "Move to clearance plane",
     "clear_table_verify": "Verify clearance pose",
@@ -207,19 +204,19 @@ def run_t08(config: T08RunConfig | None = None) -> T08RunResult:
     schedule = schedule_t08(solution.actions)
 
     started = time.monotonic()
-    with TabletopRearrangementWorld(
-        gui=False,
-        asset_root=config.asset_root,
-    ) as world, tempfile.TemporaryDirectory(
-        prefix="alpha_gym_mplib_"
-    ) as temp_dir:
+    with (
+        TabletopRearrangementWorld(
+            gui=False,
+            asset_root=config.asset_root,
+        ) as world,
+        tempfile.TemporaryDirectory(prefix="alpha_gym_mplib_") as temp_dir,
+    ):
         planning_urdf = prepare_mplib_urdf(
             world.model.urdf_path,
             Path(temp_dir) / "r1_dual_flexiv_collision_only.urdf",
         )
         planners = {
-            arm: SerialArmMotionPlanner(arm=arm, urdf=planning_urdf, srdf=SRDF)
-            for arm in ("left", "right")
+            arm: SerialArmMotionPlanner(arm=arm, urdf=planning_urdf, srdf=SRDF) for arm in ("left", "right")
         }
         if not config.render:
             if not video_path.is_file() or not cover_path.is_file():
@@ -327,9 +324,7 @@ def run_t08(config: T08RunConfig | None = None) -> T08RunResult:
                 "python": platform.python_version(),
                 "pybullet": importlib.metadata.version("pybullet"),
                 "mplib": importlib.metadata.version("mplib"),
-                "robot_asset_variant": world.model.manifest.get(
-                    "asset_variant", "source_cad"
-                ),
+                "robot_asset_variant": world.model.manifest.get("asset_variant", "source_cad"),
                 "robot_urdf_sha256": world.model.model_sha256,
                 "pddlstream_commit": _git_revision(
                     Path(__file__).resolve().parents[3] / "third_party/pddlstream"

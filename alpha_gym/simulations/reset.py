@@ -8,9 +8,7 @@ from typing import Any
 
 import numpy as np
 
-RESET_OPTION_KEYS = frozenset(
-    {"placements", "qpos_overrides", "object_placements", "randomization_keys"}
-)
+RESET_OPTION_KEYS = frozenset({"placements", "qpos_overrides", "object_placements", "randomization_keys"})
 
 
 def merge_reset_options(
@@ -49,9 +47,7 @@ def normalize_object_placements(records: object) -> dict[str, dict[str, Any]]:
                 dtype=np.float64,
             ).reshape(-1)
             if position.size != 3 or orientation.size != 4:
-                raise ValueError(
-                    f"object_placements[{index}] needs position[3] and orientation_wxyz[4]"
-                )
+                raise ValueError(f"object_placements[{index}] needs position[3] and orientation_wxyz[4]")
             pose = np.concatenate((position, orientation))
         if pose.size != 7 or not np.isfinite(pose).all():
             raise ValueError(f"object_placements[{index}].pose must be finite shape (7,)")

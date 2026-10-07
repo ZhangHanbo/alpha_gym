@@ -71,19 +71,19 @@ class SuccessSpec:
 class TaskSpec:
     """Top-level task description."""
 
-    task_id: str                        # e.g. "dexterous.cabinet_open"
-    direction: str                      # one of dexterous|object_centric|articulated|mobile|long_horizon
-    embodiment_name: str                # key into alpha_gym.simulations.embodiments.REGISTRY
+    task_id: str  # e.g. "dexterous.cabinet_open"
+    direction: str  # one of dexterous|object_centric|articulated|mobile|long_horizon
+    embodiment_name: str  # key into alpha_gym.simulations.embodiments.REGISTRY
     # Honesty flag — REQUIRED at registration (see ImplementationStatus).
     # Default "" is invalid on purpose: register() rejects unlabeled tasks.
     implementation_status: str = ""
     # Optional owned SceneSpec name (alpha_gym/scenes/library/<scene>.yaml).
     # The declared runtime factory owns assembly and supported projections.
     scene: str | None = None
-    sim_backend: str = "pybullet"      # DEFAULT backend (make() can override)
-    runtime_id: str | None = None        # explicit RuntimeV2 factory id
+    sim_backend: str = "pybullet"  # DEFAULT backend (make() can override)
+    runtime_id: str | None = None  # explicit RuntimeV2 factory id
     sim_kwargs: dict[str, Any] = field(default_factory=dict)
-    asset_uris: Sequence[str] = ()      # registry names or absolute URIs
+    asset_uris: Sequence[str] = ()  # registry names or absolute URIs
     reset: ResetSpec = field(default_factory=ResetSpec)
     success: SuccessSpec | None = None
     horizon: int = 200

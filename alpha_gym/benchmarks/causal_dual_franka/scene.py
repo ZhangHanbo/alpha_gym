@@ -121,9 +121,7 @@ class CausalSceneSpec:
                         half_size=[half_width, half_height, 0.0015],
                         color=list(rgba[:3]),
                         opacity=rgba[3],
-                        spawn=SpawnSpec(
-                            pose=[float(xs[index]), y, 0.0016, 1.0, 0.0, 0.0, 0.0]
-                        ),
+                        spawn=SpawnSpec(pose=[float(xs[index]), y, 0.0016, 1.0, 0.0, 0.0, 0.0]),
                     )
                 )
         template.entities = entities
@@ -190,9 +188,7 @@ def make_scene_spec(seed: int, *, domain: str = "id") -> CausalSceneSpec:
         colors=tuple(int(v) for v in colors),
         half_extents_m=tuple(float(v) for v in size_pool),
         initial_sources=tuple(int(v) for v in sources),
-        initial_positions=tuple(
-            (float(row[0]), float(row[1]), float(row[2])) for row in positions
-        ),
+        initial_positions=tuple((float(row[0]), float(row[1]), float(row[2])) for row in positions),
         initial_yaws=tuple(float(v) for v in yaws),
         semantic_object_ids=tuple(int(v) for v in semantic_ids),
         domain=domain,

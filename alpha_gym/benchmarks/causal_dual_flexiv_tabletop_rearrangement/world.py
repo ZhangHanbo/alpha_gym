@@ -159,21 +159,16 @@ class TabletopRearrangementWorld(DualFlexivWorld):
         bowl = self.entity_state("bowl_0").pose_wxyz[:3]
         mug_local = self._drawer_local_position("mug_0")
         return {
-            "in(plate_0,open_tray)": placement["open_tray"].footprint.contains_disc(
-                tuple(plate[:2]), 0.050
-            ),
+            "in(plate_0,open_tray)": placement["open_tray"].footprint.contains_disc(tuple(plate[:2]), 0.050),
             "in(bowl_0,open_bin)": placement["open_bin"].footprint.contains_disc(
                 tuple(bowl[:2]), max(VISUAL_ASSETS["bowl"].extents_m[:2]) / 2.0
             ),
             "in(mug_0,drawer)": bool(
-                abs(mug_local[0]) <= 0.105
-                and abs(mug_local[1]) <= 0.060
-                and 0.035 <= mug_local[2] <= 0.175
+                abs(mug_local[0]) <= 0.105 and abs(mug_local[1]) <= 0.060 and 0.035 <= mug_local[2] <= 0.175
             ),
             "closed(drawer)": self.drawer_state().position_m <= 0.015,
             "objects_above_table": bool(
-                min(plate[2], bowl[2], self.entity_state("mug_0").pose_wxyz[2])
-                >= TABLE_SURFACE_Z_M
+                min(plate[2], bowl[2], self.entity_state("mug_0").pose_wxyz[2]) >= TABLE_SURFACE_Z_M
             ),
         }
 
@@ -198,9 +193,7 @@ class TabletopRearrangementWorld(DualFlexivWorld):
         if path is None or not path.is_file():
             return None
         if name not in self._texture_ids:
-            self._texture_ids[name] = int(
-                self.p.loadTexture(str(path), physicsClientId=self.client)
-            )
+            self._texture_ids[name] = int(self.p.loadTexture(str(path), physicsClientId=self.client))
         return self._texture_ids[name]
 
     def _apply_texture(
@@ -499,9 +492,7 @@ class TabletopRearrangementWorld(DualFlexivWorld):
             texture_id = self._load_texture(asset.asset_id, texture)
         base_position = (
             *item.initial_xy_m,
-            TABLE_SURFACE_Z_M
-            + (0.025 if item.kind is ObjectKind.PLATE else sz / 2.0)
-            + 0.003,
+            TABLE_SURFACE_Z_M + (0.025 if item.kind is ObjectKind.PLATE else sz / 2.0) + 0.003,
         )
         base_orientation = self.p.getQuaternionFromEuler((0.0, 0.0, item.yaw_rad))
         if item.kind is ObjectKind.PLATE:
@@ -659,9 +650,7 @@ class TabletopRearrangementWorld(DualFlexivWorld):
         faces: list[np.ndarray] = []
         for fixed_axis in range(3):
             variable_axes = tuple(axis for axis in range(3) if axis != fixed_axis)
-            first, second = np.meshgrid(
-                axes[variable_axes[0]], axes[variable_axes[1]], indexing="ij"
-            )
+            first, second = np.meshgrid(axes[variable_axes[0]], axes[variable_axes[1]], indexing="ij")
             for fixed_value in (lower[fixed_axis], upper[fixed_axis]):
                 face = np.empty((first.size, 3), dtype=np.float64)
                 face[:, fixed_axis] = fixed_value
@@ -691,9 +680,7 @@ class TabletopRearrangementWorld(DualFlexivWorld):
                 continue
             for link in range(-1, self.p.getNumJoints(body_id, physicsClientId=self.client)):
                 lower, upper = self.p.getAABB(body_id, link, physicsClientId=self.client)
-                extent = np.asarray(upper, dtype=np.float64) - np.asarray(
-                    lower, dtype=np.float64
-                )
+                extent = np.asarray(upper, dtype=np.float64) - np.asarray(lower, dtype=np.float64)
                 if not np.isfinite(extent).all() or np.any(extent <= 0.0) or np.any(extent > 3.0):
                     continue
                 clouds.append(self._aabb_surface_points(lower, upper))

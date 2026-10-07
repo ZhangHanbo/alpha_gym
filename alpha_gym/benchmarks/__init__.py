@@ -74,9 +74,7 @@ def register(spec: TaskSpec) -> None:
     from alpha_gym.simulations.embodiments import REGISTRY as embodiments
 
     if spec.embodiment_name not in embodiments:
-        raise ValueError(
-            f"task {spec.task_id!r}: unknown embodiment {spec.embodiment_name!r}"
-        )
+        raise ValueError(f"task {spec.task_id!r}: unknown embodiment {spec.embodiment_name!r}")
     if spec.success is None:
         raise ValueError(f"task {spec.task_id!r}: success criterion is required")
     if spec.success.predicate is None:

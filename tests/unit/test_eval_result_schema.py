@@ -3,12 +3,17 @@
 from alpha_gym.benchmarks.evaluation.runner import EvalResult, _build_report
 
 
-def _ok_row(task_id="object_centric.causal_dual_franka_v1", sr=1.0,
-            label="nominal", **kw) -> EvalResult:
+def _ok_row(task_id="object_centric.causal_dual_franka_v1", sr=1.0, label="nominal", **kw) -> EvalResult:
     return EvalResult(
-        task_id=task_id, sim="pybullet", robot="franka",
-        episodes=5, success_rate=sr, wall_clock_s=1.0,
-        mean_episode_steps=20.0, perturb_label=label, **kw,
+        task_id=task_id,
+        sim="pybullet",
+        robot="franka",
+        episodes=5,
+        success_rate=sr,
+        wall_clock_s=1.0,
+        mean_episode_steps=20.0,
+        perturb_label=label,
+        **kw,
     )
 
 
@@ -40,11 +45,11 @@ def test_per_task_and_headline_are_nominal_only():
 
 def test_report_carries_provenance_and_cell_seeds():
     rows = [_ok_row(seed_lo=100, seed_hi=105, horizon=120)]
-    rep = _build_report(rows, policy_label="zero", split="train", perturb_mode="none",
-                        argv=["runner", "--tasks", "x"])
+    rep = _build_report(
+        rows, policy_label="zero", split="train", perturb_mode="none", argv=["runner", "--tasks", "x"]
+    )
     prov = rep["provenance"]
-    for key in ("git_sha", "alpha_gym_version", "pybullet_version",
-                "python", "argv", "timestamp_utc"):
+    for key in ("git_sha", "alpha_gym_version", "pybullet_version", "python", "argv", "timestamp_utc"):
         assert key in prov, key
     cell = next(iter(rep["cells"].values()))
     assert cell["seed_lo"] == 100 and cell["seed_hi"] == 105

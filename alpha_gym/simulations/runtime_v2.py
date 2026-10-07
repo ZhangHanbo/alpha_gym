@@ -171,9 +171,7 @@ class Contact:
             "normal_on_b_world",
             _array(self.normal_on_b_world, name="contact.normal_on_b_world", shape=(3,)),
         )
-        object.__setattr__(
-            self, "distance_m", _finite_float(self.distance_m, name="contact.distance_m")
-        )
+        object.__setattr__(self, "distance_m", _finite_float(self.distance_m, name="contact.distance_m"))
         object.__setattr__(
             self,
             "normal_force_n",
@@ -339,9 +337,7 @@ class RuntimeV2SimBackendAdapter(SimBackend):
                 )
                 if not hasattr(runtime, name)
             ]
-            raise RuntimeContractError(
-                f"runtime does not satisfy SimRuntimeV2; missing members: {missing}"
-            )
+            raise RuntimeContractError(f"runtime does not satisfy SimRuntimeV2; missing members: {missing}")
         self.runtime = runtime
         self.action_adapter = action_adapter
         self._embodiment = embodiment
@@ -415,9 +411,7 @@ class RuntimeV2SimBackendAdapter(SimBackend):
     ) -> str:
         raise NotImplementedError("scene mutation is owned by the RuntimeV2 factory")
 
-    def apply_dr(
-        self, spec: Mapping[str, Any], *, allow_partial: bool = False
-    ) -> None:  # noqa: ARG002
+    def apply_dr(self, spec: Mapping[str, Any], *, allow_partial: bool = False) -> None:  # noqa: ARG002
         raise NotImplementedError("domain randomization must be declared by the RuntimeV2 factory")
 
     def get_robot_qpos(self) -> np.ndarray:

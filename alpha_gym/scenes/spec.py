@@ -478,9 +478,7 @@ class SceneSpec:
     @classmethod
     def from_dict(cls, d: dict) -> SceneSpec:
         if not isinstance(d, dict):
-            raise SceneSpecLoadError(
-                f"SceneSpec document must be a mapping, got {type(d).__name__}"
-            )
+            raise SceneSpecLoadError(f"SceneSpec document must be a mapping, got {type(d).__name__}")
         if "name" not in d:
             raise SceneSpecLoadError("SceneSpec document is missing required key 'name'")
         task_d = d.get("task", {}) or {}
@@ -502,14 +500,9 @@ class SceneSpec:
                 cameras=[SceneCameraSpec(**c) for c in d.get("cameras", [])],
                 lights=d.get("lights", "default"),
                 task=TaskBinding(
-                    success=(
-                        SuccessBinding(**task_d["success"])
-                        if "success" in task_d
-                        else None
-                    ),
+                    success=(SuccessBinding(**task_d["success"]) if "success" in task_d else None),
                     projection={
-                        k: ProjectionBinding(**b)
-                        for k, b in (task_d.get("projection") or {}).items()
+                        k: ProjectionBinding(**b) for k, b in (task_d.get("projection") or {}).items()
                     },
                 ),
             )
@@ -601,20 +594,16 @@ def sample_spawns(spec: SceneSpec, rng: np.random.Generator) -> dict:
                         break
                 else:
                     raise SpawnSamplingError(
-                        f"could not sample spawn for {e.name!r} satisfying min_separation "
-                        "after 100 attempts"
+                        f"could not sample spawn for {e.name!r} satisfying min_separation after 100 attempts"
                     )
                 x, y = float(xy[0]), float(xy[1])
             else:
                 x, y = 0.0, 0.0
                 sep = float(s.min_separation)
                 if sep > 0 and any(
-                    (x - px) ** 2 + (y - py) ** 2 < max(sep, psep) ** 2
-                    for _name, px, py, psep in placed_xy
+                    (x - px) ** 2 + (y - py) ** 2 < max(sep, psep) ** 2 for _name, px, py, psep in placed_xy
                 ):
-                    raise SpawnSamplingError(
-                        f"spawn for {e.name!r} violates min_separation"
-                    )
+                    raise SpawnSamplingError(f"spawn for {e.name!r} violates min_separation")
             # z
             if s.z_uniform is not None:
                 z = float(rng.uniform(s.z_uniform[0], s.z_uniform[1]))
@@ -631,9 +620,7 @@ def sample_spawns(spec: SceneSpec, rng: np.random.Generator) -> dict:
                 quat = np.array([1.0, 0.0, 0.0, 0.0])
             pose = np.concatenate([[x, y, z], canonicalize_quat_wxyz(quat)])
         if s.pose is None:
-            placed_xy.append(
-                (e.name, float(pose[0]), float(pose[1]), float(s.min_separation))
-            )
+            placed_xy.append((e.name, float(pose[0]), float(pose[1]), float(s.min_separation)))
 
         qpos: Any = None
         if e.type == "urdf":

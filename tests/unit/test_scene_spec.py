@@ -11,17 +11,23 @@ def _tiny_scene() -> S.SceneSpec:
         name="t",
         robots=[S.RobotSpec(name="arm", embodiment="franka")],
         entities=[
-            S.EntitySpec(name="cube", type="box", half_size=0.02, color=[1, 0, 0],
-                         spawn=S.SpawnSpec(xy_uniform=[[0.3, -0.1], [0.5, 0.1]],
-                                           z=0.02, yaw_uniform=True)),
-            S.EntitySpec(name="goal", type="site", radius=0.02,
-                         spawn=S.SpawnSpec(xy_uniform=[[0.3, -0.1], [0.5, 0.1]],
-                                           z_uniform=[0.15, 0.35])),
+            S.EntitySpec(
+                name="cube",
+                type="box",
+                half_size=0.02,
+                color=[1, 0, 0],
+                spawn=S.SpawnSpec(xy_uniform=[[0.3, -0.1], [0.5, 0.1]], z=0.02, yaw_uniform=True),
+            ),
+            S.EntitySpec(
+                name="goal",
+                type="site",
+                radius=0.02,
+                spawn=S.SpawnSpec(xy_uniform=[[0.3, -0.1], [0.5, 0.1]], z_uniform=[0.15, 0.35]),
+            ),
         ],
         cameras=[S.SceneCameraSpec(name="cam")],
         task=S.TaskBinding(
-            success=S.SuccessBinding(name="cube_lifted_to_target",
-                                     extras={"lift_threshold_m": 0.1}),
+            success=S.SuccessBinding(name="cube_lifted_to_target", extras={"lift_threshold_m": 0.1}),
             projection={
                 "cube_pose": S.ProjectionBinding(entity="cube", attr="pos"),
                 "target_xy": S.ProjectionBinding(entity="goal", attr="pos.xy"),
@@ -55,15 +61,18 @@ def test_unknown_library_scene_lists_available():
 
 def test_duplicate_names_rejected():
     with pytest.raises(ValueError, match="duplicate"):
-        S.SceneSpec(name="d", entities=[
-            S.EntitySpec(name="x", type="box"), S.EntitySpec(name="x", type="sphere")])
+        S.SceneSpec(
+            name="d", entities=[S.EntitySpec(name="x", type="box"), S.EntitySpec(name="x", type="sphere")]
+        )
 
 
 def test_projection_unknown_entity_rejected():
     with pytest.raises(ValueError, match="unknown"):
-        S.SceneSpec(name="p", entities=[S.EntitySpec(name="a", type="box")],
-                    task=S.TaskBinding(projection={
-                        "k": S.ProjectionBinding(entity="ghost", attr="pos")}))
+        S.SceneSpec(
+            name="p",
+            entities=[S.EntitySpec(name="a", type="box")],
+            task=S.TaskBinding(projection={"k": S.ProjectionBinding(entity="ghost", attr="pos")}),
+        )
 
 
 def test_binding_form_exclusivity():
@@ -91,7 +100,7 @@ def test_sampling_seeded_and_in_bounds():
     b = S.sample_spawns(scene, np.random.default_rng(7))
     c = S.sample_spawns(scene, np.random.default_rng(8))
     np.testing.assert_allclose(a["cube"]["pose"], b["cube"]["pose"])  # same seed
-    assert not np.allclose(a["cube"]["pose"], c["cube"]["pose"])      # different seed
+    assert not np.allclose(a["cube"]["pose"], c["cube"]["pose"])  # different seed
     x, y, z = a["cube"]["pose"][:3]
     assert 0.3 <= x <= 0.5 and -0.1 <= y <= 0.1 and z == pytest.approx(0.02)
     assert 0.15 <= a["goal"]["pose"][2] <= 0.35
@@ -100,12 +109,18 @@ def test_sampling_seeded_and_in_bounds():
 
 
 def test_min_separation_respected():
-    scene = S.SceneSpec(name="sep", entities=[
-        S.EntitySpec(name=f"o{i}", type="box", half_size=0.02,
-                     spawn=S.SpawnSpec(xy_uniform=[[0.0, 0.0], [0.3, 0.3]],
-                                       z=0.02, min_separation=0.08))
-        for i in range(4)
-    ])
+    scene = S.SceneSpec(
+        name="sep",
+        entities=[
+            S.EntitySpec(
+                name=f"o{i}",
+                type="box",
+                half_size=0.02,
+                spawn=S.SpawnSpec(xy_uniform=[[0.0, 0.0], [0.3, 0.3]], z=0.02, min_separation=0.08),
+            )
+            for i in range(4)
+        ],
+    )
     placements = S.sample_spawns(scene, np.random.default_rng(0))
     xys = [placements[f"o{i}"]["pose"][:2] for i in range(4)]
     for i in range(4):
@@ -114,8 +129,13 @@ def test_min_separation_respected():
 
 
 def test_urdf_qpos_defaults_to_zeros():
-    scene = S.SceneSpec(name="u", entities=[
-        S.EntitySpec(name="cab", type="urdf", uri="partnet://1000",
-                     spawn=S.SpawnSpec(pose=list(S.IDENTITY_POSE)))])
+    scene = S.SceneSpec(
+        name="u",
+        entities=[
+            S.EntitySpec(
+                name="cab", type="urdf", uri="partnet://1000", spawn=S.SpawnSpec(pose=list(S.IDENTITY_POSE))
+            )
+        ],
+    )
     placements = S.sample_spawns(scene, np.random.default_rng(0))
     assert placements["cab"]["qpos"] == "zeros"

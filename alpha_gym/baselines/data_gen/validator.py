@@ -28,8 +28,8 @@ class ValidationError(ValueError):
 
 _REQUIRED_SHAPES = {
     # name → (must be 1D? min_dim_count, dtype-kind set)
-    "qpos": (False, 2, {"f"}),       # (T, n)
-    "action": (False, 2, {"f"}),     # (T, action_dim)
+    "qpos": (False, 2, {"f"}),  # (T, n)
+    "action": (False, 2, {"f"}),  # (T, action_dim)
 }
 
 
@@ -52,9 +52,7 @@ def validate_episode(ep: Episode, *, require_success: bool = False) -> None:
     # Width: a (T, 0) qpos/action means the adapter failed to extract data —
     # structurally "valid" but useless downstream. Reject loudly.
     if ep.qpos.shape[1] == 0:
-        raise ValidationError(
-            "qpos has zero joint dims (T, 0) — adapter failed to extract proprioception"
-        )
+        raise ValidationError("qpos has zero joint dims (T, 0) — adapter failed to extract proprioception")
     if ep.action.shape[1] == 0:
         raise ValidationError("action has zero dims (T, 0)")
 
@@ -66,9 +64,19 @@ def validate_episode(ep: Episode, *, require_success: bool = False) -> None:
         raise ValidationError("episode has zero steps")
 
     # Optional arrays must align in T if present
-    for opt_name in ("qvel", "ee_pose", "gripper", "rewards", "terminated",
-                     "subtask_id", "subtask_done", "successes", "timestamps",
-                     "contact_forces", "tactile"):
+    for opt_name in (
+        "qvel",
+        "ee_pose",
+        "gripper",
+        "rewards",
+        "terminated",
+        "subtask_id",
+        "subtask_done",
+        "successes",
+        "timestamps",
+        "contact_forces",
+        "tactile",
+    ):
         v = getattr(ep, opt_name)
         if v is not None and getattr(v, "shape", (T,))[0] != T:
             raise ValidationError(f"optional {opt_name!r} length {v.shape[0]} != qpos length {T}")
@@ -127,8 +135,7 @@ def validate(root: str | Path) -> ValidationReport:
             expected = 1.0 / fps
             if not np.allclose(spacing, expected, rtol=0.05):
                 errors.append(
-                    f"ep{i}: timestamp spacing {spacing.mean():.5f}s deviates from "
-                    f"1/fps={expected:.5f}s"
+                    f"ep{i}: timestamp spacing {spacing.mean():.5f}s deviates from 1/fps={expected:.5f}s"
                 )
 
     errors.extend(_cross_check_features(root, info, ds))
@@ -178,14 +185,14 @@ def _cross_check_features(root: Path, info: dict, ds: AlphaGymDataset) -> list[s
 
     for key in features:
         if key.startswith("observation.images."):
-            cam = key[len("observation.images."):]
+            cam = key[len("observation.images.") :]
             vp = _video_path(root, 0, cam, chunk_size)
             fallback = npz_p.with_name(npz_p.stem + f".images.{cam}.npz")
             fallback2 = parquet_p.with_name(parquet_p.stem + f".images.{cam}.npz")
             if not (vp.exists() or fallback.exists() or fallback2.exists()):
                 errors.append(f"declared feature {key!r} has no video/npz on disk")
         elif key.startswith("observation.depths."):
-            cam = key[len("observation.depths."):]
+            cam = key[len("observation.depths.") :]
             if not _depth_path(root, 0, cam, chunk_size).exists():
                 errors.append(f"declared feature {key!r} has no depth npz on disk")
         elif key not in cols:
@@ -200,8 +207,9 @@ def _cross_check_features(root: Path, info: dict, ds: AlphaGymDataset) -> list[s
 
 
 class ValidationReport:
-    def __init__(self, *, root: Path, n_episodes: int, total_frames: int,
-                 errors: Iterable[str], info: dict) -> None:
+    def __init__(
+        self, *, root: Path, n_episodes: int, total_frames: int, errors: Iterable[str], info: dict
+    ) -> None:
         self.root = root
         self.n_episodes = n_episodes
         self.total_frames = total_frames
@@ -214,8 +222,10 @@ class ValidationReport:
 
     def __repr__(self) -> str:
         status = "OK" if self.ok else f"{len(self.errors)} ERROR(S)"
-        return (f"<ValidationReport {status} root={self.root} "
-                f"episodes={self.n_episodes} frames={self.total_frames}>")
+        return (
+            f"<ValidationReport {status} root={self.root} "
+            f"episodes={self.n_episodes} frames={self.total_frames}>"
+        )
 
 
 __all__ = ["ValidationError", "ValidationReport", "validate", "validate_episode"]

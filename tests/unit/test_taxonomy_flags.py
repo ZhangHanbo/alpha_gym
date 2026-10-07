@@ -16,9 +16,16 @@ from alpha_gym.benchmarks._spec import (
 
 
 def test_all_known_axis_values_are_strings():
-    for axis in (DIRECTIONS, TIERS, CONTACT_RICHNESSES, PREHENSILES,
-                 LANGUAGE_CONDITIONEDS, MOBILE_BASES, BIMANUALS,
-                 GENERALIZATION_AXES):
+    for axis in (
+        DIRECTIONS,
+        TIERS,
+        CONTACT_RICHNESSES,
+        PREHENSILES,
+        LANGUAGE_CONDITIONEDS,
+        MOBILE_BASES,
+        BIMANUALS,
+        GENERALIZATION_AXES,
+    ):
         for v in axis:
             assert isinstance(v, str)
 

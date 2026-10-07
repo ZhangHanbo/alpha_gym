@@ -18,8 +18,8 @@ CACHE_DIR = Path(os.environ.get("ALPHA_GYM_ASSET_CACHE", str(Path.home() / ".alp
 class AssetRecord:
     name: str
     uri: str
-    sim_format: str           # "urdf" | "usd" | "mjcf" | "mesh" | "dataset"
-    license: str              # SPDX identifier or "CC-BY-4.0", "CC-BY-NC-4.0", etc.
+    sim_format: str  # "urdf" | "usd" | "mjcf" | "mesh" | "dataset"
+    license: str  # SPDX identifier or "CC-BY-4.0", "CC-BY-NC-4.0", etc.
     sha256: str | None = None
     size_bytes: int | None = None
     notes: str = ""
@@ -27,20 +27,24 @@ class AssetRecord:
 
 _DEFAULT: dict[str, AssetRecord] = {
     "panda_urdf": AssetRecord(
-        name="panda_urdf", uri="pybullet_data://franka_panda/panda.urdf",
-        sim_format="urdf", license="Apache-2.0",
+        name="panda_urdf",
+        uri="pybullet_data://franka_panda/panda.urdf",
+        sim_format="urdf",
+        license="Apache-2.0",
         notes="PyBullet-shipped Franka Panda used by both arms.",
     ),
     "dual_flexiv_umi3_urdf": AssetRecord(
         name="dual_flexiv_umi3_urdf",
         uri="local://alpha_gym/assets/r1_dual_flexiv_umi3_lod_v1/urdf/r1_dual_flexiv_umi3.urdf",
-        sim_format="urdf", license="see-asset-manifest",
+        sim_format="urdf",
+        license="see-asset-manifest",
         notes="Frozen R1 / Flexiv / UMI3 visual LOD; source and hashes live in manifest.json.",
     ),
     "flexiv_powder_coat_v1": AssetRecord(
         name="flexiv_powder_coat_v1",
         uri="local://alpha_gym/assets/textures/flexiv_powder_coat_v1.png",
-        sim_format="texture", license="project-generated",
+        sim_format="texture",
+        license="project-generated",
         sha256="0a7f3be12e9c0950e63687987a79f449f60ec4c3433e7e0f01598d36886804a4",
         size_bytes=1646425,
         notes="Generated simulation texture, not a manufacturer material scan.",
@@ -68,20 +72,19 @@ def resolve(uri_or_name: str) -> Path:
     uri = record.uri if record is not None else uri_or_name
 
     if uri.startswith("submodule://"):
-        rest = uri[len("submodule://"):]
+        rest = uri[len("submodule://") :]
         path = REPO_ROOT / "third_party" / rest
         if not path.exists():
             raise FileNotFoundError(
-                f"Submodule asset missing: {path} — run "
-                "`git submodule update --init --recursive`."
+                f"Submodule asset missing: {path} — run `git submodule update --init --recursive`."
             )
         return path
 
     if uri.startswith("file://"):
-        return Path(uri[len("file://"):])
+        return Path(uri[len("file://") :])
 
     if uri.startswith("local://"):
-        relative = Path(uri[len("local://"):])
+        relative = Path(uri[len("local://") :])
         # Package-owned assets resolve in a wheel without a source checkout.
         path = REPO_ROOT / relative
         if not path.is_file():
@@ -89,7 +92,7 @@ def resolve(uri_or_name: str) -> Path:
         return path
 
     if uri.startswith("pybullet_data://"):
-        rel = uri[len("pybullet_data://"):]
+        rel = uri[len("pybullet_data://") :]
         import pybullet_data
 
         path = Path(pybullet_data.getDataPath()) / rel
@@ -116,9 +119,7 @@ def _fetch_http(url: str, *, expected_sha256: str | None = None) -> Path:
         actual = _hash_file(tmp)
         if actual != expected_sha256:
             tmp.unlink(missing_ok=True)
-            raise RuntimeError(
-                f"sha256 mismatch for {url}: expected {expected_sha256}, got {actual}"
-            )
+            raise RuntimeError(f"sha256 mismatch for {url}: expected {expected_sha256}, got {actual}")
     tmp.rename(target)
     return target
 

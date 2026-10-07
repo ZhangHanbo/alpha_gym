@@ -29,9 +29,10 @@ class VisualAsset:
     mass_kg: float
 
 
-DEFAULT_CACHE_ROOT = Path(
-    os.environ.get("XDG_CACHE_HOME", str(Path.home() / ".cache"))
-) / "alpha_gym/dual_flexiv_tabletop_rearrangement/v1"
+DEFAULT_CACHE_ROOT = (
+    Path(os.environ.get("XDG_CACHE_HOME", str(Path.home() / ".cache")))
+    / "alpha_gym/dual_flexiv_tabletop_rearrangement/v1"
+)
 
 VISUAL_ASSETS = {
     "bowl": VisualAsset(

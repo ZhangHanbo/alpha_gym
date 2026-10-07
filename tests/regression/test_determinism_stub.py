@@ -33,11 +33,17 @@ def test_determinism_against_golden():
         # First run — write the golden file. (Authoring path.)
         trace = _deterministic_trace()
         GOLDEN.parent.mkdir(parents=True, exist_ok=True)
-        GOLDEN.write_text(json.dumps({"sha256": _hash_trace(trace),
-                                      "shape": list(trace.shape),
-                                      "seed": 0,
-                                      "rng_kind": "numpy.default_rng"},
-                                     indent=2))
+        GOLDEN.write_text(
+            json.dumps(
+                {
+                    "sha256": _hash_trace(trace),
+                    "shape": list(trace.shape),
+                    "seed": 0,
+                    "rng_kind": "numpy.default_rng",
+                },
+                indent=2,
+            )
+        )
     expected = json.loads(GOLDEN.read_text())
     actual = _hash_trace(_deterministic_trace())
     assert actual == expected["sha256"], (

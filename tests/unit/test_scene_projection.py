@@ -28,16 +28,19 @@ class _FakeBackend:
 
 
 def test_all_binding_forms():
-    out = evaluate({
-        "cube_pose": ProjectionBinding(entity="cube", attr="pos"),
-        "target_xy": ProjectionBinding(entity="goal", attr="pos.xy"),
-        "cube_z": ProjectionBinding(entity="cube", attr="pos.z"),
-        "goal_pose7": ProjectionBinding(entity="goal", attr="pose"),
-        "door_qpos": ProjectionBinding(entity="cab", attr="joint_qpos", joint="j0"),
-        "door_open_frac": ProjectionBinding(entity="cab", attr="joint_open_frac", joint="j0"),
-        "object_to_target_dist": ProjectionBinding(distance=["cube", "goal"]),
-        "rot_error_rad": ProjectionBinding(rot_error=["cube", "goal"]),
-    }, _FakeBackend())
+    out = evaluate(
+        {
+            "cube_pose": ProjectionBinding(entity="cube", attr="pos"),
+            "target_xy": ProjectionBinding(entity="goal", attr="pos.xy"),
+            "cube_z": ProjectionBinding(entity="cube", attr="pos.z"),
+            "goal_pose7": ProjectionBinding(entity="goal", attr="pose"),
+            "door_qpos": ProjectionBinding(entity="cab", attr="joint_qpos", joint="j0"),
+            "door_open_frac": ProjectionBinding(entity="cab", attr="joint_open_frac", joint="j0"),
+            "object_to_target_dist": ProjectionBinding(distance=["cube", "goal"]),
+            "rot_error_rad": ProjectionBinding(rot_error=["cube", "goal"]),
+        },
+        _FakeBackend(),
+    )
 
     np.testing.assert_allclose(out["cube_pose"], [0.1, 0.2, 0.02])
     np.testing.assert_allclose(out["target_xy"], [0.1, 0.2])
@@ -50,10 +53,14 @@ def test_all_binding_forms():
 
 
 def test_partial_projection_must_be_explicit():
-    out = evaluate({
-        "good": ProjectionBinding(entity="cube", attr="pos"),
-        "bad": ProjectionBinding(entity="ghost", attr="pos"),
-    }, _FakeBackend(), allow_partial=True)
+    out = evaluate(
+        {
+            "good": ProjectionBinding(entity="cube", attr="pos"),
+            "bad": ProjectionBinding(entity="ghost", attr="pos"),
+        },
+        _FakeBackend(),
+        allow_partial=True,
+    )
     assert "good" in out and "bad" not in out
 
 

@@ -50,11 +50,13 @@ def test_teleop_collection_roundtrip(tmp_path):
     # Step 1: write a seed dataset for the replay driver.
     src = tmp_path / "seed"
     seed_ds = AlphaGymDataset(root=src)
-    seed_ds.add(Episode(
-        qpos=np.zeros((4, 7), dtype=np.float32),
-        action=np.tile(np.array([0.1, 0, 0, 0, 0, 0, 0, 0], dtype=np.float32), (4, 1)),
-        rewards=np.zeros(4, dtype=np.float32),
-    ))
+    seed_ds.add(
+        Episode(
+            qpos=np.zeros((4, 7), dtype=np.float32),
+            action=np.tile(np.array([0.1, 0, 0, 0, 0, 0, 0, 0], dtype=np.float32), (4, 1)),
+            rewards=np.zeros(4, dtype=np.float32),
+        )
+    )
     seed_ds.save()
 
     # Step 2: replay through TeleopGenerator + Recorder (validated path).

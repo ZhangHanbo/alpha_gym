@@ -8,8 +8,7 @@ def test_nominal():
 
 
 def test_single():
-    assert parse_perturb_label("single:lighting_intensity:level2") == (
-        "single", "lighting_intensity", 2)
+    assert parse_perturb_label("single:lighting_intensity:level2") == ("single", "lighting_intensity", 2)
 
 
 def test_multi_axis_is_not_the_level():

@@ -24,9 +24,9 @@ class CameraSpec:
     name: str
     width: int
     height: int
-    fov: float                       # vertical FOV in radians
-    pose: np.ndarray | None = None    # 4x4 in robot/world frame; None = default
-    parent_link: str | None = None    # mount link; None = world
+    fov: float  # vertical FOV in radians
+    pose: np.ndarray | None = None  # 4x4 in robot/world frame; None = default
+    parent_link: str | None = None  # mount link; None = world
 
 
 @dataclass(frozen=True)
@@ -38,7 +38,7 @@ class ControllerLayout:
     pd_joint_pos/pd_ee_delta_pose/etc. controllers.
     """
 
-    name: str                                # e.g. "pd_joint_pos+gripper"
+    name: str  # e.g. "pd_joint_pos+gripper"
     slices: Mapping[str, tuple[int, int]]
     action_dim: int
 
@@ -47,15 +47,15 @@ class ControllerLayout:
 class EmbodimentSpec:
     """A robot description independent of the simulator that loads it."""
 
-    name: str                                       # "dual_franka", "dual_flexiv_umi3"
-    urdf_path: str                                  # absolute path or third_party/ relative
+    name: str  # "dual_franka", "dual_flexiv_umi3"
+    urdf_path: str  # absolute path or third_party/ relative
     base_link: str
-    ee_link: str                                    # primary tool/EEF link
-    fingertip_links: Sequence[str] = ()             # for grasp / contact analyses
+    ee_link: str  # primary tool/EEF link
+    fingertip_links: Sequence[str] = ()  # for grasp / contact analyses
     controller_layout: ControllerLayout | None = None
     cameras: Sequence[CameraSpec] = ()
     initial_qpos: np.ndarray | None = None
-    qpos_limits: np.ndarray | None = None        # (n, 2): lower, upper per joint
+    qpos_limits: np.ndarray | None = None  # (n, 2): lower, upper per joint
     qvel_limits: np.ndarray | None = None
     extras: dict[str, Any] = field(default_factory=dict)  # per-robot odd bits
 
@@ -108,9 +108,7 @@ class SimBackend(ABC):
 
         self._default_reset_options = deepcopy(dict(defaults))
 
-    def _resolved_reset_options(
-        self, options: Mapping[str, Any] | None
-    ) -> dict[str, Any]:
+    def _resolved_reset_options(self, options: Mapping[str, Any] | None) -> dict[str, Any]:
         from alpha_gym.simulations.reset import merge_reset_options
 
         return merge_reset_options(getattr(self, "_default_reset_options", None), options)
@@ -122,12 +120,14 @@ class SimBackend(ABC):
         return tuple(getattr(self, "_last_reset_randomization_keys", ()))
 
     @abstractmethod
-    def step(self, action: ArrayLike) -> tuple[
-        dict[str, ArrayLike],   # obs
-        ArrayLike,              # reward
-        ArrayLike,              # terminated
-        ArrayLike,              # truncated
-        dict[str, Any],         # info
+    def step(
+        self, action: ArrayLike
+    ) -> tuple[
+        dict[str, ArrayLike],  # obs
+        ArrayLike,  # reward
+        ArrayLike,  # terminated
+        ArrayLike,  # truncated
+        dict[str, Any],  # info
     ]:
         """Apply a control action, advance physics, return Gymnasium-style 5-tuple."""
 
@@ -175,9 +175,7 @@ class SimBackend(ABC):
     # ── Domain randomization ────────────────────────────────────────────────
 
     @abstractmethod
-    def apply_dr(
-        self, spec: Mapping[str, Any], *, allow_partial: bool = False
-    ) -> Any:
+    def apply_dr(self, spec: Mapping[str, Any], *, allow_partial: bool = False) -> Any:
         """Apply a domain-randomization recipe to the current scene.
 
         Concrete spec schema is defined in `alpha_gym/simulations/domain_randomization/`.
@@ -203,9 +201,7 @@ class SimBackend(ABC):
     def set_entity_pose(self, name: str, pose: np.ndarray) -> None:
         raise NotImplementedError(f"{type(self).__name__} has no scene state API")
 
-    def get_joint_qpos(
-        self, name: str, joint: str | None = None
-    ) -> np.ndarray | float:
+    def get_joint_qpos(self, name: str, joint: str | None = None) -> np.ndarray | float:
         """Articulation qpos — full vector, or a scalar for a named joint."""
         raise NotImplementedError(f"{type(self).__name__} has no scene state API")
 

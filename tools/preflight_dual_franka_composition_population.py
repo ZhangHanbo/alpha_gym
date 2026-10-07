@@ -131,10 +131,7 @@ def main() -> None:
     results: list[dict[str, Any]] = []
     started = time.time()
     with ProcessPoolExecutor(max_workers=args.workers) as executor:
-        futures = [
-            executor.submit(_run, (plan, args.max_generation_attempts))
-            for plan in plans
-        ]
+        futures = [executor.submit(_run, (plan, args.max_generation_attempts)) for plan in plans]
         for future in as_completed(futures):
             results.append(future.result())
             passed = sum(int(row["passed"]) for row in results)

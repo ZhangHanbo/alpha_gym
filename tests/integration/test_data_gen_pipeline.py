@@ -37,8 +37,7 @@ class _StubGen:
 
 def test_recorder_writes_lerobot_layout(tmp_path):
     rec = Recorder(out_root=tmp_path / "out", generator=_StubGen())
-    ds = rec.record(n_episodes=3, language_instruction="grab cube",
-                    accept_failed=False)
+    ds = rec.record(n_episodes=3, language_instruction="grab cube", accept_failed=False)
     assert len(ds.episodes) == 3
     # Round-trip
     loaded = AlphaGymDataset.load(tmp_path / "out")

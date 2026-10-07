@@ -178,12 +178,7 @@ def _generation_priority(job: tuple[Any, ...]) -> tuple[int, int, int, int]:
     # ordering inside each wave.  Final episode order is still defined only by
     # episode_index, so this changes failure-discovery latency, not the dataset.
     risk_key = int(
-        canonical_json_sha256(
-            [
-                plan.episode_id
-                for _, plan in indexed_plans
-            ]
-        )[:16],
+        canonical_json_sha256([plan.episode_id for _, plan in indexed_plans])[:16],
         16,
     )
     return (risk_key % 32, -maximum_moves, risk_key, shard_index)
@@ -337,13 +332,16 @@ def _valid_next_targets(
     segment_index: int,
 ) -> list[list[int]]:
     prefix = realized[:segment_index]
-    return [list(pair) for pair in sorted(
-        {
-            tuple(sequence[segment_index])
-            for sequence in legal
-            if sequence[:segment_index] == prefix and len(sequence) > segment_index
-        }
-    )]
+    return [
+        list(pair)
+        for pair in sorted(
+            {
+                tuple(sequence[segment_index])
+                for sequence in legal
+                if sequence[:segment_index] == prefix and len(sequence) > segment_index
+            }
+        )
+    ]
 
 
 EPISODE_CHECKPOINT_VERSION = 1

@@ -357,14 +357,14 @@ class DualFlexivWorld:
 
         bodies: dict[str, Any] = {}
         for body, name in self._body_name.items():
-            position, orientation = self.p.getBasePositionAndOrientation(
-                body, physicsClientId=self.client
-            )
+            position, orientation = self.p.getBasePositionAndOrientation(body, physicsClientId=self.client)
             linear, angular = self.p.getBaseVelocity(body, physicsClientId=self.client)
             joint_count = self.p.getNumJoints(body, physicsClientId=self.client)
-            joint_states = self.p.getJointStates(
-                body, list(range(joint_count)), physicsClientId=self.client
-            ) if joint_count else ()
+            joint_states = (
+                self.p.getJointStates(body, list(range(joint_count)), physicsClientId=self.client)
+                if joint_count
+                else ()
+            )
             bodies[name] = {
                 "position": np.asarray(position, dtype=np.float64),
                 "orientation_xyzw": np.asarray(orientation, dtype=np.float64),
@@ -378,11 +378,7 @@ class DualFlexivWorld:
             "bodies": bodies,
             "physics_step": int(self.physics_step),
             "control_step": int(self.control_step),
-            "rng_state": (
-                deepcopy(self._rng.bit_generator.state)
-                if hasattr(self, "_rng")
-                else None
-            ),
+            "rng_state": (deepcopy(self._rng.bit_generator.state) if hasattr(self, "_rng") else None),
         }
 
     def set_state(self, state: Mapping[str, Any]) -> None:
@@ -424,12 +420,9 @@ class DualFlexivWorld:
         if rng_state is not None:
             self._rng = np.random.default_rng()
             self._rng.bit_generator.state = deepcopy(rng_state)
-        self.model.target_qpos = {
-            name: self.robot_state(name).qpos.copy() for name in self.robot_names
-        }
+        self.model.target_qpos = {name: self.robot_state(name).qpos.copy() for name in self.robot_names}
         self.model.target_gripper_normalized = {
-            name: self.robots[name].gripper_width_normalized()
-            for name in self.robot_names
+            name: self.robots[name].gripper_width_normalized() for name in self.robot_names
         }
 
     def step(self, command: ActionCommand) -> StepResult:

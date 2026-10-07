@@ -51,7 +51,7 @@ class UnsupportedSplitError(ValueError):
 class Split:
     name: str
     seed_lo: int
-    seed_hi: int                # exclusive: seeds drawn from [lo, hi)
+    seed_hi: int  # exclusive: seeds drawn from [lo, hi)
     reset_options: Mapping[str, Any] = field(default_factory=dict)
     description: str = ""
 
@@ -87,9 +87,7 @@ def get_split(task_id: str, name: str) -> Split:
             f"available: {available_splits(task_id)}. Refusing to silently "
             "report train-distribution numbers as a generalization split."
         )
-    raise UnsupportedSplitError(
-        f"unknown split {name!r}; valid names: {list(SPLIT_NAMES)}"
-    )
+    raise UnsupportedSplitError(f"unknown split {name!r}; valid names: {list(SPLIT_NAMES)}")
 
 
 __all__ = [

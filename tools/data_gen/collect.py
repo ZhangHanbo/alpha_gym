@@ -22,9 +22,15 @@ def main() -> None:
     if args.episodes <= 0:
         parser.error("--episodes must be positive")
     factory, _ = load_policy(args.policy)
-    dataset = collect(args.task, method="scripted", policy=factory(get(args.task)),
-                      out=args.out, n_episodes=args.episodes, language_instruction=args.instruction,
-                      accept_failed=args.accept_failed)
+    dataset = collect(
+        args.task,
+        method="scripted",
+        policy=factory(get(args.task)),
+        out=args.out,
+        n_episodes=args.episodes,
+        language_instruction=args.instruction,
+        accept_failed=args.accept_failed,
+    )
     print(f"[collect] wrote {len(dataset.episodes)} episodes to {args.out}")
 
 

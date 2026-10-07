@@ -55,10 +55,12 @@ def backend_qpos(backend: Any, obs: Any) -> np.ndarray:
     """Read every arm in the runtime's explicit robot order, or use legacy state."""
     runtime = getattr(backend, "runtime", None)
     if runtime is not None:
-        return np.concatenate([
-            np.asarray(runtime.robot_state(name).qpos, dtype=np.float32).reshape(-1)
-            for name in runtime.robot_names
-        ])
+        return np.concatenate(
+            [
+                np.asarray(runtime.robot_state(name).qpos, dtype=np.float32).reshape(-1)
+                for name in runtime.robot_names
+            ]
+        )
     try:
         return np.asarray(backend.get_robot_qpos(), dtype=np.float32).reshape(-1)
     except (AttributeError, NotImplementedError):

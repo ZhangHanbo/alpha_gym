@@ -28,15 +28,27 @@ from typing import Any
 # declarative ResetSpec contracts may reference.
 KNOWN_KEYS: set[str] = {
     # Original M5 keys (kept for backward compat)
-    "lighting", "texture", "dynamics", "camera_intrinsics", "camera_extrinsics",
+    "lighting",
+    "texture",
+    "dynamics",
+    "camera_intrinsics",
+    "camera_extrinsics",
     # COLOSSEUM 14 axes
-    "object_color", "object_texture", "object_size", "object_mass", "object_friction",
-    "lighting_intensity", "lighting_color",
+    "object_color",
+    "object_texture",
+    "object_size",
+    "object_mass",
+    "object_friction",
+    "lighting_intensity",
+    "lighting_color",
     "background_texture",
-    "table_height", "table_friction",
+    "table_height",
+    "table_friction",
     "ground_friction",
     "distractor_count",
-    "camera_pose", "rgb_noise", "depth_noise",
+    "camera_pose",
+    "rgb_noise",
+    "depth_noise",
 }
 
 

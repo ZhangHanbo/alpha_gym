@@ -26,53 +26,35 @@ class PerturbationAxis:
     """One COLOSSEUM axis: maps to one DR key, has a default level sweep."""
 
     key: str
-    levels: tuple[Any, ...]    # 3 values: nominal (level 0), mid (1), severe (2)
+    levels: tuple[Any, ...]  # 3 values: nominal (level 0), mid (1), severe (2)
     description: str
 
 
 COLOSSEUM_AXES: tuple[PerturbationAxis, ...] = (
-    PerturbationAxis("object_color",
-                     ((1.0, 1.0, 1.0), (0.7, 0.5, 0.3), (0.1, 0.8, 0.9)),
-                     "Object RGB tint."),
-    PerturbationAxis("object_texture",
-                     ("nominal", "checkerboard", "marble"),
-                     "Object texture map."),
-    PerturbationAxis("object_size",
-                     (1.0, 0.9, 0.8),
-                     "Object scale multiplier (1.0 = nominal)."),
-    PerturbationAxis("object_mass",
-                     (1.0, 0.8, 1.5),
-                     "Object mass multiplier."),
-    PerturbationAxis("object_friction",
-                     (1.0, 0.7, 1.5),
-                     "Object friction coefficient multiplier."),
-    PerturbationAxis("lighting_intensity",
-                     (1.0, 0.5, 0.1),
-                     "Lighting intensity multiplier (1.0 = nominal, 0.1 ≈ 1 lux)."),
-    PerturbationAxis("lighting_color",
-                     ((1.0, 1.0, 1.0), (1.0, 0.6, 0.3), (0.3, 0.6, 1.0)),
-                     "Lighting RGB tint (warm / cool)."),
-    PerturbationAxis("background_texture",
-                     ("nominal", "wood", "white_noise"),
-                     "Background / wall texture."),
-    PerturbationAxis("table_height",
-                     (0.0, 0.015, -0.03),
-                     "Table height delta in meters (±3cm)."),
-    PerturbationAxis("table_friction",
-                     (1.0, 0.7, 1.5),
-                     "Table friction coefficient multiplier."),
-    PerturbationAxis("distractor_count",
-                     (0, 5, 10),
-                     "Number of clutter distractor objects on table."),
-    PerturbationAxis("camera_pose",
-                     ((0.0, 0.0, 0.0), (0.05, 0.05, 0.087), (0.10, 0.10, 0.175)),
-                     "Camera pose jitter (dx, dy, dyaw_rad)."),
-    PerturbationAxis("rgb_noise",
-                     (0.0, 0.02, 0.05),
-                     "Gaussian RGB noise sigma (in [0,1])."),
-    PerturbationAxis("depth_noise",
-                     (0.0, 0.005, 0.02),
-                     "Gaussian depth noise sigma in meters."),
+    PerturbationAxis("object_color", ((1.0, 1.0, 1.0), (0.7, 0.5, 0.3), (0.1, 0.8, 0.9)), "Object RGB tint."),
+    PerturbationAxis("object_texture", ("nominal", "checkerboard", "marble"), "Object texture map."),
+    PerturbationAxis("object_size", (1.0, 0.9, 0.8), "Object scale multiplier (1.0 = nominal)."),
+    PerturbationAxis("object_mass", (1.0, 0.8, 1.5), "Object mass multiplier."),
+    PerturbationAxis("object_friction", (1.0, 0.7, 1.5), "Object friction coefficient multiplier."),
+    PerturbationAxis(
+        "lighting_intensity", (1.0, 0.5, 0.1), "Lighting intensity multiplier (1.0 = nominal, 0.1 ≈ 1 lux)."
+    ),
+    PerturbationAxis(
+        "lighting_color",
+        ((1.0, 1.0, 1.0), (1.0, 0.6, 0.3), (0.3, 0.6, 1.0)),
+        "Lighting RGB tint (warm / cool).",
+    ),
+    PerturbationAxis("background_texture", ("nominal", "wood", "white_noise"), "Background / wall texture."),
+    PerturbationAxis("table_height", (0.0, 0.015, -0.03), "Table height delta in meters (±3cm)."),
+    PerturbationAxis("table_friction", (1.0, 0.7, 1.5), "Table friction coefficient multiplier."),
+    PerturbationAxis("distractor_count", (0, 5, 10), "Number of clutter distractor objects on table."),
+    PerturbationAxis(
+        "camera_pose",
+        ((0.0, 0.0, 0.0), (0.05, 0.05, 0.087), (0.10, 0.10, 0.175)),
+        "Camera pose jitter (dx, dy, dyaw_rad).",
+    ),
+    PerturbationAxis("rgb_noise", (0.0, 0.02, 0.05), "Gaussian RGB noise sigma (in [0,1])."),
+    PerturbationAxis("depth_noise", (0.0, 0.005, 0.02), "Gaussian depth noise sigma in meters."),
 )
 
 
@@ -110,4 +92,4 @@ __all__ = [
     "axis_by_key",
     "single_axis_sweep",
     "multi_axis_combined",
-    ]
+]

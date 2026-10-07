@@ -60,9 +60,7 @@ def get_runtime_factory(runtime_id: str) -> RuntimeFactorySpec:
     try:
         return _REGISTRY[runtime_id]
     except KeyError as exc:
-        raise UnknownRuntimeError(
-            f"unknown runtime {runtime_id!r}; known: {sorted(_REGISTRY)}"
-        ) from exc
+        raise UnknownRuntimeError(f"unknown runtime {runtime_id!r}; known: {sorted(_REGISTRY)}") from exc
 
 
 def build_runtime(runtime_id: str, *, backend: str, **kwargs: Any) -> SimRuntimeV2:

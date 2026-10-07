@@ -46,9 +46,7 @@ def main() -> None:
     parser.add_argument(
         "--output",
         type=Path,
-        default=Path(
-            "artifacts/dual_flexiv_tabletop_rearrangement_lod_v1/render_benchmark.json"
-        ),
+        default=Path("artifacts/dual_flexiv_tabletop_rearrangement_lod_v1/render_benchmark.json"),
     )
     parser.add_argument("--warmup-frames", type=int, default=1)
     parser.add_argument("--measured-frames", type=int, default=8)

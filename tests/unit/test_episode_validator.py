@@ -33,8 +33,7 @@ def test_reject_length_mismatch():
 
 
 def test_reject_zero_steps():
-    ep = Episode(qpos=np.zeros((0, 7), dtype=np.float32),
-                 action=np.zeros((0, 8), dtype=np.float32))
+    ep = Episode(qpos=np.zeros((0, 7), dtype=np.float32), action=np.zeros((0, 8), dtype=np.float32))
     with pytest.raises(ValidationError, match="zero steps"):
         validate_episode(ep)
 

@@ -210,10 +210,7 @@ def pair_candidates(family: str) -> tuple[ProgramSpec, ...]:
                         Clause("rank", first_target, first_rank, count),
                         Clause("rank", second_target, second_rank, count),
                     )
-                    key = (
-                        f"pair_rank_{first_rank}_{second_rank}_k{count}"
-                        f"_t{first_target}{second_target}"
-                    )
+                    key = f"pair_rank_{first_rank}_{second_rank}_k{count}_t{first_target}{second_target}"
                     programs.append(ProgramSpec(key, clauses, family))
     else:
         raise ValueError(f"Unknown family: {family}")

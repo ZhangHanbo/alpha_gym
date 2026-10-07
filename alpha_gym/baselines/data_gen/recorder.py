@@ -88,15 +88,18 @@ class Recorder:
             accepted.append(ep)
             ds.add(ep)
 
-        ds.meta.update({
-            "task_id": self.generator.spec.task_id if hasattr(self.generator, "spec") else None,
-            "robot_type": (self.generator.spec.embodiment_name
-                           if hasattr(self.generator, "spec") else "unknown"),
-            "n_attempted": n_episodes,
-            "n_accepted": len(accepted),
-            "n_rejected": n_episodes - len(accepted),
-            "language_instruction": language_instruction,
-        })
+        ds.meta.update(
+            {
+                "task_id": self.generator.spec.task_id if hasattr(self.generator, "spec") else None,
+                "robot_type": (
+                    self.generator.spec.embodiment_name if hasattr(self.generator, "spec") else "unknown"
+                ),
+                "n_attempted": n_episodes,
+                "n_accepted": len(accepted),
+                "n_rejected": n_episodes - len(accepted),
+                "language_instruction": language_instruction,
+            }
+        )
         ds.save()
         log.info("recorded %d/%d episodes to %s", len(accepted), n_episodes, self.out_root)
         return ds
@@ -104,6 +107,7 @@ class Recorder:
 
 def _detect_sim_version() -> str:
     from importlib.metadata import PackageNotFoundError, version
+
     try:
         return f"pybullet=={version('pybullet')}"
     except PackageNotFoundError:
@@ -114,6 +118,7 @@ def _asset_bundle_sha() -> str:
     """Hash the registered asset URIs so determinism tests can detect drift."""
     try:
         from alpha_gym.assets import all_records
+
         h = hashlib.sha256()
         for rec in all_records().values():
             h.update(rec.name.encode())

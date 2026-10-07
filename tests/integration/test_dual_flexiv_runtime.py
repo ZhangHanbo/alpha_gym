@@ -71,9 +71,7 @@ def test_combined_flexiv_model_ik_control_gripper_and_three_cameras():
         assert hold.info["accepted"]
         assert all(hold.info["ik"][name]["valid"] for name in world.robot_names)
 
-        values = hold_umi_action(
-            right_gripper_normalized=1.0, left_gripper_normalized=0.5
-        ).values.copy()
+        values = hold_umi_action(right_gripper_normalized=1.0, left_gripper_normalized=0.5).values.copy()
         values[2] = 0.003
         command = ActionCommand(values, ACTION_CONTRACT, ACTION_FRAME)
         decoded = decode_umi_action(command)

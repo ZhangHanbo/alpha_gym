@@ -49,5 +49,6 @@ __all__ = [
 def __getattr__(name: str):
     if name in {"T08RunConfig", "T08RunResult", "run_t08"}:
         from alpha_gym.benchmarks.causal_dual_flexiv_tabletop_rearrangement import runner
+
         return getattr(runner, name)
     raise AttributeError(name)

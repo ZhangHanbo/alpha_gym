@@ -33,10 +33,7 @@ def test_hive_umi_asset_is_discovered_and_frozen_urdf_matches():
     assert len(collisions) == 5
     assert all(item["source_objects"] == item["output_objects"] for item in collisions)
     assert collisions[0]["strategy"] == "simplified_per_source_object_convex_hulls"
-    assert all(
-        item["strategy"] == "per_source_object_convex_hulls"
-        for item in collisions[1:]
-    )
+    assert all(item["strategy"] == "per_source_object_convex_hulls" for item in collisions[1:])
     assert sum(item["output_faces"] for item in collisions) < 700_000
     assert sum(item["output_faces"] for item in collisions) < 0.18 * sum(
         item["source_faces"] for item in collisions

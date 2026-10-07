@@ -104,8 +104,7 @@ def solve_t08(
         print(completed.stdout, end="")
     if completed.returncode:
         raise RuntimeError(
-            f"isolated PDDLStream worker failed ({completed.returncode}): "
-            f"{completed.stderr[-2000:]}"
+            f"isolated PDDLStream worker failed ({completed.returncode}): {completed.stderr[-2000:]}"
         )
     prefix = "ALPHA_GYM_PDDL_RESULT="
     result_line = next(
@@ -116,8 +115,7 @@ def solve_t08(
         raise RuntimeError("isolated PDDLStream worker returned no machine-readable result")
     payload = json.loads(result_line.removeprefix(prefix))
     actions = tuple(
-        TAMPAction(str(action["name"]), tuple(action["arguments"]))
-        for action in payload["actions"]
+        TAMPAction(str(action["name"]), tuple(action["arguments"])) for action in payload["actions"]
     )
     return TAMPSolution(
         actions=actions,

@@ -53,9 +53,7 @@ def register(name: str, predicate: Predicate) -> None:
 
 def get(name: str) -> Predicate:
     if name not in REGISTRY:
-        raise UnknownSuccessPredicateError(
-            f"unknown success predicate {name!r}; known: {sorted(REGISTRY)}"
-        )
+        raise UnknownSuccessPredicateError(f"unknown success predicate {name!r}; known: {sorted(REGISTRY)}")
     return REGISTRY[name]
 
 
@@ -67,9 +65,7 @@ def evaluate(name: str, obs: dict[str, Any], info: dict[str, Any], extras: dict[
     except SuccessEvaluationError:
         raise
     except Exception as exc:
-        raise SuccessPredicateError(
-            f"success predicate {name!r} raised {type(exc).__name__}: {exc}"
-        ) from exc
+        raise SuccessPredicateError(f"success predicate {name!r} raised {type(exc).__name__}: {exc}") from exc
 
 
 def evaluate_step(
@@ -128,7 +124,14 @@ def native_success(obs, info, extras) -> bool:
 register("native_success", native_success)
 
 __all__ = [
-    "MissingSuccessInputError", "Predicate", "REGISTRY", "SuccessEvaluationError",
-    "SuccessPredicateError", "UnknownSuccessPredicateError", "evaluate", "evaluate_step",
-    "get", "register",
+    "MissingSuccessInputError",
+    "Predicate",
+    "REGISTRY",
+    "SuccessEvaluationError",
+    "SuccessPredicateError",
+    "UnknownSuccessPredicateError",
+    "evaluate",
+    "evaluate_step",
+    "get",
+    "register",
 ]
