@@ -18,11 +18,14 @@ def main() -> None:
     parser.add_argument("--horizon", type=int, default=200)
     parser.add_argument("--gui", action="store_true")
     parser.add_argument("--dual", action="store_true", help="two Franka arms in one environment")
+    parser.add_argument("--position-force", action="store_true", help="explicit 18D dual position contract")
     parser.add_argument("--ready-file", type=Path)
     parser.add_argument("--preflight-json", type=Path)
     args = parser.parse_args()
     if not 0 <= args.port <= 65535 or args.horizon <= 0:
         parser.error("port must be 0..65535 and horizon must be positive")
+    if args.position_force and not args.dual:
+        parser.error("--position-force requires --dual")
     report = inspect_environment()
     if args.preflight_json:
         args.preflight_json.parent.mkdir(parents=True, exist_ok=True)
@@ -54,6 +57,7 @@ def main() -> None:
 
         from .adapter import IsaacFrankaProvider
         from .demo_scene import FrankaScene
+        from .position import IsaacPositionProvider
 
         stop = threading.Event()
         for signum in (signal.SIGINT, signal.SIGTERM):
@@ -79,12 +83,14 @@ def main() -> None:
             else:
                 cast(IsaacFrankaProvider, provider).idle()
 
+        def provider_factory():
+            engine = FrankaScene(isaac_version=report["installed_isaacsim"], dual=args.dual)
+            if args.position_force:
+                return IsaacPositionProvider(engine, horizon=args.horizon)
+            return IsaacFrankaProvider(engine, horizon=args.horizon, dual=args.dual)
+
         serve(
-            lambda: IsaacFrankaProvider(
-                FrankaScene(isaac_version=report["installed_isaacsim"], dual=args.dual),
-                horizon=args.horizon,
-                dual=args.dual,
-            ),
+            provider_factory,
             endpoint=f"127.0.0.1:{args.port}",
             ready=ready,
             stop=stop,

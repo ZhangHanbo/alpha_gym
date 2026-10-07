@@ -1179,8 +1179,8 @@
       "file_token": "KUIKbhu7yo0oTkxVzDpc3vkQnhK",
       "url": "https://sii-czxy.feishu.cn/file/KUIKbhu7yo0oTkxVzDpc3vkQnhK",
       "folder_token": "CcGRfA3bplxzD8dYSLgcyRUXntd",
-      "sha256": "6db2b225f4e61f2ee7a1fb1e7a6194b26240ad1efe9e7d2498af6ebc6d37dfb8",
-      "verified_at": "2026-10-07T14:18:01.815345+00:00",
+      "sha256": "5047250586bc4dccd6d48285fd3d8618b907ad752d00224ff740f51937b3127a",
+      "verified_at": "2026-10-07T16:58:44.982653+00:00",
       "owner_open_id": "ou_71c451b032d27a5b6bd409b36205a892"
     },
     "docs/FAIRNESS_FIXES_ACCEPTANCE_20261007.md": {
@@ -1190,6 +1190,24 @@
       "folder_token": "CcGRfA3bplxzD8dYSLgcyRUXntd",
       "sha256": "f087997a2b6653a0862dcfe8c701ad3345ca61cada0675e6e81b28ad8c432467",
       "verified_at": "2026-10-07T14:18:05.587645+00:00",
+      "owner_open_id": "ou_71c451b032d27a5b6bd409b36205a892"
+    },
+    "docs/ISAAC_POSITION_CONTROL_ACCEPTANCE_20261008.md": {
+      "remote_type": "markdown",
+      "file_token": "BRMQbqeN4oJuOyx1GxOczoaknvb",
+      "url": "https://sii-czxy.feishu.cn/file/BRMQbqeN4oJuOyx1GxOczoaknvb",
+      "folder_token": "CcGRfA3bplxzD8dYSLgcyRUXntd",
+      "sha256": "dea87c683778722c30fd7d67a4f455cc4685c7a9ddf5698b700d82f160981bcd",
+      "verified_at": "2026-10-07T16:58:41.913424+00:00",
+      "owner_open_id": "ou_71c451b032d27a5b6bd409b36205a892"
+    },
+    "artifacts/isaac_position_20261008/native_run/isaac_position.mp4": {
+      "remote_type": "file",
+      "file_token": "UE0Tb28fGoc13yxn520ckBUQnVf",
+      "url": "https://sii-czxy.feishu.cn/file/UE0Tb28fGoc13yxn520ckBUQnVf",
+      "folder_token": "CcGRfA3bplxzD8dYSLgcyRUXntd",
+      "sha256": "44bd2651dc8a2e1109759debf48436f3c3efaf866a7d6497694cc175eac338bd",
+      "verified_at": "2026-10-07T16:58:50.929958+00:00",
       "owner_open_id": "ou_71c451b032d27a5b6bd409b36205a892"
     }
   },

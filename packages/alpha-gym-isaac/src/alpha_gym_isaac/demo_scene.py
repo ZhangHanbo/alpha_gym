@@ -123,7 +123,7 @@ class FrankaScene:
         self.world.reset()
         self.arm_indices = np.array([self.robot.get_dof_index(n) for n in JOINT_NAMES])
         self.finger_indices = np.array([self.robot.get_dof_index(n) for n in FINGER_NAMES])
-        limits = []
+        limits, velocities = [], []
         for robot in self.robots.values():
             if [robot.get_dof_index(n) for n in JOINT_NAMES] != self.arm_indices.tolist() or [
                 robot.get_dof_index(n) for n in FINGER_NAMES
@@ -133,7 +133,9 @@ class FrankaScene:
             limits.append(
                 np.column_stack((properties["lower"], properties["upper"]))[self.arm_indices].copy()
             )
+            velocities.append(properties["maxVelocity"][self.arm_indices].copy())
         self.joint_limits = np.stack(limits) if dual else limits[0]
+        self.max_velocities = np.stack(velocities) if dual else velocities[0]
         self.camera.initialize()
         self.camera.add_distance_to_image_plane_to_frame()
         self.closed = False
@@ -158,16 +160,47 @@ class FrankaScene:
         if self.clock() != before:
             raise RuntimeError("soft reset unexpectedly advanced the physics clock")
 
-    def apply(self, joint_positions: np.ndarray, width: float | np.ndarray) -> None:
+    def apply(
+        self,
+        joint_positions: np.ndarray,
+        width: float | np.ndarray,
+        forces: np.ndarray | None = None,
+    ) -> None:
         targets = np.asarray(joint_positions).reshape(len(self.robots), 7)
         widths = np.asarray(width).reshape(len(self.robots))
         for i, robot in enumerate(self.robots.values()):
+            if forces is not None:
+                robot.get_articulation_controller().set_max_efforts(
+                    np.full(2, forces[i]), joint_indices=self.finger_indices
+                )
             robot.apply_action(
                 self.action_type(
                     joint_positions=np.r_[targets[i], widths[i] / 2, widths[i] / 2],
                     joint_indices=np.r_[self.arm_indices, self.finger_indices],
                 )
             )
+
+    def actuator_properties(self) -> dict:
+        """Read loaded asset/PhysX actuator settings, rather than assumed defaults."""
+        return {
+            name: {
+                "stiffness": np.asarray(robot.get_articulation_controller().get_gains()[0]).copy(),
+                "damping": np.asarray(robot.get_articulation_controller().get_gains()[1]).copy(),
+                "max_efforts": np.asarray(robot.get_articulation_controller().get_max_efforts()).copy(),
+                "dof_names": tuple(robot.dof_names),
+            }
+            for name, robot in self.robots.items()
+        }
+
+    def command_readback(self) -> dict:
+        targets, efforts = [], []
+        for robot in self.robots.values():
+            action = robot.get_applied_action()
+            targets.append(np.asarray(action.joint_positions).copy())
+            efforts.append(
+                np.asarray(robot.get_articulation_controller().get_max_efforts())[self.finger_indices].copy()
+            )
+        return {"joint_targets": np.stack(targets), "finger_force_limits_n": np.stack(efforts)}
 
     def step(self) -> None:
         self.world.step(render=False, update_fabric=True)

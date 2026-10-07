@@ -333,3 +333,72 @@ def test_invalid_right_arm_rejects_both_before_execution():
         provider.step(action, DUAL_CONTRACT, "joint")
     assert provider.clock()[:2] == (0, 10)
     assert not hasattr(engine, "target")
+
+
+class PositionEngineDouble(DualEngineDouble):
+    def __init__(self):
+        super().__init__()
+        self.max_velocities = np.full((2, 7), 2.0)
+        self.forces = np.full(2, 20.0)
+        self.applications = 0
+
+    def apply(self, q, width, forces=None):
+        super().apply(q, width)
+        self.forces = forces.copy()
+        self.applications += 1
+
+    def actuator_properties(self):
+        return {}
+
+    def command_readback(self):
+        return {
+            "joint_targets": np.column_stack((self.target, self.width / 2, self.width / 2)),
+            "finger_force_limits_n": np.repeat(self.forces[:, None], 2, axis=1),
+        }
+
+
+def test_explicit_position_matches_shared_reference_and_records_force():
+    from alpha_gym_isaac.position import POSITION_CONTRACT, IsaacPositionProvider
+
+    from alpha_gym.simulations.controllers import JointPositionController, JointTarget
+
+    engine = PositionEngineDouble()
+    provider = IsaacPositionProvider(engine, horizon=1)
+    action = np.tile(np.r_[HOME + 0.3, 0.04, 8.0], (2, 1))
+    result = provider.step(action.ravel(), POSITION_CONTRACT, "joint")["result"].fields
+    assert provider.clock()[:2] == (1, 22) and engine.applications == 12
+    assert result["truncated"]
+    expected = JointPositionController().limit(
+        JointTarget("position", action[0, :7], 0.04, 8.0),
+        position=HOME,
+        lower=np.full(7, -3.0),
+        upper=np.full(7, 3.0),
+        max_velocity=np.full(7, 2.0 * 0.82),
+        dt=0.05,
+    )
+    motor = result["info"]["motor_command"].reshape(2, 9)
+    np.testing.assert_allclose(motor[:, :7], np.tile(expected.values, (2, 1)), atol=1e-12)
+    np.testing.assert_allclose(motor[:, 7], 0.076)
+    np.testing.assert_array_equal(motor[:, 8], 8.0)
+    with pytest.raises(ValueError, match="episode finished"):
+        provider.step(action.ravel(), POSITION_CONTRACT, "joint")
+    assert engine.applications == 12
+
+
+def test_explicit_position_invalid_force_is_atomic_and_readback_faults():
+    from alpha_gym_isaac.position import POSITION_CONTRACT, IsaacPositionProvider
+
+    engine = PositionEngineDouble()
+    provider = IsaacPositionProvider(engine)
+    action = np.tile(np.r_[HOME, 0.08, 8.0], 2)
+    action[-1] = 41
+    with pytest.raises(ValueError, match="force"):
+        provider.step(action, POSITION_CONTRACT, "joint")
+    assert engine.applications == 0 and provider.clock()[1] == 10
+    action[-1] = 8
+    engine.command_readback = lambda: {
+        "joint_targets": np.zeros((2, 9)),
+        "finger_force_limits_n": np.zeros((2, 2)),
+    }
+    with pytest.raises(RuntimeError, match="readback"):
+        provider.step(action, POSITION_CONTRACT, "joint")
