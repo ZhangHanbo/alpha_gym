@@ -1,0 +1,490 @@
+﻿simulation,task_id,level,status,seed,detail,evidence
+pybullet,object_centric.causal_dual_franka_v1,registered_task,PASS,0,10个可视场景；完整工程检查；原成功/碰撞门槛,pybullet/full_verified/summary.json
+pybullet,long_horizon.causal_dual_flexiv_t08_v1,registered_task,PASS,0,fresh PDDLStream补丁及新编译Downward，8/8物理动作及最终谓词,pybullet/t08/e2e_report.json
+isaac,object_centric.causal_dual_franka_v1,registered_task_backend,UNSUPPORTED,,未新增此注册任务适配器；准确声明支持范围,docs/SIMULATION_SUPPORT.md
+isaac,long_horizon.causal_dual_flexiv_t08_v1,registered_task_backend,UNSUPPORTED,,未新增此注册任务适配器；准确声明支持范围,docs/SIMULATION_SUPPORT.md
+sapien,object_centric.causal_dual_franka_v1,registered_task_backend,UNSUPPORTED,,未新增此注册任务适配器；准确声明支持范围,docs/SIMULATION_SUPPORT.md
+sapien,long_horizon.causal_dual_flexiv_t08_v1,registered_task_backend,UNSUPPORTED,,未新增此注册任务适配器；准确声明支持范围,docs/SIMULATION_SUPPORT.md
+pybullet,test_composition_00,composition_definition,PASS,538299002,"move every green block to the left target zone, then move every red block to the center target zone. | 首试、固定种子",composition_verified/test_composition_00.json
+pybullet,test_composition_01,composition_definition,PASS,1337057903,"move every green block to the left target zone, then move every blue block to the right target zone. | 首试、固定种子",composition_verified/test_composition_01.json
+pybullet,test_composition_02,composition_definition,PASS,1396987781,"move every red block to the left target zone, then move every green block to the right target zone. | 首试、固定种子",composition_verified/test_composition_02.json
+pybullet,test_composition_03,composition_definition,PASS,386748985,"move every red block to the center target zone, then move every green block to the left target zone. | 首试、固定种子",composition_verified/test_composition_03.json
+pybullet,test_composition_04,composition_definition,PASS,205757092,"move every red block to the center target zone, then move every blue block to the right target zone. | 首试、固定种子",composition_verified/test_composition_04.json
+pybullet,test_composition_05,composition_definition,PASS,958274014,"move every blue block to the right target zone, then move every green block to the left target zone. | 首试、固定种子",composition_verified/test_composition_05.json
+pybullet,test_composition_06,composition_definition,PASS,1128460394,"move every blue block to the right target zone, then move every red block to the left target zone. | 首试、固定种子",composition_verified/test_composition_06.json
+pybullet,test_composition_07,composition_definition,PASS,359768014,"move every blue block to the right target zone, then move every red block to the center target zone. | 首试、固定种子",composition_verified/test_composition_07.json
+pybullet,test_composition_08,composition_definition,PASS,183172759,"move the three blocks initially in the left region to the left target zone, then move the three blocks initially in the center region to the center target zone. | 首试、固定种子",composition_verified/test_composition_08.json
+pybullet,test_composition_09,composition_definition,PASS,1498400659,"move the three blocks initially in the left region to the left target zone, then move the three blocks initially in the right region to the right target zone. | 首试、固定种子",composition_verified/test_composition_09.json
+pybullet,test_composition_10,composition_definition,PASS,550912692,"move the three blocks initially in the center region to the left target zone, then move the three blocks initially in the left region to the right target zone. | 首试、固定种子",composition_verified/test_composition_10.json
+pybullet,test_composition_11,composition_definition,PASS,2080663464,"move the three blocks initially in the center region to the center target zone, then move the three blocks initially in the left region to the left target zone. | 首试、固定种子",composition_verified/test_composition_11.json
+pybullet,test_composition_12,composition_definition,PASS,1280374140,"move the three blocks initially in the center region to the center target zone, then move the three blocks initially in the right region to the right target zone. | 首试、固定种子",composition_verified/test_composition_12.json
+pybullet,test_composition_13,composition_definition,PASS,25510860,"move the three blocks initially in the right region to the right target zone, then move the three blocks initially in the left region to the left target zone. | 首试、固定种子",composition_verified/test_composition_13.json
+pybullet,test_composition_14,composition_definition,PASS,62778437,"move the three blocks initially in the right region to the right target zone, then move the three blocks initially in the center region to the left target zone. | 首试、固定种子",composition_verified/test_composition_14.json
+pybullet,test_composition_15,composition_definition,PASS,825454079,"move the three blocks initially in the right region to the right target zone, then move the three blocks initially in the center region to the center target zone. | 首试、固定种子",composition_verified/test_composition_15.json
+pybullet,test_composition_16,composition_definition,PASS,2082707529,"move the largest 1 blocks to the left target zone, then move the smallest 1 blocks to the center target zone. | 首试、固定种子",composition_verified/test_composition_16.json
+pybullet,test_composition_17,composition_definition,PASS,473977621,"move the largest 2 blocks to the left target zone, then move the smallest 2 blocks to the right target zone. | 首试、固定种子",composition_verified/test_composition_17.json
+pybullet,test_composition_18,composition_definition,PASS,725268508,"move the largest 3 blocks to the left target zone, then move the smallest 3 blocks to the right target zone. | 首试、固定种子",composition_verified/test_composition_18.json
+pybullet,test_composition_19,composition_definition,PASS,520127203,"move the largest 3 blocks to the center target zone, then move the smallest 3 blocks to the left target zone. | 首试、固定种子",composition_verified/test_composition_19.json
+pybullet,test_composition_20,composition_definition,PASS,1452406342,"move the smallest 1 blocks to the center target zone, then move the largest 1 blocks to the right target zone. | 首试、固定种子",composition_verified/test_composition_20.json
+pybullet,test_composition_21,composition_definition,PASS,58405088,"move the smallest 2 blocks to the right target zone, then move the largest 2 blocks to the left target zone. | 首试、固定种子",composition_verified/test_composition_21.json
+pybullet,test_composition_22,composition_definition,PASS,2011600090,"move the smallest 3 blocks to the right target zone, then move the largest 3 blocks to the left target zone. | 首试、固定种子",composition_verified/test_composition_22.json
+pybullet,test_composition_23,composition_definition,PASS,291468407,"move the smallest 3 blocks to the right target zone, then move the largest 3 blocks to the center target zone. | 首试、固定种子",composition_verified/test_composition_23.json
+pybullet,test_id_00,composition_definition,PASS,538299002,"move every green block to the left target zone, then move every red block to the right target zone. | 首试、固定种子",composition_verified/test_id_00.json
+pybullet,test_id_01,composition_definition,PASS,1337057903,"move every green block to the center target zone, then move every red block to the left target zone. | 首试、固定种子",composition_verified/test_id_01.json
+pybullet,test_id_02,composition_definition,PASS,1396987781,"move every green block to the center target zone, then move every red block to the right target zone. | 首试、固定种子",composition_verified/test_id_02.json
+pybullet,test_id_03,composition_definition,PASS,386748985,"move every green block to the right target zone, then move every red block to the left target zone. | 首试、固定种子",composition_verified/test_id_03.json
+pybullet,test_id_04,composition_definition,PASS,205757092,"move every green block to the right target zone, then move every red block to the center target zone. | 首试、固定种子",composition_verified/test_id_04.json
+pybullet,test_id_05,composition_definition,PASS,958274014,"move every green block to the left target zone, then move every blue block to the center target zone. | 首试、固定种子",composition_verified/test_id_05.json
+pybullet,test_id_06,composition_definition,PASS,1128460394,"move every green block to the center target zone, then move every blue block to the left target zone. | 首试、固定种子",composition_verified/test_id_06.json
+pybullet,test_id_07,composition_definition,PASS,359768014,"move every green block to the center target zone, then move every blue block to the right target zone. | 首试、固定种子",composition_verified/test_id_07.json
+pybullet,test_id_08,composition_definition,PASS,183172759,"move the three blocks initially in the left region to the left target zone, then move the three blocks initially in the center region to the right target zone. | 首试、固定种子",composition_verified/test_id_08.json
+pybullet,test_id_09,composition_definition,PASS,1498400659,"move the three blocks initially in the left region to the center target zone, then move the three blocks initially in the center region to the left target zone. | 首试、固定种子",composition_verified/test_id_09.json
+pybullet,test_id_10,composition_definition,PASS,550912692,"move the three blocks initially in the left region to the center target zone, then move the three blocks initially in the center region to the right target zone. | 首试、固定种子",composition_verified/test_id_10.json
+pybullet,test_id_11,composition_definition,PASS,2080663464,"move the three blocks initially in the left region to the right target zone, then move the three blocks initially in the center region to the left target zone. | 首试、固定种子",composition_verified/test_id_11.json
+pybullet,test_id_12,composition_definition,PASS,1280374140,"move the three blocks initially in the left region to the right target zone, then move the three blocks initially in the center region to the center target zone. | 首试、固定种子",composition_verified/test_id_12.json
+pybullet,test_id_13,composition_definition,PASS,25510860,"move the three blocks initially in the left region to the left target zone, then move the three blocks initially in the right region to the center target zone. | 首试、固定种子",composition_verified/test_id_13.json
+pybullet,test_id_14,composition_definition,PASS,62778437,"move the three blocks initially in the left region to the center target zone, then move the three blocks initially in the right region to the left target zone. | 首试、固定种子",composition_verified/test_id_14.json
+pybullet,test_id_15,composition_definition,PASS,825454079,"move the three blocks initially in the left region to the center target zone, then move the three blocks initially in the right region to the right target zone. | 首试、固定种子",composition_verified/test_id_15.json
+pybullet,test_id_16,composition_definition,PASS,2082707529,"move the largest 1 blocks to the left target zone, then move the smallest 1 blocks to the right target zone. | 首试、固定种子",composition_verified/test_id_16.json
+pybullet,test_id_17,composition_definition,PASS,473977621,"move the largest 1 blocks to the center target zone, then move the smallest 1 blocks to the left target zone. | 首试、固定种子",composition_verified/test_id_17.json
+pybullet,test_id_18,composition_definition,PASS,725268508,"move the largest 1 blocks to the center target zone, then move the smallest 1 blocks to the right target zone. | 首试、固定种子",composition_verified/test_id_18.json
+pybullet,test_id_19,composition_definition,PASS,520127203,"move the largest 1 blocks to the right target zone, then move the smallest 1 blocks to the left target zone. | 首试、固定种子",composition_verified/test_id_19.json
+pybullet,test_id_20,composition_definition,PASS,1452406342,"move the largest 1 blocks to the right target zone, then move the smallest 1 blocks to the center target zone. | 首试、固定种子",composition_verified/test_id_20.json
+pybullet,test_id_21,composition_definition,PASS,58405088,"move the largest 2 blocks to the left target zone, then move the smallest 2 blocks to the center target zone. | 首试、固定种子",composition_verified/test_id_21.json
+pybullet,test_id_22,composition_definition,PASS,2011600090,"move the largest 2 blocks to the center target zone, then move the smallest 2 blocks to the left target zone. | 首试、固定种子",composition_verified/test_id_22.json
+pybullet,test_id_23,composition_definition,PASS,291468407,"move the largest 2 blocks to the center target zone, then move the smallest 2 blocks to the right target zone. | 首试、固定种子",composition_verified/test_id_23.json
+pybullet,test_paraphrase_00,composition_definition,PASS,538299002,"First complete this step: move every green block to the left target zone; after that, do this: move every red block to the right target zone. | 首试、固定种子",composition_verified/test_paraphrase_00.json
+pybullet,test_paraphrase_01,composition_definition,PASS,1337057903,"First complete this step: move every green block to the center target zone; after that, do this: move every red block to the left target zone. | 首试、固定种子",composition_verified/test_paraphrase_01.json
+pybullet,test_paraphrase_02,composition_definition,PASS,1396987781,"First complete this step: move every green block to the center target zone; after that, do this: move every red block to the right target zone. | 首试、固定种子",composition_verified/test_paraphrase_02.json
+pybullet,test_paraphrase_03,composition_definition,PASS,386748985,"First complete this step: move every green block to the right target zone; after that, do this: move every red block to the left target zone. | 首试、固定种子",composition_verified/test_paraphrase_03.json
+pybullet,test_paraphrase_04,composition_definition,PASS,205757092,"First complete this step: move every green block to the right target zone; after that, do this: move every red block to the center target zone. | 首试、固定种子",composition_verified/test_paraphrase_04.json
+pybullet,test_paraphrase_05,composition_definition,PASS,958274014,"First complete this step: move every green block to the left target zone; after that, do this: move every blue block to the center target zone. | 首试、固定种子",composition_verified/test_paraphrase_05.json
+pybullet,test_paraphrase_06,composition_definition,PASS,1128460394,"First complete this step: move every green block to the center target zone; after that, do this: move every blue block to the left target zone. | 首试、固定种子",composition_verified/test_paraphrase_06.json
+pybullet,test_paraphrase_07,composition_definition,PASS,359768014,"First complete this step: move every green block to the center target zone; after that, do this: move every blue block to the right target zone. | 首试、固定种子",composition_verified/test_paraphrase_07.json
+pybullet,test_paraphrase_08,composition_definition,PASS,183172759,"First complete this step: move the three blocks initially in the left region to the left target zone; after that, do this: move the three blocks initially in the center region to the right target zone. | 首试、固定种子",composition_verified/test_paraphrase_08.json
+pybullet,test_paraphrase_09,composition_definition,PASS,1498400659,"First complete this step: move the three blocks initially in the left region to the center target zone; after that, do this: move the three blocks initially in the center region to the left target zone. | 首试、固定种子",composition_verified/test_paraphrase_09.json
+pybullet,test_paraphrase_10,composition_definition,PASS,550912692,"First complete this step: move the three blocks initially in the left region to the center target zone; after that, do this: move the three blocks initially in the center region to the right target zone. | 首试、固定种子",composition_verified/test_paraphrase_10.json
+pybullet,test_paraphrase_11,composition_definition,PASS,2080663464,"First complete this step: move the three blocks initially in the left region to the right target zone; after that, do this: move the three blocks initially in the center region to the left target zone. | 首试、固定种子",composition_verified/test_paraphrase_11.json
+pybullet,test_paraphrase_12,composition_definition,PASS,1280374140,"First complete this step: move the three blocks initially in the left region to the right target zone; after that, do this: move the three blocks initially in the center region to the center target zone. | 首试、固定种子",composition_verified/test_paraphrase_12.json
+pybullet,test_paraphrase_13,composition_definition,PASS,25510860,"First complete this step: move the three blocks initially in the left region to the left target zone; after that, do this: move the three blocks initially in the right region to the center target zone. | 首试、固定种子",composition_verified/test_paraphrase_13.json
+pybullet,test_paraphrase_14,composition_definition,PASS,62778437,"First complete this step: move the three blocks initially in the left region to the center target zone; after that, do this: move the three blocks initially in the right region to the left target zone. | 首试、固定种子",composition_verified/test_paraphrase_14.json
+pybullet,test_paraphrase_15,composition_definition,PASS,825454079,"First complete this step: move the three blocks initially in the left region to the center target zone; after that, do this: move the three blocks initially in the right region to the right target zone. | 首试、固定种子",composition_verified/test_paraphrase_15.json
+pybullet,test_paraphrase_16,composition_definition,PASS,2082707529,"First complete this step: move the largest 1 blocks to the left target zone; after that, do this: move the smallest 1 blocks to the right target zone. | 首试、固定种子",composition_verified/test_paraphrase_16.json
+pybullet,test_paraphrase_17,composition_definition,PASS,473977621,"First complete this step: move the largest 1 blocks to the center target zone; after that, do this: move the smallest 1 blocks to the left target zone. | 首试、固定种子",composition_verified/test_paraphrase_17.json
+pybullet,test_paraphrase_18,composition_definition,PASS,725268508,"First complete this step: move the largest 1 blocks to the center target zone; after that, do this: move the smallest 1 blocks to the right target zone. | 首试、固定种子",composition_verified/test_paraphrase_18.json
+pybullet,test_paraphrase_19,composition_definition,PASS,520127203,"First complete this step: move the largest 1 blocks to the right target zone; after that, do this: move the smallest 1 blocks to the left target zone. | 首试、固定种子",composition_verified/test_paraphrase_19.json
+pybullet,test_paraphrase_20,composition_definition,PASS,1452406342,"First complete this step: move the largest 1 blocks to the right target zone; after that, do this: move the smallest 1 blocks to the center target zone. | 首试、固定种子",composition_verified/test_paraphrase_20.json
+pybullet,test_paraphrase_21,composition_definition,PASS,58405088,"First complete this step: move the largest 2 blocks to the left target zone; after that, do this: move the smallest 2 blocks to the center target zone. | 首试、固定种子",composition_verified/test_paraphrase_21.json
+pybullet,test_paraphrase_22,composition_definition,PASS,2011600090,"First complete this step: move the largest 2 blocks to the center target zone; after that, do this: move the smallest 2 blocks to the left target zone. | 首试、固定种子",composition_verified/test_paraphrase_22.json
+pybullet,test_paraphrase_23,composition_definition,PASS,291468407,"First complete this step: move the largest 2 blocks to the center target zone; after that, do this: move the smallest 2 blocks to the right target zone. | 首试、固定种子",composition_verified/test_paraphrase_23.json
+pybullet,test_semantic_00,composition_definition,PASS,538299002,Completely organize the table by block color. Apply these rules in order: move every green block to the left target zone; move every red block to the center target zone; move every blue block to the right target zone. | 首试、固定种子,composition_verified/test_semantic_00.json
+pybullet,test_semantic_01,composition_definition,PASS,1337057903,Completely organize the table by block color. Apply these rules in order: move every blue block to the right target zone; move every red block to the center target zone; move every green block to the left target zone. | 首试、固定种子,composition_verified/test_semantic_01.json
+pybullet,test_semantic_02,composition_definition,PASS,1396987781,Completely organize the table by block color. Apply these rules in order: move every green block to the left target zone; move every red block to the right target zone; move every blue block to the center target zone. | 首试、固定种子,composition_verified/test_semantic_02.json
+pybullet,test_semantic_03,composition_definition,PASS,386748985,Completely organize the table by block color. Apply these rules in order: move every blue block to the center target zone; move every red block to the right target zone; move every green block to the left target zone. | 首试、固定种子,composition_verified/test_semantic_03.json
+pybullet,test_semantic_04,composition_definition,PASS,205757092,Completely organize the table by block color. Apply these rules in order: move every green block to the center target zone; move every red block to the left target zone; move every blue block to the right target zone. | 首试、固定种子,composition_verified/test_semantic_04.json
+pybullet,test_semantic_05,composition_definition,PASS,958274014,Completely organize the table by block color. Apply these rules in order: move every blue block to the right target zone; move every red block to the left target zone; move every green block to the center target zone. | 首试、固定种子,composition_verified/test_semantic_05.json
+pybullet,test_semantic_06,composition_definition,PASS,1128460394,Completely organize the table by block color. Apply these rules in order: move every green block to the center target zone; move every red block to the right target zone; move every blue block to the left target zone. | 首试、固定种子,composition_verified/test_semantic_06.json
+pybullet,test_semantic_07,composition_definition,PASS,359768014,Completely organize the table by block color. Apply these rules in order: move every blue block to the left target zone; move every red block to the right target zone; move every green block to the center target zone. | 首试、固定种子,composition_verified/test_semantic_07.json
+pybullet,test_semantic_08,composition_definition,PASS,183172759,Completely organize the table by block color. Apply these rules in order: move every green block to the right target zone; move every red block to the left target zone; move every blue block to the center target zone. | 首试、固定种子,composition_verified/test_semantic_08.json
+pybullet,test_semantic_09,composition_definition,PASS,1498400659,Completely organize the table by block color. Apply these rules in order: move every blue block to the center target zone; move every red block to the left target zone; move every green block to the right target zone. | 首试、固定种子,composition_verified/test_semantic_09.json
+pybullet,test_semantic_10,composition_definition,PASS,550912692,Completely organize the table by block color. Apply these rules in order: move every green block to the right target zone; move every red block to the center target zone; move every blue block to the left target zone. | 首试、固定种子,composition_verified/test_semantic_10.json
+pybullet,test_semantic_11,composition_definition,PASS,2080663464,Completely organize the table by block color. Apply these rules in order: move every blue block to the left target zone; move every red block to the center target zone; move every green block to the right target zone. | 首试、固定种子,composition_verified/test_semantic_11.json
+pybullet,test_semantic_12,composition_definition,PASS,1280374140,Completely reorganize the blocks by their initial regions. Apply these rules in order: move the three blocks initially in the left region to the left target zone; move the three blocks initially in the center region to the center target zone; move the three blocks initially in the right region to the right target zone. | 首试、固定种子,composition_verified/test_semantic_12.json
+pybullet,test_semantic_13,composition_definition,PASS,25510860,Completely reorganize the blocks by their initial regions. Apply these rules in order: move the three blocks initially in the right region to the right target zone; move the three blocks initially in the center region to the center target zone; move the three blocks initially in the left region to the left target zone. | 首试、固定种子,composition_verified/test_semantic_13.json
+pybullet,test_semantic_14,composition_definition,PASS,62778437,Completely reorganize the blocks by their initial regions. Apply these rules in order: move the three blocks initially in the left region to the left target zone; move the three blocks initially in the center region to the right target zone; move the three blocks initially in the right region to the center target zone. | 首试、固定种子,composition_verified/test_semantic_14.json
+pybullet,test_semantic_15,composition_definition,PASS,825454079,Completely reorganize the blocks by their initial regions. Apply these rules in order: move the three blocks initially in the right region to the center target zone; move the three blocks initially in the center region to the right target zone; move the three blocks initially in the left region to the left target zone. | 首试、固定种子,composition_verified/test_semantic_15.json
+pybullet,test_semantic_16,composition_definition,PASS,2082707529,Completely reorganize the blocks by their initial regions. Apply these rules in order: move the three blocks initially in the left region to the center target zone; move the three blocks initially in the center region to the left target zone; move the three blocks initially in the right region to the right target zone. | 首试、固定种子,composition_verified/test_semantic_16.json
+pybullet,test_semantic_17,composition_definition,PASS,473977621,Completely reorganize the blocks by their initial regions. Apply these rules in order: move the three blocks initially in the right region to the right target zone; move the three blocks initially in the center region to the left target zone; move the three blocks initially in the left region to the center target zone. | 首试、固定种子,composition_verified/test_semantic_17.json
+pybullet,test_semantic_18,composition_definition,PASS,725268508,Completely reorganize the blocks by their initial regions. Apply these rules in order: move the three blocks initially in the left region to the center target zone; move the three blocks initially in the center region to the right target zone; move the three blocks initially in the right region to the left target zone. | 首试、固定种子,composition_verified/test_semantic_18.json
+pybullet,test_semantic_19,composition_definition,PASS,520127203,Completely reorganize the blocks by their initial regions. Apply these rules in order: move the three blocks initially in the right region to the left target zone; move the three blocks initially in the center region to the right target zone; move the three blocks initially in the left region to the center target zone. | 首试、固定种子,composition_verified/test_semantic_19.json
+pybullet,test_semantic_20,composition_definition,PASS,1452406342,Completely reorganize the blocks by their initial regions. Apply these rules in order: move the three blocks initially in the left region to the right target zone; move the three blocks initially in the center region to the left target zone; move the three blocks initially in the right region to the center target zone. | 首试、固定种子,composition_verified/test_semantic_20.json
+pybullet,test_semantic_21,composition_definition,PASS,58405088,Completely reorganize the blocks by their initial regions. Apply these rules in order: move the three blocks initially in the right region to the center target zone; move the three blocks initially in the center region to the left target zone; move the three blocks initially in the left region to the right target zone. | 首试、固定种子,composition_verified/test_semantic_21.json
+pybullet,test_semantic_22,composition_definition,PASS,2011600090,Completely reorganize the blocks by their initial regions. Apply these rules in order: move the three blocks initially in the left region to the right target zone; move the three blocks initially in the center region to the center target zone; move the three blocks initially in the right region to the left target zone. | 首试、固定种子,composition_verified/test_semantic_22.json
+pybullet,test_semantic_23,composition_definition,PASS,291468407,Completely reorganize the blocks by their initial regions. Apply these rules in order: move the three blocks initially in the right region to the left target zone; move the three blocks initially in the center region to the center target zone; move the three blocks initially in the left region to the right target zone. | 首试、固定种子,composition_verified/test_semantic_23.json
+pybullet,test_visual_00,composition_definition,PASS,538299002,"move every green block to the left target zone, then move every red block to the right target zone. | 首试、固定种子",composition_verified/test_visual_00.json
+pybullet,test_visual_01,composition_definition,PASS,1337057903,"move every green block to the center target zone, then move every red block to the left target zone. | 首试、固定种子",composition_verified/test_visual_01.json
+pybullet,test_visual_02,composition_definition,PASS,1396987781,"move every green block to the center target zone, then move every red block to the right target zone. | 首试、固定种子",composition_verified/test_visual_02.json
+pybullet,test_visual_03,composition_definition,PASS,386748985,"move every green block to the right target zone, then move every red block to the left target zone. | 首试、固定种子",composition_verified/test_visual_03.json
+pybullet,test_visual_04,composition_definition,PASS,205757092,"move every green block to the right target zone, then move every red block to the center target zone. | 首试、固定种子",composition_verified/test_visual_04.json
+pybullet,test_visual_05,composition_definition,PASS,958274014,"move every green block to the left target zone, then move every blue block to the center target zone. | 首试、固定种子",composition_verified/test_visual_05.json
+pybullet,test_visual_06,composition_definition,PASS,1128460394,"move every green block to the center target zone, then move every blue block to the left target zone. | 首试、固定种子",composition_verified/test_visual_06.json
+pybullet,test_visual_07,composition_definition,PASS,359768014,"move every green block to the center target zone, then move every blue block to the right target zone. | 首试、固定种子",composition_verified/test_visual_07.json
+pybullet,test_visual_08,composition_definition,PASS,183172759,"move the three blocks initially in the left region to the left target zone, then move the three blocks initially in the center region to the right target zone. | 首试、固定种子",composition_verified/test_visual_08.json
+pybullet,test_visual_09,composition_definition,PASS,1498400659,"move the three blocks initially in the left region to the center target zone, then move the three blocks initially in the center region to the left target zone. | 首试、固定种子",composition_verified/test_visual_09.json
+pybullet,test_visual_10,composition_definition,PASS,550912692,"move the three blocks initially in the left region to the center target zone, then move the three blocks initially in the center region to the right target zone. | 首试、固定种子",composition_verified/test_visual_10.json
+pybullet,test_visual_11,composition_definition,PASS,2080663464,"move the three blocks initially in the left region to the right target zone, then move the three blocks initially in the center region to the left target zone. | 首试、固定种子",composition_verified/test_visual_11.json
+pybullet,test_visual_12,composition_definition,PASS,1280374140,"move the three blocks initially in the left region to the right target zone, then move the three blocks initially in the center region to the center target zone. | 首试、固定种子",composition_verified/test_visual_12.json
+pybullet,test_visual_13,composition_definition,PASS,25510860,"move the three blocks initially in the left region to the left target zone, then move the three blocks initially in the right region to the center target zone. | 首试、固定种子",composition_verified/test_visual_13.json
+pybullet,test_visual_14,composition_definition,PASS,62778437,"move the three blocks initially in the left region to the center target zone, then move the three blocks initially in the right region to the left target zone. | 首试、固定种子",composition_verified/test_visual_14.json
+pybullet,test_visual_15,composition_definition,PASS,825454079,"move the three blocks initially in the left region to the center target zone, then move the three blocks initially in the right region to the right target zone. | 首试、固定种子",composition_verified/test_visual_15.json
+pybullet,test_visual_16,composition_definition,PASS,2082707529,"move the largest 1 blocks to the left target zone, then move the smallest 1 blocks to the right target zone. | 首试、固定种子",composition_verified/test_visual_16.json
+pybullet,test_visual_17,composition_definition,PASS,473977621,"move the largest 1 blocks to the center target zone, then move the smallest 1 blocks to the left target zone. | 首试、固定种子",composition_verified/test_visual_17.json
+pybullet,test_visual_18,composition_definition,PASS,725268508,"move the largest 1 blocks to the center target zone, then move the smallest 1 blocks to the right target zone. | 首试、固定种子",composition_verified/test_visual_18.json
+pybullet,test_visual_19,composition_definition,PASS,520127203,"move the largest 1 blocks to the right target zone, then move the smallest 1 blocks to the left target zone. | 首试、固定种子",composition_verified/test_visual_19.json
+pybullet,test_visual_20,composition_definition,PASS,1452406342,"move the largest 1 blocks to the right target zone, then move the smallest 1 blocks to the center target zone. | 首试、固定种子",composition_verified/test_visual_20.json
+pybullet,test_visual_21,composition_definition,PASS,58405088,"move the largest 2 blocks to the left target zone, then move the smallest 2 blocks to the center target zone. | 首试、固定种子",composition_verified/test_visual_21.json
+pybullet,test_visual_22,composition_definition,PASS,2011600090,"move the largest 2 blocks to the center target zone, then move the smallest 2 blocks to the left target zone. | 首试、固定种子",composition_verified/test_visual_22.json
+pybullet,test_visual_23,composition_definition,PASS,291468407,"move the largest 2 blocks to the center target zone, then move the smallest 2 blocks to the right target zone. | 首试、固定种子",composition_verified/test_visual_23.json
+pybullet,train_any_00,composition_definition,PASS,64961122,move any 1 green blocks to the left target zone. | 首试、固定种子,composition_verified/train_any_00.json
+pybullet,train_any_01,composition_definition,PASS,295799953,move any 1 green blocks to the center target zone. | 首试、固定种子,composition_verified/train_any_01.json
+pybullet,train_any_02,composition_definition,PASS,577910846,move any 2 green blocks to the left target zone. | 首试、固定种子,composition_verified/train_any_02.json
+pybullet,train_any_03,composition_definition,PASS,1196465183,move any 2 green blocks to the right target zone. | 首试、固定种子,composition_verified/train_any_03.json
+pybullet,train_any_04,composition_definition,PASS,1700924091,move any 1 red blocks to the center target zone. | 首试、固定种子,composition_verified/train_any_04.json
+pybullet,train_any_05,composition_definition,PASS,2013312388,move any 1 red blocks to the right target zone. | 首试、固定种子,composition_verified/train_any_05.json
+pybullet,train_any_06,composition_definition,PASS,1524946204,move any 2 red blocks to the center target zone. | 首试、固定种子,composition_verified/train_any_06.json
+pybullet,train_any_07,composition_definition,PASS,1093200123,move any 2 red blocks to the left target zone. | 首试、固定种子,composition_verified/train_any_07.json
+pybullet,train_any_08,composition_definition,PASS,1323550810,move any 1 blue blocks to the right target zone. | 首试、固定种子,composition_verified/train_any_08.json
+pybullet,train_any_09,composition_definition,PASS,1337155326,move any 1 blue blocks to the left target zone. | 首试、固定种子,composition_verified/train_any_09.json
+pybullet,train_any_10,composition_definition,PASS,739196610,move any 2 blue blocks to the right target zone. | 首试、固定种子,composition_verified/train_any_10.json
+pybullet,train_any_11,composition_definition,PASS,1060685748,move any 2 blue blocks to the center target zone. | 首试、固定种子,composition_verified/train_any_11.json
+pybullet,train_atomic_00,composition_definition,PASS,248520352,move every green block to the left target zone. | 首试、固定种子,composition_verified/train_atomic_00.json
+pybullet,train_atomic_01,composition_definition,PASS,461854053,move every green block to the center target zone. | 首试、固定种子,composition_verified/train_atomic_01.json
+pybullet,train_atomic_02,composition_definition,PASS,496028714,move every green block to the right target zone. | 首试、固定种子,composition_verified/train_atomic_02.json
+pybullet,train_atomic_03,composition_definition,PASS,1199334662,move every red block to the left target zone. | 首试、固定种子,composition_verified/train_atomic_03.json
+pybullet,train_atomic_04,composition_definition,PASS,1421982255,move every red block to the center target zone. | 首试、固定种子,composition_verified/train_atomic_04.json
+pybullet,train_atomic_05,composition_definition,PASS,452950969,move every red block to the right target zone. | 首试、固定种子,composition_verified/train_atomic_05.json
+pybullet,train_atomic_06,composition_definition,PASS,427009179,move every blue block to the left target zone. | 首试、固定种子,composition_verified/train_atomic_06.json
+pybullet,train_atomic_07,composition_definition,PASS,2136292433,move every blue block to the center target zone. | 首试、固定种子,composition_verified/train_atomic_07.json
+pybullet,train_atomic_08,composition_definition,PASS,293313125,move every blue block to the right target zone. | 首试、固定种子,composition_verified/train_atomic_08.json
+pybullet,train_atomic_09,composition_definition,PASS,1961698907,move the three blocks initially in the left region to the left target zone. | 首试、固定种子,composition_verified/train_atomic_09.json
+pybullet,train_atomic_10,composition_definition,PASS,1070288461,move the three blocks initially in the left region to the center target zone. | 首试、固定种子,composition_verified/train_atomic_10.json
+pybullet,train_atomic_11,composition_definition,PASS,608286412,move the three blocks initially in the left region to the right target zone. | 首试、固定种子,composition_verified/train_atomic_11.json
+pybullet,train_atomic_12,composition_definition,PASS,1520761583,move the three blocks initially in the center region to the left target zone. | 首试、固定种子,composition_verified/train_atomic_12.json
+pybullet,train_atomic_13,composition_definition,PASS,275568970,move the three blocks initially in the center region to the center target zone. | 首试、固定种子,composition_verified/train_atomic_13.json
+pybullet,train_atomic_14,composition_definition,PASS,211320319,move the three blocks initially in the center region to the right target zone. | 首试、固定种子,composition_verified/train_atomic_14.json
+pybullet,train_atomic_15,composition_definition,PASS,33398919,move the three blocks initially in the right region to the left target zone. | 首试、固定种子,composition_verified/train_atomic_15.json
+pybullet,train_atomic_16,composition_definition,PASS,899952222,move the three blocks initially in the right region to the center target zone. | 首试、固定种子,composition_verified/train_atomic_16.json
+pybullet,train_atomic_17,composition_definition,PASS,1301589132,move the three blocks initially in the right region to the right target zone. | 首试、固定种子,composition_verified/train_atomic_17.json
+pybullet,train_atomic_18,composition_definition,PASS,321095404,move the largest 1 blocks to the left target zone. | 首试、固定种子,composition_verified/train_atomic_18.json
+pybullet,train_atomic_19,composition_definition,PASS,1070666929,move the largest 1 blocks to the center target zone. | 首试、固定种子,composition_verified/train_atomic_19.json
+pybullet,train_atomic_20,composition_definition,PASS,1418202167,move the largest 1 blocks to the right target zone. | 首试、固定种子,composition_verified/train_atomic_20.json
+pybullet,train_atomic_21,composition_definition,PASS,366126826,move the largest 2 blocks to the left target zone. | 首试、固定种子,composition_verified/train_atomic_21.json
+pybullet,train_atomic_22,composition_definition,PASS,107589114,move the largest 2 blocks to the center target zone. | 首试、固定种子,composition_verified/train_atomic_22.json
+pybullet,train_atomic_23,composition_definition,PASS,191875071,move the largest 2 blocks to the right target zone. | 首试、固定种子,composition_verified/train_atomic_23.json
+pybullet,train_atomic_24,composition_definition,PASS,639143805,move the largest 3 blocks to the left target zone. | 首试、固定种子,composition_verified/train_atomic_24.json
+pybullet,train_atomic_25,composition_definition,PASS,758817798,move the largest 3 blocks to the center target zone. | 首试、固定种子,composition_verified/train_atomic_25.json
+pybullet,train_atomic_26,composition_definition,PASS,1827402763,move the largest 3 blocks to the right target zone. | 首试、固定种子,composition_verified/train_atomic_26.json
+pybullet,train_atomic_27,composition_definition,PASS,1301571372,move the smallest 1 blocks to the left target zone. | 首试、固定种子,composition_verified/train_atomic_27.json
+pybullet,train_atomic_28,composition_definition,PASS,761764595,move the smallest 1 blocks to the center target zone. | 首试、固定种子,composition_verified/train_atomic_28.json
+pybullet,train_atomic_29,composition_definition,PASS,1303555271,move the smallest 1 blocks to the right target zone. | 首试、固定种子,composition_verified/train_atomic_29.json
+pybullet,train_atomic_30,composition_definition,PASS,1136509230,move the smallest 2 blocks to the left target zone. | 首试、固定种子,composition_verified/train_atomic_30.json
+pybullet,train_atomic_31,composition_definition,PASS,731562425,move the smallest 2 blocks to the center target zone. | 首试、固定种子,composition_verified/train_atomic_31.json
+pybullet,train_atomic_32,composition_definition,PASS,1476962716,move the smallest 2 blocks to the right target zone. | 首试、固定种子,composition_verified/train_atomic_32.json
+pybullet,train_atomic_33,composition_definition,PASS,2119027390,move the smallest 3 blocks to the left target zone. | 首试、固定种子,composition_verified/train_atomic_33.json
+pybullet,train_atomic_34,composition_definition,PASS,192760437,move the smallest 3 blocks to the center target zone. | 首试、固定种子,composition_verified/train_atomic_34.json
+pybullet,train_atomic_35,composition_definition,PASS,643249816,move the smallest 3 blocks to the right target zone. | 首试、固定种子,composition_verified/train_atomic_35.json
+pybullet,train_pair_00,composition_definition,PASS,1410655481,"move every green block to the left target zone, then move every red block to the right target zone. | 首试、固定种子",composition_verified/train_pair_00.json
+pybullet,train_pair_01,composition_definition,PASS,870530755,"move every green block to the center target zone, then move every red block to the left target zone. | 首试、固定种子",composition_verified/train_pair_01.json
+pybullet,train_pair_02,composition_definition,PASS,1689549284,"move every green block to the center target zone, then move every red block to the right target zone. | 首试、固定种子",composition_verified/train_pair_02.json
+pybullet,train_pair_03,composition_definition,PASS,2052920909,"move every green block to the right target zone, then move every red block to the left target zone. | 首试、固定种子",composition_verified/train_pair_03.json
+pybullet,train_pair_04,composition_definition,PASS,1382157101,"move every green block to the right target zone, then move every red block to the center target zone. | 首试、固定种子",composition_verified/train_pair_04.json
+pybullet,train_pair_05,composition_definition,PASS,1335396420,"move every green block to the left target zone, then move every blue block to the center target zone. | 首试、固定种子",composition_verified/train_pair_05.json
+pybullet,train_pair_06,composition_definition,PASS,896861409,"move every green block to the center target zone, then move every blue block to the left target zone. | 首试、固定种子",composition_verified/train_pair_06.json
+pybullet,train_pair_07,composition_definition,PASS,142293279,"move every green block to the center target zone, then move every blue block to the right target zone. | 首试、固定种子",composition_verified/train_pair_07.json
+pybullet,train_pair_08,composition_definition,PASS,36262096,"move every green block to the right target zone, then move every blue block to the left target zone. | 首试、固定种子",composition_verified/train_pair_08.json
+pybullet,train_pair_09,composition_definition,PASS,1500108638,"move every green block to the right target zone, then move every blue block to the center target zone. | 首试、固定种子",composition_verified/train_pair_09.json
+pybullet,train_pair_10,composition_definition,PASS,1073809641,"move every red block to the left target zone, then move every green block to the center target zone. | 首试、固定种子",composition_verified/train_pair_10.json
+pybullet,train_pair_11,composition_definition,PASS,1027082597,"move every red block to the center target zone, then move every green block to the right target zone. | 首试、固定种子",composition_verified/train_pair_11.json
+pybullet,train_pair_12,composition_definition,PASS,1438257571,"move every red block to the right target zone, then move every green block to the left target zone. | 首试、固定种子",composition_verified/train_pair_12.json
+pybullet,train_pair_13,composition_definition,PASS,1596600092,"move every red block to the right target zone, then move every green block to the center target zone. | 首试、固定种子",composition_verified/train_pair_13.json
+pybullet,train_pair_14,composition_definition,PASS,703916561,"move every red block to the left target zone, then move every blue block to the center target zone. | 首试、固定种子",composition_verified/train_pair_14.json
+pybullet,train_pair_15,composition_definition,PASS,1670741242,"move every red block to the left target zone, then move every blue block to the right target zone. | 首试、固定种子",composition_verified/train_pair_15.json
+pybullet,train_pair_16,composition_definition,PASS,1024271086,"move every red block to the center target zone, then move every blue block to the left target zone. | 首试、固定种子",composition_verified/train_pair_16.json
+pybullet,train_pair_17,composition_definition,PASS,232395271,"move every red block to the right target zone, then move every blue block to the left target zone. | 首试、固定种子",composition_verified/train_pair_17.json
+pybullet,train_pair_18,composition_definition,PASS,701502457,"move every red block to the right target zone, then move every blue block to the center target zone. | 首试、固定种子",composition_verified/train_pair_18.json
+pybullet,train_pair_19,composition_definition,PASS,1323193810,"move every blue block to the left target zone, then move every green block to the center target zone. | 首试、固定种子",composition_verified/train_pair_19.json
+pybullet,train_pair_20,composition_definition,PASS,823741460,"move every blue block to the left target zone, then move every green block to the right target zone. | 首试、固定种子",composition_verified/train_pair_20.json
+pybullet,train_pair_21,composition_definition,PASS,1516541784,"move every blue block to the center target zone, then move every green block to the left target zone. | 首试、固定种子",composition_verified/train_pair_21.json
+pybullet,train_pair_22,composition_definition,PASS,541201845,"move every blue block to the center target zone, then move every green block to the right target zone. | 首试、固定种子",composition_verified/train_pair_22.json
+pybullet,train_pair_23,composition_definition,PASS,2037722673,"move every blue block to the right target zone, then move every green block to the center target zone. | 首试、固定种子",composition_verified/train_pair_23.json
+pybullet,train_pair_24,composition_definition,PASS,791339837,"move every blue block to the left target zone, then move every red block to the center target zone. | 首试、固定种子",composition_verified/train_pair_24.json
+pybullet,train_pair_25,composition_definition,PASS,1193097919,"move every blue block to the left target zone, then move every red block to the right target zone. | 首试、固定种子",composition_verified/train_pair_25.json
+pybullet,train_pair_26,composition_definition,PASS,1968155166,"move every blue block to the center target zone, then move every red block to the left target zone. | 首试、固定种子",composition_verified/train_pair_26.json
+pybullet,train_pair_27,composition_definition,PASS,1528528466,"move every blue block to the center target zone, then move every red block to the right target zone. | 首试、固定种子",composition_verified/train_pair_27.json
+pybullet,train_pair_28,composition_definition,PASS,1507136669,"move the three blocks initially in the left region to the left target zone, then move the three blocks initially in the center region to the right target zone. | 首试、固定种子",composition_verified/train_pair_28.json
+pybullet,train_pair_29,composition_definition,PASS,2074877425,"move the three blocks initially in the left region to the center target zone, then move the three blocks initially in the center region to the left target zone. | 首试、固定种子",composition_verified/train_pair_29.json
+pybullet,train_pair_30,composition_definition,PASS,263737232,"move the three blocks initially in the left region to the center target zone, then move the three blocks initially in the center region to the right target zone. | 首试、固定种子",composition_verified/train_pair_30.json
+pybullet,train_pair_31,composition_definition,PASS,676747873,"move the three blocks initially in the left region to the right target zone, then move the three blocks initially in the center region to the left target zone. | 首试、固定种子",composition_verified/train_pair_31.json
+pybullet,train_pair_32,composition_definition,PASS,1190985038,"move the three blocks initially in the left region to the right target zone, then move the three blocks initially in the center region to the center target zone. | 首试、固定种子",composition_verified/train_pair_32.json
+pybullet,train_pair_33,composition_definition,PASS,570434619,"move the three blocks initially in the left region to the left target zone, then move the three blocks initially in the right region to the center target zone. | 首试、固定种子",composition_verified/train_pair_33.json
+pybullet,train_pair_34,composition_definition,PASS,536955300,"move the three blocks initially in the left region to the center target zone, then move the three blocks initially in the right region to the left target zone. | 首试、固定种子",composition_verified/train_pair_34.json
+pybullet,train_pair_35,composition_definition,PASS,124175459,"move the three blocks initially in the left region to the center target zone, then move the three blocks initially in the right region to the right target zone. | 首试、固定种子",composition_verified/train_pair_35.json
+pybullet,train_pair_36,composition_definition,PASS,1481667450,"move the three blocks initially in the left region to the right target zone, then move the three blocks initially in the right region to the left target zone. | 首试、固定种子",composition_verified/train_pair_36.json
+pybullet,train_pair_37,composition_definition,PASS,2062696276,"move the three blocks initially in the left region to the right target zone, then move the three blocks initially in the right region to the center target zone. | 首试、固定种子",composition_verified/train_pair_37.json
+pybullet,train_pair_38,composition_definition,PASS,2063014951,"move the three blocks initially in the center region to the left target zone, then move the three blocks initially in the left region to the center target zone. | 首试、固定种子",composition_verified/train_pair_38.json
+pybullet,train_pair_39,composition_definition,PASS,2146166575,"move the three blocks initially in the center region to the center target zone, then move the three blocks initially in the left region to the right target zone. | 首试、固定种子",composition_verified/train_pair_39.json
+pybullet,train_pair_40,composition_definition,PASS,1713456918,"move the three blocks initially in the center region to the right target zone, then move the three blocks initially in the left region to the left target zone. | 首试、固定种子",composition_verified/train_pair_40.json
+pybullet,train_pair_41,composition_definition,PASS,2126584884,"move the three blocks initially in the center region to the right target zone, then move the three blocks initially in the left region to the center target zone. | 首试、固定种子",composition_verified/train_pair_41.json
+pybullet,train_pair_42,composition_definition,PASS,1044135462,"move the three blocks initially in the center region to the left target zone, then move the three blocks initially in the right region to the center target zone. | 首试、固定种子",composition_verified/train_pair_42.json
+pybullet,train_pair_43,composition_definition,PASS,782327174,"move the three blocks initially in the center region to the left target zone, then move the three blocks initially in the right region to the right target zone. | 首试、固定种子",composition_verified/train_pair_43.json
+pybullet,train_pair_44,composition_definition,PASS,1065673358,"move the three blocks initially in the center region to the center target zone, then move the three blocks initially in the right region to the left target zone. | 首试、固定种子",composition_verified/train_pair_44.json
+pybullet,train_pair_45,composition_definition,PASS,1128203264,"move the three blocks initially in the center region to the right target zone, then move the three blocks initially in the right region to the left target zone. | 首试、固定种子",composition_verified/train_pair_45.json
+pybullet,train_pair_46,composition_definition,PASS,548458382,"move the three blocks initially in the center region to the right target zone, then move the three blocks initially in the right region to the center target zone. | 首试、固定种子",composition_verified/train_pair_46.json
+pybullet,train_pair_47,composition_definition,PASS,121655164,"move the three blocks initially in the right region to the left target zone, then move the three blocks initially in the left region to the center target zone. | 首试、固定种子",composition_verified/train_pair_47.json
+pybullet,train_pair_48,composition_definition,PASS,992424772,"move the three blocks initially in the right region to the left target zone, then move the three blocks initially in the left region to the right target zone. | 首试、固定种子",composition_verified/train_pair_48.json
+pybullet,train_pair_49,composition_definition,PASS,1203730368,"move the three blocks initially in the right region to the center target zone, then move the three blocks initially in the left region to the left target zone. | 首试、固定种子",composition_verified/train_pair_49.json
+pybullet,train_pair_50,composition_definition,PASS,137176331,"move the three blocks initially in the right region to the center target zone, then move the three blocks initially in the left region to the right target zone. | 首试、固定种子",composition_verified/train_pair_50.json
+pybullet,train_pair_51,composition_definition,PASS,772512891,"move the three blocks initially in the right region to the right target zone, then move the three blocks initially in the left region to the center target zone. | 首试、固定种子",composition_verified/train_pair_51.json
+pybullet,train_pair_52,composition_definition,PASS,820219978,"move the three blocks initially in the right region to the left target zone, then move the three blocks initially in the center region to the center target zone. | 首试、固定种子",composition_verified/train_pair_52.json
+pybullet,train_pair_53,composition_definition,PASS,675193366,"move the three blocks initially in the right region to the left target zone, then move the three blocks initially in the center region to the right target zone. | 首试、固定种子",composition_verified/train_pair_53.json
+pybullet,train_pair_54,composition_definition,PASS,934430583,"move the three blocks initially in the right region to the center target zone, then move the three blocks initially in the center region to the left target zone. | 首试、固定种子",composition_verified/train_pair_54.json
+pybullet,train_pair_55,composition_definition,PASS,2105823811,"move the three blocks initially in the right region to the center target zone, then move the three blocks initially in the center region to the right target zone. | 首试、固定种子",composition_verified/train_pair_55.json
+pybullet,train_pair_56,composition_definition,PASS,706658356,"move the largest 1 blocks to the left target zone, then move the smallest 1 blocks to the right target zone. | 首试、固定种子",composition_verified/train_pair_56.json
+pybullet,train_pair_57,composition_definition,PASS,1450271376,"move the largest 1 blocks to the center target zone, then move the smallest 1 blocks to the left target zone. | 首试、固定种子",composition_verified/train_pair_57.json
+pybullet,train_pair_58,composition_definition,PASS,1218179801,"move the largest 1 blocks to the center target zone, then move the smallest 1 blocks to the right target zone. | 首试、固定种子",composition_verified/train_pair_58.json
+pybullet,train_pair_59,composition_definition,PASS,1469560151,"move the largest 1 blocks to the right target zone, then move the smallest 1 blocks to the left target zone. | 首试、固定种子",composition_verified/train_pair_59.json
+pybullet,train_pair_60,composition_definition,PASS,901984261,"move the largest 1 blocks to the right target zone, then move the smallest 1 blocks to the center target zone. | 首试、固定种子",composition_verified/train_pair_60.json
+pybullet,train_pair_61,composition_definition,PASS,325603303,"move the largest 2 blocks to the left target zone, then move the smallest 2 blocks to the center target zone. | 首试、固定种子",composition_verified/train_pair_61.json
+pybullet,train_pair_62,composition_definition,PASS,145391429,"move the largest 2 blocks to the center target zone, then move the smallest 2 blocks to the left target zone. | 首试、固定种子",composition_verified/train_pair_62.json
+pybullet,train_pair_63,composition_definition,PASS,1082731891,"move the largest 2 blocks to the center target zone, then move the smallest 2 blocks to the right target zone. | 首试、固定种子",composition_verified/train_pair_63.json
+pybullet,train_pair_64,composition_definition,PASS,1643409514,"move the largest 2 blocks to the right target zone, then move the smallest 2 blocks to the left target zone. | 首试、固定种子",composition_verified/train_pair_64.json
+pybullet,train_pair_65,composition_definition,PASS,899541700,"move the largest 2 blocks to the right target zone, then move the smallest 2 blocks to the center target zone. | 首试、固定种子",composition_verified/train_pair_65.json
+pybullet,train_pair_66,composition_definition,PASS,2000260668,"move the largest 3 blocks to the left target zone, then move the smallest 3 blocks to the center target zone. | 首试、固定种子",composition_verified/train_pair_66.json
+pybullet,train_pair_67,composition_definition,PASS,1560609323,"move the largest 3 blocks to the center target zone, then move the smallest 3 blocks to the right target zone. | 首试、固定种子",composition_verified/train_pair_67.json
+pybullet,train_pair_68,composition_definition,PASS,568923201,"move the largest 3 blocks to the right target zone, then move the smallest 3 blocks to the left target zone. | 首试、固定种子",composition_verified/train_pair_68.json
+pybullet,train_pair_69,composition_definition,PASS,849311100,"move the largest 3 blocks to the right target zone, then move the smallest 3 blocks to the center target zone. | 首试、固定种子",composition_verified/train_pair_69.json
+pybullet,train_pair_70,composition_definition,PASS,958636584,"move the smallest 1 blocks to the left target zone, then move the largest 1 blocks to the center target zone. | 首试、固定种子",composition_verified/train_pair_70.json
+pybullet,train_pair_71,composition_definition,PASS,1421928726,"move the smallest 1 blocks to the left target zone, then move the largest 1 blocks to the right target zone. | 首试、固定种子",composition_verified/train_pair_71.json
+pybullet,train_pair_72,composition_definition,PASS,1612526463,"move the smallest 1 blocks to the center target zone, then move the largest 1 blocks to the left target zone. | 首试、固定种子",composition_verified/train_pair_72.json
+pybullet,train_pair_73,composition_definition,PASS,943171467,"move the smallest 1 blocks to the right target zone, then move the largest 1 blocks to the left target zone. | 首试、固定种子",composition_verified/train_pair_73.json
+pybullet,train_pair_74,composition_definition,PASS,150585401,"move the smallest 1 blocks to the right target zone, then move the largest 1 blocks to the center target zone. | 首试、固定种子",composition_verified/train_pair_74.json
+pybullet,train_pair_75,composition_definition,PASS,35943092,"move the smallest 2 blocks to the left target zone, then move the largest 2 blocks to the center target zone. | 首试、固定种子",composition_verified/train_pair_75.json
+pybullet,train_pair_76,composition_definition,PASS,1238160452,"move the smallest 2 blocks to the left target zone, then move the largest 2 blocks to the right target zone. | 首试、固定种子",composition_verified/train_pair_76.json
+pybullet,train_pair_77,composition_definition,PASS,258342965,"move the smallest 2 blocks to the center target zone, then move the largest 2 blocks to the left target zone. | 首试、固定种子",composition_verified/train_pair_77.json
+pybullet,train_pair_78,composition_definition,PASS,1630609327,"move the smallest 2 blocks to the center target zone, then move the largest 2 blocks to the right target zone. | 首试、固定种子",composition_verified/train_pair_78.json
+pybullet,train_pair_79,composition_definition,PASS,1908021161,"move the smallest 2 blocks to the right target zone, then move the largest 2 blocks to the center target zone. | 首试、固定种子",composition_verified/train_pair_79.json
+pybullet,train_pair_80,composition_definition,PASS,485639152,"move the smallest 3 blocks to the left target zone, then move the largest 3 blocks to the center target zone. | 首试、固定种子",composition_verified/train_pair_80.json
+pybullet,train_pair_81,composition_definition,PASS,647240029,"move the smallest 3 blocks to the left target zone, then move the largest 3 blocks to the right target zone. | 首试、固定种子",composition_verified/train_pair_81.json
+pybullet,train_pair_82,composition_definition,PASS,1477381021,"move the smallest 3 blocks to the center target zone, then move the largest 3 blocks to the left target zone. | 首试、固定种子",composition_verified/train_pair_82.json
+pybullet,train_pair_83,composition_definition,PASS,263454068,"move the smallest 3 blocks to the center target zone, then move the largest 3 blocks to the right target zone. | 首试、固定种子",composition_verified/train_pair_83.json
+pybullet,validation_00,composition_definition,PASS,271373318,"move every green block to the left target zone, then move every red block to the right target zone. | 首试、固定种子",composition_verified/validation_00.json
+pybullet,validation_01,composition_definition,PASS,101750129,"move every red block to the right target zone, then move every blue block to the left target zone. | 首试、固定种子",composition_verified/validation_01.json
+pybullet,validation_02,composition_definition,PASS,1071658250,"move the three blocks initially in the left region to the left target zone, then move the three blocks initially in the center region to the right target zone. | 首试、固定种子",composition_verified/validation_02.json
+pybullet,validation_03,composition_definition,PASS,577304434,"move the three blocks initially in the center region to the right target zone, then move the three blocks initially in the right region to the left target zone. | 首试、固定种子",composition_verified/validation_03.json
+pybullet,validation_04,composition_definition,PASS,1562026851,"move the largest 1 blocks to the left target zone, then move the smallest 1 blocks to the right target zone. | 首试、固定种子",composition_verified/validation_04.json
+pybullet,validation_05,composition_definition,PASS,1113470863,"move the smallest 1 blocks to the right target zone, then move the largest 1 blocks to the left target zone. | 首试、固定种子",composition_verified/validation_05.json
+pybullet,table_handover_left_to_right,physical_case,PASS,2,物理接触接力成功,pybullet/full_verified/handover_2.json
+pybullet,table_handover_right_to_left,physical_case,PASS,2,物理接触接力成功,pybullet/full_verified/handover_2.json
+pybullet,table_handover_left_to_right,physical_case,PASS,0,物理接触接力成功,pybullet/full_verified/handover_0.json
+pybullet,table_handover_right_to_left,physical_case,PASS,0,物理接触接力成功,pybullet/full_verified/handover_0.json
+pybullet,table_handover_left_to_right,physical_case,PASS,1,物理接触接力成功,pybullet/full_verified/handover_1.json
+pybullet,table_handover_right_to_left,physical_case,PASS,1,物理接触接力成功,pybullet/full_verified/handover_1.json
+pybullet,table_handover_left_to_right,physical_case,PASS,3,物理接触接力成功,pybullet/full_verified/handover_3.json
+pybullet,table_handover_right_to_left,physical_case,PASS,3,物理接触接力成功,pybullet/full_verified/handover_3.json
+pybullet,table_handover_left_to_right,physical_case,PASS,4,物理接触接力成功,pybullet/full_verified/handover_4.json
+pybullet,table_handover_right_to_left,physical_case,PASS,4,物理接触接力成功,pybullet/full_verified/handover_4.json
+pybullet,table_handover_left_to_right,physical_case,PASS,5,物理接触接力成功,pybullet/full_verified/handover_5.json
+pybullet,table_handover_right_to_left,physical_case,PASS,5,物理接触接力成功,pybullet/full_verified/handover_5.json
+pybullet,table_handover_left_to_right,physical_case,PASS,6,物理接触接力成功,pybullet/full_verified/handover_6.json
+pybullet,table_handover_right_to_left,physical_case,PASS,6,物理接触接力成功,pybullet/full_verified/handover_6.json
+pybullet,table_handover_left_to_right,physical_case,PASS,7,物理接触接力成功,pybullet/full_verified/handover_7.json
+pybullet,table_handover_right_to_left,physical_case,PASS,7,物理接触接力成功,pybullet/full_verified/handover_7.json
+pybullet,table_handover_left_to_right,physical_case,PASS,8,物理接触接力成功,pybullet/full_verified/handover_8.json
+pybullet,table_handover_right_to_left,physical_case,PASS,8,物理接触接力成功,pybullet/full_verified/handover_8.json
+pybullet,table_handover_left_to_right,physical_case,PASS,12,物理接触接力成功,pybullet/full_verified/handover_12.json
+pybullet,table_handover_right_to_left,physical_case,PASS,12,物理接触接力成功,pybullet/full_verified/handover_12.json
+pybullet,table_handover_left_to_right,physical_case,PASS,11,物理接触接力成功,pybullet/full_verified/handover_11.json
+pybullet,table_handover_right_to_left,physical_case,PASS,11,物理接触接力成功,pybullet/full_verified/handover_11.json
+pybullet,table_handover_left_to_right,physical_case,PASS,9,物理接触接力成功,pybullet/full_verified/handover_9.json
+pybullet,table_handover_right_to_left,physical_case,PASS,9,物理接触接力成功,pybullet/full_verified/handover_9.json
+pybullet,table_handover_left_to_right,physical_case,PASS,14,物理接触接力成功,pybullet/full_verified/handover_14.json
+pybullet,table_handover_right_to_left,physical_case,PASS,14,物理接触接力成功,pybullet/full_verified/handover_14.json
+pybullet,table_handover_left_to_right,physical_case,PASS,10,物理接触接力成功,pybullet/full_verified/handover_10.json
+pybullet,table_handover_right_to_left,physical_case,PASS,10,物理接触接力成功,pybullet/full_verified/handover_10.json
+pybullet,table_handover_left_to_right,physical_case,PASS,13,物理接触接力成功,pybullet/full_verified/handover_13.json
+pybullet,table_handover_right_to_left,physical_case,PASS,13,物理接触接力成功,pybullet/full_verified/handover_13.json
+pybullet,table_handover_left_to_right,physical_case,PASS,15,物理接触接力成功,pybullet/full_verified/handover_15.json
+pybullet,table_handover_right_to_left,physical_case,PASS,15,物理接触接力成功,pybullet/full_verified/handover_15.json
+pybullet,table_handover_left_to_right,physical_case,PASS,16,物理接触接力成功,pybullet/full_verified/handover_16.json
+pybullet,table_handover_right_to_left,physical_case,PASS,16,物理接触接力成功,pybullet/full_verified/handover_16.json
+pybullet,table_handover_left_to_right,physical_case,PASS,19,物理接触接力成功,pybullet/full_verified/handover_19.json
+pybullet,table_handover_right_to_left,physical_case,PASS,19,物理接触接力成功,pybullet/full_verified/handover_19.json
+pybullet,table_handover_left_to_right,physical_case,PASS,17,物理接触接力成功,pybullet/full_verified/handover_17.json
+pybullet,table_handover_right_to_left,physical_case,PASS,17,物理接触接力成功,pybullet/full_verified/handover_17.json
+pybullet,table_handover_left_to_right,physical_case,PASS,18,物理接触接力成功,pybullet/full_verified/handover_18.json
+pybullet,table_handover_right_to_left,physical_case,PASS,18,物理接触接力成功,pybullet/full_verified/handover_18.json
+pybullet,table_handover_left_to_right,physical_case,PASS,21,物理接触接力成功,pybullet/full_verified/handover_21.json
+pybullet,table_handover_right_to_left,physical_case,PASS,21,物理接触接力成功,pybullet/full_verified/handover_21.json
+pybullet,table_handover_left_to_right,physical_case,PASS,20,物理接触接力成功,pybullet/full_verified/handover_20.json
+pybullet,table_handover_right_to_left,physical_case,PASS,20,物理接触接力成功,pybullet/full_verified/handover_20.json
+pybullet,table_handover_left_to_right,physical_case,PASS,22,物理接触接力成功,pybullet/full_verified/handover_22.json
+pybullet,table_handover_right_to_left,physical_case,PASS,22,物理接触接力成功,pybullet/full_verified/handover_22.json
+pybullet,table_handover_left_to_right,physical_case,PASS,24,物理接触接力成功,pybullet/full_verified/handover_24.json
+pybullet,table_handover_right_to_left,physical_case,PASS,24,物理接触接力成功,pybullet/full_verified/handover_24.json
+pybullet,table_handover_left_to_right,physical_case,PASS,23,物理接触接力成功,pybullet/full_verified/handover_23.json
+pybullet,table_handover_right_to_left,physical_case,PASS,23,物理接触接力成功,pybullet/full_verified/handover_23.json
+pybullet,table_handover_left_to_right,physical_case,PASS,25,物理接触接力成功,pybullet/full_verified/handover_25.json
+pybullet,table_handover_right_to_left,physical_case,PASS,25,物理接触接力成功,pybullet/full_verified/handover_25.json
+pybullet,table_handover_left_to_right,physical_case,PASS,28,物理接触接力成功,pybullet/full_verified/handover_28.json
+pybullet,table_handover_right_to_left,physical_case,PASS,28,物理接触接力成功,pybullet/full_verified/handover_28.json
+pybullet,table_handover_left_to_right,physical_case,PASS,26,物理接触接力成功,pybullet/full_verified/handover_26.json
+pybullet,table_handover_right_to_left,physical_case,PASS,26,物理接触接力成功,pybullet/full_verified/handover_26.json
+pybullet,table_handover_left_to_right,physical_case,PASS,27,物理接触接力成功,pybullet/full_verified/handover_27.json
+pybullet,table_handover_right_to_left,physical_case,PASS,27,物理接触接力成功,pybullet/full_verified/handover_27.json
+pybullet,table_handover_left_to_right,physical_case,PASS,29,物理接触接力成功,pybullet/full_verified/handover_29.json
+pybullet,table_handover_right_to_left,physical_case,PASS,29,物理接触接力成功,pybullet/full_verified/handover_29.json
+pybullet,table_handover_left_to_right,physical_case,PASS,30,物理接触接力成功,pybullet/full_verified/handover_30.json
+pybullet,table_handover_right_to_left,physical_case,PASS,30,物理接触接力成功,pybullet/full_verified/handover_30.json
+pybullet,table_handover_left_to_right,physical_case,PASS,31,物理接触接力成功,pybullet/full_verified/handover_31.json
+pybullet,table_handover_right_to_left,physical_case,PASS,31,物理接触接力成功,pybullet/full_verified/handover_31.json
+pybullet,table_handover_left_to_right,physical_case,PASS,33,物理接触接力成功,pybullet/full_verified/handover_33.json
+pybullet,table_handover_right_to_left,physical_case,PASS,33,物理接触接力成功,pybullet/full_verified/handover_33.json
+pybullet,table_handover_left_to_right,physical_case,PASS,32,物理接触接力成功,pybullet/full_verified/handover_32.json
+pybullet,table_handover_right_to_left,physical_case,PASS,32,物理接触接力成功,pybullet/full_verified/handover_32.json
+pybullet,table_handover_left_to_right,physical_case,PASS,34,物理接触接力成功,pybullet/full_verified/handover_34.json
+pybullet,table_handover_right_to_left,physical_case,PASS,34,物理接触接力成功,pybullet/full_verified/handover_34.json
+pybullet,table_handover_left_to_right,physical_case,PASS,36,物理接触接力成功,pybullet/full_verified/handover_36.json
+pybullet,table_handover_right_to_left,physical_case,PASS,36,物理接触接力成功,pybullet/full_verified/handover_36.json
+pybullet,table_handover_left_to_right,physical_case,PASS,35,物理接触接力成功,pybullet/full_verified/handover_35.json
+pybullet,table_handover_right_to_left,physical_case,PASS,35,物理接触接力成功,pybullet/full_verified/handover_35.json
+pybullet,table_handover_left_to_right,physical_case,PASS,37,物理接触接力成功,pybullet/full_verified/handover_37.json
+pybullet,table_handover_right_to_left,physical_case,PASS,37,物理接触接力成功,pybullet/full_verified/handover_37.json
+pybullet,table_handover_left_to_right,physical_case,PASS,38,物理接触接力成功,pybullet/full_verified/handover_38.json
+pybullet,table_handover_right_to_left,physical_case,PASS,38,物理接触接力成功,pybullet/full_verified/handover_38.json
+pybullet,table_handover_left_to_right,physical_case,PASS,40,物理接触接力成功,pybullet/full_verified/handover_40.json
+pybullet,table_handover_right_to_left,physical_case,PASS,40,物理接触接力成功,pybullet/full_verified/handover_40.json
+pybullet,table_handover_left_to_right,physical_case,PASS,43,物理接触接力成功,pybullet/full_verified/handover_43.json
+pybullet,table_handover_right_to_left,physical_case,PASS,43,物理接触接力成功,pybullet/full_verified/handover_43.json
+pybullet,table_handover_left_to_right,physical_case,PASS,39,物理接触接力成功,pybullet/full_verified/handover_39.json
+pybullet,table_handover_right_to_left,physical_case,PASS,39,物理接触接力成功,pybullet/full_verified/handover_39.json
+pybullet,table_handover_left_to_right,physical_case,PASS,41,物理接触接力成功,pybullet/full_verified/handover_41.json
+pybullet,table_handover_right_to_left,physical_case,PASS,41,物理接触接力成功,pybullet/full_verified/handover_41.json
+pybullet,table_handover_left_to_right,physical_case,PASS,42,物理接触接力成功,pybullet/full_verified/handover_42.json
+pybullet,table_handover_right_to_left,physical_case,PASS,42,物理接触接力成功,pybullet/full_verified/handover_42.json
+pybullet,table_handover_left_to_right,physical_case,PASS,44,物理接触接力成功,pybullet/full_verified/handover_44.json
+pybullet,table_handover_right_to_left,physical_case,PASS,44,物理接触接力成功,pybullet/full_verified/handover_44.json
+pybullet,table_handover_left_to_right,physical_case,PASS,45,物理接触接力成功,pybullet/full_verified/handover_45.json
+pybullet,table_handover_right_to_left,physical_case,PASS,45,物理接触接力成功,pybullet/full_verified/handover_45.json
+pybullet,table_handover_left_to_right,physical_case,PASS,46,物理接触接力成功,pybullet/full_verified/handover_46.json
+pybullet,table_handover_right_to_left,physical_case,PASS,46,物理接触接力成功,pybullet/full_verified/handover_46.json
+pybullet,table_handover_left_to_right,physical_case,PASS,49,物理接触接力成功,pybullet/full_verified/handover_49.json
+pybullet,table_handover_right_to_left,physical_case,PASS,49,物理接触接力成功,pybullet/full_verified/handover_49.json
+pybullet,table_handover_left_to_right,physical_case,PASS,48,物理接触接力成功,pybullet/full_verified/handover_48.json
+pybullet,table_handover_right_to_left,physical_case,PASS,48,物理接触接力成功,pybullet/full_verified/handover_48.json
+pybullet,table_handover_left_to_right,physical_case,PASS,50,物理接触接力成功,pybullet/full_verified/handover_50.json
+pybullet,table_handover_right_to_left,physical_case,PASS,50,物理接触接力成功,pybullet/full_verified/handover_50.json
+pybullet,table_handover_left_to_right,physical_case,PASS,51,物理接触接力成功,pybullet/full_verified/handover_51.json
+pybullet,table_handover_right_to_left,physical_case,PASS,51,物理接触接力成功,pybullet/full_verified/handover_51.json
+pybullet,table_handover_left_to_right,physical_case,PASS,47,物理接触接力成功,pybullet/full_verified/handover_47.json
+pybullet,table_handover_right_to_left,physical_case,PASS,47,物理接触接力成功,pybullet/full_verified/handover_47.json
+pybullet,table_handover_left_to_right,physical_case,PASS,52,物理接触接力成功,pybullet/full_verified/handover_52.json
+pybullet,table_handover_right_to_left,physical_case,PASS,52,物理接触接力成功,pybullet/full_verified/handover_52.json
+pybullet,table_handover_left_to_right,physical_case,PASS,53,物理接触接力成功,pybullet/full_verified/handover_53.json
+pybullet,table_handover_right_to_left,physical_case,PASS,53,物理接触接力成功,pybullet/full_verified/handover_53.json
+pybullet,table_handover_left_to_right,physical_case,PASS,55,物理接触接力成功,pybullet/full_verified/handover_55.json
+pybullet,table_handover_right_to_left,physical_case,PASS,55,物理接触接力成功,pybullet/full_verified/handover_55.json
+pybullet,table_handover_left_to_right,physical_case,PASS,58,物理接触接力成功,pybullet/full_verified/handover_58.json
+pybullet,table_handover_right_to_left,physical_case,PASS,58,物理接触接力成功,pybullet/full_verified/handover_58.json
+pybullet,table_handover_left_to_right,physical_case,PASS,54,物理接触接力成功,pybullet/full_verified/handover_54.json
+pybullet,table_handover_right_to_left,physical_case,PASS,54,物理接触接力成功,pybullet/full_verified/handover_54.json
+pybullet,table_handover_left_to_right,physical_case,PASS,57,物理接触接力成功,pybullet/full_verified/handover_57.json
+pybullet,table_handover_right_to_left,physical_case,PASS,57,物理接触接力成功,pybullet/full_verified/handover_57.json
+pybullet,table_handover_left_to_right,physical_case,PASS,60,物理接触接力成功,pybullet/full_verified/handover_60.json
+pybullet,table_handover_right_to_left,physical_case,PASS,60,物理接触接力成功,pybullet/full_verified/handover_60.json
+pybullet,table_handover_left_to_right,physical_case,PASS,56,物理接触接力成功,pybullet/full_verified/handover_56.json
+pybullet,table_handover_right_to_left,physical_case,PASS,56,物理接触接力成功,pybullet/full_verified/handover_56.json
+pybullet,table_handover_left_to_right,physical_case,PASS,59,物理接触接力成功,pybullet/full_verified/handover_59.json
+pybullet,table_handover_right_to_left,physical_case,PASS,59,物理接触接力成功,pybullet/full_verified/handover_59.json
+pybullet,table_handover_left_to_right,physical_case,PASS,61,物理接触接力成功,pybullet/full_verified/handover_61.json
+pybullet,table_handover_right_to_left,physical_case,PASS,61,物理接触接力成功,pybullet/full_verified/handover_61.json
+pybullet,table_handover_left_to_right,physical_case,PASS,65,物理接触接力成功,pybullet/full_verified/handover_65.json
+pybullet,table_handover_right_to_left,physical_case,PASS,65,物理接触接力成功,pybullet/full_verified/handover_65.json
+pybullet,table_handover_left_to_right,physical_case,PASS,67,物理接触接力成功,pybullet/full_verified/handover_67.json
+pybullet,table_handover_right_to_left,physical_case,PASS,67,物理接触接力成功,pybullet/full_verified/handover_67.json
+pybullet,table_handover_left_to_right,physical_case,PASS,63,物理接触接力成功,pybullet/full_verified/handover_63.json
+pybullet,table_handover_right_to_left,physical_case,PASS,63,物理接触接力成功,pybullet/full_verified/handover_63.json
+pybullet,table_handover_left_to_right,physical_case,PASS,62,物理接触接力成功,pybullet/full_verified/handover_62.json
+pybullet,table_handover_right_to_left,physical_case,PASS,62,物理接触接力成功,pybullet/full_verified/handover_62.json
+pybullet,table_handover_left_to_right,physical_case,PASS,66,物理接触接力成功,pybullet/full_verified/handover_66.json
+pybullet,table_handover_right_to_left,physical_case,PASS,66,物理接触接力成功,pybullet/full_verified/handover_66.json
+pybullet,table_handover_left_to_right,physical_case,PASS,64,物理接触接力成功,pybullet/full_verified/handover_64.json
+pybullet,table_handover_right_to_left,physical_case,PASS,64,物理接触接力成功,pybullet/full_verified/handover_64.json
+pybullet,table_handover_left_to_right,physical_case,PASS,68,物理接触接力成功,pybullet/full_verified/handover_68.json
+pybullet,table_handover_right_to_left,physical_case,PASS,68,物理接触接力成功,pybullet/full_verified/handover_68.json
+pybullet,table_handover_left_to_right,physical_case,PASS,69,物理接触接力成功,pybullet/full_verified/handover_69.json
+pybullet,table_handover_right_to_left,physical_case,PASS,69,物理接触接力成功,pybullet/full_verified/handover_69.json
+pybullet,table_handover_left_to_right,physical_case,PASS,70,物理接触接力成功,pybullet/full_verified/handover_70.json
+pybullet,table_handover_right_to_left,physical_case,PASS,70,物理接触接力成功,pybullet/full_verified/handover_70.json
+pybullet,table_handover_left_to_right,physical_case,PASS,71,物理接触接力成功,pybullet/full_verified/handover_71.json
+pybullet,table_handover_right_to_left,physical_case,PASS,71,物理接触接力成功,pybullet/full_verified/handover_71.json
+pybullet,table_handover_left_to_right,physical_case,PASS,73,物理接触接力成功,pybullet/full_verified/handover_73.json
+pybullet,table_handover_right_to_left,physical_case,PASS,73,物理接触接力成功,pybullet/full_verified/handover_73.json
+pybullet,table_handover_left_to_right,physical_case,PASS,72,物理接触接力成功,pybullet/full_verified/handover_72.json
+pybullet,table_handover_right_to_left,physical_case,PASS,72,物理接触接力成功,pybullet/full_verified/handover_72.json
+pybullet,table_handover_left_to_right,physical_case,PASS,75,物理接触接力成功,pybullet/full_verified/handover_75.json
+pybullet,table_handover_right_to_left,physical_case,PASS,75,物理接触接力成功,pybullet/full_verified/handover_75.json
+pybullet,table_handover_left_to_right,physical_case,PASS,74,物理接触接力成功,pybullet/full_verified/handover_74.json
+pybullet,table_handover_right_to_left,physical_case,PASS,74,物理接触接力成功,pybullet/full_verified/handover_74.json
+pybullet,table_handover_left_to_right,physical_case,PASS,76,物理接触接力成功,pybullet/full_verified/handover_76.json
+pybullet,table_handover_right_to_left,physical_case,PASS,76,物理接触接力成功,pybullet/full_verified/handover_76.json
+pybullet,table_handover_left_to_right,physical_case,PASS,77,物理接触接力成功,pybullet/full_verified/handover_77.json
+pybullet,table_handover_right_to_left,physical_case,PASS,77,物理接触接力成功,pybullet/full_verified/handover_77.json
+pybullet,table_handover_left_to_right,physical_case,PASS,78,物理接触接力成功,pybullet/full_verified/handover_78.json
+pybullet,table_handover_right_to_left,physical_case,PASS,78,物理接触接力成功,pybullet/full_verified/handover_78.json
+pybullet,table_handover_left_to_right,physical_case,PASS,79,物理接触接力成功,pybullet/full_verified/handover_79.json
+pybullet,table_handover_right_to_left,physical_case,PASS,79,物理接触接力成功,pybullet/full_verified/handover_79.json
+pybullet,table_handover_left_to_right,physical_case,PASS,81,物理接触接力成功,pybullet/full_verified/handover_81.json
+pybullet,table_handover_right_to_left,physical_case,PASS,81,物理接触接力成功,pybullet/full_verified/handover_81.json
+pybullet,table_handover_left_to_right,physical_case,PASS,83,物理接触接力成功,pybullet/full_verified/handover_83.json
+pybullet,table_handover_right_to_left,physical_case,PASS,83,物理接触接力成功,pybullet/full_verified/handover_83.json
+pybullet,table_handover_left_to_right,physical_case,PASS,80,物理接触接力成功,pybullet/full_verified/handover_80.json
+pybullet,table_handover_right_to_left,physical_case,PASS,80,物理接触接力成功,pybullet/full_verified/handover_80.json
+pybullet,table_handover_left_to_right,physical_case,PASS,82,物理接触接力成功,pybullet/full_verified/handover_82.json
+pybullet,table_handover_right_to_left,physical_case,PASS,82,物理接触接力成功,pybullet/full_verified/handover_82.json
+pybullet,table_handover_left_to_right,physical_case,PASS,85,物理接触接力成功,pybullet/full_verified/handover_85.json
+pybullet,table_handover_right_to_left,physical_case,PASS,85,物理接触接力成功,pybullet/full_verified/handover_85.json
+pybullet,table_handover_left_to_right,physical_case,PASS,84,物理接触接力成功,pybullet/full_verified/handover_84.json
+pybullet,table_handover_right_to_left,physical_case,PASS,84,物理接触接力成功,pybullet/full_verified/handover_84.json
+pybullet,table_handover_left_to_right,physical_case,PASS,86,物理接触接力成功,pybullet/full_verified/handover_86.json
+pybullet,table_handover_right_to_left,physical_case,PASS,86,物理接触接力成功,pybullet/full_verified/handover_86.json
+pybullet,table_handover_left_to_right,physical_case,PASS,88,物理接触接力成功,pybullet/full_verified/handover_88.json
+pybullet,table_handover_right_to_left,physical_case,PASS,88,物理接触接力成功,pybullet/full_verified/handover_88.json
+pybullet,table_handover_left_to_right,physical_case,PASS,87,物理接触接力成功,pybullet/full_verified/handover_87.json
+pybullet,table_handover_right_to_left,physical_case,PASS,87,物理接触接力成功,pybullet/full_verified/handover_87.json
+pybullet,table_handover_left_to_right,physical_case,PASS,90,物理接触接力成功,pybullet/full_verified/handover_90.json
+pybullet,table_handover_right_to_left,physical_case,PASS,90,物理接触接力成功,pybullet/full_verified/handover_90.json
+pybullet,table_handover_left_to_right,physical_case,PASS,89,物理接触接力成功,pybullet/full_verified/handover_89.json
+pybullet,table_handover_right_to_left,physical_case,PASS,89,物理接触接力成功,pybullet/full_verified/handover_89.json
+pybullet,table_handover_left_to_right,physical_case,PASS,91,物理接触接力成功,pybullet/full_verified/handover_91.json
+pybullet,table_handover_right_to_left,physical_case,PASS,91,物理接触接力成功,pybullet/full_verified/handover_91.json
+pybullet,table_handover_left_to_right,physical_case,PASS,92,物理接触接力成功,pybullet/full_verified/handover_92.json
+pybullet,table_handover_right_to_left,physical_case,PASS,92,物理接触接力成功,pybullet/full_verified/handover_92.json
+pybullet,table_handover_left_to_right,physical_case,PASS,93,物理接触接力成功,pybullet/full_verified/handover_93.json
+pybullet,table_handover_right_to_left,physical_case,PASS,93,物理接触接力成功,pybullet/full_verified/handover_93.json
+pybullet,table_handover_left_to_right,physical_case,PASS,94,物理接触接力成功,pybullet/full_verified/handover_94.json
+pybullet,table_handover_right_to_left,physical_case,PASS,94,物理接触接力成功,pybullet/full_verified/handover_94.json
+pybullet,table_handover_left_to_right,physical_case,PASS,96,物理接触接力成功,pybullet/full_verified/handover_96.json
+pybullet,table_handover_right_to_left,physical_case,PASS,96,物理接触接力成功,pybullet/full_verified/handover_96.json
+pybullet,table_handover_left_to_right,physical_case,PASS,97,物理接触接力成功,pybullet/full_verified/handover_97.json
+pybullet,table_handover_right_to_left,physical_case,PASS,97,物理接触接力成功,pybullet/full_verified/handover_97.json
+pybullet,table_handover_left_to_right,physical_case,PASS,95,物理接触接力成功,pybullet/full_verified/handover_95.json
+pybullet,table_handover_right_to_left,physical_case,PASS,95,物理接触接力成功,pybullet/full_verified/handover_95.json
+pybullet,table_handover_left_to_right,physical_case,PASS,98,物理接触接力成功,pybullet/full_verified/handover_98.json
+pybullet,table_handover_right_to_left,physical_case,PASS,98,物理接触接力成功,pybullet/full_verified/handover_98.json
+pybullet,table_handover_left_to_right,physical_case,PASS,99,物理接触接力成功,pybullet/full_verified/handover_99.json
+pybullet,table_handover_right_to_left,physical_case,PASS,99,物理接触接力成功,pybullet/full_verified/handover_99.json
+pybullet,01 PHYSICS ACCEPTANCE,visual_case,PASS,4,把左侧源区最大的绿色方块放到左侧目标区,pybullet/visual_verified/summary.json
+pybullet,02 PHYSICS ACCEPTANCE,visual_case,PASS,4,把中央源区最大的蓝色方块放到中央目标区,pybullet/visual_verified/summary.json
+pybullet,03 PHYSICS ACCEPTANCE,visual_case,PASS,4,把右侧源区中等大小的蓝色方块放到右侧目标区,pybullet/visual_verified/summary.json
+pybullet,04 SIMULTANEOUS DUAL PICK-PLACE,visual_case,PASS,,04 SIMULTANEOUS DUAL PICK-PLACE,pybullet/visual_verified/summary.json
+pybullet,05 PHYSICS ACCEPTANCE,visual_case,PASS,0,把左侧源区中等大小的绿色方块放到右侧目标区,pybullet/visual_verified/summary.json
+pybullet,06 PHYSICS ACCEPTANCE,visual_case,PASS,0,把右侧源区最小的绿色方块放到左侧目标区,pybullet/visual_verified/summary.json
+pybullet,07 PHYSICS ACCEPTANCE,visual_case,PASS,0,把左侧源区中等大小的绿色方块放到右侧目标区,pybullet/visual_verified/summary.json
+pybullet,08 PHYSICS ACCEPTANCE,visual_case,PASS,0,把右侧源区最小的绿色方块放到左侧目标区,pybullet/visual_verified/summary.json
+pybullet,09 COLLISION REJECT + RECOVERY,visual_case,PASS,,09 COLLISION REJECT + RECOVERY,pybullet/visual_verified/summary.json
+pybullet,10 PHYSICS ACCEPTANCE,visual_case,PASS,4,把中央源区最大的红色方块放到中央目标区,pybullet/visual_verified/summary.json
+pybullet,collision,engineering_gate,PASS,0,full profile,pybullet/full_verified/summary.json
+pybullet,workspace,engineering_gate,PASS,0,full profile,pybullet/full_verified/summary.json
+pybullet,cameras,engineering_gate,PASS,0,full profile,pybullet/full_verified/summary.json
+pybullet,tracking,engineering_gate,PASS,0,full profile,pybullet/full_verified/summary.json
+pybullet,replay,engineering_gate,PASS,0,full profile,pybullet/full_verified/summary.json
+pybullet,air_handover_examples,engineering_gate,PASS,0,full profile,pybullet/full_verified/summary.json
+pybullet,soak,engineering_gate,PASS,0,full profile,pybullet/full_verified/summary.json
+pybullet,reset,engineering_gate,PASS,0,full profile,pybullet/full_verified/summary.json
+pybullet,grasp_matrix,engineering_gate,PASS,0,full profile,pybullet/full_verified/summary.json
+pybullet,handover,engineering_gate,PASS,,full profile,pybullet/full_verified/summary.json
+isaac,diagnostic.isaac_franka_cube_v1,rpc_integration,PASS,0,正式Windows launcher；单Franka40步/480子步；WSL探针及关闭通过,isaac/single/probe.json
+isaac,diagnostic.isaac_dual_franka_cube_v1,rpc_integration,PASS,0,Windows↔WSL；160控制步/1920物理步；动作、时钟、RGB-D、重复请求,isaac/dual/probe.json
+isaac,train_atomic_00_r00/cartesian-delta,action_transfer,PARTIAL,0,原动作3066步；1/3放置；不认证原benchmark成功,isaac/cartesian_delta/validation_summary.json
+isaac,train_atomic_00_r00/joint-reference,separate_diagnostic,PARTIAL,0,记录关节作为电机目标；2/3放置；不是原Cartesian动作实验,isaac/joint_reference/validation_summary.json
+sapien,dual_franka_cube,engine_diagnostic,PASS,0,CPU PhysX+Vulkan；1920物理步；没有alpha_gym任务适配器,sapien_windows/result.json

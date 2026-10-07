@@ -158,3 +158,10 @@ realized pose difference rather than the original motor command. The added field
 preserve that distinction; they do not guarantee identical contact dynamics in a
 different physics engine. Existing v6 records lack these fields and remain
 readable without inventing missing motor targets or rewriting historical data.
+
+The target arrays store the **endpoints** of the existing 12-substep control
+interval. The supervisor linearly interpolates from the measured `arm_qpos[t]`
+and `gripper_width_m[t]` to those endpoints at fractions `1/12, …, 12/12`;
+the recorded force limit is constant within that interval. A physical replayer
+must reproduce this interpolation, rather than apply the endpoint as an
+instantaneous joint-state assignment or a constant target for all substeps.
