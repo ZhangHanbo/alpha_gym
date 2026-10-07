@@ -227,18 +227,27 @@ class ClosedLoopDualFrankaExpert:
         for quarter_turns in range(4):
             aligned_yaw = float(object_yaw + quarter_turns * math.pi / 2.0)
             orientation = self._orientation_for(robot_name, aligned_yaw)
-            pre_solution = robot.solve_ik(pregrasp_position, orientation)
-            grasp_solution = robot.solve_ik(grasp_position, orientation)
+            pre_solution = robot.solve_ik(
+                pregrasp_position, orientation, exhaustive=self.handover_strategy == "table"
+            )
+            grasp_solution = robot.solve_ik(
+                grasp_position, orientation, exhaustive=self.handover_strategy == "table"
+            )
             lift_position = grasp_position.copy()
-            lift_position[0] = float(np.clip(lift_position[0], -0.35, 0.35))
-            lift_position[1] = float(np.clip(lift_position[1], -0.20, 0.25))
+            # Validate the vertical lift actually executed by _pick.  Testing
+            # a clipped, diagonal endpoint can select a wrist branch that
+            # cannot lift out of an outer source bin.
             lift_position[2] += 0.11
-            lift_solution = robot.solve_ik(lift_position, orientation)
+            lift_solution = robot.solve_ik(
+                lift_position, orientation, exhaustive=self.handover_strategy == "table"
+            )
             route_solutions = [pre_solution, grasp_solution, lift_solution]
             if include_target_route:
                 target_above = self.task.target_position.copy()
                 target_above[2] += 0.24
-                route_solutions.append(robot.solve_ik(target_above, orientation))
+                route_solutions.append(
+                    robot.solve_ik(target_above, orientation, exhaustive=self.handover_strategy == "table")
+                )
             valid = all(solution.valid for solution in route_solutions)
             margin = min(solution.joint_margin_rad for solution in route_solutions)
             residual = sum(solution.position_error_m for solution in route_solutions) + sum(
@@ -327,6 +336,7 @@ class ClosedLoopDualFrankaExpert:
         max_rotation_step_rad: float = 0.12,
         fixed_joint_servo: bool = False,
         joint_rate_scale: float = 1.0,
+        synchronize_joints: bool = False,
         payload_guard: bool = False,
     ) -> None:
         self.phase = phase
@@ -344,6 +354,7 @@ class ClosedLoopDualFrankaExpert:
             solution = self.env.world.robots[robot_name].solve_ik(
                 np.asarray(target_position),
                 target_orientation_wxyz,
+                exhaustive=self.handover_strategy == "table",
             )
             if solution.valid:
                 joint_goal = {name: robot.arm_qpos() for name, robot in self.env.world.robots.items()}
@@ -369,8 +380,24 @@ class ClosedLoopDualFrankaExpert:
             else:
                 target_widths = {name: robot.target_width_m for name, robot in self.env.world.robots.items()}
                 target_widths[robot_name] = width_m
+                command = joint_goal
+                if synchronize_joints:
+                    # Preserve the joint-space chord checked by the planner.
+                    # Independent per-joint clipping bends that chord and can
+                    # sweep the unloaded fingers into the table on a dock move.
+                    robot = self.env.world.robots[robot_name]
+                    current = robot.arm_qpos()
+                    delta = joint_goal[robot_name] - current
+                    cap = (
+                        joint_rate_scale
+                        * 0.82
+                        * robot.max_velocities
+                        / self.env.world.config.physics.control_hz
+                    )
+                    fraction = min(1.0, float(np.min(cap / np.maximum(np.abs(delta), 1e-12))))
+                    command = {**joint_goal, robot_name: current + fraction * delta}
                 result = self.env.step_joint_targets(
-                    joint_goal,
+                    command,
                     target_widths,
                     rate_scale=joint_rate_scale,
                 )
@@ -472,10 +499,7 @@ class ClosedLoopDualFrankaExpert:
         self.phase = phase
         robot = self.env.world.robots[robot_name]
         target_pose = robot.ee_pose_wxyz()
-        joint_holds = {
-            name: runtime.arm_qpos().copy()
-            for name, runtime in self.env.world.robots.items()
-        }
+        joint_holds = {name: runtime.arm_qpos().copy() for name, runtime in self.env.world.robots.items()}
         for _ in range(steps):
             if gripper_only:
                 other_name = "right" if robot_name == "left" else "left"
@@ -571,7 +595,8 @@ class ClosedLoopDualFrankaExpert:
                     position_tolerance_m=0.012,
                     fallback_position_tolerance_m=0.080,
                     orientation_tolerance_rad=0.60,
-                    fixed_joint_servo=False,
+                    fixed_joint_servo=self.handover_strategy == "table",
+                    joint_rate_scale=0.35,
                 )
         route_height = 0.28 if self.task.source_id == 1 or center_staging else 0.30
         route_pregrasp = pregrasp.copy()
@@ -765,9 +790,11 @@ class ClosedLoopDualFrankaExpert:
             orientation,
             width_m=0.0,
             phase=f"{robot_name}_lift",
-            timeout=120,
+            timeout=240,
             position_tolerance_m=0.015,
             fallback_position_tolerance_m=0.025,
+            fixed_joint_servo=self.handover_strategy == "table",
+            joint_rate_scale=0.60,
         )
         after_height = float(self._object_pose()[2])
         evidence = self.env.grasps.update(robot_name, self.task.object_name)
@@ -783,7 +810,7 @@ class ClosedLoopDualFrankaExpert:
         if self.task is None:  # pragma: no cover - caller invariant
             raise RuntimeError("task not initialized")
         extent = float(self.env.scene.half_extents_m[self.task.physical_object_id])
-        nominal_offset = float(np.clip(extent, 0.022, 0.032))
+        nominal_offset = float(np.clip(extent, 0.025 if self.handover_strategy == "table" else 0.022, 0.032))
         for attempt in range(3):
             try:
                 attempt_kwargs = dict(kwargs)
@@ -826,6 +853,53 @@ class ClosedLoopDualFrankaExpert:
             self.env.set_allowed_contact(robot_name, False)
 
     def _place(
+        self,
+        robot_name: str,
+        position: np.ndarray,
+        *,
+        label: str,
+        retreat_height_m: float = 0.17,
+    ) -> None:
+        """Place with bounded, state-feedback recovery after a dropped grasp."""
+        for attempt in range(3):
+            try:
+                self._place_once(robot_name, position, label=label, retreat_height_m=retreat_height_m)
+                return
+            except ExpertFailure as error:
+                if error.code != "PAYLOAD_LOST_IN_TRANSFER" or attempt == 2:
+                    raise
+                self._reason(
+                    f"{robot_name}_{label}_reacquire",
+                    "lost grasp; stop, observe the settled payload and reacquire through physical contact",
+                    attempt=attempt + 1,
+                    failure=error.detail,
+                )
+                self._hold_width(
+                    robot_name,
+                    0.08,
+                    phase=f"{robot_name}_{label}_reacquire_open",
+                    steps=20,
+                    gripper_only=True,
+                )
+                observed = self._object_pose()[:3]
+                if not (abs(observed[0]) < 0.60 and abs(observed[1]) < 0.50 and 0 < observed[2] < 0.10):
+                    raise
+                if max(self.env.collateral_motion().values(), default=0.0) > 0.015:
+                    raise
+                pose = self.env.world.robots[robot_name].ee_pose_wxyz()
+                retreat = pose[:3].copy()
+                retreat[2] = max(float(retreat[2]), 0.28)
+                self._move_to(
+                    robot_name,
+                    retreat,
+                    pose[3:],
+                    width_m=0.08,
+                    phase=f"{robot_name}_{label}_reacquire_retreat",
+                    timeout=240,
+                )
+                self._pick_with_retry(robot_name, include_target_route=label == "target")
+
+    def _place_once(
         self,
         robot_name: str,
         position: np.ndarray,
@@ -1139,7 +1213,7 @@ class ClosedLoopDualFrankaExpert:
         )
         self.env.set_allowed_contact(robot_name, False)
 
-    def _dock(self, robot_name: str) -> None:
+    def _dock(self, robot_name: str, *, synchronize_joints: bool = False) -> None:
         x = -0.46 if robot_name == "left" else 0.46
         dock = np.asarray((x, -0.04, 0.40), dtype=np.float64)
         self._reason(
@@ -1163,14 +1237,37 @@ class ClosedLoopDualFrankaExpert:
             max_translation_step_m=0.008,
         )
         elevated_pose = self.env.world.robots[robot_name].ee_pose_wxyz()
+        robot = self.env.world.robots[robot_name]
+        dock_orientation = elevated_pose[3:]
+        dock_solution = robot.solve_ik(dock, dock_orientation)
+        if not dock_solution.valid or (
+            self.handover_strategy == "table" and dock_solution.joint_margin_rad < 0.05
+        ):
+            # The unloaded hand may still have the side-grasp orientation
+            # used for handover.  It need not preserve that orientation at
+            # the dock, where it can be outside Panda's reachable workspace.
+            candidates = [self._orientation_for(robot_name, turn * math.pi / 2) for turn in range(4)]
+            feasible = [
+                value
+                for value in candidates
+                if (
+                    robot.solve_ik(dock, value).valid and robot.solve_ik(dock, value).joint_margin_rad >= 0.05
+                )
+            ]
+            if feasible:
+                dock_orientation = min(
+                    feasible,
+                    key=lambda value: float(np.linalg.norm(world_rotation_delta(elevated_pose[3:], value))),
+                )
         try:
             self._move_to(
                 robot_name,
                 dock,
-                elevated_pose[3:],
+                dock_orientation,
                 width_m=0.08,
                 phase=f"{robot_name}_dock",
-                timeout=220,
+                synchronize_joints=synchronize_joints,
+                timeout=350 if synchronize_joints else 220,
                 fallback_position_tolerance_m=0.080,
                 orientation_tolerance_rad=0.30,
                 max_translation_step_m=0.008,
@@ -1304,6 +1401,12 @@ class ClosedLoopDualFrankaExpert:
                 joint_rate_scale=0.25,
             )
             evidence = self.env.grasps.update(donor, self.task.object_name)
+            if evidence.state != "STABLE":
+                # A contact pair may unload transiently at the end of a
+                # reorientation. Stop the arm and allow the commanded jaw to
+                # settle before requiring sustained bilateral support again.
+                self._hold_width(donor, 0.0, phase="handover_reorient_settle", steps=12, gripper_only=True)
+                evidence = self.env.grasps.update(donor, self.task.object_name)
             if evidence.state != "STABLE":
                 raise ExpertFailure(
                     "DONOR_GRASP_LOST",
@@ -1487,10 +1590,7 @@ class ClosedLoopDualFrankaExpert:
             # Use the re-observed face selected at the first unilateral
             # contact.  Re-solving to a different cube face on every tiny
             # correction can switch IK branches while the hands are close.
-            correction = (
-                self._object_pose()[:3]
-                - self.HANDOVER_RECEIVER_DEPTH_M * receiver_tool_axis
-            )
+            correction = self._object_pose()[:3] - self.HANDOVER_RECEIVER_DEPTH_M * receiver_tool_axis
             try:
                 self._move_to(
                     receiver,
@@ -1630,12 +1730,15 @@ class ClosedLoopDualFrankaExpert:
         # Start the release ramp from that live aperture; restarting from the
         # earlier contact width would briefly re-clamp and kick the payload.
         donor_release_start_width = donor_robot.gripper_width()
+        # One 20 Hz control tick per sub-millimetre jaw increment is already
+        # quasi-static; repeating each increment tripled release time and
+        # exhausted the default episode horizon on the reverse handover.
         for width_m in np.linspace(donor_release_start_width, donor_release_width, 60)[1:]:
             self._hold_width(
                 donor,
                 float(width_m),
                 phase="handover_donor_force_release",
-                steps=3,
+                steps=1,
                 gripper_only=True,
             )
 
@@ -1729,7 +1832,7 @@ class ClosedLoopDualFrankaExpert:
                 orientation_tolerance_rad=0.50,
                 max_translation_step_m=0.008,
             )
-        self._dock(donor)
+        self._dock(donor, synchronize_joints=True)
         receiver_pose = self.env.world.robots[receiver].ee_pose_wxyz()
         direct_target_above = self.task.target_position.copy()
         direct_target_above[2] += 0.18
@@ -1793,6 +1896,19 @@ class ClosedLoopDualFrankaExpert:
             )
             donor = "left" if task.source_id == 0 else "right" if task.source_id == 2 else "left"
             if task.source_id == 1:
+                if self.handover_strategy == "air":
+                    # Home poses can obstruct a perfectly feasible central
+                    # grasp. Clear the opposite arm before scoring routes so
+                    # that a spurious collision does not force an unnecessary
+                    # air transfer, particularly for the widest cubes.
+                    target_arm = "left" if task.target_position[0] <= 0.0 else "right"
+                    peer = "right" if target_arm == "left" else "left"
+                    self._reason(
+                        "center_workspace_clear",
+                        "clear the peer arm before evaluating central-source grasp routes",
+                        target_arm=target_arm,
+                    )
+                    self._dock(peer)
                 object_pose = self._object_pose()
                 _, _, object_yaw = self.env.world.p.getEulerFromQuaternion(
                     (object_pose[4], object_pose[5], object_pose[6], object_pose[3])
@@ -1808,13 +1924,21 @@ class ClosedLoopDualFrankaExpert:
                         float(object_yaw),
                         pregrasp,
                         grasp_point,
-                        include_target_route=False,
+                        include_target_route=self.handover_strategy == "air",
                     )
                     arm_scores[name] = (collision_safe, margin)
-                preferred = "left" if object_pose[0] <= 0.0 else "right"
+                preferred = (
+                    target_arm
+                    if self.handover_strategy == "air"
+                    else ("left" if object_pose[0] <= 0.0 else "right")
+                )
                 donor = max(
                     self.env.robot_names,
-                    key=lambda name: (*arm_scores[name], name == preferred),
+                    key=lambda name: (
+                        (arm_scores[name][0], name == preferred, arm_scores[name][1])
+                        if self.handover_strategy == "air"
+                        else (*arm_scores[name], name == preferred)
+                    ),
                 )
                 self._reason(
                     "center_arm_assignment",
@@ -1915,7 +2039,11 @@ class ClosedLoopDualFrankaExpert:
                         label="handover_stage",
                         retreat_height_m=0.12,
                     )
-                    self._pick_with_retry(donor, gripper_force_scale=2.0)
+                    self._pick_with_retry(
+                        donor,
+                        gripper_force_scale=2.0,
+                        grasp_frame_offset_m=float(np.clip(extent, 0.025, 0.032)),
+                    )
                     self._dock(receiver)
                     self._air_handover(donor, receiver)
                 self._place(receiver, task.target_position, label="target")

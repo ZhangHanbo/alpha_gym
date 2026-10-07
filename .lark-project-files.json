@@ -1,21 +1,5 @@
 {
   "files": {
-    "fix_plan.md": {
-      "folder_token": "CcGRfA3bplxzD8dYSLgcyRUXntd",
-      "remote_type": "file",
-      "file_token": "KIfeb2IJHo3q0XxsKyqcZ8ZPnUf",
-      "sha256": "8a06253467cc70e5bf37d232fd7dc61acfdede94bb4e617688e0e692d955df79",
-      "url": "https://sii-czxy.feishu.cn/file/KIfeb2IJHo3q0XxsKyqcZ8ZPnUf",
-      "verified_at": "2026-09-15T03:45:27Z"
-    },
-    "fix_completion_report.md": {
-      "folder_token": "CcGRfA3bplxzD8dYSLgcyRUXntd",
-      "remote_type": "file",
-      "file_token": "PhUIbv9e6o24EZxTab7c4XO2nCf",
-      "sha256": "7d07cf6d6faa433438f5842fb1368154498ad86a6797d68eb77379005eeb3223",
-      "url": "https://sii-czxy.feishu.cn/file/PhUIbv9e6o24EZxTab7c4XO2nCf",
-      "verified_at": "2026-09-15T03:45:27Z"
-    },
     "artifacts/final_e2e_20260915/franka/franka_tabletop_block_placement_e2e.mp4": {
       "folder_token": "CcGRfA3bplxzD8dYSLgcyRUXntd",
       "remote_type": "file",
@@ -128,14 +112,6 @@
       "sha256": "13225478373223f80b1bd55e6303e635946dba41bccbb077fd71ed5946022258",
       "url": "https://sii-czxy.feishu.cn/file/Z2SnbqZ8AotCtFxydYbcsiCbnGc",
       "verified_at": "2026-09-14T14:40:37Z"
-    },
-    "simulation_benchmark_review_20260915.md": {
-      "remote_type": "file",
-      "file_token": "PWwJbSl96olKEtxy0mac5p0lnIb",
-      "url": "https://sii-czxy.feishu.cn/file/PWwJbSl96olKEtxy0mac5p0lnIb",
-      "folder_token": "CcGRfA3bplxzD8dYSLgcyRUXntd",
-      "sha256": "065e0af916d80d53aecbabba8f5fb19103eb62967d72411db5e31f63cfd89a1b",
-      "verified_at": "2026-09-15T04:22:00.503250+00:00"
     },
     "artifacts/benchmark_examples_20260917/dual_franka/franka_tabletop_block_placement_e2e.mp4": {
       "folder_token": "CcGRfA3bplxzD8dYSLgcyRUXntd",
@@ -372,22 +348,23 @@
       "verified_at": "2026-09-18T04:36:57.638854+00:00"
     },
     "README.md": {
-      "remote_type": "file",
+      "remote_type": "markdown",
       "file_token": "OW7UbY7wUo9HnLxcSM5cuoUXnMh",
       "url": "https://sii-czxy.feishu.cn/file/OW7UbY7wUo9HnLxcSM5cuoUXnMh",
       "folder_token": "CcGRfA3bplxzD8dYSLgcyRUXntd",
-      "sha256": "73713d4017008db30767d6d773216dda0e846ade6dcafaddd32e2bd979cbfd46",
+      "sha256": "fc67f40dc2f26220c3f11e2fd568155c2023de71e3e08f6479a23ba94a89257c",
       "owner_open_id": "ou_71c451b032d27a5b6bd409b36205a892",
-      "verified_at": "2026-09-18T04:37:01.127985+00:00"
+      "verified_at": "2026-10-07T10:33:43.997286+00:00"
     },
     "docs/SETUP.md": {
-      "remote_type": "file",
+      "remote_type": "markdown",
       "file_token": "HvHybeLUwoEWuYxHBoHcD10hnkf",
       "url": "https://sii-czxy.feishu.cn/file/HvHybeLUwoEWuYxHBoHcD10hnkf",
       "folder_token": "CcGRfA3bplxzD8dYSLgcyRUXntd",
-      "sha256": "c35819fd7a3fb805dec2c1ff9b3638f723789e6853f06b4712275d37b0e21112",
+      "sha256": "25abd778e5bbf97b1447831a89698cc10b335aa6efaf136c7512f0ef97bfd5ea",
       "owner_open_id": "ou_71c451b032d27a5b6bd409b36205a892",
-      "verified_at": "2026-09-18T04:37:05.226720+00:00"
+      "verified_at": "2026-10-07T10:33:47.284013+00:00",
+      "version": "7691908146213686228"
     },
     "docs/SCENE_SPEC.md": {
       "remote_type": "file",
@@ -558,6 +535,562 @@
       "folder_token": "CcGRfA3bplxzD8dYSLgcyRUXntd",
       "sha256": "7f59b2417088bf212702b113536360e79be74a84c96fdef03c92deab06f9d57b",
       "verified_at": "2026-09-23T03:25:05.917924+00:00",
+      "owner_open_id": "ou_71c451b032d27a5b6bd409b36205a892"
+    },
+    "docs/REMOTE_SIM_IMPLEMENTATION_PLAN_20260924.md": {
+      "remote_type": "file",
+      "file_token": "KXi1btPTRoBT6rxDQWscN9G3nRb",
+      "url": "https://sii-czxy.feishu.cn/file/KXi1btPTRoBT6rxDQWscN9G3nRb",
+      "folder_token": "CcGRfA3bplxzD8dYSLgcyRUXntd",
+      "sha256": "0998bf9a1b27b2674b5c1b5f079d007a0f9a9f48a7a769cc72a011d0dc081f9b",
+      "verified_at": "2026-09-26T03:03:18.801886+00:00",
+      "owner_open_id": "ou_71c451b032d27a5b6bd409b36205a892",
+      "version": "7689674219130490069"
+    },
+    "artifacts/remote_pybullet_20260925/remote_pybullet_demo.mp4": {
+      "remote_type": "file",
+      "file_token": "TSTzbCPsCoZUyNxx7hwcUCnWnDD",
+      "url": "https://sii-czxy.feishu.cn/file/TSTzbCPsCoZUyNxx7hwcUCnWnDD",
+      "folder_token": "CcGRfA3bplxzD8dYSLgcyRUXntd",
+      "sha256": "daeaa2847066d21ed822630d9205c73aa59415aa2d2802f190ef4159c0f69a1b",
+      "verified_at": "2026-09-25T04:46:51.293592+00:00",
+      "owner_open_id": "ou_71c451b032d27a5b6bd409b36205a892",
+      "version": "7689329807657569580"
+    },
+    "artifacts/remote_pybullet_20260925/remote_pybullet_demo_review.png": {
+      "remote_type": "file",
+      "file_token": "EduGbUvEhoYOuwxupRPcTCZNnIg",
+      "url": "https://sii-czxy.feishu.cn/file/EduGbUvEhoYOuwxupRPcTCZNnIg",
+      "folder_token": "CcGRfA3bplxzD8dYSLgcyRUXntd",
+      "sha256": "e65e4f9a7e86bb49cae81b602d1644b97e732a82c58714087ef71983e3d1d1bb",
+      "verified_at": "2026-09-25T04:46:55.131740+00:00",
+      "owner_open_id": "ou_71c451b032d27a5b6bd409b36205a892",
+      "version": "7689329833188265163"
+    },
+    "docs/REMOTE_SIM_PYBULLET_ACCEPTANCE_20260925.md": {
+      "remote_type": "file",
+      "file_token": "Qp8xblrjpoVZOZxLTRYcGB4hnWb",
+      "url": "https://sii-czxy.feishu.cn/file/Qp8xblrjpoVZOZxLTRYcGB4hnWb",
+      "folder_token": "CcGRfA3bplxzD8dYSLgcyRUXntd",
+      "sha256": "6aa1ed8db97a1cccd8370d51eb7445b2576db5bcb2ad980544cf4495e71d141f",
+      "verified_at": "2026-09-25T04:47:15.182244+00:00",
+      "owner_open_id": "ou_71c451b032d27a5b6bd409b36205a892"
+    },
+    "artifacts/remote_pybullet_20260925/remote_pybullet_run_records.zip": {
+      "remote_type": "file",
+      "file_token": "VgmQb9H7bopCyGxqJKBcXrulnIW",
+      "url": "https://sii-czxy.feishu.cn/file/VgmQb9H7bopCyGxqJKBcXrulnIW",
+      "folder_token": "CcGRfA3bplxzD8dYSLgcyRUXntd",
+      "sha256": "73728a410e6868a87e07ae96ac29ac2b5277982bf4b7201a81c1d40dc47eafc7",
+      "verified_at": "2026-09-25T04:47:19.672497+00:00",
+      "owner_open_id": "ou_71c451b032d27a5b6bd409b36205a892",
+      "version": "7689329935520943072"
+    },
+    "docs/ISAAC_FRANKA_WSL_VALIDATION_20260926.md": {
+      "remote_type": "file",
+      "file_token": "GBekbhqkWo0VswxRw0ncVeCYned",
+      "url": "https://sii-czxy.feishu.cn/file/GBekbhqkWo0VswxRw0ncVeCYned",
+      "folder_token": "CcGRfA3bplxzD8dYSLgcyRUXntd",
+      "sha256": "c751293a6d9c0e873e24b46435ded08d8f3d012bebe70c3938d90a1917e0595a",
+      "verified_at": "2026-09-26T03:04:16.092526+00:00",
+      "owner_open_id": "ou_71c451b032d27a5b6bd409b36205a892"
+    },
+    "artifacts/isaac_cpu_video_20260926/isaac_cpu_tests.mp4": {
+      "remote_type": "file",
+      "file_token": "F7fhbQFn6oSgPzx5cq3cYhWDnGd",
+      "url": "https://sii-czxy.feishu.cn/file/F7fhbQFn6oSgPzx5cq3cYhWDnGd",
+      "folder_token": "CcGRfA3bplxzD8dYSLgcyRUXntd",
+      "sha256": "5f063c6fda464ac309979835c1542587d7e997fc344e1efa5df629b1bcb6d253",
+      "verified_at": "2026-09-26T03:19:01.934112+00:00",
+      "owner_open_id": "ou_71c451b032d27a5b6bd409b36205a892",
+      "version": "7689678263567797188"
+    },
+    "examples/remote_sim/cpu_test_video.py": {
+      "remote_type": "file",
+      "file_token": "NAdAbDtQioW0G6xUP79c7M39nhd",
+      "url": "https://sii-czxy.feishu.cn/file/NAdAbDtQioW0G6xUP79c7M39nhd",
+      "folder_token": "CcGRfA3bplxzD8dYSLgcyRUXntd",
+      "sha256": "83507c1d848f750d29df8cc43c6729b3b129f54aeac5f5c732f8ce0cd140901d",
+      "verified_at": "2026-09-26T03:19:05.802540+00:00",
+      "owner_open_id": "ou_71c451b032d27a5b6bd409b36205a892",
+      "version": "7689678282005990670"
+    },
+    "docs/ISAAC_WSL_RENDER_ATTEMPT_20260926.md": {
+      "remote_type": "file",
+      "file_token": "TT2Vb3IKToFQyhxos6kcPdunnCg",
+      "url": "https://sii-czxy.feishu.cn/file/TT2Vb3IKToFQyhxos6kcPdunnCg",
+      "folder_token": "CcGRfA3bplxzD8dYSLgcyRUXntd",
+      "sha256": "db86ae9ec842181643de33657e0dd15510e23627d5ba68bfecd21eeec73b10f6",
+      "verified_at": "2026-09-26T03:44:21.827239+00:00",
+      "owner_open_id": "ou_71c451b032d27a5b6bd409b36205a892"
+    },
+    "integrations/isaac/record_dual_franka.py": {
+      "remote_type": "file",
+      "file_token": "TFnybYoOvo124PxqTXzcnvOunbg",
+      "url": "https://sii-czxy.feishu.cn/file/TFnybYoOvo124PxqTXzcnvOunbg",
+      "folder_token": "CcGRfA3bplxzD8dYSLgcyRUXntd",
+      "sha256": "575d22c8e03053249bece75c922c8c0d270ba036dac186d88c2860a2da0af845",
+      "verified_at": "2026-10-02T03:32:41.078227+00:00",
+      "owner_open_id": "ou_71c451b032d27a5b6bd409b36205a892",
+      "version": "7691908297992981476"
+    },
+    "docs/ISAAC_REMOTE_CONFIG_AUDIT_20261002.md": {
+      "remote_type": "file",
+      "file_token": "C8oHbE91lorrW8xnMAXcVB6EnAe",
+      "url": "https://sii-czxy.feishu.cn/file/C8oHbE91lorrW8xnMAXcVB6EnAe",
+      "folder_token": "CcGRfA3bplxzD8dYSLgcyRUXntd",
+      "sha256": "36d05e7cfd3ef7c6d3f1cf799caaf2980ff40c31ecd485a247eec1bc1d4947f2",
+      "verified_at": "2026-10-02T02:39:55.218486+00:00",
+      "owner_open_id": "ou_71c451b032d27a5b6bd409b36205a892"
+    },
+    "artifacts/isaac_remote_acceptance_20261002/isolated_dual/isaac_remote_franka.mp4": {
+      "remote_type": "file",
+      "file_token": "WlqfbmfHSor7e9xhxG2cttwRnhh",
+      "url": "https://sii-czxy.feishu.cn/file/WlqfbmfHSor7e9xhxG2cttwRnhh",
+      "folder_token": "CcGRfA3bplxzD8dYSLgcyRUXntd",
+      "sha256": "ab02682234ed9b11681e2c3991ef67f6f2ec46a883fb177d3688ef824c5d6526",
+      "verified_at": "2026-10-02T03:29:27.220088+00:00",
+      "owner_open_id": "ou_71c451b032d27a5b6bd409b36205a892",
+      "version": "7691907457068567774"
+    },
+    "docs/ISAAC_REMOTE_ACCEPTANCE_20261002.md": {
+      "remote_type": "file",
+      "file_token": "E7bRbFInfoahg7xU6NIcTf9snEf",
+      "url": "https://sii-czxy.feishu.cn/file/E7bRbFInfoahg7xU6NIcTf9snEf",
+      "folder_token": "CcGRfA3bplxzD8dYSLgcyRUXntd",
+      "sha256": "c79b6a451f1a134764e9b2d6b4755658c68fd4416480c057017f76f0009d42a9",
+      "verified_at": "2026-10-02T03:32:02.247634+00:00",
+      "owner_open_id": "ou_71c451b032d27a5b6bd409b36205a892"
+    },
+    "artifacts/isaac_remote_acceptance_20261002/isaac_remote_run_record.zip": {
+      "remote_type": "file",
+      "file_token": "Nx7xbcT1GowGv4xImWWc1OCkn7b",
+      "url": "https://sii-czxy.feishu.cn/file/Nx7xbcT1GowGv4xImWWc1OCkn7b",
+      "folder_token": "CcGRfA3bplxzD8dYSLgcyRUXntd",
+      "sha256": "58bce256f78c2d20cf0112336b3382e1264f268ac0bac3082a162d24f65771af",
+      "verified_at": "2026-10-02T03:32:11.229113+00:00",
+      "owner_open_id": "ou_71c451b032d27a5b6bd409b36205a892",
+      "version": "7691908163053816783"
+    },
+    "artifacts/isaac_dataset_replay_20261002/delivery/isaac_train_atomic_00_r00.mp4": {
+      "remote_type": "file",
+      "file_token": "ESkmbLfVmoL1ihxDIk2cXuqvnnh",
+      "url": "https://sii-czxy.feishu.cn/file/ESkmbLfVmoL1ihxDIk2cXuqvnnh",
+      "folder_token": "CcGRfA3bplxzD8dYSLgcyRUXntd",
+      "sha256": "fa065546095a83f7254f145e5112dff80ea2eb53588543faada67b295f04226e",
+      "verified_at": "2026-10-02T04:15:48.201386+00:00",
+      "owner_open_id": "ou_71c451b032d27a5b6bd409b36205a892",
+      "version": "7691919402710617056"
+    },
+    "artifacts/isaac_dataset_replay_20261002/delivery/isaac_train_atomic_01_r00.mp4": {
+      "remote_type": "file",
+      "file_token": "U9WObYHEEo6mUzxyhWNcv5DTncf",
+      "url": "https://sii-czxy.feishu.cn/file/U9WObYHEEo6mUzxyhWNcv5DTncf",
+      "folder_token": "CcGRfA3bplxzD8dYSLgcyRUXntd",
+      "sha256": "eda6018939d36bb3cfd4a9c0993cec52a5f2d54210ab93936eaaa2ff97a69845",
+      "verified_at": "2026-10-02T04:16:24.203953+00:00",
+      "owner_open_id": "ou_71c451b032d27a5b6bd409b36205a892",
+      "version": "7691919559405636900"
+    },
+    "artifacts/isaac_dataset_replay_20261002/delivery/isaac_train_atomic_02_r00.mp4": {
+      "remote_type": "file",
+      "file_token": "KmShbuFhaoX5iBxsiK2cubTynIf",
+      "url": "https://sii-czxy.feishu.cn/file/KmShbuFhaoX5iBxsiK2cubTynIf",
+      "folder_token": "CcGRfA3bplxzD8dYSLgcyRUXntd",
+      "sha256": "2d26fd85cb826556e5ba1496f7183cbbca59f92d807f4e79702dd1dfd88c55b0",
+      "verified_at": "2026-10-02T04:19:02.924424+00:00",
+      "owner_open_id": "ou_71c451b032d27a5b6bd409b36205a892",
+      "version": "7691920238056573918"
+    },
+    "artifacts/isaac_dataset_replay_20261002/delivery/isaac_train_atomic_03_r00.mp4": {
+      "remote_type": "file",
+      "file_token": "DGm1b8AyhocvfQx5y0IcOzYwnTd",
+      "url": "https://sii-czxy.feishu.cn/file/DGm1b8AyhocvfQx5y0IcOzYwnTd",
+      "folder_token": "CcGRfA3bplxzD8dYSLgcyRUXntd",
+      "sha256": "76c4aeb7e1ef9389d93122aa9d77c89e17d02ae37eb42a8a2b29474bf79d4f9e",
+      "verified_at": "2026-10-02T04:21:14.476084+00:00",
+      "owner_open_id": "ou_71c451b032d27a5b6bd409b36205a892",
+      "version": "7691920790266055644"
+    },
+    "artifacts/isaac_dataset_replay_20261002/delivery/isaac_train_atomic_04_r00.mp4": {
+      "remote_type": "file",
+      "file_token": "GMKobZGxtop4dTxReejcbk6enUc",
+      "url": "https://sii-czxy.feishu.cn/file/GMKobZGxtop4dTxReejcbk6enUc",
+      "folder_token": "CcGRfA3bplxzD8dYSLgcyRUXntd",
+      "sha256": "27c94157f6974024d5c6f887534459cd11856d2bc215f9e97e60584af4c88209",
+      "verified_at": "2026-10-02T04:24:02.131565+00:00",
+      "owner_open_id": "ou_71c451b032d27a5b6bd409b36205a892",
+      "version": "7691921521538780347"
+    },
+    "artifacts/isaac_dataset_replay_20261002/delivery/isaac_train_atomic_05_r00.mp4": {
+      "remote_type": "file",
+      "file_token": "Bmjtb8e1wo38D1xFS7ccUqpBnPh",
+      "url": "https://sii-czxy.feishu.cn/file/Bmjtb8e1wo38D1xFS7ccUqpBnPh",
+      "folder_token": "CcGRfA3bplxzD8dYSLgcyRUXntd",
+      "sha256": "496c5e18c2e90b3280c557027eaebe524584a1df67af14c645eeb63437d5378a",
+      "verified_at": "2026-10-02T04:26:26.908100+00:00",
+      "owner_open_id": "ou_71c451b032d27a5b6bd409b36205a892",
+      "version": "7691922119453576122"
+    },
+    "artifacts/isaac_dataset_replay_20261002/delivery/isaac_train_atomic_06_r00.mp4": {
+      "remote_type": "file",
+      "file_token": "SJZXblu5doQ6I4xSDhJcNQxznUe",
+      "url": "https://sii-czxy.feishu.cn/file/SJZXblu5doQ6I4xSDhJcNQxznUe",
+      "folder_token": "CcGRfA3bplxzD8dYSLgcyRUXntd",
+      "sha256": "2ade138cbc405a87154fd553788f0d116f3ea745ee5ca40492dbc19c32f92b9d",
+      "verified_at": "2026-10-02T04:28:25.520731+00:00",
+      "owner_open_id": "ou_71c451b032d27a5b6bd409b36205a892",
+      "version": "7691922651580747050"
+    },
+    "artifacts/isaac_dataset_replay_20261002/delivery/isaac_train_atomic_07_r00.mp4": {
+      "remote_type": "file",
+      "file_token": "HZp4bHRZRo2kQzxxCqmchlCVn8g",
+      "url": "https://sii-czxy.feishu.cn/file/HZp4bHRZRo2kQzxxCqmchlCVn8g",
+      "folder_token": "CcGRfA3bplxzD8dYSLgcyRUXntd",
+      "sha256": "0676f1417e9caa84c237a79ef2024812a961de7942970cf546b90e662e1923be",
+      "verified_at": "2026-10-02T04:31:09.291599+00:00",
+      "owner_open_id": "ou_71c451b032d27a5b6bd409b36205a892",
+      "version": "7691923335675907055"
+    },
+    "artifacts/isaac_dataset_replay_20261002/delivery/isaac_train_atomic_08_r00.mp4": {
+      "remote_type": "file",
+      "file_token": "Zgl7bKDcSoZ4BnxcxAecc5znnah",
+      "url": "https://sii-czxy.feishu.cn/file/Zgl7bKDcSoZ4BnxcxAecc5znnah",
+      "folder_token": "CcGRfA3bplxzD8dYSLgcyRUXntd",
+      "sha256": "9f3feb2609b6e91ce1b46aba87c273ce7f50beeb68552cb2bbfbc52c2f8a17a2",
+      "verified_at": "2026-10-02T04:33:16.198953+00:00",
+      "owner_open_id": "ou_71c451b032d27a5b6bd409b36205a892",
+      "version": "7691923905144950030"
+    },
+    "artifacts/isaac_dataset_replay_20261002/delivery/isaac_train_atomic_09_r00.mp4": {
+      "remote_type": "file",
+      "file_token": "ElSbbZGyUoSPOgxKUZQc7581nBg",
+      "url": "https://sii-czxy.feishu.cn/file/ElSbbZGyUoSPOgxKUZQc7581nBg",
+      "folder_token": "CcGRfA3bplxzD8dYSLgcyRUXntd",
+      "sha256": "cb2249f21f483144b539ed6b3b6c1f2dd88411ecf06dd77b578f605dec4e3b33",
+      "verified_at": "2026-10-02T04:35:03.098455+00:00",
+      "owner_open_id": "ou_71c451b032d27a5b6bd409b36205a892",
+      "version": "7691924362819062732"
+    },
+    "artifacts/isaac_dataset_replay_20261002/delivery/isaac_10_trajectories_overview_10x.mp4": {
+      "remote_type": "file",
+      "file_token": "DTfkb5wtPoD52zxBJU1cF48pnyf",
+      "url": "https://sii-czxy.feishu.cn/file/DTfkb5wtPoD52zxBJU1cF48pnyf",
+      "folder_token": "CcGRfA3bplxzD8dYSLgcyRUXntd",
+      "sha256": "3251abd0cf8a2279395006ce176d5b981cf1f1d45af69fc7c56467cd906bb5df",
+      "verified_at": "2026-10-02T04:37:36.621174+00:00",
+      "owner_open_id": "ou_71c451b032d27a5b6bd409b36205a892",
+      "version": "7691925020926315501"
+    },
+    "artifacts/isaac_dataset_replay_20261002/delivery/isaac_10_trajectories_contact_sheet.png": {
+      "remote_type": "file",
+      "file_token": "ZzV0bSgD4oJS7KxH5Afc7avqnfe",
+      "url": "https://sii-czxy.feishu.cn/file/ZzV0bSgD4oJS7KxH5Afc7avqnfe",
+      "folder_token": "CcGRfA3bplxzD8dYSLgcyRUXntd",
+      "sha256": "14e90030f9b4e4425272b3e700048311db63026946f080b1910d25aaa22dbce8",
+      "verified_at": "2026-10-02T04:37:41.433696+00:00",
+      "owner_open_id": "ou_71c451b032d27a5b6bd409b36205a892",
+      "version": "7691925043319720929"
+    },
+    "artifacts/isaac_dataset_replay_20261002/delivery/source_isaac_comparison.png": {
+      "remote_type": "file",
+      "file_token": "RA1VbreM6oCLlHxoxnBcVirNnbh",
+      "url": "https://sii-czxy.feishu.cn/file/RA1VbreM6oCLlHxoxnBcVirNnbh",
+      "folder_token": "CcGRfA3bplxzD8dYSLgcyRUXntd",
+      "sha256": "170522df90972a3034a0edf6942f94bbf72f6c76bb0c51c9838f4139c38d7f99",
+      "verified_at": "2026-10-02T04:37:45.238671+00:00",
+      "owner_open_id": "ou_71c451b032d27a5b6bd409b36205a892",
+      "version": "7691925063104253114"
+    },
+    "docs/ISAAC_TRAINING_TRAJECTORY_RENDER_20261002.md": {
+      "remote_type": "file",
+      "file_token": "AT1TbvuxsoUTgCxIlj1chO4lnkf",
+      "url": "https://sii-czxy.feishu.cn/file/AT1TbvuxsoUTgCxIlj1chO4lnkf",
+      "folder_token": "CcGRfA3bplxzD8dYSLgcyRUXntd",
+      "sha256": "79356c3b8364c8ebe7668fd31c55934d43869a345380939ab921485169cd9d7f",
+      "verified_at": "2026-10-02T04:37:50.668158+00:00",
+      "owner_open_id": "ou_71c451b032d27a5b6bd409b36205a892"
+    },
+    "artifacts/isaac_dataset_replay_20261002/delivery/isaac_10_full_trajectories.zip": {
+      "remote_type": "file",
+      "file_token": "UY9lbWDX7o0zAxxq3G1ce7lUnRb",
+      "url": "https://sii-czxy.feishu.cn/file/UY9lbWDX7o0zAxxq3G1ce7lUnRb",
+      "folder_token": "CcGRfA3bplxzD8dYSLgcyRUXntd",
+      "sha256": "f3d1a0ec555c82769c8cbeb9a13fac0cc1957227884ca932dbe57e7d6ac61425",
+      "verified_at": "2026-10-02T04:38:12.537377+00:00",
+      "owner_open_id": "ou_71c451b032d27a5b6bd409b36205a892",
+      "version": "7691925165717867489"
+    },
+    "artifacts/isaac_physx_actions_20261002/delivery/isaac_physx_train_atomic_00_r00.mp4": {
+      "remote_type": "file",
+      "file_token": "D6qIbS7VBoi77Xx5PX2crEQ6nef",
+      "url": "https://sii-czxy.feishu.cn/file/D6qIbS7VBoi77Xx5PX2crEQ6nef",
+      "folder_token": "CcGRfA3bplxzD8dYSLgcyRUXntd",
+      "sha256": "59e9e56664570981acedb53e6513d7df09f5c49d9e2b27a46924f5a5b0ce909e",
+      "verified_at": "2026-10-02T05:16:40.741374+00:00",
+      "owner_open_id": "ou_71c451b032d27a5b6bd409b36205a892",
+      "version": "7691935090628103368"
+    },
+    "artifacts/isaac_physx_actions_20261002/delivery/isaac_physx_train_atomic_01_r00.mp4": {
+      "remote_type": "file",
+      "file_token": "Gkq5b4XUno6DxLx0jVscILinniT",
+      "url": "https://sii-czxy.feishu.cn/file/Gkq5b4XUno6DxLx0jVscILinniT",
+      "folder_token": "CcGRfA3bplxzD8dYSLgcyRUXntd",
+      "sha256": "0ad3e61bab6998c77bf6e018e45fc1cc7fc332a243f855f853f1a9ac65d37e53",
+      "verified_at": "2026-10-02T05:21:26.235048+00:00",
+      "owner_open_id": "ou_71c451b032d27a5b6bd409b36205a892",
+      "version": "7691936312097524700"
+    },
+    "artifacts/isaac_physx_actions_20261002/delivery/isaac_physx_train_atomic_02_r00.mp4": {
+      "remote_type": "file",
+      "file_token": "HuKVb4liGoWUG9xXQ75cCBZ9n7e",
+      "url": "https://sii-czxy.feishu.cn/file/HuKVb4liGoWUG9xXQ75cCBZ9n7e",
+      "folder_token": "CcGRfA3bplxzD8dYSLgcyRUXntd",
+      "sha256": "d91abf74c59015fcf5249ec2e44de96afe7a954093c333b111925b10f2d7aca4",
+      "verified_at": "2026-10-02T05:27:03.744013+00:00",
+      "owner_open_id": "ou_71c451b032d27a5b6bd409b36205a892",
+      "version": "7691937765499358164"
+    },
+    "artifacts/isaac_physx_actions_20261002/delivery/isaac_physx_train_atomic_03_r00.mp4": {
+      "remote_type": "file",
+      "file_token": "L8oQb7miBo3MTrx22h9cs5jjnTg",
+      "url": "https://sii-czxy.feishu.cn/file/L8oQb7miBo3MTrx22h9cs5jjnTg",
+      "folder_token": "CcGRfA3bplxzD8dYSLgcyRUXntd",
+      "sha256": "61cacc76172d50917342dfdbafc22adffea11febeefd186f677d505782fbedb9",
+      "verified_at": "2026-10-02T05:31:33.136547+00:00",
+      "owner_open_id": "ou_71c451b032d27a5b6bd409b36205a892",
+      "version": "7691938923626384590"
+    },
+    "artifacts/isaac_physx_actions_20261002/delivery/isaac_physx_train_atomic_04_r00.mp4": {
+      "remote_type": "file",
+      "file_token": "Cq1Ubs2kkoFLOBxBn62cGlB5nRg",
+      "url": "https://sii-czxy.feishu.cn/file/Cq1Ubs2kkoFLOBxBn62cGlB5nRg",
+      "folder_token": "CcGRfA3bplxzD8dYSLgcyRUXntd",
+      "sha256": "c62f41ef8a4be8a2b2e4d63f3c7ca1ac01143f7b74ee3a840770c6d57e9307b2",
+      "verified_at": "2026-10-02T05:37:04.007258+00:00",
+      "owner_open_id": "ou_71c451b032d27a5b6bd409b36205a892",
+      "version": "7691940343008202007"
+    },
+    "artifacts/isaac_physx_actions_20261002/delivery/isaac_physx_train_atomic_05_r00.mp4": {
+      "remote_type": "file",
+      "file_token": "EQVQb77rSoqSWgxKFyGc59Zmnne",
+      "url": "https://sii-czxy.feishu.cn/file/EQVQb77rSoqSWgxKFyGc59Zmnne",
+      "folder_token": "CcGRfA3bplxzD8dYSLgcyRUXntd",
+      "sha256": "c080f2888f9e7abb1e738e3f9972543e44469191ef37e17cd6dcd639f29ffd49",
+      "verified_at": "2026-10-02T05:41:32.463590+00:00",
+      "owner_open_id": "ou_71c451b032d27a5b6bd409b36205a892",
+      "version": "7691941496404053174"
+    },
+    "artifacts/isaac_physx_actions_20261002/delivery/isaac_physx_train_atomic_06_r00.mp4": {
+      "remote_type": "file",
+      "file_token": "CfuMb8TGaoT9RcxYDpucugfRn9g",
+      "url": "https://sii-czxy.feishu.cn/file/CfuMb8TGaoT9RcxYDpucugfRn9g",
+      "folder_token": "CcGRfA3bplxzD8dYSLgcyRUXntd",
+      "sha256": "a5ab1b2fb09d44de98c32cb9144e9b0eb4a8880a5c8aae1a4d14222b0b3b5352",
+      "verified_at": "2026-10-02T05:45:48.972974+00:00",
+      "owner_open_id": "ou_71c451b032d27a5b6bd409b36205a892",
+      "version": "7691942586394610935"
+    },
+    "artifacts/isaac_physx_actions_20261002/delivery/isaac_physx_train_atomic_07_r00.mp4": {
+      "remote_type": "file",
+      "file_token": "ArXubd4Y3oystzx7tWeckXH8nOd",
+      "url": "https://sii-czxy.feishu.cn/file/ArXubd4Y3oystzx7tWeckXH8nOd",
+      "folder_token": "CcGRfA3bplxzD8dYSLgcyRUXntd",
+      "sha256": "ad1a22b7b1da697145484031f334b1beed88826d9b8ad261f522b3cd73b143d0",
+      "verified_at": "2026-10-02T05:51:02.778380+00:00",
+      "owner_open_id": "ou_71c451b032d27a5b6bd409b36205a892",
+      "version": "7691943939514846148"
+    },
+    "artifacts/isaac_physx_actions_20261002/delivery/isaac_physx_train_atomic_08_r00.mp4": {
+      "remote_type": "file",
+      "file_token": "PVLDbNcKiotzIzxHF0NcuGojnue",
+      "url": "https://sii-czxy.feishu.cn/file/PVLDbNcKiotzIzxHF0NcuGojnue",
+      "folder_token": "CcGRfA3bplxzD8dYSLgcyRUXntd",
+      "sha256": "fa6084f4b4d35a27ef14720aed5dbcecd9647396933268ba9965277a4906f790",
+      "verified_at": "2026-10-02T05:55:35.232284+00:00",
+      "owner_open_id": "ou_71c451b032d27a5b6bd409b36205a892",
+      "version": "7691945117610937319"
+    },
+    "artifacts/isaac_physx_actions_20261002/delivery/isaac_physx_train_atomic_09_r00.mp4": {
+      "remote_type": "file",
+      "file_token": "JlW3bZxQ3oAex3xy0NwcKAlRnAg",
+      "url": "https://sii-czxy.feishu.cn/file/JlW3bZxQ3oAex3xy0NwcKAlRnAg",
+      "folder_token": "CcGRfA3bplxzD8dYSLgcyRUXntd",
+      "sha256": "0ecb04bf5b182c5a2010467e2e58068c7e443e64f4b338c3957e358ab26f7012",
+      "verified_at": "2026-10-02T05:59:18.536215+00:00",
+      "owner_open_id": "ou_71c451b032d27a5b6bd409b36205a892",
+      "version": "7691946076525333451"
+    },
+    "artifacts/isaac_physx_actions_20261002/delivery/isaac_physx_10_trajectories_overview_10x.mp4": {
+      "remote_type": "file",
+      "file_token": "DM3Vb78cIog0RixzQXncmQBcnIg",
+      "url": "https://sii-czxy.feishu.cn/file/DM3Vb78cIog0RixzQXncmQBcnIg",
+      "folder_token": "CcGRfA3bplxzD8dYSLgcyRUXntd",
+      "sha256": "65319fc7482cb4c7ca4d5ff05f10da795771d9158136b79d1ec86081dc783b6c",
+      "verified_at": "2026-10-02T06:00:29.961222+00:00",
+      "owner_open_id": "ou_71c451b032d27a5b6bd409b36205a892",
+      "version": "7691946384383839524"
+    },
+    "artifacts/isaac_physx_actions_20261002/delivery/physx_action_errors.png": {
+      "remote_type": "file",
+      "file_token": "O5fXbTf2EoNeivxS9EKcyMcjneb",
+      "url": "https://sii-czxy.feishu.cn/file/O5fXbTf2EoNeivxS9EKcyMcjneb",
+      "folder_token": "CcGRfA3bplxzD8dYSLgcyRUXntd",
+      "sha256": "968b8ab7e4c40e75c326a4146fb7923e808810763792331b1bed433b89a675a0",
+      "verified_at": "2026-10-02T06:00:34.741286+00:00",
+      "owner_open_id": "ou_71c451b032d27a5b6bd409b36205a892",
+      "version": "7691946403815263189"
+    },
+    "artifacts/isaac_physx_actions_20261002/delivery/physx_10_trajectories_contact_sheet.png": {
+      "remote_type": "file",
+      "file_token": "HawWbIZZBoGhMSxYqZmc9qXvnJe",
+      "url": "https://sii-czxy.feishu.cn/file/HawWbIZZBoGhMSxYqZmc9qXvnJe",
+      "folder_token": "CcGRfA3bplxzD8dYSLgcyRUXntd",
+      "sha256": "00fde9e288973b3898c59ea5adb285b0346aa40a9e5f082c470a181320dc07f4",
+      "verified_at": "2026-10-02T06:00:39.003391+00:00",
+      "owner_open_id": "ou_71c451b032d27a5b6bd409b36205a892",
+      "version": "7691946424904191198"
+    },
+    "docs/ISAAC_PHYSX_ACTION_ROLLOUTS_20261002.md": {
+      "remote_type": "file",
+      "file_token": "Ae5bbbgcGoP463xDLIPcup8EnKf",
+      "url": "https://sii-czxy.feishu.cn/file/Ae5bbbgcGoP463xDLIPcup8EnKf",
+      "folder_token": "CcGRfA3bplxzD8dYSLgcyRUXntd",
+      "sha256": "a77f7c8eaa6d9a3b6725acf8a23eb3ca262053517b0f9b28c23fdef883804c9f",
+      "verified_at": "2026-10-02T06:01:14.982674+00:00",
+      "owner_open_id": "ou_71c451b032d27a5b6bd409b36205a892"
+    },
+    "artifacts/isaac_physx_actions_20261002/delivery/isaac_physx_10_full_trajectories.zip": {
+      "remote_type": "file",
+      "file_token": "EIPAbJnnXoK8U1xAvwscfqdQnRb",
+      "url": "https://sii-czxy.feishu.cn/file/EIPAbJnnXoK8U1xAvwscfqdQnRb",
+      "folder_token": "CcGRfA3bplxzD8dYSLgcyRUXntd",
+      "sha256": "574f49974d004975e871412eeedf92ec89a0d1520ab296caf28de35a60c175b6",
+      "verified_at": "2026-10-02T06:03:03.102291+00:00",
+      "owner_open_id": "ou_71c451b032d27a5b6bd409b36205a892",
+      "version": "7691947018213673932"
+    },
+    "artifacts/freeze_audit_20261007/delivery/pybullet_acceptance_20261007.mp4": {
+      "remote_type": "file",
+      "file_token": "Tnb5b9MShocEgMxTrdXcsg7vnPf",
+      "url": "https://sii-czxy.feishu.cn/file/Tnb5b9MShocEgMxTrdXcsg7vnPf",
+      "folder_token": "CcGRfA3bplxzD8dYSLgcyRUXntd",
+      "sha256": "1c6d5194fda4bd14d0f709ddc39efa999645c5089c2e858faf3d3a5a9f4616dd",
+      "verified_at": "2026-10-07T09:01:35.974639+00:00",
+      "owner_open_id": "ou_71c451b032d27a5b6bd409b36205a892"
+    },
+    "artifacts/freeze_audit_20261007/delivery/isaac_acceptance_20261007.mp4": {
+      "remote_type": "file",
+      "file_token": "GObkbvCfAoEyFBxWJdUcU9cJn9d",
+      "url": "https://sii-czxy.feishu.cn/file/GObkbvCfAoEyFBxWJdUcU9cJn9d",
+      "folder_token": "CcGRfA3bplxzD8dYSLgcyRUXntd",
+      "sha256": "75deabe0a543773115ff36d758f96e30478c9dc1abb5ff23adc08fe68fd73597",
+      "verified_at": "2026-10-07T09:01:47.721262+00:00",
+      "owner_open_id": "ou_71c451b032d27a5b6bd409b36205a892"
+    },
+    "artifacts/freeze_audit_20261007/delivery/sapien_engine_20261007.mp4": {
+      "remote_type": "file",
+      "file_token": "Jjwib7p1UojBP4xwQOocOiu4nGf",
+      "url": "https://sii-czxy.feishu.cn/file/Jjwib7p1UojBP4xwQOocOiu4nGf",
+      "folder_token": "CcGRfA3bplxzD8dYSLgcyRUXntd",
+      "sha256": "6c6a2feee17a3c218fe5d38589f1d2327fd672f70666d48712cd243b177d305f",
+      "verified_at": "2026-10-07T09:01:57.354338+00:00",
+      "owner_open_id": "ou_71c451b032d27a5b6bd409b36205a892"
+    },
+    "docs/CODE_STRUCTURE_FREEZE_AUDIT_20261007.md": {
+      "remote_type": "markdown",
+      "file_token": "ZTNbbR6lYoruH4xqMKAcu0Jfnqc",
+      "url": "https://sii-czxy.feishu.cn/file/ZTNbbR6lYoruH4xqMKAcu0Jfnqc",
+      "folder_token": "CcGRfA3bplxzD8dYSLgcyRUXntd",
+      "sha256": "34263d77f910588aeefc9a64d6c61c66ba877de8471081e4575fc1d5a45f3fbb",
+      "verified_at": "2026-10-07T09:16:48.394969+00:00",
+      "owner_open_id": "ou_71c451b032d27a5b6bd409b36205a892"
+    },
+    "docs/FILE_RETENTION_MATRIX_20261007.csv": {
+      "remote_type": "file",
+      "file_token": "VJPzbIpGAozNruxHRtfchRFknCg",
+      "url": "https://sii-czxy.feishu.cn/file/VJPzbIpGAozNruxHRtfchRFknCg",
+      "folder_token": "CcGRfA3bplxzD8dYSLgcyRUXntd",
+      "sha256": "3de1150668f647c1eca4d4ff81276e406c81b3119edecb79259f5dd2fd96c8ed",
+      "verified_at": "2026-10-07T09:13:29.332230+00:00",
+      "owner_open_id": "ou_71c451b032d27a5b6bd409b36205a892"
+    },
+    "docs/SIMULATION_TASK_MATRIX_20261007.csv": {
+      "remote_type": "file",
+      "file_token": "TylibBKH9oOxtbxkzhqcQJXZnch",
+      "url": "https://sii-czxy.feishu.cn/file/TylibBKH9oOxtbxkzhqcQJXZnch",
+      "folder_token": "CcGRfA3bplxzD8dYSLgcyRUXntd",
+      "sha256": "5d61b4b3d8975ae44507f5c9467823ae92b29c9425947e8dd12a781eceb20bc8",
+      "verified_at": "2026-10-07T09:16:08.175475+00:00",
+      "owner_open_id": "ou_71c451b032d27a5b6bd409b36205a892"
+    },
+    "docs/SIMULATION_ACCEPTANCE_20261007.md": {
+      "remote_type": "markdown",
+      "file_token": "DZFjbCa31o70zPxQXZOctNMUnbh",
+      "url": "https://sii-czxy.feishu.cn/file/DZFjbCa31o70zPxQXZOctNMUnbh",
+      "folder_token": "CcGRfA3bplxzD8dYSLgcyRUXntd",
+      "sha256": "c6bd2d9526eb9201c60c83da7966a703fdf088125a1c7a111d530b7b70b4bd09",
+      "verified_at": "2026-10-07T09:16:51.900445+00:00",
+      "owner_open_id": "ou_71c451b032d27a5b6bd409b36205a892"
+    },
+    "artifacts/freeze_audit_20261007/delivery/alpha_gym_freeze_audit_evidence_20261007.zip": {
+      "remote_type": "file",
+      "file_token": "RNaabLOsfo1yAfxPeYOcLh4SnIM",
+      "url": "https://sii-czxy.feishu.cn/file/RNaabLOsfo1yAfxPeYOcLh4SnIM",
+      "folder_token": "CcGRfA3bplxzD8dYSLgcyRUXntd",
+      "sha256": "2670b2e4acbb1b8dfe6f793fd872ee9ddc9017b6363ec3c75e82ae787a5c2caf",
+      "verified_at": "2026-10-07T09:19:09.502244+00:00",
+      "owner_open_id": "ou_71c451b032d27a5b6bd409b36205a892"
+    },
+    ".legacy/docs/fix_plan.md": {
+      "folder_token": "CcGRfA3bplxzD8dYSLgcyRUXntd",
+      "remote_type": "file",
+      "file_token": "KIfeb2IJHo3q0XxsKyqcZ8ZPnUf",
+      "sha256": "8a06253467cc70e5bf37d232fd7dc61acfdede94bb4e617688e0e692d955df79",
+      "url": "https://sii-czxy.feishu.cn/file/KIfeb2IJHo3q0XxsKyqcZ8ZPnUf",
+      "verified_at": "2026-09-15T03:45:27Z"
+    },
+    ".legacy/docs/fix_completion_report.md": {
+      "folder_token": "CcGRfA3bplxzD8dYSLgcyRUXntd",
+      "remote_type": "file",
+      "file_token": "PhUIbv9e6o24EZxTab7c4XO2nCf",
+      "sha256": "7d07cf6d6faa433438f5842fb1368154498ad86a6797d68eb77379005eeb3223",
+      "url": "https://sii-czxy.feishu.cn/file/PhUIbv9e6o24EZxTab7c4XO2nCf",
+      "verified_at": "2026-09-15T03:45:27Z"
+    },
+    ".legacy/docs/simulation_benchmark_review_20260915.md": {
+      "remote_type": "file",
+      "file_token": "PWwJbSl96olKEtxy0mac5p0lnIb",
+      "url": "https://sii-czxy.feishu.cn/file/PWwJbSl96olKEtxy0mac5p0lnIb",
+      "folder_token": "CcGRfA3bplxzD8dYSLgcyRUXntd",
+      "sha256": "065e0af916d80d53aecbabba8f5fb19103eb62967d72411db5e31f63cfd89a1b",
+      "verified_at": "2026-09-15T04:22:00.503250+00:00"
+    },
+    "docs/DATA_FORMAT.md": {
+      "remote_type": "markdown",
+      "file_token": "MjSebdf25opOtBxVjLHcDDt3nDg",
+      "url": "https://sii-czxy.feishu.cn/file/MjSebdf25opOtBxVjLHcDDt3nDg",
+      "folder_token": "CcGRfA3bplxzD8dYSLgcyRUXntd",
+      "sha256": "bf399b6de5701ad7ae01136c0e1a8f2f08ea78c6c25026127b5fec38b8d09097",
+      "verified_at": "2026-10-07T10:33:51.324796+00:00",
+      "owner_open_id": "ou_71c451b032d27a5b6bd409b36205a892"
+    },
+    "docs/SIMULATION_SUPPORT.md": {
+      "remote_type": "markdown",
+      "file_token": "OXxcbf9Ocop5PexwhtHcguiHnhh",
+      "url": "https://sii-czxy.feishu.cn/file/OXxcbf9Ocop5PexwhtHcguiHnhh",
+      "folder_token": "CcGRfA3bplxzD8dYSLgcyRUXntd",
+      "sha256": "020fb933c933e175e0e9a00fa51f06e9d109face1119716b179363f0d9bcbb5b",
+      "verified_at": "2026-10-07T10:33:55.549222+00:00",
+      "owner_open_id": "ou_71c451b032d27a5b6bd409b36205a892"
+    },
+    ".legacy/README.md": {
+      "remote_type": "markdown",
+      "file_token": "SdCrbqflqogSznxh9yIcd4CunP0",
+      "url": "https://sii-czxy.feishu.cn/file/SdCrbqflqogSznxh9yIcd4CunP0",
+      "folder_token": "CcGRfA3bplxzD8dYSLgcyRUXntd",
+      "sha256": "8c82402b26e3b47f6b321b12a079a12c532f821a2dbbfc6ad15aa7514b2fa98a",
+      "verified_at": "2026-10-07T10:33:59.313952+00:00",
       "owner_open_id": "ou_71c451b032d27a5b6bd409b36205a892"
     }
   },

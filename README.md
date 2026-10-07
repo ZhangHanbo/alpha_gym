@@ -14,6 +14,10 @@
 注册表只有两个任务，均使用 `pybullet`。`franka` embodiment 是双臂场景中的单臂组件，没有单臂任务入口。
 历史实验报告和已有数据保留；旧报告中的支持矩阵不代表当前代码范围。
 
+Isaac 的真实 RPC、CPU PhysX 动作执行和 RTX 渲染位于独立的 `alpha-gym-isaac` 包；
+SAPIEN 目前只有独立引擎验证，尚无这两个任务的适配器。
+具体范围见 [仿真支持矩阵](docs/SIMULATION_SUPPORT.md)，不能将引擎可运行视为任务已支持。
+
 ## 安装
 
 Python ≥ 3.10，CPU / PyBullet DIRECT 即可运行环境，不需要 GPU 渲染栈。
@@ -74,6 +78,7 @@ policy / expert ──→ ActionCommand ──→ controller / contacts / safety
 SimBackend facade ──→ evaluation / rollout / dataset / BC
 ```
 
+- [仿真支持矩阵](docs/SIMULATION_SUPPORT.md)
 - [环境与依赖安装](docs/SETUP.md)
 - [SceneSpec 与 runtime 边界](docs/SCENE_SPEC.md)
 - [评测协议](docs/EVAL_PROTOCOL.md)

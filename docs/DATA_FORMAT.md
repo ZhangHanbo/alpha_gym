@@ -29,6 +29,14 @@ data/<task_id>/
 
 `chunk_size = 1000` episodes per chunk dir (matches LeRobot default). When `pyarrow` is unavailable, episode files have `.npz` extension instead of `.parquet`; structure is otherwise identical.
 
+NPZ columns and camera sidecars use numeric/string arrays and are loaded with
+`allow_pickle=False`. Object-array archives from older versions are rejected.
+For a **trusted** old file only, migrate to a new path with
+`python -m alpha_gym.baselines.migrate_legacy_npz --trust-pickle OLD.npz NEW.npz`.
+This explicit migration can execute pickle code; never run it on unknown input.
+It never overwrites the source. BC checkpoints load with `weights_only=True`,
+including optimizer and RNG state when resuming training.
+
 ## Per-step columnar schema
 
 Required keys (every step):

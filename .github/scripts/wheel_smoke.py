@@ -12,7 +12,16 @@ from alpha_gym.simulations.obs_utils import backend_qpos
 source_root = Path(__file__).resolve().parents[2]
 assert not Path(alpha_gym.__file__).resolve().is_relative_to(source_root)
 assert len(list_tasks()) == 2
-for name in ("mani_skill", "sapien", "gymnasium", "torch", "imageio", "alpha_gym.envs"):
+for name in (
+    "mani_skill",
+    "sapien",
+    "gymnasium",
+    "torch",
+    "imageio",
+    "alpha_gym.envs",
+    "grpc",
+    "alpha_gym_remote",
+):
     assert importlib.util.find_spec(name) is None, name
 
 for task_id in list_tasks():

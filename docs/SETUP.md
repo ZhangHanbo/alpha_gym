@@ -8,7 +8,8 @@ no ManiSkill, SAPIEN, Isaac Lab, Gymnasium or CUDA runtime is required.
 ```bash
 uv sync --frozen --extra dev --extra data --extra video --extra flexiv-rearrangement
 uv run --frozen pytest -q
-uv run --frozen ruff check alpha_gym tests
+uv run --frozen ruff check alpha_gym tests packages integrations tools examples .github/scripts
+uv run --frozen ruff format --check alpha_gym tests packages integrations tools examples .github/scripts
 uv run --frozen mypy alpha_gym
 ```
 
@@ -21,8 +22,10 @@ Optional extras:
 | `asset-build` | Rebuild Flexiv visual LOD; unnecessary for shipped assets |
 | `data` | Parquet datasets and video IO |
 | `learning` | Torch BC training and checkpoint evaluation |
-| `dev` | Tests, lint, typing, package builds |
-| `all` | Union of runtime optional features; add `dev` separately |
+| `dev` | Tests, lint, typing, builds and engine-free Isaac integration tests (includes SciPy) |
+| `isaac-integration` | Pure Python integration package; the Isaac engine remains a separate installation |
+| `remote` | Synchronous gRPC client and single-instance PyBullet service |
+| `all` | Local simulation/learning optional features; add `dev`/`remote` separately |
 
 The default package includes PyBullet (with Panda meshes), NumPy, PyYAML and
 Pillow. The Flexiv model and its visual LOD are package data.
@@ -38,13 +41,19 @@ revisions and required local patch are in:
 
 PDDLStream revision: `2c7d6f514b07ed018e18710192aa0f91c2e70ee2`.
 Fast Downward revision: `11e98c555c58a44d42a28a76174620d421de2d3b`.
-Build Fast Downward with its `build.py` in `downward/`; CMake and a C++ compiler
-are required. Its `builds/release/bin/translate` must be present.
+CMake and a C++ compiler are required. Prepare the locked submodules and apply
+our packaged patch before building:
 
-The required change in `pddlstream/algorithms/downward.py` is
-`temp_path = temp_dir`, replacing the upstream current-directory TEMP_DIR
-assignment. The runtime checks for this change before launching the isolated
-solver subprocess. Preserve this patch when updating the checkout.
+```bash
+git submodule update --init --recursive
+.venv/bin/python -m alpha_gym.benchmarks.causal_dual_flexiv_tabletop_rearrangement.dependencies \
+  --checkout third_party/pddlstream --build
+```
+
+This checks both revisions, applies `temp_path = temp_dir` idempotently, and
+builds Downward release. It refuses mismatched revisions or an incompatible
+local patch; it does not reset your checkout. A fresh pinned local clone and
+fresh Downward build were validated on 2026-10-07.
 
 The default checkout is `third_party/pddlstream`. An external checkout can be
 selected with `ALPHA_GYM_PDDLSTREAM_ROOT`; this is also the setup for a
@@ -74,3 +83,232 @@ uv run --frozen alpha-gym-eval --tasks all --episodes 1 --policy zero
 
 The last command exercises the generic evaluation path with a zero policy.
 Use dedicated experts for successful manipulation examples.
+
+## Remote PyBullet (protocol v1)
+
+The remote feature uses a dedicated service process and five synchronous RPCs:
+Describe, Reset, Step, Render, Close. The server owns the physics loop. Waiting
+for another request and rendering an image never advance the simulation.
+Only the two registered PyBullet tasks are implemented; this is not an Isaac
+adapter or an automatic migration of the task experts.
+
+Install from this checkout on the server and on a root-package client:
+
+```bash
+uv sync --inexact --extra remote --extra dev --extra video
+.venv/bin/python -m alpha_gym.remote.pybullet_server \
+  --task object_centric.causal_dual_franka_v1 --port 50051 --horizon 100
+```
+
+The server binds loopback only. From a different machine, use a separate terminal:
+
+```bash
+ssh -N -L 50051:127.0.0.1:50051 user@simulation-host
+```
+
+Then run Python locally (including Windows/WSL; no local GPU or Isaac required):
+
+```python
+from alpha_gym.remote import connect
+from alpha_gym.simulations.pybullet.action import hold_action
+
+with connect("127.0.0.1:50051", timeout=30.0) as runtime:
+    observation = runtime.reset(seed=0)
+    result = runtime.step(hold_action())
+    left = runtime.robot_state("left")
+    image = runtime.render("base_0_rgb")
+    print(result.truncated, left.qpos, image.rgb.shape, image.depth_m.shape)
+```
+
+The root client implements SimRuntimeV2; it can be wrapped using the existing
+RuntimeV2SimBackendAdapter, factory.action_adapter, primary_robot and embodiment.
+State reads use the latest Reset/Step response, so two arm reads do not add two
+network round trips. Commands are typed ActionCommand values. The client must
+use the server's action contract, frame, dimensions and arm order; the service
+does not run the facade action adapter a second time. The existing `make` and
+`make_runtime` APIs, evaluators, planners and dataset formats are unchanged.
+
+For a client without **any** simulator packages, build and install the independent
+SDK wheel. The root wheel and SDK wheel are separate distributions; include both
+when installing a server outside a source checkout:
+
+```bash
+uv build --wheel
+uv build packages/alpha-gym-remote --wheel --out-dir dist/remote
+# Server / root client, in its own environment:
+pip install dist/alpha_gym-0.6.0-py3-none-any.whl dist/remote/alpha_gym_remote-0.1.0-py3-none-any.whl
+# SDK-only client, in a separate environment:
+pip install dist/remote/alpha_gym_remote-0.1.0-py3-none-any.whl
+```
+
+The independent `alpha_gym_remote.Client` exposes `descriptor`, `reset(seed=...)`,
+`step(values, contract=..., frame=...)`, `render(camera)` and `close()`. It returns
+plain mappings, NumPy arrays and allowlisted `Record(kind, fields)` objects,
+without importing alpha_gym or PyBullet. Reset returns `observation`, `robots`,
+`entities`, `contacts`; Step returns `result` (a StepResult Record) plus the same
+named state bundle. `control_step`, `physics_step`, `sim_time`, `boot_id` and
+`episode_id` are available on the client. Sensor arrays retain their dtype and
+shape. The wire format preserves integer precision and tuple/list distinctions.
+
+Protocol limits and failure behavior:
+
+- One service, one trusted controller, one world. Start a separate process for
+  another world. Use the existing SSH boundary; no public unauthenticated API.
+- Reset rebuilds the selected task with the requested nonnegative seed. Other
+  construction parameters are fixed by the service launch. Only empty reset
+  options are supported. Reset is required before state reads and actions.
+- Only `base_0_rgb` is exposed initially. RGB is uint8 and depth is float32 metres;
+  depth zero is reserved for invalid pixels. Render returns intrinsic/extrinsic
+  matrices and actual capture step counts. No video streaming or compression.
+- `descriptor["capabilities"]["contacts"]` declares contact support. PyBullet uses
+  `global_pairs`. An adapter declaring `unsupported` returns null instead of an
+  observed empty contact list; the Runtime proxy raises NotImplementedError.
+- Messages are capped at 32 MiB; numeric tensors have at most 8 dimensions.
+  No pickle, Python code, arbitrary factory or filesystem path crosses the API.
+- Invalid or stale commands are rejected before stepping. A completed episode
+  needs Reset. Reset/Step timeouts or transport loss invalidate the client:
+  stop/restart the service, reconnect, then Reset. The server may already have
+  executed the last action. No automatic retries, result replay or continuation.
+- Closing the normal client ends the service and releases the world. Closing a
+  failed client only closes its connection; explicitly stop the server with
+  Ctrl-C/SIGTERM. Snapshot methods raise NotImplementedError.
+
+Run the remote verification and record an MP4 entirely from RPC-returned RGB-D:
+
+```bash
+.venv/bin/pytest -q tests/remote
+.venv/bin/python examples/remote_sim/demo.py --steps 240 \
+  --output artifacts/remote_pybullet_demo
+```
+
+The recording script launches one real server process per task, sends nonzero
+Cartesian and gripper commands from the client, and records step-aligned frames,
+JSONL traces, server logs, a run manifest and a contact sheet. It demonstrates
+communication and physical movement, not successful task planning or grasping.
+The video runs at the simulation control rate (20 fps); rendering and network
+wall time can be slower. This script needs the `video` extra and system ffmpeg /
+ffprobe. A loopback run validates the process/network boundary, not WAN latency.
+
+To regenerate checked-in protobuf code, use the pinned code generator:
+
+```bash
+uv pip install 'grpcio-tools==1.78.0'
+.venv/bin/python -m grpc_tools.protoc -I packages/alpha-gym-remote/src \
+  --python_out=packages/alpha-gym-remote/src \
+  --pyi_out=packages/alpha-gym-remote/src \
+  --grpc_python_out=packages/alpha-gym-remote/src \
+  packages/alpha-gym-remote/src/alpha_gym_remote/remote_sim.proto
+```
+
+## Isaac Franka integration (Windows service, WSL client)
+
+`integrations/isaac/` targets Isaac Sim 5.1.0 / Python 3.11 and exposes the same
+five RPCs. It runs CPU PhysX and RTX RGB-D rendering on native Windows; WSL runs
+the client. Single and dual Franka diagnostic scenes contain a falling cube and
+a fixed camera. They are separate from the task benchmark and the
+OmniGibson/BEHAVIOR task lifecycle. See the
+[real hardware acceptance record](ISAAC_REMOTE_ACCEPTANCE_20261002.md).
+
+On the validated workstation, the dedicated Python environment is
+`C:\Users\admin\alpha-gym-isaac-remote`. Its package set passes `pip check` and
+does not import the full BEHAVIOR package set. Existing Isaac binaries were reused
+through NTFS hardlinks; the venv still uses the base Python/DLLs in the original
+`behavior` environment. Keep that base environment installed. The package
+manifest and provisioning evidence are in the acceptance artifacts.
+
+The integration is now an independent installable package,
+`packages/alpha-gym-isaac`; launchers use `python -I -m alpha_gym_isaac...`.
+Neither the root PyBullet wheel nor the Isaac engine is imported by its pure
+protocol/control modules. Keep the root package out of the Windows engine venv.
+
+From this checkout, provision the integration into an isolated environment:
+
+```powershell
+.\integrations\isaac\install_windows.ps1 -BasePython C:\path\to\Python311\python.exe
+# To install the engine as well, after reading NVIDIA's EULA:
+# add -InstallEngine -AcceptNvidiaEula
+```
+
+The installer builds/installs both local SDK and integration packages, applies
+the dedicated Windows constraints, runs `pip check` and preflight. It does not
+modify BEHAVIOR. Installing the packages into the existing engine environment
+and running them in isolated mode were tested; a brand-new engine download on
+a second machine has not been tested. GPU/driver suitability is still required.
+
+For wheel distribution, build a third wheel alongside the root and SDK wheels:
+
+```bash
+uv build packages/alpha-gym-isaac --wheel --out-dir dist/isaac
+# In the separate Isaac Python 3.11 environment:
+pip install dist/remote/alpha_gym_remote-0.1.0-py3-none-any.whl \
+  'dist/isaac/alpha_gym_isaac-0.1.0-py3-none-any.whl[render]'
+```
+
+From the repository root in Windows PowerShell:
+
+```powershell
+.\integrations\isaac\launch_windows.ps1 -Dual -Horizon 600
+# Optional: -PythonEnv C:\path\to\dedicated-env -Port 50051
+# Omit -Dual to use one Franka.
+```
+
+The launcher configures native DLL paths. The server selects D3D12 on Windows
+(`--/app/vulkan=false`), which avoids the Vulkan startup crash observed on this
+RTX 5090 workstation. Linux keeps its normal graphics backend. Physics remains
+on CPU; rendering still uses the GPU.
+
+From this checkout in WSL (requires the remote SDK and video dependencies):
+
+```bash
+.venv/bin/python -m alpha_gym_isaac.probe \
+  --endpoint 127.0.0.1:50051 --steps 400 --record-video \
+  --output artifacts/isaac_dual_franka
+```
+
+This records a 20-second MP4 from 400 RPC-returned RGB frames, plus JSON results,
+a per-step trace and the last RGB-D frame. Each command advances 12 physics
+substeps at 240 Hz; the video plays at the 20 Hz simulation control rate, even
+when wall-clock execution is slower. The probe closes the service on completion;
+restart the launcher for another run. It rejects the CPU unit-test engine double.
+
+The workstation's mirrored WSL networking permits loopback access to the native
+Windows server. For other network layouts, retain the loopback listener and use
+an SSH tunnel to the simulation host. No public listener or TLS service is set up.
+
+Action/state rules:
+
+- Single: `franka`, eight values (seven absolute joint angles in radians and
+  gripper width in metres), contract `franka_joint_position_width_m_v1`.
+- Dual: `franka_left` then `franka_right`, each with those eight values, flattened
+  to 16; contract `dual_franka_joint_position_width_m_v1`. Both targets are
+  validated and applied before the shared physics substeps. This is one world
+  containing two robots, not a batch of environments.
+- Read the descriptor for joint order, limits and camera dimensions. Dual camera
+  resolution is 800x600. Reset is in place; idle/render never advance physics.
+- Contacts remain explicitly unsupported. Snapshot/restore, automatic reconnect,
+  successful manipulation policies and BEHAVIOR tasks are outside this interface
+  acceptance. CPU unit tests and real hardware probe results are reported separately.
+
+## Capability and acceptance boundaries
+
+See [SIMULATION_SUPPORT.md](SIMULATION_SUPPORT.md) for registered tasks versus
+independent integrations. Installed simulator packages do not register tasks.
+
+The dataset recorder requires `--inputs` explicitly. For real action simulation:
+
+```bash
+python -m alpha_gym_isaac.physx_dataset_actions --inputs /path/to/prepared/inputs \
+  --output /path/to/output --episode 0 --control-mode cartesian-delta
+```
+
+`cartesian-delta` executes the original source actions relative to measured
+PhysX state. `joint-reference` instead uses recorded joint positions as motor
+commands, still stepping real physics; it is a different diagnostic experiment.
+Neither mode overwrites later object states or certifies original benchmark
+safety. State playback in `render_dataset_replay` is explicitly a rendering
+reference. Record the mode with every result.
+
+The historical standalone recorder and CPU-test animation are under `.legacy`.
+Current runtime code is in `alpha_gym_isaac.tabletop_scene`, `physx_scene`,
+`replay_scene`, `demo_scene` and `adapter`; PowerShell and Python integration
+entry points select arguments and launch those packaged implementations.

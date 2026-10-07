@@ -65,14 +65,14 @@ class Episode:
     """
 
     # ── Required ──────────────────────────────────────────────────────
-    qpos: np.ndarray              # (T, n_joints) float32 — observation.state
-    action: np.ndarray            # (T, action_dim) float32
+    qpos: np.ndarray  # (T, n_joints) float32 — observation.state
+    action: np.ndarray  # (T, action_dim) float32
 
     # ── Common observation ────────────────────────────────────────────
-    rgb: np.ndarray | None = None      # (T, H, W, 3) uint8 — primary camera
+    rgb: np.ndarray | None = None  # (T, H, W, 3) uint8 — primary camera
     rgbs: dict[str, np.ndarray] = field(default_factory=dict)  # multi-cam {cam_name: (T,H,W,3)}
     depths: dict[str, np.ndarray] = field(default_factory=dict)  # {cam_name: (T,H,W) float, meters}
-    qvel: np.ndarray | None = None     # (T, n_joints)
+    qvel: np.ndarray | None = None  # (T, n_joints)
     ee_pose: np.ndarray | None = None  # (T, 7) xyz+quat
     gripper: np.ndarray | None = None  # (T,)
 
@@ -80,19 +80,19 @@ class Episode:
     timestamps: np.ndarray | None = None  # (T,) float32 seconds since reset
 
     # ── Long-horizon / language ──────────────────────────────────────
-    language_instruction: str | None = None       # episode-level
-    subtask_id: np.ndarray | None = None          # (T,) int
-    subtask_done: np.ndarray | None = None        # (T,) bool
+    language_instruction: str | None = None  # episode-level
+    subtask_id: np.ndarray | None = None  # (T,) int
+    subtask_done: np.ndarray | None = None  # (T,) bool
 
     # ── Contact / tactile (dexterous, force-critical) ────────────────
-    contact_forces: np.ndarray | None = None      # (T, n_links, 3) float32
-    tactile: np.ndarray | None = None             # (T, *sensor_shape), fixed within an episode
+    contact_forces: np.ndarray | None = None  # (T, n_links, 3) float32
+    tactile: np.ndarray | None = None  # (T, *sensor_shape), fixed within an episode
 
     # ── Outcome ──────────────────────────────────────────────────────
-    rewards: np.ndarray | None = None             # (T,)
-    successes: np.ndarray | None = None           # (T,) bool — sticky per-step success
-    success: bool | None = None                   # episode-level (== successes.any() when both set)
-    terminated: np.ndarray | None = None          # (T,)
+    rewards: np.ndarray | None = None  # (T,)
+    successes: np.ndarray | None = None  # (T,) bool — sticky per-step success
+    success: bool | None = None  # episode-level (== successes.any() when both set)
+    terminated: np.ndarray | None = None  # (T,)
 
     # ── Per-episode metadata ─────────────────────────────────────────
     task_id: str | None = None
@@ -121,6 +121,7 @@ class Episode:
 def _try_import_pyarrow():
     try:
         import pyarrow
+
         return pyarrow
     except ImportError:
         return None
@@ -129,14 +130,13 @@ def _try_import_pyarrow():
 def _try_import_imageio():
     try:
         import imageio
+
         return imageio
     except ImportError:
         return None
 
 
-def _episode_to_columns(
-    ep: Episode, episode_index: int, task_index: int, fps: int
-) -> dict[str, Any]:
+def _episode_to_columns(ep: Episode, episode_index: int, task_index: int, fps: int) -> dict[str, Any]:
     """Flatten an Episode into the LeRobot v2 per-step columnar schema."""
     T = ep.length
     if ep.timestamps is not None:
@@ -169,13 +169,11 @@ def _episode_to_columns(
         cols["next.terminated"] = [bool(ep.terminated[i]) for i in range(T)]
     if ep.contact_forces is not None:
         cols["observation.contact_forces"] = [
-            np.asarray(ep.contact_forces[i], dtype=np.float32).reshape(-1).tolist()
-            for i in range(T)
+            np.asarray(ep.contact_forces[i], dtype=np.float32).reshape(-1).tolist() for i in range(T)
         ]
     if ep.tactile is not None:
         cols["observation.tactile"] = [
-            np.asarray(ep.tactile[i], dtype=np.float32).reshape(-1).tolist()
-            for i in range(T)
+            np.asarray(ep.tactile[i], dtype=np.float32).reshape(-1).tolist() for i in range(T)
         ]
     # Extras pass through
     for k, v in ep.extras.items():
@@ -224,7 +222,7 @@ def _columns_to_episode(
             setattr(ep, attr, flat)
     for k, v in cols.items():
         if k.startswith("extra."):
-            ep.extras[k[len("extra."):]] = np.asarray(v)
+            ep.extras[k[len("extra.") :]] = np.asarray(v)
     ep.language_instruction = meta.get("language_instruction")
     ep.task_id = meta.get("task_id")
     ep.embodiment = meta.get("embodiment")
@@ -243,24 +241,33 @@ def _chunk_for(episode_index: int, chunk_size: int = DEFAULT_CHUNK_SIZE) -> int:
     return episode_index // chunk_size
 
 
-def _episode_path(root: Path, episode_index: int, chunk_size: int = DEFAULT_CHUNK_SIZE,
-                  ext: str = "parquet") -> Path:
+def _episode_path(
+    root: Path, episode_index: int, chunk_size: int = DEFAULT_CHUNK_SIZE, ext: str = "parquet"
+) -> Path:
     chunk = _chunk_for(episode_index, chunk_size)
     return root / "data" / f"chunk-{chunk:03d}" / f"episode_{episode_index:06d}.{ext}"
 
 
-def _video_path(root: Path, episode_index: int, cam: str,
-                chunk_size: int = DEFAULT_CHUNK_SIZE) -> Path:
+def _video_path(root: Path, episode_index: int, cam: str, chunk_size: int = DEFAULT_CHUNK_SIZE) -> Path:
     chunk = _chunk_for(episode_index, chunk_size)
-    return (root / "videos" / f"chunk-{chunk:03d}" / f"observation.images.{cam}"
-            / f"episode_{episode_index:06d}.mp4")
+    return (
+        root
+        / "videos"
+        / f"chunk-{chunk:03d}"
+        / f"observation.images.{cam}"
+        / f"episode_{episode_index:06d}.mp4"
+    )
 
 
-def _depth_path(root: Path, episode_index: int, cam: str,
-                chunk_size: int = DEFAULT_CHUNK_SIZE) -> Path:
+def _depth_path(root: Path, episode_index: int, cam: str, chunk_size: int = DEFAULT_CHUNK_SIZE) -> Path:
     chunk = _chunk_for(episode_index, chunk_size)
-    return (root / "depths" / f"chunk-{chunk:03d}" / f"observation.depths.{cam}"
-            / f"episode_{episode_index:06d}.npz")
+    return (
+        root
+        / "depths"
+        / f"chunk-{chunk:03d}"
+        / f"observation.depths.{cam}"
+        / f"episode_{episode_index:06d}.npz"
+    )
 
 
 def load_stats(root: str | Path) -> dict[str, Any]:
@@ -328,11 +335,9 @@ class AlphaGymDataset:
                 tasks_seen[task_id] = len(tasks_seen)
             task_index = tasks_seen[task_id]
 
-            cols = _episode_to_columns(ep, episode_index=i, task_index=task_index,
-                                       fps=self.fps)
+            cols = _episode_to_columns(ep, episode_index=i, task_index=task_index, fps=self.fps)
 
-            ep_path = _episode_path(self.root, i, self.chunk_size,
-                                    ext="parquet" if pa is not None else "npz")
+            ep_path = _episode_path(self.root, i, self.chunk_size, ext="parquet" if pa is not None else "npz")
             ep_path.parent.mkdir(parents=True, exist_ok=True)
 
             if pa is not None:
@@ -391,9 +396,10 @@ class AlphaGymDataset:
             "\n".join(episodes_jsonl_lines) + ("\n" if episodes_jsonl_lines else "")
         )
         tasks_jsonl = "\n".join(
-            json.dumps({"task_index": idx, "task_id": tid,
-                        "language_instruction": self._first_instruction_for(tid)},
-                       sort_keys=True)
+            json.dumps(
+                {"task_index": idx, "task_id": tid, "language_instruction": self._first_instruction_for(tid)},
+                sort_keys=True,
+            )
             for tid, idx in sorted(tasks_seen.items(), key=lambda kv: kv[1])
         )
         (meta_dir / "tasks.jsonl").write_text(tasks_jsonl + ("\n" if tasks_jsonl else ""))
@@ -413,7 +419,9 @@ class AlphaGymDataset:
             log.warning(
                 "dataset at %s was written by %s; current format is %s "
                 "(timestamp/next.success semantics changed in alpha_gym/0.7)",
-                root, version, CODEBASE_VERSION,
+                root,
+                version,
+                CODEBASE_VERSION,
             )
 
         # Episodes metadata
@@ -445,15 +453,13 @@ class AlphaGymDataset:
             ep = _columns_to_episode(cols, em, features)
             cls._load_sidecars(root, i, ep, chunk_size, imageio)
             episodes.append(ep)
-        ds = cls(root=root, episodes=episodes, meta=info,
-                 fps=info.get("fps", 30), chunk_size=chunk_size)
+        ds = cls(root=root, episodes=episodes, meta=info, fps=info.get("fps", 30), chunk_size=chunk_size)
         return ds
 
     # ── Internals ──────────────────────────────────────────────────────
 
     @classmethod
-    def _load_sidecars(cls, root: Path, episode_index: int, ep: Episode,
-                       chunk_size: int, imageio) -> None:
+    def _load_sidecars(cls, root: Path, episode_index: int, ep: Episode, chunk_size: int, imageio) -> None:
         """Read RGB (mp4 or npz fallback) and depth (npz) streams back."""
         chunk = _chunk_for(episode_index, chunk_size)
 
@@ -461,7 +467,7 @@ class AlphaGymDataset:
         vids_dir = root / "videos" / f"chunk-{chunk:03d}"
         if vids_dir.exists() and imageio is not None:
             for stream_dir in sorted(vids_dir.glob("observation.images.*")):
-                cam = stream_dir.name[len("observation.images."):]
+                cam = stream_dir.name[len("observation.images.") :]
                 vp = stream_dir / f"episode_{episode_index:06d}.mp4"
                 if not vp.exists():
                     continue
@@ -475,7 +481,8 @@ class AlphaGymDataset:
         data_dir = _episode_path(root, episode_index, chunk_size).parent
         for np_p in sorted(data_dir.glob(f"episode_{episode_index:06d}.images.*.npz")):
             cam = np_p.name.split(".images.")[1][: -len(".npz")]
-            frames = np.load(np_p)["frames"]
+            with np.load(np_p, allow_pickle=False) as archive:
+                frames = archive["frames"]
             if cam == "primary":
                 ep.rgb = frames
             else:
@@ -485,41 +492,38 @@ class AlphaGymDataset:
         depths_dir = root / "depths" / f"chunk-{chunk:03d}"
         if depths_dir.exists():
             for stream_dir in sorted(depths_dir.glob("observation.depths.*")):
-                cam = stream_dir.name[len("observation.depths."):]
+                cam = stream_dir.name[len("observation.depths.") :]
                 dp = stream_dir / f"episode_{episode_index:06d}.npz"
                 if dp.exists():
-                    ep.depths[cam] = np.load(dp)["frames"].astype(np.float32)
+                    with np.load(dp, allow_pickle=False) as archive:
+                        ep.depths[cam] = archive["frames"].astype(np.float32)
 
     @staticmethod
     def _write_parquet(path: Path, cols: dict[str, Any], pa) -> None:
         import pyarrow.parquet as pq
+
         table = pa.table(cols)
         pq.write_table(table, str(path), compression="zstd")
 
     @staticmethod
     def _read_parquet(path: Path, pa) -> dict[str, Any]:
         import pyarrow.parquet as pq
+
         table = pq.read_table(str(path))
         return {name: table.column(name).to_pylist() for name in table.column_names}
 
     @staticmethod
     def _write_npz(path: Path, cols: dict[str, Any]) -> None:
-        np.savez_compressed(path, **{
-            k: np.asarray(v, dtype=object) if isinstance(v[0], list) else np.asarray(v)
-            for k, v in cols.items()
-        })
+        arrays = {key: np.asarray(value) for key, value in cols.items()}
+        for key, array in arrays.items():
+            if array.dtype.hasobject:
+                raise ValueError(f"NPZ column {key!r} contains Python objects; use numeric or string arrays")
+        np.savez_compressed(path, **arrays)
 
     @staticmethod
     def _read_npz(path: Path) -> dict[str, Any]:
-        data = dict(np.load(path, allow_pickle=True))
-        out: dict[str, Any] = {}
-        for k, v in data.items():
-            arr = v
-            if arr.dtype == object:
-                out[k] = [a.tolist() if hasattr(a, "tolist") else a for a in arr]
-            else:
-                out[k] = arr.tolist()
-        return out
+        with np.load(path, allow_pickle=False) as archive:
+            return {key: archive[key].tolist() for key in archive.files}
 
     @staticmethod
     def _write_mp4(path: Path, frames: np.ndarray, *, fps: int, imageio) -> None:
@@ -545,10 +549,16 @@ class AlphaGymDataset:
         }
         if ep.qvel is not None:
             features["observation.qvel"] = {
-                "dtype": "float32", "shape": [int(ep.qvel.shape[1])], "names": None}
+                "dtype": "float32",
+                "shape": [int(ep.qvel.shape[1])],
+                "names": None,
+            }
         if ep.ee_pose is not None:
             features["observation.ee_pose"] = {
-                "dtype": "float32", "shape": [int(ep.ee_pose.shape[1])], "names": None}
+                "dtype": "float32",
+                "shape": [int(ep.ee_pose.shape[1])],
+                "names": None,
+            }
         if ep.gripper is not None:
             features["observation.gripper"] = {"dtype": "float32", "shape": [1], "names": None}
         if ep.subtask_id is not None:
@@ -603,6 +613,7 @@ class AlphaGymDataset:
             return {}
         all_qpos = np.concatenate([ep.qpos for ep in self.episodes], axis=0)
         all_action = np.concatenate([ep.action for ep in self.episodes], axis=0)
+
         def _feature(arr: np.ndarray) -> dict[str, Any]:
             return {
                 "mean": arr.mean(axis=0).tolist(),
@@ -611,6 +622,7 @@ class AlphaGymDataset:
                 "max": arr.max(axis=0).tolist(),
                 "count": int(arr.shape[0]),
             }
+
         return {
             "observation.state": _feature(all_qpos),
             "action": _feature(all_action),

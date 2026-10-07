@@ -113,8 +113,7 @@ def test_cross_check_catches_bogus_feature(tmp_path):
 
 
 def test_validator_rejects_zero_width_qpos():
-    ep = Episode(qpos=np.zeros((4, 0), dtype=np.float32),
-                 action=np.ones((4, 2), dtype=np.float32))
+    ep = Episode(qpos=np.zeros((4, 0), dtype=np.float32), action=np.ones((4, 2), dtype=np.float32))
     with pytest.raises(ValidationError, match="zero joint dims"):
         validate_episode(ep)
 
@@ -134,3 +133,45 @@ def test_validator_rejects_depth_length_mismatch():
     ep.depths = {"cam": np.zeros((3, 4, 4), dtype=np.float32)}  # T=4 episode
     with pytest.raises(ValidationError, match="depths"):
         validate_episode(ep)
+
+
+def test_npz_fallback_roundtrip_without_pickle(monkeypatch, tmp_path):
+    from alpha_gym.baselines import dataset_io
+
+    monkeypatch.setattr(dataset_io, "_try_import_pyarrow", lambda: None)
+    ds = AlphaGymDataset(root=tmp_path / "ds")
+    ep = _episode(with_streams=True)
+    ds.add(ep)
+    ds.save()
+    for path in ds.root.rglob("*.npz"):
+        with np.load(path, allow_pickle=False) as archive:
+            assert all(not archive[key].dtype.hasobject for key in archive.files)
+    loaded = AlphaGymDataset.load(ds.root).episodes[0]
+    np.testing.assert_array_equal(loaded.action, ep.action)
+    np.testing.assert_array_equal(loaded.qpos, ep.qpos)
+    np.testing.assert_array_equal(loaded.contact_forces, ep.contact_forces)
+
+
+def test_object_npz_is_rejected(tmp_path):
+    path = tmp_path / "legacy.npz"
+    np.savez(path, action=np.array([[1, 2]], dtype=object))
+    with pytest.raises(ValueError, match="Object arrays"):
+        AlphaGymDataset._read_npz(path)
+    with pytest.raises(ValueError, match="contains Python objects"):
+        AlphaGymDataset._write_npz(tmp_path / "unsafe.npz", {"data": [{"not": "a tensor"}]})
+
+
+def test_explicit_legacy_migration_preserves_original(tmp_path):
+    from alpha_gym.baselines.migrate_legacy_npz import migrate
+
+    source, destination = tmp_path / "legacy.npz", tmp_path / "safe.npz"
+    np.savez(source, action=np.array([[1, 2]], dtype=object))
+    original = source.read_bytes()
+    with pytest.raises(ValueError, match="explicit"):
+        migrate(source, destination)
+    assert not destination.exists()
+    migrate(source, destination, trust_pickle=True)
+    assert AlphaGymDataset._read_npz(destination) == {"action": [[1, 2]]}
+    assert source.read_bytes() == original
+    with pytest.raises(ValueError, match="new destination"):
+        migrate(source, destination, trust_pickle=True)

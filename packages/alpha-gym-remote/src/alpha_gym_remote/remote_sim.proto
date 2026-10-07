@@ -1,0 +1,46 @@
+syntax = "proto3";
+package alpha_gym.remote.v1;
+
+// C-order, canonical little-endian, numeric/bool tensors only.
+message Tensor { string dtype = 1; repeated uint64 shape = 2; bytes data = 3; }
+message Sequence { repeated Value items = 1; bool tuple = 2; }
+message Mapping { map<string, Value> fields = 1; }
+// Closed allowlist of Runtime V2 record names; never a Python import path.
+message Record { string kind = 1; Mapping fields = 2; }
+message Value {
+  oneof value {
+    bool null = 1;
+    bool boolean = 2;
+    sint64 integer = 3;
+    uint64 unsigned = 4;
+    double real = 5;
+    string text = 6;
+    Tensor tensor = 7;
+    Sequence sequence = 8;
+    Mapping mapping = 9;
+    Record record = 10;
+  }
+}
+message Action { Tensor values = 1; string contract = 2; string frame = 3; }
+message DescribeRequest { uint32 protocol_major = 1; }
+message DescribeReply { uint32 protocol_major = 1; string boot_id = 2; Value descriptor = 3; }
+message ResetRequest { string boot_id = 1; string expected_episode_id = 2; int64 seed = 3; }
+message StepRequest {
+  string boot_id = 1; string episode_id = 2; uint64 expected_step = 3; Action command = 4;
+}
+message RenderRequest {
+  string boot_id = 1; string episode_id = 2; uint64 expected_step = 3; string camera = 4;
+}
+message CloseRequest { string boot_id = 1; string episode_id = 2; }
+message Reply {
+  string boot_id = 1; string episode_id = 2; uint64 control_step = 3;
+  uint64 physics_step = 4; double sim_time = 5; Value payload = 6;
+}
+message CloseReply {}
+service RemoteSim {
+  rpc Describe(DescribeRequest) returns (DescribeReply);
+  rpc Reset(ResetRequest) returns (Reply);
+  rpc Step(StepRequest) returns (Reply);
+  rpc Render(RenderRequest) returns (Reply);
+  rpc Close(CloseRequest) returns (CloseReply);
+}

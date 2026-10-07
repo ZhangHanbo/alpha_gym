@@ -26,9 +26,8 @@ def test_checkpoint_v2_schema_and_norm(tmp_path):
     from alpha_gym.baselines.train_bc import train
 
     _make_dataset(tmp_path / "ds")
-    ckpt_path = train(tmp_path / "ds", epochs=1, batch_size=8,
-                      out_path=tmp_path / "bc.pt", seed=0)
-    blob = torch.load(str(ckpt_path), map_location="cpu", weights_only=False)
+    ckpt_path = train(tmp_path / "ds", epochs=1, batch_size=8, out_path=tmp_path / "bc.pt", seed=0)
+    blob = torch.load(str(ckpt_path), map_location="cpu", weights_only=True)
     assert blob["format_version"] == 2
     assert set(blob["norm"]) >= {"qpos_mean", "qpos_std", "action_mean", "action_std", "eps"}
     assert blob["train_meta"]["seed"] == 0
@@ -37,8 +36,7 @@ def test_checkpoint_v2_schema_and_norm(tmp_path):
     stats = load_stats(tmp_path / "ds")
     np.testing.assert_allclose(blob["norm"]["action_std"], stats["action"]["std"], atol=1e-6)
     # .last.pt carries optimizer state for resume.
-    last = torch.load(str(ckpt_path.with_suffix(".last.pt")), map_location="cpu",
-                      weights_only=False)
+    last = torch.load(str(ckpt_path.with_suffix(".last.pt")), map_location="cpu", weights_only=True)
     assert "optimizer_state" in last and last["epoch"] == 1
 
 
@@ -49,8 +47,8 @@ def test_same_seed_same_weights(tmp_path):
     _make_dataset(tmp_path / "ds")
     p1 = train(tmp_path / "ds", epochs=2, batch_size=8, out_path=tmp_path / "a.pt", seed=7)
     p2 = train(tmp_path / "ds", epochs=2, batch_size=8, out_path=tmp_path / "b.pt", seed=7)
-    w1 = torch.load(str(p1), map_location="cpu", weights_only=False)["state_dict"]
-    w2 = torch.load(str(p2), map_location="cpu", weights_only=False)["state_dict"]
+    w1 = torch.load(str(p1), map_location="cpu", weights_only=True)["state_dict"]
+    w2 = torch.load(str(p2), map_location="cpu", weights_only=True)["state_dict"]
     for k in w1:
         assert torch.equal(w1[k], w2[k]), f"weights differ at {k} for identical seeds"
 
@@ -62,8 +60,7 @@ def test_resume_continues(tmp_path):
     _make_dataset(tmp_path / "ds")
     train(tmp_path / "ds", epochs=1, batch_size=8, out_path=tmp_path / "bc.pt", seed=0)
     # Resume for one more epoch — must not crash and must keep the ckpt valid.
-    out = train(tmp_path / "ds", epochs=2, batch_size=8, out_path=tmp_path / "bc.pt",
-                seed=0, resume=True)
+    out = train(tmp_path / "ds", epochs=2, batch_size=8, out_path=tmp_path / "bc.pt", seed=0, resume=True)
     assert out.exists()
 
 
@@ -73,8 +70,7 @@ def test_normalization_learns_offset_scale_map(tmp_path):
     from alpha_gym.benchmarks.evaluation.runner import load_policy
 
     _make_dataset(tmp_path / "ds", n_eps=6, T=64)
-    ckpt = train(tmp_path / "ds", epochs=40, batch_size=64, lr=1e-3,
-                 out_path=tmp_path / "bc.pt", seed=0)
+    ckpt = train(tmp_path / "ds", epochs=40, batch_size=64, lr=1e-3, out_path=tmp_path / "bc.pt", seed=0)
     policy_factory, _label = load_policy(f"bc:{ckpt}")
     policy_fn = policy_factory(None)  # bc policies are task-independent
 

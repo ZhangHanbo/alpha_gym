@@ -35,6 +35,7 @@ CKPT_FORMAT_VERSION = 2
 def _import_torch():
     import torch  # noqa: WPS433
     import torch.nn as nn  # noqa: WPS433
+
     return torch, nn
 
 
@@ -152,7 +153,7 @@ def train(
     opt = torch.optim.AdamW(model.parameters(), lr=lr)
     start_epoch = 0
     if resume and last_path.exists():
-        blob = torch.load(str(last_path), map_location="cpu", weights_only=False)
+        blob = torch.load(str(last_path), map_location="cpu", weights_only=True)
         model.load_state_dict(blob["state_dict"])
         opt.load_state_dict(blob["optimizer_state"])
         start_epoch = int(blob.get("epoch", 0))
@@ -190,7 +191,7 @@ def train(
         perm = torch.randperm(n, generator=gen)
         total_loss = 0.0
         for i in range(0, n, batch_size):
-            idx = perm[i:i + batch_size]
+            idx = perm[i : i + batch_size]
             xb = x_tr[idx].to(device)
             yb = y_tr[idx].to(device)
             if qpos_noise > 0:
@@ -243,14 +244,15 @@ def main() -> None:
     parser.add_argument("--lr", type=float, default=3e-4)
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--val-fraction", type=float, default=0.1)
-    parser.add_argument("--out", type=Path, default=None,
-                        help="default: checkpoints/bc_<dataset-name>.pt")
+    parser.add_argument("--out", type=Path, default=None, help="default: checkpoints/bc_<dataset-name>.pt")
     parser.add_argument("--device", default="cpu")
-    parser.add_argument("--resume", action="store_true",
-                        help="continue from <out>.last.pt if present")
-    parser.add_argument("--qpos-noise", type=float, default=0.0,
-                        help="Gaussian input-noise augmentation (normalized "
-                             "qpos units) for closed-loop robustness")
+    parser.add_argument("--resume", action="store_true", help="continue from <out>.last.pt if present")
+    parser.add_argument(
+        "--qpos-noise",
+        type=float,
+        default=0.0,
+        help="Gaussian input-noise augmentation (normalized qpos units) for closed-loop robustness",
+    )
     args = parser.parse_args()
     train(
         args.dataset,

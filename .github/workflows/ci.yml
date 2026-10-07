@@ -7,17 +7,21 @@ on:
 jobs:
   quality:
     runs-on: ubuntu-22.04
+    strategy:
+      matrix:
+        python: ["3.10", "3.11"]
     steps:
       - uses: actions/checkout@v4
         with:
           submodules: recursive
       - uses: astral-sh/setup-uv@v5
         with:
-          python-version: "3.10"
+          python-version: ${{ matrix.python }}
       - run: uv sync --frozen --extra dev --extra data --extra video
-      - run: uv run --frozen ruff check alpha_gym tests
-      - run: uv run --frozen mypy alpha_gym
-      - run: uv run --frozen pytest -q -m "not gpu"
+      - run: .venv/bin/ruff check alpha_gym tests packages integrations tools examples .github/scripts
+      - run: .venv/bin/ruff format --check alpha_gym tests packages integrations tools examples .github/scripts
+      - run: .venv/bin/mypy alpha_gym
+      - run: .venv/bin/pytest -q -m "not gpu"
       - run: uv build
       - name: Wheel-only smoke test
         run: |
@@ -26,3 +30,28 @@ jobs:
           uv pip install --python "$tmp_dir/venv/bin/python" dist/*.whl
           "$tmp_dir/venv/bin/python" -I .github/scripts/wheel_smoke.py
           "$tmp_dir/venv/bin/alpha-gym-eval" --help >/dev/null
+
+  remote:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.10"
+      - run: uv sync --frozen --extra dev --extra remote
+      - run: .venv/bin/ruff check alpha_gym/remote packages/alpha-gym-remote/src tests/remote examples/remote_sim integrations/isaac
+      - run: .venv/bin/mypy alpha_gym/remote packages/alpha-gym-remote/src/alpha_gym_remote --exclude remote_sim_pb2
+      - run: .venv/bin/pytest -q tests/remote
+      - name: Build independent wheels and test SDK-only client
+        run: |
+          uv build --wheel
+          uv build packages/alpha-gym-remote --wheel --out-dir dist/remote
+          uv build packages/alpha-gym-isaac --wheel --out-dir dist/isaac
+          uv venv temp/server-wheel
+          uv venv temp/client-wheel
+          uv pip install --python temp/server-wheel/bin/python dist/*.whl dist/remote/*.whl
+          uv pip install --python temp/client-wheel/bin/python dist/remote/*.whl
+          temp/server-wheel/bin/python -I .github/scripts/run_remote_wheel_smoke.py "$PWD/temp/client-wheel/bin/python"
+          uv venv temp/isaac-wheel
+          uv pip install --python temp/isaac-wheel/bin/python dist/remote/*.whl dist/isaac/*.whl
+          temp/isaac-wheel/bin/python -I .github/scripts/isaac_wheel_smoke.py

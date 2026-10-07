@@ -26,3 +26,8 @@ dist/
 *.out
 *.toc
 *.synctex.gz
+
+# Process metadata and local development tooling (may contain cross-project routes)
+*.pid
+.venv/
+.agents/

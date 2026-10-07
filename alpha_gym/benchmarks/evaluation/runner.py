@@ -93,11 +93,11 @@ def load_policy(spec_str: str) -> tuple[PolicyFactory, str]:
     if spec_str == "zero":
         return (lambda task_spec: zero_policy_for(task_spec)), "zero"
     if spec_str.startswith("scripted:"):
-        name = spec_str[len("scripted:"):]
+        name = spec_str[len("scripted:") :]
         policy = _load_scripted(name)
         return (lambda task_spec: policy), f"scripted:{name}"
     if spec_str.startswith("bc:"):
-        ckpt = Path(spec_str[len("bc:"):])
+        ckpt = Path(spec_str[len("bc:") :])
         policy = _load_bc(ckpt)
         return (lambda task_spec: policy), f"bc:{ckpt.name}"
     raise ValueError(f"unknown policy spec {spec_str!r}")
@@ -112,7 +112,7 @@ def _load_bc(ckpt: Path) -> Policy:
     """
     import torch
 
-    blob = torch.load(str(ckpt), map_location="cpu", weights_only=False)
+    blob = torch.load(str(ckpt), map_location="cpu", weights_only=True)
     if blob.get("format_version", 1) < 2 or "norm" not in blob:
         raise ValueError(
             f"checkpoint {ckpt} is pre-v2 (no embedded normalization); "
@@ -128,6 +128,7 @@ def _load_bc(ckpt: Path) -> Policy:
     a_std = np.asarray(norm["action_std"], dtype=np.float32) + eps
 
     from alpha_gym.baselines.train_bc import build_mlp
+
     model = build_mlp(in_dim, out_dim, hidden=int(blob.get("hidden", 256)))
     model.load_state_dict(blob["state_dict"])
     model.eval()
@@ -190,9 +191,16 @@ def _load_scripted(name: str) -> Policy:
 
 
 _FILTER_KEYS = (
-    "direction", "tier", "contact_richness", "prehensile",
-    "language_conditioned", "mobile_base", "bimanual",
-    "embodiment_name", "sim_backend", "implementation_status",
+    "direction",
+    "tier",
+    "contact_richness",
+    "prehensile",
+    "language_conditioned",
+    "mobile_base",
+    "bimanual",
+    "embodiment_name",
+    "sim_backend",
+    "implementation_status",
     "generalization_axes",
 )
 
@@ -265,16 +273,25 @@ def run_one(
     del state_obs
     seed0 = split.seed_lo + (spec.reset.seed or 0) + seed_base
     if episodes <= 0 or seed0 < split.seed_lo or seed0 + episodes > split.seed_hi:
-        raise ValueError(f"episode seeds [{seed0}, {seed0 + episodes}) exceed split {split.name!r} "
-                         f"[{split.seed_lo}, {split.seed_hi}) or episodes is not positive")
+        raise ValueError(
+            f"episode seeds [{seed0}, {seed0 + episodes}) exceed split {split.name!r} "
+            f"[{split.seed_lo}, {split.seed_hi}) or episodes is not positive"
+        )
     sim_kwargs_override: dict[str, Any] = {"seed": seed0}
 
     def _cell(**overrides: Any) -> EvalResult:
         base: dict[str, Any] = dict(
-            task_id=task_id, sim=backend_name, robot=spec.embodiment_name,
-            episodes=0, success_rate=0.0, wall_clock_s=0.0,
-            horizon=spec.horizon, policy=policy_label,
-            split=split.name, seed_lo=seed0, seed_hi=seed0 + episodes,
+            task_id=task_id,
+            sim=backend_name,
+            robot=spec.embodiment_name,
+            episodes=0,
+            success_rate=0.0,
+            wall_clock_s=0.0,
+            horizon=spec.horizon,
+            policy=policy_label,
+            split=split.name,
+            seed_lo=seed0,
+            seed_hi=seed0 + episodes,
             perturb_label=perturb_label,
         )
         base.update(overrides)
@@ -321,11 +338,14 @@ def run_one(
             if len(perturb_spec) == 1 and not report.applied:
                 axis, why = report.skipped[0]
                 backend_instance.close()
-                return _cell(status="skipped",
-                             failure_kind="unsupported",
-                             reason=f"DR axis {axis} skipped: {why}"[:200],
-                             dr_axes_applied=dr_applied, dr_axes_skipped=dr_skipped,
-                             degraded_features=[axis])
+                return _cell(
+                    status="skipped",
+                    failure_kind="unsupported",
+                    reason=f"DR axis {axis} skipped: {why}"[:200],
+                    dr_axes_applied=dr_applied,
+                    dr_axes_skipped=dr_skipped,
+                    degraded_features=[axis],
+                )
 
     try:
         policy = policy_factory(spec)
@@ -349,8 +369,7 @@ def run_one(
             if ep:
                 # SceneSpec is immutable: each seed gets its own runtime instance.
                 backend_instance.close()
-                _, backend_instance = make(task_id, backend=backend,
-                                           sim_kwargs_override={"seed": seed0 + ep})
+                _, backend_instance = make(task_id, backend=backend, sim_kwargs_override={"seed": seed0 + ep})
                 if perturb_spec:
                     backend_instance.apply_dr(perturb_spec, allow_partial=True)
             reset_options = dict(split.reset_options) or None
@@ -383,8 +402,11 @@ def run_one(
                 done_tr = bool(_scalar(truncated))
                 phase = "success"
                 if not ep_success and success_registry.evaluate_step(
-                    spec.success, obs, info,
-                    reward=float(_scalar(reward)), terminated=done_t,
+                    spec.success,
+                    obs,
+                    info,
+                    reward=float(_scalar(reward)),
+                    terminated=done_t,
                 ):
                     ep_success = True
                 phase = "runtime"
@@ -405,12 +427,15 @@ def run_one(
             failure_kind = "configuration_error"
         else:
             failure_kind = "runtime_error"
-        return _cell(status=failure_kind,
-                     failure_kind=failure_kind,
-                     exception_type=type(exc).__name__,
-                     reason=f"{type(exc).__name__}: {exc}"[:200],
-                     wall_clock_s=round(elapsed, 2),
-                     dr_axes_applied=dr_applied, dr_axes_skipped=dr_skipped)
+        return _cell(
+            status=failure_kind,
+            failure_kind=failure_kind,
+            exception_type=type(exc).__name__,
+            reason=f"{type(exc).__name__}: {exc}"[:200],
+            wall_clock_s=round(elapsed, 2),
+            dr_axes_applied=dr_applied,
+            dr_axes_skipped=dr_skipped,
+        )
     elapsed = time.time() - started
     backend_instance.close()
 
@@ -435,11 +460,7 @@ def run_one(
         progress_score=progress,
         dr_axes_applied=dr_applied,
         dr_axes_skipped=dr_skipped,
-        degraded_features=(
-            [item.split(":", 1)[0] for item in dr_skipped.split(";")]
-            if dr_skipped
-            else None
-        ),
+        degraded_features=([item.split(":", 1)[0] for item in dr_skipped.split(";")] if dr_skipped else None),
         status="ok",
         reason="",
     )
@@ -451,7 +472,7 @@ def run_one(
 
 
 def parse_perturb_label(label: str) -> tuple[str, str | None, int | None]:
-    """"nominal" → ("nominal", None, None);
+    """ "nominal" → ("nominal", None, None);
     "single:<axis>:level<n>" → ("single", axis, n);
     "multi:level<n>" → ("multi", None, n)."""
     if label == "nominal":
@@ -471,6 +492,7 @@ def _resolve_perturb(mode: str) -> list[tuple[str, dict[str, Any] | None]]:
         multi_axis_combined,
         single_axis_sweep,
     )
+
     if mode == "none":
         return [("nominal", None)]
     if mode == "single":
@@ -483,17 +505,25 @@ def _resolve_perturb(mode: str) -> list[tuple[str, dict[str, Any] | None]]:
 def _provenance(argv: list[str]) -> dict[str, Any]:
     """Everything needed to reproduce the reported numbers."""
     try:
-        git_sha = subprocess.run(
-            ["git", "rev-parse", "HEAD"], capture_output=True, text=True, timeout=5,
-        ).stdout.strip() or "unknown"
+        git_sha = (
+            subprocess.run(
+                ["git", "rev-parse", "HEAD"],
+                capture_output=True,
+                text=True,
+                timeout=5,
+            ).stdout.strip()
+            or "unknown"
+        )
     except Exception:  # noqa: BLE001
         git_sha = "unknown"
     try:
         import alpha_gym
+
         pkg_version = getattr(alpha_gym, "__version__", "unknown")
     except Exception:  # noqa: BLE001
         pkg_version = "unknown"
     from importlib.metadata import PackageNotFoundError, version
+
     try:
         sim_version = version("pybullet")
     except PackageNotFoundError:
@@ -508,22 +538,24 @@ def _provenance(argv: list[str]) -> dict[str, Any]:
     }
 
 
-def _build_report(rows: list[EvalResult], *, policy_label: str,
-                  split: str, perturb_mode: str,
-                  argv: list[str] | None = None) -> dict[str, Any]:
+def _build_report(
+    rows: list[EvalResult], *, policy_label: str, split: str, perturb_mode: str, argv: list[str] | None = None
+) -> dict[str, Any]:
     """Aggregate per cell / per task (nominal-only) / per perturb axis.
 
     ``per_task`` and ``headline`` use NOMINAL cells only — averaging
     nominal with perturbed conditions produces a number that describes
     neither. Perturbed aggregates are reported separately.
     """
+
     def _agg(rs: list[EvalResult]) -> dict[str, Any]:
         oks = [r for r in rs if r.status == "ok"]
         if not oks:
             return {"n": 0, "mean_sr": 0.0, "n_skipped": len(rs)}
         srs = [r.success_rate for r in oks]
         return {
-            "n": len(oks), "n_skipped": len(rs) - len(oks),
+            "n": len(oks),
+            "n_skipped": len(rs) - len(oks),
             "mean_sr": float(np.mean(srs)),
             "std_sr": float(np.std(srs)),
             "min_sr": float(np.min(srs)),
@@ -558,8 +590,11 @@ def _build_report(rows: list[EvalResult], *, policy_label: str,
         "perturbed_headline": _agg(perturbed_rows),
         "cells": {
             f"{r.task_id}|{r.split}|{r.perturb_label}#{i}": {
-                "seed_lo": r.seed_lo, "seed_hi": r.seed_hi, "horizon": r.horizon,
-                "status": r.status, "success_rate": r.success_rate,
+                "seed_lo": r.seed_lo,
+                "seed_hi": r.seed_hi,
+                "horizon": r.horizon,
+                "status": r.status,
+                "success_rate": r.success_rate,
                 "dr_axes_applied": r.dr_axes_applied,
                 "dr_axes_skipped": r.dr_axes_skipped,
                 "failure_kind": r.failure_kind,
@@ -580,31 +615,44 @@ def _build_report(rows: list[EvalResult], *, policy_label: str,
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="alpha_gym eval matrix runner")
-    parser.add_argument("--tasks", default="all",
-                        help="comma-separated task ids, or 'all'")
-    parser.add_argument("--filter", default=None,
-                        help='AND filter over taxonomy fields, e.g. '
-                             '"tier=long_horizon,mobile_base=wheeled"')
+    parser.add_argument("--tasks", default="all", help="comma-separated task ids, or 'all'")
+    parser.add_argument(
+        "--filter",
+        default=None,
+        help='AND filter over taxonomy fields, e.g. "tier=long_horizon,mobile_base=wheeled"',
+    )
     parser.add_argument("--episodes", type=int, default=5)
-    parser.add_argument("--out-dir", type=Path, default=Path("eval_out"),
-                        help="directory for results.csv + report.json")
-    parser.add_argument("--out", type=Path, default=None,
-                        help="explicit CSV path (overrides --out-dir)")
-    parser.add_argument("--out-report", type=Path, default=None,
-                        help="explicit JSON report path (overrides --out-dir)")
-    parser.add_argument("--policy", default="zero",
-                        help="zero | scripted:<name> | bc:<path>")
-    parser.add_argument("--split", default="train",
-                        help="train | test | novel_* (novel_* must be "
-                             "registered per task; otherwise this errors)")
-    parser.add_argument("--perturb", default="none", choices=("none", "single", "multi"),
-                        help="COLOSSEUM-style perturbation mode")
+    parser.add_argument(
+        "--out-dir", type=Path, default=Path("eval_out"), help="directory for results.csv + report.json"
+    )
+    parser.add_argument("--out", type=Path, default=None, help="explicit CSV path (overrides --out-dir)")
+    parser.add_argument(
+        "--out-report", type=Path, default=None, help="explicit JSON report path (overrides --out-dir)"
+    )
+    parser.add_argument("--policy", default="zero", help="zero | scripted:<name> | bc:<path>")
+    parser.add_argument(
+        "--split",
+        default="train",
+        help="train | test | novel_* (novel_* must be registered per task; otherwise this errors)",
+    )
+    parser.add_argument(
+        "--perturb",
+        default="none",
+        choices=("none", "single", "multi"),
+        help="COLOSSEUM-style perturbation mode",
+    )
     parser.add_argument("--seeds", type=int, default=1, help="evaluation seeds (≥3 for stats)")
-    parser.add_argument("--backend", default=None,
-                        choices=("pybullet",),
-                        help="physics backend for both retained dual-arm runtimes")
-    parser.add_argument("--state-obs", action="store_true",
-                        help="compatibility flag; Runtime V2 already returns state observations")
+    parser.add_argument(
+        "--backend",
+        default=None,
+        choices=("pybullet",),
+        help="physics backend for both retained dual-arm runtimes",
+    )
+    parser.add_argument(
+        "--state-obs",
+        action="store_true",
+        help="compatibility flag; Runtime V2 already returns state observations",
+    )
     args = parser.parse_args()
     if args.episodes <= 0 or args.seeds <= 0:
         parser.error("--episodes and --seeds must be positive")
@@ -627,6 +675,7 @@ def main() -> None:
         raise SystemExit(f"--split {args.split!r}: {exc}")
 
     from alpha_gym.benchmarks import get
+
     for task, split in task_splits.items():
         lo = split.seed_lo + (get(task).reset.seed or 0)
         if lo < split.seed_lo or lo + args.seeds * args.episodes > split.seed_hi:
@@ -638,21 +687,33 @@ def main() -> None:
     for task in tasks:
         for label, p_spec in perturb_cells:
             for s in range(args.seeds):
-                rows.append(run_one(
-                    task, episodes=args.episodes,
-                    policy_factory=policy_factory, policy_label=policy_label,
-                    split=task_splits[task],
-                    perturb_label=label, perturb_spec=p_spec,
-                    seed_base=s * args.episodes,
-                    state_obs=args.state_obs,
-                    backend=args.backend,
-                ))
+                rows.append(
+                    run_one(
+                        task,
+                        episodes=args.episodes,
+                        policy_factory=policy_factory,
+                        policy_label=policy_label,
+                        split=task_splits[task],
+                        perturb_label=label,
+                        perturb_spec=p_spec,
+                        seed_base=s * args.episodes,
+                        state_obs=args.state_obs,
+                        backend=args.backend,
+                    )
+                )
 
     out_csv = args.out or (args.out_dir / "results.csv")
     out_report = args.out_report or (args.out_dir / "report.json")
     out_csv.parent.mkdir(parents=True, exist_ok=True)
-    fieldnames = list(asdict(rows[0]).keys()) if rows else list(asdict(EvalResult(
-        task_id="", sim="", robot="", episodes=0, success_rate=0.0, wall_clock_s=0.0)).keys())
+    fieldnames = (
+        list(asdict(rows[0]).keys())
+        if rows
+        else list(
+            asdict(
+                EvalResult(task_id="", sim="", robot="", episodes=0, success_rate=0.0, wall_clock_s=0.0)
+            ).keys()
+        )
+    )
     with out_csv.open("w", newline="") as fh:
         writer = csv.DictWriter(fh, fieldnames=fieldnames)
         writer.writeheader()
@@ -661,16 +722,18 @@ def main() -> None:
             # CSV doesn't store lists nicely — flatten
             if isinstance(row.get("subtask_completion_rates"), list):
                 row["subtask_completion_rates"] = ",".join(
-                    f"{x:.3f}" for x in row["subtask_completion_rates"])
+                    f"{x:.3f}" for x in row["subtask_completion_rates"]
+                )
             writer.writerow(row)
 
     print(f"[eval] wrote {len(rows)} rows to {out_csv}")
     for r in rows:
-        print(f"  {r.task_id:35s} {r.perturb_label:30s} succ={r.success_rate:.2f}  "
-              f"steps={r.mean_episode_steps:.0f}  status={r.status}  {r.reason}")
+        print(
+            f"  {r.task_id:35s} {r.perturb_label:30s} succ={r.success_rate:.2f}  "
+            f"steps={r.mean_episode_steps:.0f}  status={r.status}  {r.reason}"
+        )
 
-    report = _build_report(rows, policy_label=policy_label,
-                           split=args.split, perturb_mode=args.perturb)
+    report = _build_report(rows, policy_label=policy_label, split=args.split, perturb_mode=args.perturb)
     out_report.parent.mkdir(parents=True, exist_ok=True)
     out_report.write_text(json.dumps(report, indent=2, sort_keys=True))
     print(f"[eval] wrote JSON report to {out_report}")

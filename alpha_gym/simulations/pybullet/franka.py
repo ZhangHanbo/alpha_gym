@@ -246,7 +246,9 @@ class FrankaRobotRuntime:
         )
         return np.asarray(state[4]), np.asarray(state[5])
 
-    def solve_ik(self, position_world: np.ndarray, orientation_wxyz: np.ndarray) -> IKSolution:
+    def solve_ik(
+        self, position_world: np.ndarray, orientation_wxyz: np.ndarray, *, exhaustive: bool = False
+    ) -> IKSolution:
         position_world = np.asarray(position_world, dtype=np.float64).reshape(3)
         orientation_xyzw = quat_wxyz_to_xyzw(orientation_wxyz)
         current = self.arm_qpos()
@@ -258,8 +260,14 @@ class FrankaRobotRuntime:
         # trapped on a hard stop during large wrist reorientations such as
         # side-grasp handover.  Joint-rate limiting still makes execution
         # continuous even when this alternate branch is selected.
-        rest_poses = (current, self.home_qpos)
-        for rest in rest_poses:
+        rest_poses = [current, self.home_qpos]
+        for sign in (-1.0, 1.0):
+            rest = self.home_qpos.copy()
+            rest[[0, 2, 4, 6]] = (sign * 0.7, -sign * 0.8, sign * 0.5, sign * 2.0)
+            rest_poses.append(rest)
+        for seed_index, rest in enumerate(rest_poses):
+            if seed_index >= 2 and (not exhaustive or any(candidate.valid for candidate in candidates)):
+                break
             # ``restPoses`` is only a null-space preference in Bullet's DLS
             # solver; it does not reset the solver's internal starting state.
             # Explicitly seed the kinematic chain so this is a genuine
@@ -284,7 +292,7 @@ class FrankaRobotRuntime:
                 restPoses=rest.tolist(),
                 jointDamping=[0.01] * 9,
                 solver=self.p.IK_DLS,
-                maxNumIterations=160,
+                maxNumIterations=160 if seed_index < 2 else 600,
                 residualThreshold=1e-5,
                 physicsClientId=self.client,
             )
@@ -292,6 +300,15 @@ class FrankaRobotRuntime:
             if not np.isfinite(qpos).all():
                 candidates.append(IKSolution(qpos, math.inf, math.inf, -math.inf, False, "IK_NONFINITE"))
                 continue
+            # Preserve FK when DLS returns an equivalent revolution outside
+            # a joint limit. Clipping the unwrapped angle changes the pose.
+            for index, value in enumerate(qpos) if exhaustive else ():
+                for wrapped in (value - 2 * math.pi, value + 2 * math.pi):
+                    if not self.lower_limits[index] <= value <= self.upper_limits[index] and (
+                        self.lower_limits[index] <= wrapped <= self.upper_limits[index]
+                    ):
+                        qpos[index] = wrapped
+                        break
             qpos = np.clip(qpos, self.lower_limits, self.upper_limits)
 
             # FK validation is performed without advancing physics, then the

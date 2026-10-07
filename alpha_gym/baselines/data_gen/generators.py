@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Callable
+from contextlib import contextmanager
 from dataclasses import dataclass
 from typing import Any, Protocol, runtime_checkable
 
@@ -11,6 +12,41 @@ import numpy as np
 from alpha_gym.baselines.dataset_io import Episode
 from alpha_gym.benchmarks._spec import TaskSpec
 from alpha_gym.simulations.obs_utils import backend_qpos, scalarize
+
+
+@contextmanager
+def _managed_backend(backend: Any):
+    """Always close; preserve a rollout exception if cleanup also fails."""
+    try:
+        yield backend
+    except BaseException:
+        try:
+            backend.close()
+        except Exception:
+            import logging
+
+            logging.getLogger(__name__).exception("Backend cleanup failed after rollout failure")
+        raise
+    else:
+        backend.close()
+
+
+@contextmanager
+def _started_driver(driver: Any):
+    """Stop a started driver even on interruption, without hiding rollout errors."""
+    driver.start()
+    try:
+        yield driver
+    except BaseException:
+        try:
+            driver.stop()
+        except Exception:
+            import logging
+
+            logging.getLogger(__name__).exception("Driver cleanup failed after rollout failure")
+        raise
+    else:
+        driver.stop()
 
 
 @runtime_checkable
@@ -106,7 +142,7 @@ class ScriptedGenerator:
             if self.backend_factory is not None
             else make_backend(self.spec, sim_kwargs_override={"seed": seed})
         )
-        try:
+        with _managed_backend(backend):
             if hasattr(self.policy, "bind"):
                 # Planned experts bind to the backend for state-API access
                 # and reset their phase machine at every episode.
@@ -119,11 +155,6 @@ class ScriptedGenerator:
                 language_instruction=language_instruction,
                 generation_method=f"scripted:{self.name}",
             )
-        finally:
-            try:
-                backend.close()
-            except Exception:  # noqa: BLE001 — close is best-effort
-                pass
 
 
 # ────────────────────────────────────────────────────────────────────────────
@@ -146,8 +177,7 @@ class TeleopGenerator:
             if self.backend_factory is not None
             else make_backend(self.spec, sim_kwargs_override={"seed": seed})
         )
-        self.driver.start()
-        try:
+        with _managed_backend(backend), _started_driver(self.driver):
             return _rollout(
                 self.spec,
                 backend,
@@ -156,12 +186,6 @@ class TeleopGenerator:
                 language_instruction=language_instruction,
                 generation_method=f"teleop:{getattr(self.driver, 'name', 'unknown')}",
             )
-        finally:
-            self.driver.stop()
-            try:
-                backend.close()
-            except Exception:  # noqa: BLE001
-                pass
 
 
 # ────────────────────────────────────────────────────────────────────────────

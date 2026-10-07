@@ -82,9 +82,7 @@ def _run_expert_clip(
             "load_transfer": "handover_load_transfer" in phases,
             "table_relay_complete": "handover_table_relay_complete" in phases,
             "minimum_forbidden_distance_m": env.minimum_forbidden_distance_m,
-            "object_attachment_constraints": env.manifest["constraints"][
-                "object_attachment_constraints"
-            ],
+            "object_attachment_constraints": env.manifest["constraints"]["object_attachment_constraints"],
         }
 
 
@@ -176,11 +174,7 @@ def _move_dual(
 ) -> None:
     for _ in range(timeout):
         errors = {
-            name: float(
-                np.linalg.norm(
-                    np.asarray(targets[name]) - env.world.robots[name].ee_pose_wxyz()[:3]
-                )
-            )
+            name: float(np.linalg.norm(np.asarray(targets[name]) - env.world.robots[name].ee_pose_wxyz()[:3]))
             for name in env.robot_names
         }
         if max(errors.values()) <= tolerance:
@@ -249,9 +243,7 @@ def _run_simultaneous_clip(path: Path) -> dict:
             for name in env.robot_names:
                 env.grasps.update(name, object_names[name])
             recorder.capture("dual_close", "both physical grippers closing")
-        evidence = {
-            name: env.grasps.update(name, object_names[name]) for name in env.robot_names
-        }
+        evidence = {name: env.grasps.update(name, object_names[name]) for name in env.robot_names}
         if not all(value.state == "STABLE" for value in evidence.values()):
             raise RuntimeError(f"simultaneous bilateral grasp failed: {evidence}")
         lift = {
@@ -303,8 +295,7 @@ def _run_simultaneous_clip(path: Path) -> dict:
         distances = {
             name: float(
                 np.linalg.norm(
-                    env.world.entity_state(object_names[name]).pose_wxyz[:2]
-                    - desired_objects[name][:2]
+                    env.world.entity_state(object_names[name]).pose_wxyz[:2] - desired_objects[name][:2]
                 )
             )
             for name in env.robot_names
@@ -327,9 +318,7 @@ def _run_simultaneous_clip(path: Path) -> dict:
             "success": success,
             "target_error_m": distances,
             "minimum_forbidden_distance_m": env.minimum_forbidden_distance_m,
-            "object_attachment_constraints": env.manifest["constraints"][
-                "object_attachment_constraints"
-            ],
+            "object_attachment_constraints": env.manifest["constraints"]["object_attachment_constraints"],
         }
 
 
@@ -415,7 +404,36 @@ def main() -> int:
     clips_dir = args.output.parent / "dual_franka_visual_acceptance_clips"
     clips_dir.mkdir(parents=True, exist_ok=True)
     clips: list[Path] = []
-    report = []
+    report: list[dict] = []
+
+    def save_report(*, complete: bool = False, video: bool = False, error: str | None = None) -> dict:
+        payload = {
+            "video": str(args.output) if video else None,
+            "chapters": report,
+            "complete": complete,
+            "passed": complete
+            and len(report) == 9
+            and error is None
+            and all(item.get("result", {}).get("success", item.get("success", False)) for item in report),
+            "error": error,
+        }
+        args.report.parent.mkdir(parents=True, exist_ok=True)
+        temporary = args.report.with_suffix(args.report.suffix + ".tmp")
+        temporary.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
+        temporary.replace(args.report)
+        return payload
+
+    def run_chapter(function, clip: Path, **kwargs) -> None:
+        try:
+            item = function(clip, **kwargs)
+        except Exception as exc:
+            item = {"video": str(clip), "success": False, "error": f"{type(exc).__name__}: {exc}"}
+        report.append(item)
+        if clip.is_file() and clip.stat().st_size:
+            clips.append(clip)
+        save_report()
+
+    save_report()
 
     direct_cases = (
         ("01 LEFT DIRECT PICK-PLACE", 4, 0, 2),
@@ -425,19 +443,16 @@ def main() -> int:
     for index, (title, seed, source, rank) in enumerate(direct_cases, start=1):
         scene = make_scene_spec(seed)
         clip = clips_dir / f"{index:02d}_direct.mp4"
-        report.append(
-            _run_expert_clip(
-                clip,
-                title=title,
-                seed=seed,
-                instruction=_direct_instruction(scene, source, rank),
-            )
+        run_chapter(
+            _run_expert_clip,
+            clip,
+            title=title,
+            seed=seed,
+            instruction=_direct_instruction(scene, source, rank),
         )
-        clips.append(clip)
 
     simultaneous_clip = clips_dir / "04_simultaneous.mp4"
-    report.append(_run_simultaneous_clip(simultaneous_clip))
-    clips.append(simultaneous_clip)
+    run_chapter(_run_simultaneous_clip, simultaneous_clip)
 
     transfer_cases = (
         ("05 RELIABLE RELAY LEFT TO RIGHT", 0, "left_to_right", "table"),
@@ -449,29 +464,33 @@ def main() -> int:
         scene = make_scene_spec(seed)
         task = make_cross_table_task(scene, direction=direction)
         clip = clips_dir / f"{index:02d}_{strategy}_{direction}.mp4"
-        report.append(
-            _run_expert_clip(
-                clip,
-                title=title,
-                seed=seed,
-                instruction=task.instruction,
-                strategy=strategy,
-            )
+        run_chapter(
+            _run_expert_clip,
+            clip,
+            title=title,
+            seed=seed,
+            instruction=task.instruction,
+            strategy=strategy,
         )
-        clips.append(clip)
 
     collision_clip = clips_dir / "09_collision.mp4"
-    report.append(_run_collision_clip(collision_clip))
-    clips.append(collision_clip)
-
-    if not all(item.get("result", {}).get("success", item.get("success", False)) for item in report):
-        raise RuntimeError("one or more visual acceptance chapters failed")
-    args.output.parent.mkdir(parents=True, exist_ok=True)
-    _concat(clips, args.output)
-    payload = {"video": str(args.output), "chapters": report, "passed": True}
-    args.report.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
+    run_chapter(_run_collision_clip, collision_clip)
+    # Preserve all chapter outcomes even if encoding fails or a physical
+    # gate fails.  The exit status, never existence of an MP4, signals success.
+    save_report(complete=True)
+    error = None
+    video = False
+    try:
+        if clips:
+            _concat(clips, args.output)
+            video = True
+        else:
+            error = "no chapter produced a video"
+    except Exception as exc:
+        error = f"video assembly failed: {type(exc).__name__}: {exc}"
+    payload = save_report(complete=True, video=video, error=error)
     print(json.dumps(payload, ensure_ascii=False, indent=2))
-    return 0
+    return 0 if payload["passed"] else 1
 
 
 if __name__ == "__main__":

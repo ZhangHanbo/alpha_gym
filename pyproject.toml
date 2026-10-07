@@ -21,6 +21,7 @@ alpha-gym-flexiv-t08 = "alpha_gym.benchmarks.causal_dual_flexiv_tabletop_rearran
 alpha-gym-franka-acceptance-video = "alpha_gym.benchmarks.causal_dual_franka.acceptance_video:main"
 
 [project.optional-dependencies]
+remote = ["alpha-gym-remote==0.1.0"]
 video = ["imageio>=2.31", "imageio-ffmpeg>=0.4.9", "opencv-python-headless>=4.8,<5"]
 flexiv-rearrangement = [
     "imageio>=2.31", "imageio-ffmpeg>=0.4.9", "mplib==0.1.1", "trimesh>=4",
@@ -28,7 +29,8 @@ flexiv-rearrangement = [
 asset-build = ["pymeshlab>=2023.12,<2025", "trimesh>=4"]
 data = ["pyarrow>=15", "imageio>=2.31", "imageio-ffmpeg>=0.4.9"]
 learning = ["torch"]
-dev = ["pytest>=8", "pytest-asyncio", "ruff", "mypy", "build"]
+dev = ["pytest>=8", "pytest-asyncio", "ruff", "mypy", "build", "scipy>=1.10,<2", "alpha-gym-isaac==0.1.0"]
+isaac-integration = ["alpha-gym-isaac==0.1.0"]
 all = [
     "pyarrow>=15", "imageio>=2.31", "imageio-ffmpeg>=0.4.9",
     "opencv-python-headless>=4.8,<5", "mplib==0.1.1", "trimesh>=4",
@@ -37,6 +39,10 @@ all = [
 
 [tool.setuptools.packages.find]
 include = ["alpha_gym*"]
+
+[tool.uv.sources]
+alpha-gym-remote = { path = "packages/alpha-gym-remote", editable = true }
+alpha-gym-isaac = { path = "packages/alpha-gym-isaac", editable = true }
 
 [tool.setuptools.package-data]
 alpha_gym = [
@@ -66,7 +72,7 @@ markers = [
 [tool.ruff]
 line-length = 110
 target-version = "py310"
-extend-exclude = ["third_party", "surveys", "search_cache"]
+extend-exclude = ["third_party", ".legacy", "surveys", "search_cache", "*_pb2.py", "*_pb2_grpc.py", "*_pb2.pyi"]
 
 [tool.mypy]
 python_version = "3.10"
@@ -79,6 +85,8 @@ exclude = ["third_party/", "artifacts/", "temp/"]
 
 [[tool.mypy.overrides]]
 module = [
+    "alpha_gym_remote.*",
+    "grpc.*",
     "imageio.*",
     "mplib.*",
     "pymeshlab.*",
@@ -99,6 +107,7 @@ ignore = ["E741"]
 [tool.ruff.lint.per-file-ignores]
 "tests/conftest.py" = ["E402"]
 "tests/unit/test_state_projection.py" = ["E402"]   # imports after pytest.importorskip
+"tests/remote/test_*.py" = ["E402"]  # optional RPC dependency importorskip
 "alpha_gym/benchmarks/__init__.py" = ["E402"]
 "examples/*" = ["E402"]
 
