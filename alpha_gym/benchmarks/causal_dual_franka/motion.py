@@ -40,6 +40,40 @@ class PoseMotionController:
         self.handover_strategy = handover_strategy
         self.config = config or MotionConfig()
         self.forces = {name: env.config.gripper_force_n for name in env.robot_names}
+        self.grasp_width_targets: dict[str, float] = {}
+        self.width_requests = {name: robot.target_width_m for name, robot in env.world.robots.items()}
+
+    def width_target(self, name: str, requested: float) -> float:
+        """Hold measured jaw contact instead of crushing toward zero width."""
+        self.width_requests[name] = requested
+        if requested > 0.0:
+            self.grasp_width_targets.pop(name, None)
+            return requested
+        if self.forces[name] < self.env.config.max_gripper_force_n:
+            return requested
+        task = self.task_getter()
+        if task is not None:
+            evidence = self.env.grasps.update(name, task.object_name)
+            if evidence.state == "STABLE" or name in self.grasp_width_targets:
+                # The projected width changes as a carried cube rolls against
+                # the pads. A fixed aperture either crushes a corner or loses
+                # contact. Regulate the measured fingertip preload instead.
+                robot = self.env.world.robots[name]
+                contacts = self.env.world.contact_points(
+                    body_a=robot.body_id,
+                    body_b=self.env.world.object_body_id(task.object_name),
+                )
+                depths = [
+                    max(0.0, -float(contact[8]))
+                    for contact in contacts
+                    if int(contact[3]) in robot.fingertip_link_ids
+                ]
+                deepest = max(depths, default=0.0)
+                correction = float(np.clip(deepest - 0.0008, -0.0003, 0.0015))
+                self.grasp_width_targets[name] = float(
+                    np.clip(evidence.gripper_width_m + correction, 0.0, 0.08)
+                )
+        return self.grasp_width_targets.get(name, requested)
 
     def set_gripper_force_scale(self, name: str, scale: float) -> None:
         force = float(scale) * self.env.config.gripper_force_n
@@ -103,13 +137,13 @@ class PoseMotionController:
         active = ArmCartesianAction(
             delta_position,
             delta_rotation,
-            float(np.clip(width_m, 0.0, 0.08)),
+            float(np.clip(self.width_target(robot_name, width_m), 0.0, 0.08)),
         )
         other_name = "right" if robot_name == "left" else "left"
         other = ArmCartesianAction(
             np.zeros(3),
             np.zeros(3),
-            self.env.world.robots[other_name].target_width_m,
+            self.width_target(other_name, self.width_requests[other_name]),
         )
         action = (
             DualCartesianAction(active, other) if robot_name == "left" else DualCartesianAction(other, active)
@@ -131,10 +165,20 @@ class PoseMotionController:
         max_translation_step_m: float = 0.035,
         max_rotation_step_rad: float = 0.12,
         fixed_joint_servo: bool = False,
+        exhaustive_ik: bool = False,
+        joint_goal_qpos: np.ndarray | None = None,
         joint_rate_scale: float = 1.0,
         synchronize_joints: bool = False,
         payload_guard: bool = False,
+        cartesian_waypoint_step_m: float | None = None,
     ) -> None:
+        if cartesian_waypoint_step_m is not None and (
+            not fixed_joint_servo
+            or joint_goal_qpos is not None
+            or not np.isfinite(cartesian_waypoint_step_m)
+            or not 0.0 < cartesian_waypoint_step_m <= 0.002
+        ):
+            raise ValueError("local Cartesian waypoints require native servo and a step in (0, 2mm]")
         self.set_phase(phase)
         consecutive_rejects = 0
         payload_lost_steps = 0
@@ -146,11 +190,24 @@ class PoseMotionController:
             payload_start_object = self.object_pose()[:3].copy()
             payload_offset = payload_start_ee - payload_start_object
         joint_goal = None
-        if fixed_joint_servo:
+        if joint_goal_qpos is not None:
+            robot = self.env.world.robots[robot_name]
+            values = np.asarray(joint_goal_qpos, dtype=np.float64)
+            if (
+                not fixed_joint_servo
+                or values.shape != (7,)
+                or not np.isfinite(values).all()
+                or np.any(values < robot.lower_limits)
+                or np.any(values > robot.upper_limits)
+            ):
+                raise ValueError("invalid prevalidated joint waypoint")
+            joint_goal = {name: instance.arm_qpos() for name, instance in self.env.world.robots.items()}
+            joint_goal[robot_name] = values.copy()
+        elif fixed_joint_servo and cartesian_waypoint_step_m is None:
             solution = self.env.world.robots[robot_name].solve_ik(
                 np.asarray(target_position),
                 target_orientation_wxyz,
-                exhaustive=self.handover_strategy == "table",
+                exhaustive=exhaustive_ik or self.handover_strategy == "table",
             )
             if solution.valid:
                 joint_goal = {name: robot.arm_qpos() for name, robot in self.env.world.robots.items()}
@@ -162,6 +219,31 @@ class PoseMotionController:
             if position_error <= position_tolerance_m and rotation_error <= orientation_tolerance_rad:
                 self.capture(f"pose reached; error={position_error * 1000:.1f} mm")
                 return
+            if cartesian_waypoint_step_m is not None:
+                # A long joint-space chord to a high lift endpoint need not
+                # lift the wrist monotonically. Recompute a local IK target
+                # from the measured pose instead, with one shared timeout.
+                # Only the current IK seed is eligible: the ordinary solver's
+                # margin preference may otherwise switch to a distant branch.
+                delta = np.asarray(target_position, dtype=np.float64) - pose[:3]
+                distance = float(np.linalg.norm(delta))
+                waypoint = pose[:3] + delta * min(1.0, cartesian_waypoint_step_m / max(distance, 1e-12))
+                robot = self.env.world.robots[robot_name]
+                solution = robot.solve_ik(waypoint, target_orientation_wxyz, local_only=True)
+                if (
+                    not solution.valid
+                    or solution.position_error_m > 0.0005
+                    or solution.orientation_error_rad > 0.01
+                    or float(np.max(np.abs(solution.qpos - robot.arm_qpos()))) > 0.30
+                ):
+                    raise ExpertFailure(
+                        "LOCAL_IK_PATH_UNAVAILABLE",
+                        f"{robot_name}: phase={phase}, step={_}, "
+                        f"position residual={solution.position_error_m:.6f} m, "
+                        f"orientation residual={solution.orientation_error_rad:.6f} rad",
+                    )
+                joint_goal = {name: instance.arm_qpos() for name, instance in self.env.world.robots.items()}
+                joint_goal[robot_name] = solution.qpos
             if joint_goal is None:
                 result = self.step_cartesian(
                     self.action_for_pose(
@@ -174,8 +256,10 @@ class PoseMotionController:
                     )
                 )
             else:
-                target_widths = {name: robot.target_width_m for name, robot in self.env.world.robots.items()}
-                target_widths[robot_name] = width_m
+                target_widths = {
+                    name: self.width_target(name, self.width_requests[name]) for name in self.env.robot_names
+                }
+                target_widths[robot_name] = self.width_target(robot_name, width_m)
                 command = joint_goal
                 if synchronize_joints:
                     # Preserve the joint-space chord checked by the planner.
@@ -305,8 +389,8 @@ class PoseMotionController:
             if gripper_only:
                 other_name = "right" if robot_name == "left" else "left"
                 target_widths = {
-                    robot_name: width_m,
-                    other_name: self.env.world.robots[other_name].target_width_m,
+                    robot_name: self.width_target(robot_name, width_m),
+                    other_name: self.width_target(other_name, self.width_requests[other_name]),
                 }
                 # A zero Cartesian delta still invokes Bullet IK and can pick
                 # a slightly different null-space solution.  That sub-mm

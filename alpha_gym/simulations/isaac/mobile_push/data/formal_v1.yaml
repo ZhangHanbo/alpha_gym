@@ -1,0 +1,14 @@
+# Planned protocol. v1 contains a partial data archive, not evaluation-ready tasks.
+schema_version: 1
+experiment:
+  benchmark_manifest: data/benchmarks/v1/manifest.json
+  task_types: [same_room, cross_room]
+  require_evaluation_ready: true
+  expected_task_groups: {same_room: 20, cross_room: 20}
+  repeats_per_group: 5
+  expected_runs_per_method: 200
+  resample_layout_between_repeats: false
+  methods: []
+  repeat_seeds: null  # Freeze alongside declared random sources before evaluation.
+  time_budget_s: null
+  action_budget: null

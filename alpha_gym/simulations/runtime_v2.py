@@ -195,6 +195,7 @@ class CameraFrame:
     extrinsics_world_from_camera: np.ndarray
     physics_step: int
     control_step: int
+    depth_valid: np.ndarray | None = None
 
     def __post_init__(self) -> None:
         if not self.name:
@@ -217,6 +218,14 @@ class CameraFrame:
                     shape=rgb.shape[:2],
                     dtype=np.float32,
                 ),
+            )
+        if self.depth_valid is not None:
+            if self.depth_m is None:
+                raise RuntimeContractError("depth validity requires a depth image")
+            object.__setattr__(
+                self,
+                "depth_valid",
+                _array(self.depth_valid, name="camera depth_valid", shape=rgb.shape[:2], dtype=np.bool_),
             )
         object.__setattr__(
             self,

@@ -98,6 +98,7 @@ class DualFrankaWorld:
         config: DualFrankaConfig | None = None,
         gui: bool = False,
         visual_domain: str = "id",
+        _query_only: bool = False,
     ) -> None:
         if visual_domain not in {"id", "visual_ood"}:
             raise ValueError(f"unsupported visual domain {visual_domain!r}")
@@ -110,6 +111,10 @@ class DualFrankaWorld:
         self.physics_step = 0
         self.control_step = 0
         self._closed = False
+        self._query_only = _query_only
+        self._query_world: DualFrankaWorld | None = None
+        self._query_sync_token: tuple[int, int] | None = None
+        self.last_render_diagnostics: dict[str, dict[str, Any]] = {}
         self._initial_object_specs = tuple(objects)
         self._pad_specs = tuple(pads)
         self._body_name: dict[int, str] = {}
@@ -120,7 +125,35 @@ class DualFrankaWorld:
         self._build_pads()
         self._build_objects()
         self._build_robots()
+        if not _query_only:
+            for name, robot in self.robots.items():
+                robot.kinematic_query = lambda name=name: self.query_world(reuse_synced=True).robots[name]
         self.step_physics(self.config.physics.settling_steps)
+
+    def query_world(self, *, reuse_synced: bool = False) -> DualFrankaWorld:
+        """Synchronize a persistent separate client for speculative geometry.
+
+        Bullet save/restore does not promise to restore every contact solver
+        cache. Queries must never reset joints or payloads in the live client.
+        The returned world may be modified for geometry/IK only, never stepped
+        as an action or exposed to the policy.
+        """
+        if self._query_only:
+            return self
+        if self._query_world is None:
+            self._query_world = DualFrankaWorld(
+                objects=self._initial_object_specs,
+                pads=self._pad_specs,
+                config=self.config,
+                visual_domain=self.visual_domain,
+                _query_only=True,
+            )
+        token = (self.physics_step, self.control_step)
+        if not reuse_synced or self._query_sync_token != token:
+            self._query_world.set_state(self.get_state())
+            self._query_world.p.performCollisionDetection(physicsClientId=self._query_world.client)
+            self._query_sync_token = token
+        return self._query_world
 
     @classmethod
     def from_scene_spec(
@@ -476,6 +509,7 @@ class DualFrankaWorld:
             self.physics_step += 1
 
     def reset(self, *, seed: int = 0) -> dict[str, Any]:  # noqa: ARG002 - deterministic spec owns seed
+        self._query_sync_token = None
         for spec in self._initial_object_specs:
             body_id = self._object_ids[spec.name]
             quat = self.p.getQuaternionFromEuler((0.0, 0.0, spec.yaw))
@@ -535,6 +569,18 @@ class DualFrankaWorld:
                     "qpos": robot.arm_qpos().copy(),
                     "qvel": robot.arm_qvel().copy(),
                     "gripper_width_m": robot.gripper_width(),
+                    "finger_qpos": [
+                        value[0]
+                        for value in self.p.getJointStates(
+                            robot.body_id, robot.finger_joint_ids, physicsClientId=self.client
+                        )
+                    ],
+                    "finger_qvel": [
+                        value[1]
+                        for value in self.p.getJointStates(
+                            robot.body_id, robot.finger_joint_ids, physicsClientId=self.client
+                        )
+                    ],
                     "target_qpos": robot.target_qpos.copy(),
                     "target_width_m": float(robot.target_width_m),
                     "control_mode": robot.control_mode,
@@ -559,6 +605,8 @@ class DualFrankaWorld:
     def set_state(self, state: dict[str, Any]) -> None:
         """Restore a snapshot returned by :meth:`get_state`."""
 
+        self._query_sync_token = None
+
         robots = state.get("robots")
         entities = state.get("entities")
         if not isinstance(robots, dict) or set(robots) != set(self.robot_names):
@@ -578,12 +626,17 @@ class DualFrankaWorld:
                     targetVelocity=float(velocity),
                     physicsClientId=self.client,
                 )
-            for joint_id in robot.finger_joint_ids:
+            for joint_id, value, velocity in zip(
+                robot.finger_joint_ids,
+                payload.get("finger_qpos", [width / 2] * 2),
+                payload.get("finger_qvel", [0.0] * 2),
+                strict=True,
+            ):
                 self.p.resetJointState(
                     robot.body_id,
                     joint_id,
-                    targetValue=width / 2.0,
-                    targetVelocity=0.0,
+                    targetValue=float(value),
+                    targetVelocity=float(velocity),
                     physicsClientId=self.client,
                 )
             robot.target_qpos = (
@@ -726,7 +779,7 @@ class DualFrankaWorld:
         near: float,
         far: float,
         fov_deg: float,
-    ) -> tuple[np.ndarray, np.ndarray, list[float]]:
+    ) -> tuple[np.ndarray, np.ndarray, np.ndarray, list[float]]:
         view = self.p.computeViewMatrix(eye.tolist(), target.tolist(), up.tolist())
         projection = self.p.computeProjectionMatrixFOV(
             fov=fov_deg,
@@ -752,15 +805,22 @@ class DualFrankaWorld:
         )
         rgb = np.asarray(rgba, dtype=np.uint8).reshape(height, width, 4)[..., :3]
         depth_buffer_array = np.asarray(depth_buffer, dtype=np.float64).reshape(height, width)
-        depth_m = (far * near / (far - (far - near) * depth_buffer_array)).astype(np.float32)
-        return rgb, depth_m, view
+        depth_valid = np.isfinite(depth_buffer_array) & (depth_buffer_array >= 0) & (depth_buffer_array <= 1)
+        # TinyRenderer can emit NaN z-buffer values for near-clipped Panda
+        # triangles at legitimate wrist poses (recorded fixture frame 1315).
+        # Preserve every RGB pixel. Unknown depth has an explicit false mask
+        # and the far-plane sentinel, never a fabricated valid measurement.
+        safe_buffer = np.where(depth_valid, depth_buffer_array, 1.0)
+        denominator = far - (far - near) * safe_buffer
+        depth_m = (far * near / denominator).astype(np.float32)
+        return rgb, depth_m, depth_valid, view
 
     def render(self, camera: str = "base_0_rgb") -> CameraFrame:
         eye, target, up, near, far = self._camera_parameters(camera)
         if camera == "base_0_rgb":
             width, height = self.config.camera_width, self.config.camera_height
             fov_deg = self.config.camera_fov_deg
-            rgb, depth_m, view = self._render_raw(
+            rgb, depth_m, depth_valid, view = self._render_raw(
                 width=width,
                 height=height,
                 eye=eye,
@@ -770,13 +830,14 @@ class DualFrankaWorld:
                 far=far,
                 fov_deg=fov_deg,
             )
+            native_invalid_depth_pixels = int((~depth_valid).sum())
             focal = 0.5 * height / math.tan(math.radians(fov_deg) / 2.0)
         else:
             width = self.config.wrist_camera_width
             height = self.config.wrist_camera_height
             source_size = self.config.wrist_camera_render_size
             fov_deg = self.config.wrist_camera_fov_deg
-            source_rgb, source_depth, view = self._render_raw(
+            source_rgb, source_depth, source_depth_valid, view = self._render_raw(
                 width=source_size,
                 height=source_size,
                 eye=eye,
@@ -786,12 +847,16 @@ class DualFrankaWorld:
                 far=far,
                 fov_deg=fov_deg,
             )
+            native_invalid_depth_pixels = int((~source_depth_valid).sum())
             map_x, map_y, valid = self._wrist_remap()
             rgb_float = _bilinear_sample(source_rgb.astype(np.float32), map_x, map_y)
             rgb = np.clip(np.rint(rgb_float), 0, 255).astype(np.uint8)
             depth_m = _bilinear_sample(source_depth, map_x, map_y).astype(np.float32)
+            depth_valid = valid & (
+                _bilinear_sample(source_depth_valid.astype(np.float32), map_x, map_y) >= 1 - 1e-6
+            )
             rgb[~valid] = 0
-            depth_m[~valid] = far
+            depth_m[~depth_valid] = far
             radius = self.config.wrist_camera_circle_radius_ratio * min(width, height)
             focal = radius / (math.radians(fov_deg) / 2.0)
         intrinsics = np.asarray(
@@ -804,6 +869,13 @@ class DualFrankaWorld:
         )
         view_matrix = np.asarray(view, dtype=np.float64).reshape(4, 4, order="F")
         extrinsics = np.linalg.inv(view_matrix)
+        self.last_render_diagnostics[camera] = {
+            "native_invalid_depth_pixels": native_invalid_depth_pixels,
+            "output_valid_depth_pixels": int(depth_valid.sum()),
+            "output_pixels": int(depth_valid.size),
+            "depth_invalid_sentinel_m": far,
+            "rgb_pixels_preserved": True,
+        }
         return CameraFrame(
             name=camera,
             rgb=rgb,
@@ -812,6 +884,7 @@ class DualFrankaWorld:
             extrinsics_world_from_camera=extrinsics,
             physics_step=self.physics_step,
             control_step=self.control_step,
+            depth_valid=depth_valid,
         )
 
     def save_state(self) -> int:
@@ -827,6 +900,8 @@ class DualFrankaWorld:
         if self._closed:
             return
         self._closed = True
+        if self._query_world is not None:
+            self._query_world.close()
         if self.p.isConnected(self.client):
             self.p.disconnect(physicsClientId=self.client)
 

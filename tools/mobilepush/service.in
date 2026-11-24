@@ -1,0 +1,26 @@
+pip
+wheel
+setuptools>=71,<81
+
+isaacsim[all,extscache]==5.1.0.0
+omniverse-kit==107.3.1.206797
+omnigibson @ git+https://github.com/StanfordVL/BEHAVIOR-1K.git@6559858f7c814143f08be27830d24fac16a12058#subdirectory=OmniGibson
+bddl @ git+https://github.com/StanfordVL/BEHAVIOR-1K.git@6559858f7c814143f08be27830d24fac16a12058#subdirectory=bddl3
+
+torch==2.7.0+cu128
+torchvision==0.22.0+cu128
+torchaudio==2.7.0+cu128
+torchcodec==0.5+cu128
+numpy==1.26.0
+scipy==1.15.3
+PyYAML==6.0.2
+opencv-python==4.11.0.86
+websockets==15.0.1
+Pillow==11.3.0
+packaging==25.0
+cffi==1.17.1
+pyarrow>=21,<26
+
+# RemoteSim dependencies of Alpha Gym installed from the checkout.
+grpcio==1.78.0
+protobuf==6.33.6

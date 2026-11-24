@@ -1,10 +1,10 @@
 import numpy as np
 import pytest
 
-pytest.importorskip("alpha_gym_remote")
+pytest.importorskip("grpc")
 
-from alpha_gym_remote import remote_sim_pb2 as pb
-from alpha_gym_remote.codec import Record, decode, decode_tensor, encode, encode_tensor
+from alpha_gym.remote import remote_sim_pb2 as pb
+from alpha_gym.remote.codec import Record, decode, decode_tensor, encode, encode_tensor
 
 
 @pytest.mark.parametrize(

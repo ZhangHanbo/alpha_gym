@@ -1,0 +1,14 @@
+# Success = every target and auxiliary at goal throughout a quiet terminal window.
+# Room membership and execution-rule checks are excluded by user instruction.
+schema_version: 1
+evaluation:
+  id: stable_goal_v1
+  status: draft
+  scope: stable_terminal
+  position_tolerance_m: 0.10
+  orientation_tolerance_deg: 10.0
+  stability:
+    window_s: 1.0
+    sample_interval_s: 0.10
+    max_linear_speed_m_s: 0.01
+    max_angular_speed_rad_s: 0.02

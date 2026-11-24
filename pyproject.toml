@@ -5,11 +5,10 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "alpha_gym"
 version = "0.6.0"
-description = "Dual-Franka and dual-Flexiv robotics benchmarks on PyBullet with Runtime V2 contracts."
+description = "Robotics benchmarks and RemoteSim tooling for PyBullet and Isaac Sim."
 requires-python = ">=3.10"
 dependencies = [
     "numpy>=1.22,<2",
-    "pybullet==3.2.7",
     "pyyaml",
     "pillow>=10",
 ]
@@ -19,32 +18,42 @@ alpha-gym-eval = "alpha_gym.benchmarks.evaluation.runner:main"
 alpha-gym-build-flexiv-lod = "alpha_gym.asset_pipeline.flexiv_lod:main"
 alpha-gym-flexiv-t08 = "alpha_gym.benchmarks.causal_dual_flexiv_tabletop_rearrangement.runner:main"
 alpha-gym-franka-acceptance-video = "alpha_gym.benchmarks.causal_dual_franka.acceptance_video:main"
+alpha-gym-pybullet = "alpha_gym.remote.pybullet_server:main"
+alpha-gym-isaac = "alpha_gym.simulations.isaac.serve:main"
+alpha-gym-isaac-probe = "alpha_gym.simulations.isaac.probe:main"
+alpha-gym-isaac-mobile-push = "alpha_gym.simulations.isaac.mobile_push.serve:main"
 
 [project.optional-dependencies]
-remote = ["alpha-gym-remote==0.1.0"]
+pybullet = ["pybullet==3.2.7"]
+remote = ["grpcio==1.78.0", "protobuf>=6.31.1,<7"]
+remote-codegen = ["grpcio-tools==1.78.0"]
 video = ["imageio>=2.31", "imageio-ffmpeg>=0.4.9", "opencv-python-headless>=4.8,<5"]
 flexiv-rearrangement = [
-    "imageio>=2.31", "imageio-ffmpeg>=0.4.9", "mplib==0.1.1", "trimesh>=4",
+    "alpha-gym[pybullet]", "imageio>=2.31", "imageio-ffmpeg>=0.4.9", "mplib==0.1.1", "trimesh>=4",
 ]
 asset-build = ["pymeshlab>=2023.12,<2025", "trimesh>=4"]
 data = ["pyarrow>=15", "imageio>=2.31", "imageio-ffmpeg>=0.4.9"]
 learning = ["torch"]
-dev = ["pytest>=8", "pytest-asyncio", "ruff", "mypy", "build", "scipy>=1.10,<2", "alpha-gym-isaac==0.1.0"]
-isaac-integration = ["alpha-gym-isaac==0.1.0"]
+dev = ["alpha-gym[pybullet,isaac-integration]", "pytest>=8", "pytest-asyncio", "ruff", "mypy", "build"]
+isaac-integration = ["alpha-gym[remote]", "scipy>=1.10,<2"]
+isaac-render = ["alpha-gym[isaac-integration]", "opencv-python-headless>=4.8,<4.12", "imageio>=2.34", "imageio-ffmpeg>=0.5"]
 all = [
+    "alpha-gym[pybullet]",
     "pyarrow>=15", "imageio>=2.31", "imageio-ffmpeg>=0.4.9",
     "opencv-python-headless>=4.8,<5", "mplib==0.1.1", "trimesh>=4",
     "pymeshlab>=2023.12,<2025", "torch",
 ]
 
-[tool.setuptools.packages.find]
-include = ["alpha_gym*"]
+[tool.setuptools]
+include-package-data = false
 
-[tool.uv.sources]
-alpha-gym-remote = { path = "packages/alpha-gym-remote", editable = true }
-alpha-gym-isaac = { path = "packages/alpha-gym-isaac", editable = true }
+[tool.setuptools.packages.find]
+include = ["alpha_gym", "alpha_gym.*"]
+namespaces = false
 
 [tool.setuptools.package-data]
+"alpha_gym.remote" = ["*.proto", "*.pyi"]
+"alpha_gym.simulations.isaac.mobile_push" = ["data/*.yaml"]
 alpha_gym = [
     "py.typed", "assets/provenance.yaml",
     "assets/textures/*.png", "scenes/library/*.yaml",
@@ -81,11 +90,16 @@ warn_redundant_casts = true
 warn_unused_ignores = true
 check_untyped_defs = true
 no_implicit_optional = true
-exclude = ["third_party/", "artifacts/", "temp/"]
+exclude = ["third_party/", "artifacts/", "temp/", "alpha_gym/simulations/isaac/"]
+
+[[tool.mypy.overrides]]
+# The native Isaac adapter is validated by the engine-free and native suites.
+module = "alpha_gym.simulations.isaac.*"
+follow_imports = "skip"
 
 [[tool.mypy.overrides]]
 module = [
-    "alpha_gym_remote.*",
+    "google.protobuf.*",
     "grpc.*",
     "imageio.*",
     "mplib.*",
@@ -109,7 +123,7 @@ ignore = ["E741"]
 "tests/unit/test_state_projection.py" = ["E402"]   # imports after pytest.importorskip
 "tests/remote/test_*.py" = ["E402"]  # optional RPC dependency importorskip
 "alpha_gym/benchmarks/__init__.py" = ["E402"]
-"examples/*" = ["E402"]
+"tools/examples/*" = ["E402"]
 
 [tool.ruff.lint.isort]
 known-first-party = ["alpha_gym", "tools"]

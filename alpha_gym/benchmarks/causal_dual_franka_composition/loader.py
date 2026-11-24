@@ -12,7 +12,11 @@ import pyarrow.parquet as pq
 import torch
 from torch.utils.data import Dataset
 
-from alpha_gym.benchmarks.causal_dual_franka_composition.format import FORMAT_VERSION, read_jsonl
+from alpha_gym.benchmarks.causal_dual_franka_composition.format import (
+    FORMAT_VERSION,
+    read_jsonl,
+    validate_trajectory_state_header,
+)
 from alpha_gym.simulations.controllers import JOINT_POSITION, JOINT_VELOCITY
 
 
@@ -28,12 +32,20 @@ class DualFrankaSampleDataset(Dataset):
         audit_all: bool = False,
         teacher_forcing: bool = False,
         action_contract: str | None = None,
+        require_complete: bool = True,
     ) -> None:
         if (split is None) == (not audit_all):
             raise ValueError("choose an explicit split, or audit_all=True for auditing only")
         if teacher_forcing and (split != "train" or audit_all):
             raise ValueError("teacher history is training-only, never an evaluation input")
         self.root = Path(root)
+        self.integrity: dict[str, Any] | None
+        if require_complete and not audit_all:
+            from alpha_gym.benchmarks.causal_dual_franka_composition.integrity import verify_completed_dataset
+
+            self.integrity = verify_completed_dataset(self.root)
+        else:
+            self.integrity = None
         self.audit_all = audit_all
         self.split = split
         self.teacher_forcing = teacher_forcing
@@ -47,6 +59,9 @@ class DualFrankaSampleDataset(Dataset):
         episode_fingerprints: dict[str, set[str]] = {}
         for shard in sorted(self.root.glob("shards/shard_*")):
             for episode in read_jsonl(shard / "episodes.jsonl"):
+                validate_trajectory_state_header(
+                    self.root / episode["trajectory"], frames=int(episode["num_frames"])
+                )
                 key, membership = episode["episode_id"], episode["split"]
                 if key in episode_splits:
                     raise ValueError(f"duplicate episode identity: {key}")
@@ -145,7 +160,13 @@ class DualFrankaSampleDataset(Dataset):
             "split": row["split"],
             "episode_id": episode_id,
             "action_contract": row["action_contract"],
-            "evaluation_role": "audit_only" if self.audit_all else "development_regression",
+            "evaluation_role": (
+                "audit_only"
+                if self.audit_all
+                else "development_regression"
+                if self.integrity is not None
+                else "unsealed_development_fixture"
+            ),
             "policy_input": policy_input,
             "target": target,
         }

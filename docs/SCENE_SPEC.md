@@ -1,8 +1,7 @@
 # SceneSpec and Runtime V2
 
-The schema and the separation between tasks, scenes, robot models and runtime
-implementations remain intact. Only dual-Franka and dual-Flexiv environments
-are shipped.
+Task specifications select a runtime factory. Each factory assembles its own
+scene and robot model for Runtime V2.
 
 - `TaskSpec` declares identity, embodiment, backend, runtime factory, reset,
   horizon, success criterion and taxonomy.
@@ -22,8 +21,12 @@ physics. Different scene seeds require different runtime instances.
 
 Flexiv uses the combined R1/UMI3 model. `TabletopRearrangementWorld` builds its
 containers, drawer and task objects from the typed `RearrangementScene`.
-The registered factory owns this assembly; it is not a generic SceneSpec
-interpreter for arbitrary robots.
+
+MobilePush selects a frozen layout and goal from its v1 archive. The Isaac
+service passes the native room configuration and scene snapshot to the shared
+OmniGibson stage. The Autolife module mounts the robot, restores its recorded
+state, and handles motor targets. The benchmark owns task identity and
+evaluation. [MobilePush setup](MOBILE_PUSH.md)
 
 Legacy single-arm scene interpreters have been removed. New implementations
 should register an explicit Runtime V2 factory and validate the declared
@@ -36,6 +39,7 @@ retained implementations.
 |---|---|---|
 | Dual Franka | 14 values: left/right world-frame translation, rotation-vector delta and jaw width in metres | overhead and two wrist views |
 | Dual Flexiv | 20 values: right/left relative TCP translation, rotation-6D and normalized gripper | base, two wrists; T08 adds topdown |
+| MobilePush | 72 values: 36 Autolife position targets and 36 velocity targets, including base X, Y and yaw | optional `base_0_rgb` on the Isaac host |
 
 Do not reuse one robot's flat action vector for the other. Use the typed
 `hold_action()` / `hold_umi_action()` helpers and named robot accessors.

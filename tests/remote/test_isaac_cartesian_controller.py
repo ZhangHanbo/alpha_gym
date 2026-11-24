@@ -2,9 +2,10 @@ from pathlib import Path
 
 import numpy as np
 import pybullet_data
-from alpha_gym_isaac.cartesian_controller import PandaKinematics
-from alpha_gym_isaac.replay_data import forward_kinematics
 from scipy.spatial.transform import Rotation
+
+from alpha_gym.simulations.isaac.cartesian_controller import PandaKinematics
+from alpha_gym.simulations.isaac.replay_data import forward_kinematics
 
 
 def test_world_jacobian_matches_finite_differences_at_both_bases():

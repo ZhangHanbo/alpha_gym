@@ -12,14 +12,15 @@ from pathlib import Path
 from typing import Any, Literal, cast
 
 import numpy as np
-from alpha_gym_remote.codec import Record
-from alpha_gym_remote.server import serve
 
 from alpha_gym.benchmarks import get, list_tasks
 from alpha_gym.benchmarks._spec import make_backend
 from alpha_gym.remote.mapping import to_wire
 from alpha_gym.simulations.controllers import JOINT_POSITION, JOINT_VELOCITY, decode_joint_command
 from alpha_gym.simulations.runtime_v2 import ActionCommand
+
+from .codec import Record
+from .server import serve
 
 FRANKA = "object_centric.causal_dual_franka_v1"
 FLEXIV = "long_horizon.causal_dual_flexiv_t08_v1"
@@ -114,7 +115,6 @@ class PyBulletProvider:
                 name: importlib.metadata.version(name)
                 for name in (
                     "alpha_gym",
-                    "alpha-gym-remote",
                     "pybullet",
                     "numpy",
                     "grpcio",

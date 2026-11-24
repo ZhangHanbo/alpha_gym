@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 from typing import Any
 
@@ -16,6 +17,7 @@ from alpha_gym.benchmarks.causal_dual_franka_composition.format import (
     read_jsonl,
     sha256_file,
 )
+from alpha_gym.benchmarks.causal_dual_franka_composition.npz import CachedNpzArchive
 from alpha_gym.benchmarks.causal_dual_franka_composition.rollout import composition_sim_config
 from alpha_gym.benchmarks.causal_dual_franka_composition.scene import (
     CompositionSceneSpec,
@@ -40,6 +42,9 @@ def _scene_from_row(row: dict[str, Any]) -> CompositionSceneSpec:
 def restore_frame(env: CausalDualFrankaEnv, trajectory: Any, frame_index: int) -> None:
     """Restore one recorded T+1 state without advancing dynamics."""
 
+    if not {"finger_qpos", "finger_qvel"} <= set(trajectory):
+        raise ValueError("trajectory lacks individual finger state; regenerate with the exact-state producer")
+
     for arm_index, name in enumerate(("left", "right")):
         robot = env.world.robots[name]
         robot.reset(
@@ -56,6 +61,19 @@ def restore_frame(env: CausalDualFrankaEnv, trajectory: Any, frame_index: int) -
                 joint_id,
                 physicsClientId=env.world.client,
             )[0]
+            env.world.p.resetJointState(
+                robot.body_id,
+                joint_id,
+                targetValue=float(position),
+                targetVelocity=float(velocity),
+                physicsClientId=env.world.client,
+            )
+        for joint_id, position, velocity in zip(
+            robot.finger_joint_ids,
+            trajectory["finger_qpos"][frame_index, arm_index],
+            trajectory["finger_qvel"][frame_index, arm_index],
+            strict=True,
+        ):
             env.world.p.resetJointState(
                 robot.body_id,
                 joint_id,
@@ -87,8 +105,28 @@ def render_episode_frames(
     root: Path,
     episode: dict[str, Any],
     frame_indices: list[int],
+    *,
+    diagnostics: list[dict[str, Any]] | None = None,
 ) -> list[dict[str, np.ndarray]]:
-    trajectory = np.load(root / episode["trajectory"], allow_pickle=False)
+    protocol_path = root / "protocol.json"
+    if protocol_path.is_file():
+        from alpha_gym.benchmarks.causal_dual_franka_composition.dataset import _implementation_contract
+
+        protocol = json.loads(protocol_path.read_text(encoding="utf-8"))
+        frozen = protocol.get("implementation_contract", {})
+        current = _implementation_contract()
+        for key in (
+            "source_bundle_sha256",
+            "simulator_configuration_sha256",
+            "panda_urdf_sha256",
+            "loaded_dependencies",
+            "renderer",
+        ):
+            if key not in frozen or frozen[key] != current[key]:
+                raise ValueError(
+                    f"renderer producer identity changed: {key}; materialize with the frozen producer"
+                )
+    trajectory = CachedNpzArchive(root / episode["trajectory"])
     scene = _scene_from_row(episode)
     frames: list[dict[str, np.ndarray]] = []
     try:
@@ -100,6 +138,15 @@ def render_episode_frames(
                 restore_frame(env, trajectory, frame_index)
                 rendered = {camera: env.world.render(camera).rgb for camera in CAMERA_NAMES}
                 frames.append(rendered)
+                if diagnostics is not None:
+                    diagnostics.append(
+                        {
+                            "frame_index": frame_index,
+                            "cameras": {
+                                name: dict(value) for name, value in env.world.last_render_diagnostics.items()
+                            },
+                        }
+                    )
     finally:
         trajectory.close()
     return frames
@@ -148,7 +195,7 @@ def render_visual_evidence(root: Path, *, episodes_per_split: int = 1) -> dict[s
     video_frames: list[np.ndarray] = []
     rendered_records: list[dict[str, Any]] = []
     for episode in selected:
-        trajectory = np.load(root / episode["trajectory"], allow_pickle=False)
+        trajectory = CachedNpzArchive(root / episode["trajectory"])
         try:
             frame_count = len(trajectory["arm_qpos"])
             segment_ids = trajectory["semantic_segment_id"]

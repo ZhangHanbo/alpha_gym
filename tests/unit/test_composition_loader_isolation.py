@@ -10,7 +10,7 @@ pytest.importorskip("torch")
 pa = pytest.importorskip("pyarrow")
 import pyarrow.parquet as pq
 
-from alpha_gym.benchmarks.causal_dual_franka_composition.format import FORMAT_VERSION
+from alpha_gym.benchmarks.causal_dual_franka_composition.format import EXACT_STATE_FIELDS, FORMAT_VERSION
 from alpha_gym.benchmarks.causal_dual_franka_composition.loader import (
     DualFrankaSampleDataset,
     assert_disjoint,
@@ -28,9 +28,25 @@ def fixture(root, *, version=FORMAT_VERSION, fingerprint_overlap=False):
             split=s,
             task_name_en="move block",
             initial_state_fingerprint="same" if fingerprint_overlap else e,
+            trajectory=f"shards/shard_000/{e}.npz",
+            num_frames=1,
         )
         for e, s in [("train_a", "train"), ("eval_a", "test_id")]
     ]
+    for row in episodes:
+        shapes = {
+            "arm_qpos": (1, 2, 7),
+            "arm_qvel": (1, 2, 7),
+            "finger_qpos": (1, 2, 2),
+            "finger_qvel": (1, 2, 2),
+            "ee_pose_wxyz": (1, 2, 7),
+            "gripper_width_m": (1, 2),
+            "object_pose_wxyz": (1, 9, 7),
+            "object_velocity": (1, 9, 6),
+        }
+        arrays = {key: np.zeros(shapes[key], dtype=np.float64) for key in EXACT_STATE_FIELDS}
+        arrays["native_command_fixed_point"] = np.ones(0, dtype=np.bool_)
+        np.savez(shard / (row["episode_id"] + ".npz"), **arrays)
     (shard / "episodes.jsonl").write_text("\n".join(json.dumps(r) for r in episodes))
     (shard / "segment_labels.jsonl").write_text(
         "\n".join(
@@ -75,8 +91,10 @@ def test_interleaved_split_and_episode_allowlist_are_enforced(tmp_path):
     fixture(tmp_path)
     with pytest.raises(ValueError, match="explicit split"):
         DualFrankaSampleDataset(tmp_path)
-    train = DualFrankaSampleDataset(tmp_path, split="train")
-    evaluation = DualFrankaSampleDataset(tmp_path, split="test_id", episode_ids={"eval_a"})
+    train = DualFrankaSampleDataset(tmp_path, split="train", require_complete=False)
+    evaluation = DualFrankaSampleDataset(
+        tmp_path, split="test_id", episode_ids={"eval_a"}, require_complete=False
+    )
     assert [train[i]["sample_key"] for i in range(len(train))] == ["0", "2", "4"]
     assert [evaluation[i]["sample_key"] for i in range(len(evaluation))] == ["1", "3", "5"]
     assert evaluation[-1]["split"] == "test_id"
@@ -99,13 +117,13 @@ def test_interleaved_split_and_episode_allowlist_are_enforced(tmp_path):
 def test_legacy_actions_fail_closed(tmp_path):
     fixture(tmp_path, version="causal_pybullet_dual_franka_composition_v1.0_sharded")
     with pytest.raises(ValueError, match="incompatible action schema"):
-        DualFrankaSampleDataset(tmp_path, split="train")
+        DualFrankaSampleDataset(tmp_path, split="train", require_complete=False)
 
 
 def test_fingerprint_leakage_is_detected_even_when_ids_differ(tmp_path):
     fixture(tmp_path, fingerprint_overlap=True)
     with pytest.raises(ValueError, match="share a trajectory"):
-        DualFrankaSampleDataset(tmp_path, split="train")
+        DualFrankaSampleDataset(tmp_path, split="train", require_complete=False)
 
 
 def test_content_overlap_across_roots_is_rejected(tmp_path):
@@ -122,7 +140,7 @@ def test_content_overlap_across_roots_is_rejected(tmp_path):
     for row in rows:
         row["episode_id"] = "train_b" if row["split"] == "train" else "eval_b"
     pq.write_table(pa.Table.from_pylist(rows, schema=SAMPLE_SCHEMA), shard / "samples.parquet")
-    train = DualFrankaSampleDataset(first, split="train")
-    evaluation = DualFrankaSampleDataset(second, split="test_id")
+    train = DualFrankaSampleDataset(first, split="train", require_complete=False)
+    evaluation = DualFrankaSampleDataset(second, split="test_id", require_complete=False)
     with pytest.raises(ValueError, match="content overlap across roots"):
         assert_disjoint(train, evaluation)

@@ -15,7 +15,7 @@ from alpha_gym.benchmarks.causal_dual_franka_composition.legacy_schema import (
     stable_int,
 )
 
-DATASET_ID = "causal_pybullet_dual_franka_composition_v1"
+DATASET_ID = "causal_pybullet_dual_franka_composition_v2"
 DEFAULT_SEED_NAMESPACE = "dual-franka-composition-v1"
 MAX_GENERATION_ATTEMPTS = 16
 SPLIT_PROGRAM_COUNTS = {

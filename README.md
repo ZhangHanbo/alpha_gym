@@ -15,12 +15,14 @@
 | 双 Franka composition | 同一双臂 runtime 的组合任务集 | 多步语言程序、轨迹生成、数据验证、状态重放；`causal_dual_franka_composition` |
 | 双 Flexiv R1＋UMI3 | `long_horizon.causal_dual_flexiv_t08_v1` | T08：盘／碗／杯整理、抽屉开关；PDDLStream＋Fast Downward＋MPlib |
 
-注册表只有两个任务，均使用 `pybullet`。`franka` embodiment 是双臂场景中的单臂组件，没有单臂任务入口。
+默认注册表有两个任务，均使用 `pybullet`。`franka` embodiment 是双臂场景中的单臂组件，没有单臂任务入口。
 历史实验报告和已有数据保留；旧报告中的支持矩阵不代表当前代码范围。
 
-Isaac 的真实 RPC、CPU PhysX 动作执行和 RTX 渲染位于独立的 `alpha-gym-isaac` 包；
+Isaac 的 CPU PhysX 动作执行和 RTX 渲染位于 `alpha_gym.simulations.isaac`，RPC 位于 `alpha_gym.remote`。
 SAPIEN 目前只有独立引擎验证，尚无这两个任务的适配器。
 具体范围见 [仿真支持矩阵](docs/SIMULATION_SUPPORT.md)，不能将引擎可运行视为任务已支持。
+
+MobilePush 提供独立启用的 Isaac/OmniGibson 环境和原始 v1 benchmark。通过既有 `make`、Runtime V2 或 RemoteSim 接口发送 Autolife 关节和底盘目标。安装、动作和终态评价见 [MobilePush](docs/MOBILE_PUSH.md)。
 
 ## 安装
 
@@ -32,8 +34,10 @@ uv run --frozen python -c "from alpha_gym.benchmarks import list_tasks; print(li
 uv run --frozen pytest -q
 ```
 
-基础安装仅需要 NumPy、PyYAML、PyBullet、Pillow。训练另装 `--extra learning`，重建视觉 LOD 另装 `--extra asset-build`。
+基础安装依赖 NumPy、PyYAML 和 Pillow。运行本地 PyBullet 环境用 `--extra pybullet`；`dev` 已包含该依赖。训练另装 `--extra learning`，重建视觉 LOD 另装 `--extra asset-build`。
 T08 完整求解还需要锁定的 PDDLStream / Fast Downward 和经检查的物体碰撞资产，见 [安装说明](docs/SETUP.md)。
+
+Ubuntu 和 Windows 使用同一个 `alpha_gym` wheel。策略端安装 `[remote]` 后，通过 `alpha_gym.remote` 连接仿真主机。Windows Isaac 和 Ubuntu MobilePush 主机的启动脚本位于 `tools/`。 [远程部署](docs/SETUP.md#one-wheel-for-ubuntu-and-windows)
 
 ## 环境接口
 
@@ -61,7 +65,7 @@ Franka 的场景不可变：不同 seed 构造不同 runtime；评测和采集�
 ```bash
 uv run --frozen python -m tools.preflight_dual_franka --json
 uv run --frozen python -m tools.validate_dual_franka --profile quick
-uv run --frozen python -m examples.causal_dual_franka_closed_loop --seed 0
+uv run --frozen python -m tools.examples.causal_dual_franka_closed_loop --seed 0
 uv run --frozen alpha-gym-flexiv-t08 --output-dir artifacts/t08
 
 uv run --frozen python -m tools.generate_dual_franka_composition \

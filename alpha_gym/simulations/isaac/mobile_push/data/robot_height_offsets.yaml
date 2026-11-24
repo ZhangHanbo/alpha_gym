@@ -1,0 +1,8 @@
+# Runtime initialization corrections, in world-coordinate meters.
+# Applied at import and every reset; frozen benchmark snapshots remain unchanged.
+schema_version: 1
+templates:
+  restaurant_asian_kitchen_0:
+    # Floor collision top is z=0.0047108918055892 m.
+    # Raise the original robot by this amount to retain 0.002 m clearance.
+    position_z_offset_m: 0.0047108918055892

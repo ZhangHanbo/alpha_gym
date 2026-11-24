@@ -7,14 +7,12 @@ import numpy as np
 import pytest
 
 grpc = pytest.importorskip("grpc")
-pytest.importorskip("alpha_gym_remote")
-
-from alpha_gym_remote import Client, RemoteError
-from alpha_gym_remote import remote_sim_pb2 as pb
-from alpha_gym_remote.codec import decode, encode_tensor
 
 from alpha_gym.benchmarks import get
-from alpha_gym.remote import connect
+from alpha_gym.remote import Client, RemoteError, connect
+from alpha_gym.remote import remote_sim_pb2 as pb
+from alpha_gym.remote.client import PROTOCOL_MAJOR
+from alpha_gym.remote.codec import decode, encode_tensor
 from alpha_gym.remote.mapping import from_wire
 from alpha_gym.remote.pybullet_server import FLEXIV, FRANKA, PyBulletProvider
 from alpha_gym.simulations.embodiments import get as get_embodiment
@@ -157,7 +155,18 @@ def test_after_execution_deadline_invalidates_client_and_never_retries(server_fa
             client.step(command.values, contract=command.contract, frame=command.frame)
         with pytest.raises(RemoteError, match="CLIENT_UNUSABLE"):
             client.step(command.values, contract=command.contract, frame=command.frame)
-        time.sleep(0.7)
+        # CPU/query-world initialization can outlast a fixed sleep. Poll only
+        # the read-only descriptor until the uncertain writer has settled;
+        # never retry Step after its deadline.
+        deadline = time.monotonic() + 5
+        while True:
+            try:
+                client.stub.Describe(pb.DescribeRequest(protocol_major=PROTOCOL_MAJOR), timeout=0.2)
+                break
+            except grpc.RpcError as error:
+                assert error.code() in {grpc.StatusCode.RESOURCE_EXHAUSTED, grpc.StatusCode.DEADLINE_EXCEEDED}
+                assert time.monotonic() < deadline, "uncertain writer did not settle"
+                time.sleep(0.02)
         executed = [json.loads(line) for line in (folder / "executed.jsonl").read_text().splitlines()]
         assert len(executed) == 1 and executed[0]["control_step"] == 1
         with pytest.raises(grpc.RpcError, match="FAULTED"):

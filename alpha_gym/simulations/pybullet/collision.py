@@ -22,6 +22,18 @@ class CollisionMonitor:
         self.world = world
         self.config = world.config
         self.allowed_contact_object = allowed_contact_object
+        # Contact permission alone never lowers the free-space arm margin.
+        # The environment updates this separate state from physical grasp and
+        # receiver proximity observations using the same rule for every policy.
+        self.handover_contact_object: str | None = None
+        self.payload_carriers: dict[str, str] = {}
+        self.allowed_contact_objects: dict[str, set[str]] = {"left": set(), "right": set()}
+
+    def contact_is_allowed(self, robot_name: str, object_name: str) -> bool:
+        return (
+            object_name == self.allowed_contact_object[robot_name]
+            or object_name in self.allowed_contact_objects[robot_name]
+        )
 
     def _link_name(self, body_id: int, link_id: int) -> str:
         name = self.world.body_name(body_id)
@@ -42,7 +54,7 @@ class CollisionMonitor:
             distance_m=float(point[8]),
         )
 
-    def findings(self) -> tuple[CollisionFinding, ...]:
+    def findings(self, *, predictive: bool = True) -> tuple[CollisionFinding, ...]:
         p = self.world.p
         client = self.world.client
         threshold = self.config.min_safe_distance_m
@@ -52,13 +64,15 @@ class CollisionMonitor:
         # During a deliberate load transfer both hands may surround the same
         # small object.  The normal 6 mm free-space margin is geometrically
         # impossible near adjacent faces of the smallest supported cube, so a
-        # separately configured positive handover margin is used only while
-        # both arms are explicitly authorized to contact that same object.
+        # separately configured positive handover margin requires an observed
+        # transfer state in addition to contact permission for that object.
         # Negative distance (actual penetration) is never exempted.
-        shared_object = self.allowed_contact_object["left"]
+        shared_object = self.handover_contact_object
         arm_arm_threshold = (
             self.config.handover_min_safe_distance_m
-            if shared_object is not None and shared_object == self.allowed_contact_object["right"]
+            if shared_object is not None
+            and self.contact_is_allowed("left", shared_object)
+            and self.contact_is_allowed("right", shared_object)
             else threshold
         )
 
@@ -83,7 +97,6 @@ class CollisionMonitor:
                     continue
                 findings.append(self._finding_from_point("TABLE_CLEARANCE", point))
 
-            allowed = self.allowed_contact_object[robot_name]
             for object_name in self.world.object_names:
                 object_id = self.world.object_body_id(object_name)
                 for point in p.getClosestPoints(
@@ -92,11 +105,14 @@ class CollisionMonitor:
                     distance=threshold,
                     physicsClientId=client,
                 ):
-                    if object_name == allowed:
+                    if self.contact_is_allowed(robot_name, object_name):
                         # Contact is permitted only within a declared solver tolerance.
                         # Palm/body penetration is never exempted.
                         if int(point[3]) in robot.fingertip_link_ids:
-                            if float(point[8]) >= -self.config.allowed_finger_penetration_m:
+                            tolerance = self.config.allowed_finger_penetration_m
+                            if predictive:
+                                tolerance *= self.config.preventive_finger_penetration_fraction
+                            if float(point[8]) >= -tolerance:
                                 continue
                         elif float(point[8]) >= -self.config.forbidden_penetration_tolerance_m:
                             continue
@@ -137,11 +153,11 @@ class CollisionMonitor:
                 robot = next((r for r in self.world.robots.values() if r.body_id == a), None)
                 if robot is None or (b == self.world.table_id and link == -1):
                     continue
-                allowed = self.allowed_contact_object[robot.name]
-                is_grasp = (
-                    allowed is not None
-                    and b == self.world.object_body_id(allowed)
-                    and link in robot.fingertip_link_ids
+                allowed_names = self.allowed_contact_objects[robot.name].copy()
+                if (allowed := self.allowed_contact_object[robot.name]) is not None:
+                    allowed_names.add(allowed)
+                is_grasp = link in robot.fingertip_link_ids and any(
+                    b == self.world.object_body_id(name) for name in allowed_names
                 )
                 tolerance = (
                     self.config.allowed_finger_penetration_m

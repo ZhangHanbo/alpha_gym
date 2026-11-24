@@ -99,9 +99,18 @@ class CausalDualFrankaEnv:
             raise KeyError(task.object_name)
         self.task = task
         self.placement.reset()
+        self.supervisor.collisions.handover_contact_object = None
+        self.supervisor.collisions.payload_carriers.clear()
         # The task contact policy is identical for experts and learned policies.
         for name in self.robot_names:
             self.supervisor.set_allowed_contact(name, task.object_name)
+        self.event_log.append(
+            {
+                "type": "task_boundary",
+                "control_step": self.world.control_step,
+                "task": {**asdict(task), "target_position": task.target_position.tolist()},
+            }
+        )
 
     def begin_segment(self, task: MoveBlockTask) -> None:
         """Set the active task and freeze a per-segment collateral baseline."""
@@ -147,6 +156,9 @@ class CausalDualFrankaEnv:
         self._safety_failed = False
         self.placement.reset()
         self.grasps.reset()
+        self._last_evidence.clear()
+        self.supervisor.collisions.handover_contact_object = None
+        self.supervisor.collisions.payload_carriers.clear()
         for name in self.robot_names:
             self.supervisor.set_allowed_contact(name, self.task.object_name if self.task else None)
         observation = self.world.reset(seed=self.scene.seed)
@@ -269,6 +281,80 @@ class CausalDualFrankaEnv:
         if self.task is not None:
             for robot_name in self.world.robot_names:
                 self._last_evidence[robot_name] = self.grasps.update(robot_name, self.task.object_name)
+        self._update_handover_contact_state()
+
+    def _update_handover_contact_state(self) -> None:
+        """Infer load-transfer proximity from contacts, never expert phases.
+
+        A donor must have a stable opposing grasp. The other hand must have a
+        fingertip inside the existing warning envelope of that same object.
+        Permissions alone and a distant peer retain ordinary clearance. An
+        observed transfer remains active through transient contact changes
+        until the arms separate, the task changes, or the episode resets.
+        """
+        monitor = self.supervisor.collisions
+        previous_handover = monitor.handover_contact_object
+        previous_carriers = monitor.payload_carriers.copy()
+        monitor.handover_contact_object = None
+        monitor.payload_carriers.clear()
+        if self.task is None:
+            return
+        target = self.task.object_name
+        permissions = self.supervisor.allowed_contact_object
+        stable = [
+            evidence
+            for name, evidence in self._last_evidence.items()
+            if permissions[name] == target
+            and evidence.state == "STABLE"
+            and evidence.opposing_contact_normals
+        ]
+        if stable:
+            # The measured load-bearing grasp defines the payload's local
+            # transform for collision forecasts only. Real execution still
+            # uses contacts; no object constraint/pose write is introduced.
+            carrier = max(stable, key=lambda evidence: (evidence.normal_force_n, evidence.robot))
+            monitor.payload_carriers[target] = carrier.robot
+        elif target in previous_carriers:
+            previous_carrier = previous_carriers[target]
+            evidence = self._last_evidence.get(previous_carrier)
+            if (
+                evidence is not None
+                and permissions[previous_carrier] == target
+                and evidence.opposing_contact_normals
+                and evidence.normal_force_n > 0
+            ):
+                # A one-substep unilateral contact resets the tracker's 24
+                # sample counter. Reacquired opposing contacts still carry
+                # the same physical block before STABLE is reached again.
+                monitor.payload_carriers[target] = previous_carrier
+        if any(permissions[name] != target for name in self.robot_names):
+            return
+        if previous_handover == target:
+            left, right = (self.world.robots[name] for name in ("left", "right"))
+            if self.world.p.getClosestPoints(
+                left.body_id,
+                right.body_id,
+                distance=self.config.min_safe_distance_m,
+                physicsClientId=self.world.client,
+            ):
+                # Keep the transfer envelope during measured withdrawal;
+                # restore 6 mm once the two physical arms actually clear it.
+                monitor.handover_contact_object = target
+                return
+        for donor, receiver in (("left", "right"), ("right", "left")):
+            evidence = self._last_evidence.get(donor)
+            if evidence is None or evidence.state != "STABLE" or not evidence.opposing_contact_normals:
+                continue
+            peer = self.world.robots[receiver]
+            near = self.world.p.getClosestPoints(
+                peer.body_id,
+                self.world.object_body_id(target),
+                distance=self.config.warning_distance_m,
+                physicsClientId=self.world.client,
+            )
+            if any(int(point[3]) in peer.fingertip_link_ids for point in near):
+                monitor.handover_contact_object = target
+                return
 
     def _finish_step(self, supervisor_result) -> StepResult:
         self._safety_failed |= supervisor_result.contact_metrics["violating_physics_steps"] > 0
@@ -380,6 +466,8 @@ class CausalDualFrankaEnv:
             "world": self.world.get_state(),
             "safety_failed": self._safety_failed,
             "grasps": self.grasps.get_state(),
+            "handover_contact_object": self.supervisor.collisions.handover_contact_object,
+            "payload_carriers": self.supervisor.collisions.payload_carriers.copy(),
             "placement": {
                 "last_step": self.placement.last_step,
                 "stable_count": self.placement.stable_count,
@@ -398,6 +486,9 @@ class CausalDualFrankaEnv:
         self.grasps.reset()
         if "grasps" in state:
             self.grasps.set_state(state["grasps"])
+        self._last_evidence.clear()
+        self.supervisor.collisions.handover_contact_object = state.get("handover_contact_object")
+        self.supervisor.collisions.payload_carriers = dict(state.get("payload_carriers", {}))
         placement = state.get("placement", {})
         self.placement.last_step = int(placement.get("last_step", -1))
         self.placement.stable_count = int(placement.get("stable_count", 0))

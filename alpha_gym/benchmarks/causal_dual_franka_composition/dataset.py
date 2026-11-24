@@ -11,7 +11,9 @@ import time
 import traceback
 from collections import Counter
 from concurrent.futures import ProcessPoolExecutor, as_completed
+from contextlib import contextmanager
 from dataclasses import asdict
+from functools import lru_cache
 from importlib.metadata import version
 from pathlib import Path
 from typing import Any
@@ -20,6 +22,7 @@ import numpy as np
 import pyarrow as pa
 import pyarrow.parquet as pq
 
+from alpha_gym.benchmarks.causal_dual_franka.errors import ExpertFailure
 from alpha_gym.benchmarks.causal_dual_franka_composition.format import (
     FORMAT_VERSION,
     SHARD_MANIFEST_VERSION,
@@ -64,6 +67,7 @@ from alpha_gym.benchmarks.causal_dual_franka_composition.scene import (
     make_composition_scene,
 )
 from alpha_gym.benchmarks.placement import PlacementCriteria, trajectory_placement_valid
+from alpha_gym.benchmarks.reproducibility import dependency_identity, source_identity
 from alpha_gym.simulations.controllers import JOINT_POSITION, JOINT_VELOCITY
 
 GENERATION_ORDER = "risk_hash_32waves_then_move_count_v2"
@@ -74,7 +78,9 @@ def _implementation_contract() -> dict[str, Any]:
 
     repository = Path(__file__).resolve().parents[3]
     relative_files = tuple(
-        path.relative_to(repository).as_posix() for path in sorted((repository / "alpha_gym").rglob("*.py"))
+        path.relative_to(repository).as_posix()
+        for path in sorted((repository / "alpha_gym").rglob("*"))
+        if path.is_file() and "__pycache__" not in path.parts and path.suffix != ".pyc"
     )
     file_hashes = {name: sha256_file(repository / name) for name in relative_files}
     urdf = Path(pybullet_data.getDataPath()) / "franka_panda" / "panda.urdf"
@@ -87,6 +93,14 @@ def _implementation_contract() -> dict[str, Any]:
         "simulator_configuration": simulator_configuration,
         "simulator_configuration_sha256": canonical_json_sha256(simulator_configuration),
         "dependencies": {name: version(name) for name in ("alpha_gym", "numpy", "pyarrow", "pybullet")},
+        "loaded_implementation": source_identity(repository),
+        "loaded_dependencies": dependency_identity(include_data=True),
+        "renderer": {
+            "name": "dual_franka_tinyrenderer_umi_fisheye_v3",
+            "source_sha256": sha256_file(Path(__file__).with_name("render.py")),
+            "mode": "state_restoration_without_advancing_dynamics",
+            "depth_contract": "native_z_buffer; invalid pixels have false validity and far-plane sentinel",
+        },
     }
     return value
 
@@ -172,6 +186,73 @@ def _generation_priority(job: tuple[Any, ...]) -> tuple[int, int, int, int]:
     return (risk_key % 32, -maximum_moves, risk_key, shard_index)
 
 
+@lru_cache(maxsize=1)
+def _native_joint_domain() -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    import xml.etree.ElementTree as ET
+
+    import pybullet_data
+
+    from alpha_gym.simulations.pybullet.franka import ARM_JOINT_NAMES, SAFE_JOINT_LIMIT_MARGIN_RAD
+
+    urdf = ET.parse(Path(pybullet_data.getDataPath()) / "franka_panda/panda.urdf").getroot()
+    limits = {joint.attrib["name"]: joint.find("limit") for joint in urdf.findall("joint")}
+    values = []
+    for name in ARM_JOINT_NAMES:
+        limit = limits[name]
+        if limit is None:
+            raise RuntimeError("native Panda joint limit is missing")
+        values.append([float(limit.attrib[key]) for key in ("lower", "upper", "velocity")])
+    domain = np.asarray(values, dtype=np.float64)
+    return (
+        domain[:, 0] + SAFE_JOINT_LIMIT_MARGIN_RAD,
+        domain[:, 1] - SAFE_JOINT_LIMIT_MARGIN_RAD,
+        domain[:, 2],
+    )
+
+
+def audit_motor_parameter_domain(arrays: Any) -> dict[str, Any]:
+    """Reject motor parameters that cannot be requested in the same native domain."""
+    lower, upper, velocities = _native_joint_domain()
+    config = composition_sim_config()
+    actions = np.asarray(arrays["executed_action"])
+    if actions.dtype != np.float64 or actions.ndim != 2 or actions.shape[1] != 18:
+        raise AssertionError("authoritative motor parameters must be native18D float64")
+    if not np.isfinite(actions).all():
+        raise AssertionError("native motor parameters must be finite")
+    motor = actions.reshape(-1, 2, 9)
+    if np.any(motor[:, :, 7] < 0) or np.any(motor[:, :, 7] > 0.08):
+        raise AssertionError("motor width parameters are outside the native domain")
+    if np.any(motor[:, :, 8] < 0) or np.any(motor[:, :, 8] > config.max_gripper_force_n):
+        raise AssertionError("motor force parameters are outside the native domain")
+    contracts = np.asarray(arrays["executed_action_contract"])
+    position = contracts == JOINT_POSITION
+    start = np.asarray(arrays["arm_qpos"][:-1])
+    if not np.isfinite(start).all():
+        raise AssertionError("native motor initial joint positions must be finite")
+    maximum = config.joint_speed_fraction * velocities / config.physics.control_hz
+    lo = np.maximum(lower, start[position] - maximum)
+    hi = np.minimum(upper, start[position] + maximum)
+    if np.any(motor[position, :, :7] < lo) or np.any(motor[position, :, :7] > hi):
+        raise AssertionError("motor position parameters exceed joint or one-tick rate domain")
+    velocity = contracts == JOINT_VELOCITY
+    if np.any(np.abs(motor[velocity, :, :7]) > config.joint_speed_fraction * velocities):
+        raise AssertionError("motor velocity parameters exceed the native rate domain")
+    if not np.all(position | velocity):
+        raise AssertionError("motor parameters have an unknown native contract")
+    if "native_command_fixed_point" not in arrays:
+        raise AssertionError("native command fixed-point evidence is missing")
+    fixed = np.asarray(arrays["native_command_fixed_point"])
+    if fixed.dtype != np.bool_ or fixed.shape != (len(actions),) or not np.all(fixed):
+        raise AssertionError("every applied motor command must be a verified native-filter fixed point")
+    return {
+        "passed": True,
+        "actions": len(actions),
+        "precision": "float64",
+        "domain": "unchanged_joint_rate_width_force",
+        "native_fixed_point_actions_checked": len(actions),
+    }
+
+
 def validate_rollout(
     scene: CompositionSceneSpec,
     plan: EpisodePlan,
@@ -185,6 +266,8 @@ def validate_rollout(
     state_fields = (
         "arm_qpos",
         "arm_qvel",
+        "finger_qpos",
+        "finger_qvel",
         "ee_pose_wxyz",
         "gripper_width_m",
         "proprioception",
@@ -199,6 +282,7 @@ def validate_rollout(
     action_fields = (
         "requested_action",
         "executed_action",
+        "native_command_fixed_point",
         "safety_scale",
         "safety_code_bits",
         "semantic_segment_id",
@@ -219,6 +303,14 @@ def validate_rollout(
     for key in state_fields:
         if key not in arrays or len(arrays[key]) != action_count + 1:
             raise AssertionError(f"{plan.episode_id}: state field {key} is not T+1")
+    from alpha_gym.benchmarks.causal_dual_franka_composition.format import EXACT_STATE_FIELDS
+
+    for key in EXACT_STATE_FIELDS:
+        if arrays[key].dtype != np.dtype(np.float64):
+            raise AssertionError(f"{plan.episode_id}: exact state {key} must retain native float64")
+    for key in ("finger_qpos", "finger_qvel"):
+        if arrays[key].shape != (action_count + 1, 2, 2):
+            raise AssertionError(f"{plan.episode_id}: {key} must preserve each individual finger")
     for key in action_fields:
         if key not in arrays or len(arrays[key]) != action_count:
             raise AssertionError(f"{plan.episode_id}: action field {key} is not T")
@@ -236,6 +328,7 @@ def validate_rollout(
             raise AssertionError(f"{plan.episode_id}: non-finite {key}")
     if actions.shape != (action_count, ACTION_DIM):
         raise AssertionError(f"{plan.episode_id}: bad action shape {actions.shape}")
+    motor_domain = audit_motor_parameter_domain(arrays)
     if arrays["proprioception"].shape != (action_count + 1, 16):
         raise AssertionError(f"{plan.episode_id}: bad proprioception shape")
     if not np.all(np.diff(arrays["physics_step"]) == 12):
@@ -321,6 +414,7 @@ def validate_rollout(
         "max_realized_contact_error_m": max(contact_errors, default=0.0),
         "minimum_forbidden_distance_m": rollout.minimum_forbidden_distance_m,
         "object_attachment_constraints": 0,
+        "actuator_domain_audit": motor_domain,
     }
 
 
@@ -336,9 +430,39 @@ def _task_catalog() -> dict[str, Any]:
     }
 
 
-def _save_rollout(path: Path, rollout: ProgramRollout) -> None:
+@contextmanager
+def _disk_publication_guard(root: Path, min_free_bytes: int, projected_bytes: int):
+    # Serialize physical file growth, not CPU simulation. Account for the
+    # complete uncompressed payload before starting a compressed publication;
+    # retain 64 MiB for small concurrent JSON journals and progress records.
+    with (root / "disk_publication.lock").open("a+") as stream:
+        fcntl.flock(stream.fileno(), fcntl.LOCK_EX)
+        try:
+            if shutil.disk_usage(root).free < min_free_bytes + projected_bytes + 64 * 1024**2:
+                raise RuntimeError("dataset disk low-water mark reached before payload publication")
+            yield
+            if shutil.disk_usage(root).free < min_free_bytes:
+                raise RuntimeError("dataset disk low-water mark crossed by concurrent external disk growth")
+        finally:
+            fcntl.flock(stream.fileno(), fcntl.LOCK_UN)
+
+
+def _save_rollout(path: Path, rollout: ProgramRollout, *, root: Path, min_free_bytes: int) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    np.savez_compressed(path, **rollout.arrays)
+    maximum_size = sum(array.nbytes + 65_536 for array in rollout.arrays.values())
+    with _disk_publication_guard(root, min_free_bytes, maximum_size):
+        np.savez_compressed(path, **rollout.arrays)
+
+
+def _save_samples(path: Path, table: pa.Table, *, root: Path, min_free_bytes: int) -> None:
+    with _disk_publication_guard(root, min_free_bytes, table.nbytes * 2 + 1024**2):
+        pq.write_table(
+            table,
+            path,
+            compression="zstd",
+            compression_level=7,
+            use_dictionary=("split", "task_id", "audit_motion_phase"),
+        )
 
 
 def _valid_next_targets(
@@ -385,6 +509,7 @@ def _checkpoint_episode(
     stride: int,
     recipe: str,
     max_generation_attempts: int,
+    min_free_bytes: int = 0,
 ) -> Path:
     """Generate and atomically publish one fully audited episode bundle."""
 
@@ -397,10 +522,32 @@ def _checkpoint_episode(
     if temporary.exists():
         shutil.rmtree(temporary)
     temporary.mkdir(parents=True)
-    rejected_attempts: list[dict[str, Any]] = []
+    if shutil.disk_usage(checkpoint_root).free < min_free_bytes:
+        raise RuntimeError("dataset disk low-water mark reached; resume after restoring the declared reserve")
+    journal_path = checkpoint_root.parent.parent / "attempts" / f"episode_{episode_index:05d}.json"
+    journal = json.loads(journal_path.read_text()) if journal_path.exists() else {}
+    if journal and journal.get("episode_id") != plan.episode_id:
+        raise RuntimeError("attempt journal identity mismatch")
+    rejected_attempts: list[dict[str, Any]] = list(journal.get("rejected_attempts", []))
+    for index, previous in enumerate(rejected_attempts):
+        if previous["attempt"] != index or previous["corrective_seed"] != corrective_seed_for_attempt(
+            plan, index
+        ):
+            raise RuntimeError("attempt journal changed the frozen retry population")
     scene = make_composition_scene(plan.scene_seed, domain=plan.scene_domain)
-    for generation_attempt in range(max_generation_attempts):
+    for generation_attempt in range(len(rejected_attempts), max_generation_attempts):
         corrective_seed = corrective_seed_for_attempt(plan, generation_attempt)
+        atomic_write_json(
+            journal_path,
+            {
+                "episode_id": plan.episode_id,
+                "status": "running",
+                "attempt": generation_attempt,
+                "corrective_seed": corrective_seed,
+                "rejected_attempts": rejected_attempts,
+            },
+        )
+        attempt_stage = "control"
         try:
             rollout = generate_program_rollout(
                 scene,
@@ -409,9 +556,18 @@ def _checkpoint_episode(
                 recipe=recipe,
                 corrective_seed=corrective_seed,
             )
+            attempt_stage = "validation"
             rollout_audit = validate_rollout(scene, plan, rollout)
-            break
         except Exception as error:
+            # Only an explicit expert failure or a rollout validation rejection
+            # consumes the precommitted corrective attempt. I/O, allocation,
+            # configuration and unexpected software failures stop at this same
+            # seed; they are never counted as physical failures.
+            if not (
+                isinstance(error, ExpertFailure)
+                or (attempt_stage == "validation" and isinstance(error, AssertionError))
+            ):
+                raise
             rejected_attempts.append(
                 {
                     "attempt": generation_attempt,
@@ -421,6 +577,30 @@ def _checkpoint_episode(
                     "error": str(error),
                 }
             )
+            atomic_write_json(
+                journal_path,
+                {
+                    "episode_id": plan.episode_id,
+                    "status": "rejected",
+                    "attempt": generation_attempt,
+                    "corrective_seed": corrective_seed,
+                    "rejected_attempts": rejected_attempts,
+                },
+            )
+        else:
+            # Journal publication is outside the rejection handler. A failed
+            # write must propagate with the original attempt/seed unchanged.
+            atomic_write_json(
+                journal_path,
+                {
+                    "episode_id": plan.episode_id,
+                    "status": "accepted",
+                    "attempt": generation_attempt,
+                    "corrective_seed": corrective_seed,
+                    "rejected_attempts": rejected_attempts,
+                },
+            )
+            break
     else:
         # ExpertFailure carries structured constructor arguments and is
         # intentionally not pickleable.  ProcessPool must receive a built-in
@@ -432,7 +612,8 @@ def _checkpoint_episode(
     legal = _legal_sequences(scene, plan)
     realized = _realized_sequence(rollout)
     trajectory_relative = Path("shards") / shard_name / "trajectories" / plan.split / f"{plan.episode_id}.npz"
-    _save_rollout(temporary / "trajectory.npz", rollout)
+    dataset_root = checkpoint_root.parent.parent
+    _save_rollout(temporary / "trajectory.npz", rollout, root=dataset_root, min_free_bytes=min_free_bytes)
     episode_row = {
         "schema_version": FORMAT_VERSION,
         "episode_index": episode_index,
@@ -514,12 +695,11 @@ def _checkpoint_episode(
         scene_sha256=scene.sha256,
         stride=stride,
     )
-    pq.write_table(
-        pa.Table.from_pylist(rows, schema=SAMPLE_SCHEMA),
+    _save_samples(
         temporary / "samples.parquet",
-        compression="zstd",
-        compression_level=7,
-        use_dictionary=("split", "task_id", "audit_motion_phase"),
+        pa.Table.from_pylist(rows, schema=SAMPLE_SCHEMA),
+        root=dataset_root,
+        min_free_bytes=min_free_bytes,
     )
     executed = rollout.arrays["executed_action"]
     stats = {
@@ -546,12 +726,15 @@ def _checkpoint_episode(
     return bundle
 
 
-def _link_or_copy(source: Path, destination: Path) -> None:
+def _link_or_copy(source: Path, destination: Path, *, root: Path, min_free_bytes: int) -> None:
     destination.parent.mkdir(parents=True, exist_ok=True)
     try:
         os.link(source, destination)
     except OSError:
-        shutil.copy2(source, destination)
+        # WSL/Windows volumes may not support hardlinks. Serialize and budget
+        # the real byte growth instead of assuming checkpoint links are free.
+        with _disk_publication_guard(root, min_free_bytes, source.stat().st_size + 1024**2):
+            shutil.copy2(source, destination)
 
 
 def _assemble_shard(
@@ -560,6 +743,7 @@ def _assemble_shard(
     shard_index: int,
     indexed_plans: list[tuple[int, EpisodePlan]],
     bundles: list[Path],
+    min_free_bytes: int = 0,
 ) -> dict[str, Any]:
     """Assemble immutable episode checkpoints into one atomic final shard."""
 
@@ -586,17 +770,11 @@ def _assemble_shard(
         sample_tables.append(pq.read_table(bundle / "samples.parquet"))
         stats_rows.append(json.loads((bundle / "stats.json").read_text(encoding="utf-8")))
         trajectory = temporary / Path(episode_row["trajectory"]).relative_to(Path("shards") / shard_name)
-        _link_or_copy(bundle / "trajectory.npz", trajectory)
+        _link_or_copy(bundle / "trajectory.npz", trajectory, root=root, min_free_bytes=min_free_bytes)
     write_jsonl(temporary / "episodes.jsonl", episode_rows)
     write_jsonl(temporary / "segment_labels.jsonl", segment_rows)
     samples = pa.concat_tables(sample_tables) if sample_tables else pa.Table.from_pylist([], SAMPLE_SCHEMA)
-    pq.write_table(
-        samples,
-        temporary / "samples.parquet",
-        compression="zstd",
-        compression_level=7,
-        use_dictionary=("split", "task_id", "audit_motion_phase"),
-    )
+    _save_samples(temporary / "samples.parquet", samples, root=root, min_free_bytes=min_free_bytes)
     rejection_counts = sum(
         (Counter(item["rejection_counts"]) for item in stats_rows),
         Counter(),
@@ -647,7 +825,7 @@ def _assemble_shard(
 
 
 def _build_shard_worker(arguments: tuple[Any, ...]) -> dict[str, Any]:
-    root_text, shard_index, indexed_plans, stride, recipe, max_generation_attempts = arguments
+    root_text, shard_index, indexed_plans, stride, recipe, max_generation_attempts, min_free_bytes = arguments
     root = Path(root_text)
     shard_name = f"shard_{shard_index:05d}"
     checkpoint_root = root / "checkpoints" / shard_name
@@ -663,6 +841,7 @@ def _build_shard_worker(arguments: tuple[Any, ...]) -> dict[str, Any]:
             stride=stride,
             recipe=recipe,
             max_generation_attempts=max_generation_attempts,
+            min_free_bytes=min_free_bytes,
         )
         for episode_index, plan in indexed_plans
     ]
@@ -671,6 +850,7 @@ def _build_shard_worker(arguments: tuple[Any, ...]) -> dict[str, Any]:
         shard_index=shard_index,
         indexed_plans=indexed_plans,
         bundles=bundles,
+        min_free_bytes=min_free_bytes,
     )
     shutil.rmtree(checkpoint_root)
     return manifest
@@ -719,11 +899,15 @@ def generate_dataset(
     rollout_recipe: str = ROLLOUT_RECIPE,
     workers: int = 1,
     max_generation_attempts: int = MAX_GENERATION_ATTEMPTS,
+    min_free_gib: float = 12.0,
 ) -> dict[str, Any]:
     """Generate every configured episode, then publish COMPLETE atomically."""
 
     if shard_size < 1 or stride < 1 or workers < 1 or max_generation_attempts < 1:
         raise ValueError("shard_size, stride, workers, and max_generation_attempts must be positive")
+    if not np.isfinite(min_free_gib) or min_free_gib < 0:
+        raise ValueError("min_free_gib must be finite and nonnegative")
+    min_free_bytes = int(min_free_gib * 1024**3)
     if rollout_recipe not in {"franka_nominal_v1", ROLLOUT_RECIPE}:
         raise ValueError(f"unsupported rollout recipe {rollout_recipe!r}")
     root = _safe_root(output)
@@ -744,6 +928,7 @@ def generate_dataset(
     catalog = _task_catalog()
     implementation = _implementation_contract()
     configuration_without_hash = {
+        "dataset_root": str(root),
         "schema_version": FORMAT_VERSION,
         "dataset_id": DATASET_ID,
         "train_replicas": train_replicas,
@@ -765,6 +950,8 @@ def generate_dataset(
         "implementation_sha256": implementation["source_bundle_sha256"],
         "simulator_configuration_sha256": implementation["simulator_configuration_sha256"],
         "panda_urdf_sha256": implementation["panda_urdf_sha256"],
+        "loaded_dependencies_sha256": canonical_json_sha256(implementation["loaded_dependencies"]),
+        "renderer_sha256": canonical_json_sha256(implementation["renderer"]),
     }
     configuration = {
         **configuration_without_hash,
@@ -788,6 +975,21 @@ def generate_dataset(
             "configuration_sha256": configuration["configuration_sha256"],
             "implementation_contract": implementation,
             "temporal_contract": "state[t] -> executed_action[t] -> state[t+1]",
+            "actuator_precision_contract": {
+                "stored_execution_parameters": "native18D float64 joint endpoint, width, force",
+                "physical_execution": "deterministic 12-substep interpolation from native float64 state",
+                "training_labels": "exact float32 cast of stored float64 execution parameters",
+                "deployment": (
+                    "native18D requests always pass safety/rate filtering; "
+                    "feasible goals retain float64 bytes"
+                ),
+                "fixed_point_evidence": (
+                    "every selected actuator parameter is re-filtered by the same native planner "
+                    "in an isolated unstepped query world before physical execution; exact bytes required"
+                ),
+            },
+            "state_storage_contract": "native_float64_arm_individual_finger_object_pose_velocity_v1",
+            "render_restore_contract": "individual_finger_qpos_qvel_required_no_symmetric_fallback",
             "sample_contract": "H16 stride4; no semantic-segment or route-stage crossing",
             "camera_contract": {
                 "base_0_rgb": "384x288 world-aligned overhead",
@@ -829,7 +1031,12 @@ def generate_dataset(
         atomic_write_json(root / "protocol.json", protocol)
         atomic_write_json(
             root / "run.pid.json",
-            {"pid": os.getpid(), "started_at_unix": time.time(), "workers": workers},
+            {
+                "pid": os.getpid(),
+                "started_at_unix": time.time(),
+                "workers": workers,
+                "min_free_bytes": min_free_bytes,
+            },
         )
         # The exclusive lock proves these directories cannot belong to a live
         # writer.  They are intentionally invisible remnants of an interrupted
@@ -857,6 +1064,7 @@ def generate_dataset(
                         stride,
                         rollout_recipe,
                         max_generation_attempts,
+                        min_free_bytes,
                     )
                 )
         jobs.sort(key=_generation_priority)

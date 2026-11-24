@@ -20,9 +20,44 @@ from .motion import PoseMotionController
 
 class AirHandoverController:
     HANDOVER_RECEIVER_DEPTH_M = 0.014
+    HANDOVER_CENTER_Z_M = 0.42
 
     def __init__(self, env: CausalDualFrankaEnv, motion: PoseMotionController, context: ManipulationContext):
         self.env, self.motion, self.context = env, motion, context
+
+    def _receiver_approach_width(self, receiver, orientation, tool_axis) -> float:
+        """Screen the actual Panda collision mesh before inserting open pads."""
+        task = self.context.task
+        assert task is not None
+        position = self.context.object_pose()[:3] - self.HANDOVER_RECEIVER_DEPTH_M * tool_axis
+        with self.env.supervisor.query_context() as query:
+            robot = query.robots[receiver]
+            donor = query.robots["left" if receiver == "right" else "right"]
+            object_id = query.object_body_id(task.object_name)
+            solution = robot.solve_ik(position, orientation, exhaustive=True)
+            p = query.p
+            for joint, value in zip(robot.arm_joint_ids, solution.qpos, strict=True):
+                p.resetJointState(robot.body_id, joint, value, physicsClientId=query.client)
+            object_width = 2.0 * self.env.scene.half_extents_m[task.physical_object_id]
+            for width in np.arange(object_width + 0.004, 0.0751, 0.001):
+                for joint in robot.finger_joint_ids:
+                    p.resetJointState(robot.body_id, joint, width / 2, physicsClientId=query.client)
+                points = p.getClosestPoints(
+                    robot.body_id, object_id, distance=0.02, physicsClientId=query.client
+                )
+                gap = min(
+                    (float(point[8]) for point in points if int(point[3]) in robot.fingertip_link_ids),
+                    default=0.02,
+                )
+                peer = p.getClosestPoints(
+                    robot.body_id,
+                    donor.body_id,
+                    distance=self.env.config.handover_min_safe_distance_m,
+                    physicsClientId=query.client,
+                )
+                if gap >= 0.001 and not peer:
+                    return float(width)
+        raise ExpertFailure("HANDOVER_APPROACH_UNAVAILABLE", "no open-pad aperture clears the cube and donor")
 
     def _receiver_face_orientation(self, receiver: str) -> tuple[np.ndarray, np.ndarray]:
         """Align the receiver opening with the nearest observed cube face."""
@@ -40,78 +75,80 @@ class AirHandoverController:
             dtype=np.float64,
         ).reshape(3, 3)
         current_quaternion = self.env.world.robots[receiver].ee_pose_wxyz()[3:]
-        current_rotation = np.asarray(
+        donor = "right" if receiver == "left" else "left"
+        donor_quaternion = self.env.world.robots[donor].ee_pose_wxyz()[3:]
+        donor_rotation = np.asarray(
             self.env.world.p.getMatrixFromQuaternion(
                 (
-                    current_quaternion[1],
-                    current_quaternion[2],
-                    current_quaternion[3],
-                    current_quaternion[0],
+                    donor_quaternion[1],
+                    donor_quaternion[2],
+                    donor_quaternion[3],
+                    donor_quaternion[0],
                 )
             ),
             dtype=np.float64,
         ).reshape(3, 3)
-        current_opening = current_rotation[:, 1]
+        donor_opening = donor_rotation[:, 1]
         object_position = self.context.object_pose()[:3]
         robot = self.env.world.robots[receiver]
         candidates = []
         for index in range(3):
             face_axis = object_rotation[:, index].copy()
-            if float(np.dot(face_axis, current_opening)) < 0.0:
-                face_axis *= -1.0
             face_axis /= np.linalg.norm(face_axis)
             horizontal = math.sqrt(max(0.0, 1.0 - float(face_axis[2]) ** 2))
-            if horizontal < 0.15:
+            if horizontal < 0.15 or abs(float(np.dot(face_axis, donor_opening))) > 0.75:
                 continue
-            down = np.asarray((0.0, 0.0, -1.0))
-            tool_axis = down - float(np.dot(down, face_axis)) * face_axis
-            tool_axis /= np.linalg.norm(tool_axis)
-            x_axis = np.cross(face_axis, tool_axis)
-            x_axis /= np.linalg.norm(x_axis)
-            tool_axis = np.cross(x_axis, face_axis)
-            rotation = np.column_stack((x_axis, face_axis, tool_axis))
-            pitch = math.asin(float(np.clip(-rotation[2, 0], -1.0, 1.0)))
-            roll = math.atan2(float(rotation[2, 1]), float(rotation[2, 2]))
-            yaw = math.atan2(float(rotation[1, 0]), float(rotation[0, 0]))
-            face_orientation = self.context.orientation_from_euler(roll, pitch, yaw)
-            rotation_delta = world_rotation_delta(current_quaternion, face_orientation)
-            for fraction in (0.0, 0.25, 0.50, 0.75, 1.0):
-                orientation = quat_multiply_wxyz(
-                    rotvec_to_quat_wxyz(fraction * rotation_delta),
-                    current_quaternion,
+            # Both signs describe the same physical face pair, but differ by
+            # a half turn of the receiver wrist. Search both native IK branches
+            # instead of replacing an unreachable face grasp with an oblique
+            # interpolation that can only touch one corner.
+            for sign in (1.0, -1.0):
+                opening = sign * face_axis
+                down = np.asarray((0.0, 0.0, -1.0))
+                candidate_tool = down - float(np.dot(down, opening)) * opening
+                candidate_tool /= np.linalg.norm(candidate_tool)
+                x_axis = np.cross(opening, candidate_tool)
+                x_axis /= np.linalg.norm(x_axis)
+                rotation = np.column_stack((x_axis, opening, candidate_tool))
+                pitch = math.asin(float(np.clip(-rotation[2, 0], -1.0, 1.0)))
+                roll = math.atan2(float(rotation[2, 1]), float(rotation[2, 2]))
+                yaw = math.atan2(float(rotation[1, 0]), float(rotation[0, 0]))
+                orientation = self.context.orientation_from_euler(roll, pitch, yaw)
+                final_solution = robot.solve_ik(
+                    object_position - self.HANDOVER_RECEIVER_DEPTH_M * candidate_tool,
+                    orientation,
+                    exhaustive=True,
                 )
-                candidate_rotation = np.asarray(
-                    self.env.world.p.getMatrixFromQuaternion(
-                        (
-                            orientation[1],
-                            orientation[2],
-                            orientation[3],
-                            orientation[0],
-                        )
-                    ),
-                    dtype=np.float64,
-                ).reshape(3, 3)
-                candidate_opening = candidate_rotation[:, 1]
-                candidate_tool = candidate_rotation[:, 2]
-                solutions = [
-                    robot.solve_ik(object_position - depth * candidate_tool, orientation)
-                    for depth in (0.10, 0.06, self.HANDOVER_RECEIVER_DEPTH_M)
+                entries = [
+                    (
+                        depth,
+                        robot.solve_ik(
+                            object_position - depth * candidate_tool, orientation, exhaustive=True
+                        ),
+                    )
+                    for depth in (0.06, 0.05, 0.04, 0.03)
                 ]
+                valid_entries = [(depth, solution) for depth, solution in entries if solution.valid]
+                entry_depth, entry_solution = max(valid_entries or entries, key=lambda item: item[0])
+                solutions = [entry_solution, final_solution]
                 candidates.append(
                     (
                         (
                             all(solution.valid for solution in solutions),
-                            horizontal * abs(float(np.dot(candidate_opening, face_axis))),
+                            horizontal,
+                            -float(np.linalg.norm(world_rotation_delta(current_quaternion, orientation))),
                             min(solution.joint_margin_rad for solution in solutions),
-                            fraction,
                         ),
                         orientation,
                         candidate_tool,
+                        entry_depth,
                     )
                 )
         if not candidates:  # pragma: no cover - cube rotations are orthonormal
             raise ExpertFailure("HANDOVER_FACE_UNAVAILABLE", "no horizontal object face")
-        _, orientation, tool_axis = max(candidates, key=lambda item: item[0])
+        score, orientation, tool_axis, self.receiver_entry_depth_m = max(candidates, key=lambda item: item[0])
+        if not score[0]:
+            raise ExpertFailure("HANDOVER_FACE_UNAVAILABLE", "no reachable orthogonal face grasp")
         return orientation, tool_axis
 
     def transfer(self, donor: str, receiver: str) -> None:
@@ -128,10 +165,8 @@ class AirHandoverController:
         if {donor, receiver} != {"left", "right"}:
             raise ValueError("handover requires the left and right Panda")
 
-        # A distal-pad grasp leaves the stock Panda hands enough room to
-        # overlap around the cube.  Double the donor jaw force only for the
-        # high-clearance reorientation so that the longer moment arm cannot
-        # peel a fingertip off the object.
+        # Keep enough actuator force to retain bilateral contact while the
+        # aperture feedback bounds position preload during reorientation.
         self.motion.set_gripper_force_scale(donor, 2.0)
         donor_sign = -1.0 if donor == "left" else 1.0
         canonical_position = np.asarray((donor_sign * 0.12, -0.15, 0.45))
@@ -179,38 +214,70 @@ class AirHandoverController:
             donor_sign * -math.pi / 2.0,
             0.0,
         )
-        high_side_position = np.asarray((-donor_sign * 0.05, -0.35, 0.45))
-        side_candidates = []
-        for branch, orientation in (
-            ("negative_opening_axis", primary_side_orientation),
-            ("positive_opening_axis", alternate_side_orientation),
-        ):
-            solution = self.env.world.robots[donor].solve_ik(high_side_position, orientation)
-            residual = solution.position_error_m + solution.orientation_error_rad
-            side_candidates.append(
-                (solution.valid, solution.joint_margin_rad, -residual, branch, orientation)
-            )
-        _, side_margin, _, side_branch, side_orientation = max(
-            side_candidates,
-            key=lambda item: item[:3],
-        )
-        rotation_delta = world_rotation_delta(current_orientation, side_orientation)
         waypoints = (
             (0.25, (donor_sign * 0.08, -0.20, 0.47)),
             (0.50, (donor_sign * 0.04, -0.25, 0.47)),
             (0.75, (0.0, -0.30, 0.46)),
-            (1.00, (-donor_sign * 0.05, -0.35, 0.45)),
+            (1.00, (-donor_sign * 0.05, -0.35, self.HANDOVER_CENTER_Z_M)),
         )
+        side_candidates = []
+        robot = self.env.world.robots[donor]
+        p, client = self.env.world.p, self.env.world.client
+        object_pose = self.context.object_pose()
+        pose = robot.ee_pose_wxyz()
+        inverse = p.invertTransform(pose[:3], np.r_[pose[4:], pose[3]])
+        local_object = p.multiplyTransforms(*inverse, object_pose[:3], np.r_[object_pose[4:], object_pose[3]])
+        for branch, orientation in (
+            ("negative_opening_axis", primary_side_orientation),
+            ("positive_opening_axis", alternate_side_orientation),
+        ):
+            solutions, safe, travel = [], True, 0.0
+            delta = world_rotation_delta(current_orientation, orientation)
+            with self.env.supervisor.query_context() as query:
+                robot = query.robots[donor]
+                p, client = query.p, query.client
+                for fraction, position in waypoints:
+                    target_orientation = quat_multiply_wxyz(
+                        rotvec_to_quat_wxyz(fraction * delta), current_orientation
+                    )
+                    solution = robot.solve_ik(np.asarray(position), target_orientation, exhaustive=True)
+                    start = {name: instance.arm_qpos() for name, instance in query.robots.items()}
+                    target = {**start, donor: solution.qpos}
+                    segment_safe, _ = self.env.supervisor.trajectory_is_safe(start, target)
+                    safe = safe and segment_safe
+                    travel += float(np.linalg.norm(solution.qpos - start[donor]))
+                    solutions.append(solution)
+                    for joint, value in zip(robot.arm_joint_ids, solution.qpos, strict=True):
+                        p.resetJointState(robot.body_id, joint, value, physicsClientId=client)
+                    new_pose = robot.ee_pose_wxyz()
+                    predicted = p.multiplyTransforms(
+                        new_pose[:3], np.r_[new_pose[4:], new_pose[3]], *local_object
+                    )
+                    p.resetBasePositionAndOrientation(
+                        query.object_body_id(self.context.task.object_name),
+                        *predicted,
+                        physicsClientId=client,
+                    )
+                valid = all(solution.valid for solution in solutions)
+                margin = min(solution.joint_margin_rad for solution in solutions)
+                side_candidates.append(
+                    ((valid and safe, valid, -travel, margin), branch, orientation, solutions)
+                )
+        score, side_branch, side_orientation, side_solutions = max(side_candidates, key=lambda item: item[0])
+        if not score[0]:
+            raise ExpertFailure("HANDOVER_REORIENT_UNAVAILABLE", "no safe continuous donor IK path")
+        side_margin = score[3]
+        rotation_delta = world_rotation_delta(current_orientation, side_orientation)
         self.context.reason(
             "handover_reorient",
             "rotate the donor through verified high-clearance waypoints into a side grasp",
             donor=donor,
             receiver=receiver,
-            handover_center_m=[0.0, -0.35, 0.45],
+            handover_center_m=[0.0, -0.35, self.HANDOVER_CENTER_Z_M],
             side_branch=side_branch,
             predicted_joint_margin_rad=round(side_margin, 4),
         )
-        for fraction, position in waypoints:
+        for (fraction, position), solution in zip(waypoints, side_solutions, strict=True):
             orientation = quat_multiply_wxyz(
                 rotvec_to_quat_wxyz(fraction * rotation_delta),
                 current_orientation,
@@ -226,6 +293,7 @@ class AirHandoverController:
                 orientation_tolerance_rad=0.40,
                 max_rotation_step_rad=0.035,
                 fixed_joint_servo=True,
+                joint_goal_qpos=solution.qpos,
                 joint_rate_scale=0.25,
             )
             evidence = self.env.grasps.update(donor, self.context.task.object_name)
@@ -285,7 +353,7 @@ class AirHandoverController:
         )
         self.motion.move_to(
             donor,
-            np.asarray((-donor_sign * 0.05, -0.35, 0.45), dtype=np.float64),
+            np.asarray((-donor_sign * 0.05, -0.35, self.HANDOVER_CENTER_Z_M), dtype=np.float64),
             side_orientation,
             width_m=0.0,
             phase="handover_present",
@@ -305,8 +373,8 @@ class AirHandoverController:
         receiver_waypoints = (
             (receiver_sign * 0.50, -0.20, 0.45),
             (receiver_sign * 0.48, -0.40, 0.50),
-            (receiver_sign * 0.32, -0.46, 0.55),
-            (receiver_sign * 0.16, -0.44, 0.55),
+            (receiver_sign * 0.32, -0.46, self.HANDOVER_CENTER_Z_M + 0.10),
+            (receiver_sign * 0.16, -0.44, self.HANDOVER_CENTER_Z_M + 0.10),
         )
         for position in receiver_waypoints:
             self.motion.move_to(
@@ -324,8 +392,10 @@ class AirHandoverController:
             "orient the open receiver jaw to the observed load-bearing cube faces before approach",
             receiver=receiver,
         )
-        object_width = 2.0 * self.env.scene.half_extents_m[self.context.task.physical_object_id]
-        approach_width = min(0.075, object_width + 0.012)
+        # A wide open jaw sweeps its outer finger into the donor palm before
+        # its inner pad reaches the cube. Face alignment permits a 2 mm gap
+        # per side without this unnecessary outward sweep.
+        approach_width = self._receiver_approach_width(receiver, receiver_orientation, receiver_tool_axis)
         # Acquisition starts force-limited.  With a full-force jaw the first
         # finger to touch can roll the cube about the donor's opening axis
         # before the opposite finger arrives, increasing the projected width
@@ -343,7 +413,10 @@ class AirHandoverController:
         # clearance and permits only fingertip contact with the selected box.
         object_position = self.context.object_pose()[:3]
         lateral_bias = np.zeros(3)
-        for height_offset, waypoint_tolerance in ((0.10, 0.090), (0.06, 0.020)):
+        # A face-aligned Panda wrist can reach the load while the same wrist
+        # orientation higher above it lies outside the arm's workspace. The
+        # preceding outside staging waypoints already provide clearance.
+        for height_offset, waypoint_tolerance in ((self.receiver_entry_depth_m, 0.010),):
             self.motion.move_to(
                 receiver,
                 object_position - height_offset * receiver_tool_axis + lateral_bias,
@@ -354,6 +427,7 @@ class AirHandoverController:
                 position_tolerance_m=waypoint_tolerance,
                 orientation_tolerance_rad=0.15,
                 fixed_joint_servo=True,
+                exhaustive_ik=True,
                 joint_rate_scale=0.35,
             )
         self.context.reason(
@@ -371,13 +445,13 @@ class AirHandoverController:
             timeout=180,
             position_tolerance_m=0.004,
             orientation_tolerance_rad=0.15,
-            max_translation_step_m=0.005,
-            fixed_joint_servo=True,
+            max_translation_step_m=0.001,
+            max_rotation_step_rad=0.02,
         )
         donor_evidence = self.env.grasps.update(donor, self.context.task.object_name)
         receiver_evidence = self.env.grasps.update(receiver, self.context.task.object_name)
         for _ in range(30):
-            self.motion.hold_width(receiver, 0.0, phase="handover_receiver_close", steps=1)
+            self.motion.hold_width(receiver, 0.0, phase="handover_receiver_close", steps=1, gripper_only=True)
             donor_evidence = self.env.grasps.update(donor, self.context.task.object_name)
             receiver_evidence = self.env.grasps.update(receiver, self.context.task.object_name)
             if donor_evidence.state == "STABLE" and opposing_grasp(receiver_evidence):
@@ -408,7 +482,9 @@ class AirHandoverController:
                 max_translation_step_m=0.001,
             )
             for _ in range(60):
-                self.motion.hold_width(receiver, 0.0, phase="handover_receiver_close", steps=1)
+                self.motion.hold_width(
+                    receiver, 0.0, phase="handover_receiver_close", steps=1, gripper_only=True
+                )
                 donor_evidence = self.env.grasps.update(donor, self.context.task.object_name)
                 receiver_evidence = self.env.grasps.update(receiver, self.context.task.object_name)
                 if donor_evidence.state == "STABLE" and opposing_grasp(receiver_evidence):
@@ -436,7 +512,9 @@ class AirHandoverController:
                 if exc.code not in {"TRACKING_TIMEOUT", "SAFETY_REJECT"}:
                     raise
                 break
-            self.motion.hold_width(receiver, 0.0, phase="handover_receiver_feedback_close", steps=25)
+            self.motion.hold_width(
+                receiver, 0.0, phase="handover_receiver_feedback_close", steps=25, gripper_only=True
+            )
             donor_evidence = self.env.grasps.update(donor, self.context.task.object_name)
             receiver_evidence = self.env.grasps.update(receiver, self.context.task.object_name)
         if donor_evidence.state == "STABLE" and not opposing_grasp(receiver_evidence):
@@ -486,7 +564,9 @@ class AirHandoverController:
                 joint_rate_scale=0.25,
             )
             for _ in range(80):
-                self.motion.hold_width(receiver, 0.0, phase="handover_receiver_retry_close", steps=1)
+                self.motion.hold_width(
+                    receiver, 0.0, phase="handover_receiver_retry_close", steps=1, gripper_only=True
+                )
                 donor_evidence = self.env.grasps.update(donor, self.context.task.object_name)
                 receiver_evidence = self.env.grasps.update(receiver, self.context.task.object_name)
                 if donor_evidence.state == "STABLE" and opposing_grasp(receiver_evidence):
@@ -503,9 +583,15 @@ class AirHandoverController:
         # half-scale clamp still exceeds the payload requirement by orders of
         # magnitude while making the load transfer quasi-static.
         self.motion.set_gripper_force_scale(receiver, 0.5)
-        self.motion.hold_width(receiver, 0.0, phase="handover_dual_settle", steps=20)
+        self.motion.hold_width(receiver, 0.0, phase="handover_dual_settle", steps=20, gripper_only=True)
         donor_evidence = self.env.grasps.update(donor, self.context.task.object_name)
         receiver_evidence = self.env.grasps.update(receiver, self.context.task.object_name)
+        if donor_evidence.state != "STABLE" or not opposing_grasp(receiver_evidence):
+            self.motion.hold_width(
+                receiver, 0.0, phase="handover_dual_contact_settle", steps=12, gripper_only=True
+            )
+            donor_evidence = self.env.grasps.update(donor, self.context.task.object_name)
+            receiver_evidence = self.env.grasps.update(receiver, self.context.task.object_name)
         if donor_evidence.state != "STABLE" or not opposing_grasp(receiver_evidence):
             raise ExpertFailure(
                 "HANDOVER_DUAL_CONTACT_MISSING",
@@ -554,45 +640,44 @@ class AirHandoverController:
                 steps=4,
                 gripper_only=True,
             )
-        donor_release_width = 0.08
-        # The passive load-shed phase lets the measured jaw aperture drift.
-        # Start the release ramp from that live aperture; restarting from the
-        # earlier contact width would briefly re-clamp and kick the payload.
-        donor_release_start_width = donor_robot.gripper_width()
-        # One 20 Hz control tick per sub-millimetre jaw increment is already
-        # quasi-static; repeating each increment tripled release time and
-        # exhausted the default episode horizon on the reverse handover.
-        for width_m in np.linspace(donor_release_start_width, donor_release_width, 60)[1:]:
-            self.motion.hold_width(
-                donor,
-                float(width_m),
-                phase="handover_donor_force_release",
-                steps=1,
-                gripper_only=True,
-            )
-
         # Withdraw along the donor tool axis before opening.  With the jaw
         # force-neutral, the pads slide off the cube while the receiver carries
         # the load; opening in-place would inject a lateral impulse through the
         # orthogonal grippers.
         donor_pose = self.env.world.robots[donor].ee_pose_wxyz()
+        # The clamp has been unloaded; give the opening servo enough force to
+        # overcome static pad friction before the arm slides away.
+        self.motion.set_gripper_force_scale(donor, 0.5)
+        self.motion.hold_width(donor, 0.08, phase="handover_donor_force_release", steps=25, gripper_only=True)
+        donor_pose = self.env.world.robots[donor].ee_pose_wxyz()
+        donor_quaternion = donor_pose[3:]
+        donor_rotation = np.asarray(
+            self.env.world.p.getMatrixFromQuaternion((*donor_quaternion[1:], donor_quaternion[0]))
+        ).reshape(3, 3)
+        donor_release_width = donor_robot.gripper_width()
+        self.motion.set_gripper_force_scale(receiver, 0.5)
         # Clear the donor wrist as well as both finger pads before asking the
         # receiver to re-centre.  A 45 mm pad-only retreat was sufficient for
         # the larger cubes but left the Panda hands inside the supervisor's
         # positive arm--arm clearance envelope for the smaller 49.6 mm case.
-        withdraw = donor_pose[:3] + np.asarray((donor_sign * 0.120, 0.0, 0.0))
+        withdraw = donor_pose[:3] - 0.120 * donor_rotation[:, 2]
         self.motion.move_to(
             donor,
             withdraw,
-            side_orientation,
+            donor_pose[3:],
             width_m=donor_release_width,
             phase="handover_donor_withdraw",
             timeout=140,
             position_tolerance_m=0.006,
             orientation_tolerance_rad=0.15,
-            fixed_joint_servo=True,
+            max_translation_step_m=0.001,
+            max_rotation_step_rad=0.02,
         )
+        self.motion.set_gripper_force_scale(donor, 1.0)
+        self.motion.hold_width(donor, 0.08, phase="handover_donor_open_clear", steps=15, gripper_only=True)
         receiver_evidence = self.env.grasps.update(receiver, self.context.task.object_name)
+        if self.context.object_pose()[2] < 0.20:
+            raise ExpertFailure("HANDOVER_LOAD_TRANSFER_LOST", "receiver did not retain the airborne load")
         if not opposing_grasp(receiver_evidence):
             # The donor can displace the cube by a few millimetres while its
             # pads slide away.  With the donor now clear, use the observed

@@ -11,8 +11,10 @@ import pytest
 
 pytest.importorskip("grpc")
 
-from alpha_gym_isaac.adapter import IsaacFrankaProvider
-from alpha_gym_isaac.contract import (
+from alpha_gym.remote import Client, RemoteError, connect
+from alpha_gym.remote.server import serve
+from alpha_gym.simulations.isaac.adapter import IsaacFrankaProvider
+from alpha_gym.simulations.isaac.contract import (
     CAMERA,
     CONTRACT,
     DUAL_CONTRACT,
@@ -24,11 +26,7 @@ from alpha_gym_isaac.contract import (
     camera_arrays,
     cube_position,
 )
-from alpha_gym_isaac.probe import run as run_probe
-from alpha_gym_remote import Client, RemoteError
-from alpha_gym_remote.server import serve
-
-from alpha_gym.remote import connect
+from alpha_gym.simulations.isaac.probe import run as run_probe
 from alpha_gym.simulations.runtime_v2 import ActionCommand
 
 
@@ -257,19 +255,19 @@ def test_integration_import_is_engine_free():
     script = """
 import sys
 sys.path.insert(0, sys.argv[1])
-import alpha_gym_isaac.adapter
-import alpha_gym_isaac.demo_scene
-import alpha_gym_isaac.preflight
-import alpha_gym_isaac.serve
-import alpha_gym_isaac.probe
-for name in ('isaacsim', 'omni', 'pxr', 'pybullet', 'alpha_gym'):
+import alpha_gym.simulations.isaac.adapter
+import alpha_gym.simulations.isaac.demo_scene
+import alpha_gym.simulations.isaac.preflight
+import alpha_gym.simulations.isaac.serve
+import alpha_gym.simulations.isaac.probe
+for name in ('isaacsim', 'omni', 'pxr', 'pybullet', 'alpha_gym.benchmarks', 'alpha_gym.simulations.pybullet'):
     assert name not in sys.modules, name
 """
     subprocess.run([sys.executable, "-I", "-c", script, str(root)], check=True)
 
 
 def test_preflight_reports_missing_rpc_dependency(monkeypatch):
-    from alpha_gym_isaac import preflight
+    from alpha_gym.simulations.isaac import preflight
 
     original = preflight.importlib.util.find_spec
     monkeypatch.setattr(
@@ -358,9 +356,8 @@ class PositionEngineDouble(DualEngineDouble):
 
 
 def test_explicit_position_matches_shared_reference_and_records_force():
-    from alpha_gym_isaac.position import POSITION_CONTRACT, IsaacPositionProvider
-
     from alpha_gym.simulations.controllers import JointPositionController, JointTarget
+    from alpha_gym.simulations.isaac.position import POSITION_CONTRACT, IsaacPositionProvider
 
     engine = PositionEngineDouble()
     provider = IsaacPositionProvider(engine, horizon=1)
@@ -386,7 +383,7 @@ def test_explicit_position_matches_shared_reference_and_records_force():
 
 
 def test_explicit_position_invalid_force_is_atomic_and_readback_faults():
-    from alpha_gym_isaac.position import POSITION_CONTRACT, IsaacPositionProvider
+    from alpha_gym.simulations.isaac.position import POSITION_CONTRACT, IsaacPositionProvider
 
     engine = PositionEngineDouble()
     provider = IsaacPositionProvider(engine)

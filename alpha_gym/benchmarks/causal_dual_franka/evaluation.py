@@ -8,10 +8,8 @@ vision or learned-policy generalization. Results are never retried or filtered.
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
 from dataclasses import asdict
-from importlib.metadata import version
 from pathlib import Path
 from typing import Any, Protocol
 
@@ -23,6 +21,7 @@ from alpha_gym.benchmarks.causal_dual_franka_composition.format import (
     atomic_write_json,
     canonical_json_sha256,
 )
+from alpha_gym.benchmarks.reproducibility import dependency_identity, loaded_source_root, source_identity
 from alpha_gym.simulations.controllers import JOINT_POSITION, JOINT_VELOCITY
 from alpha_gym.simulations.pybullet.config import DualFrankaConfig
 from alpha_gym.simulations.runtime_v2 import ActionCommand
@@ -61,25 +60,11 @@ def evaluate_policy(
 
 
 def implementation_digest(root: Path) -> str:
-    digest = hashlib.sha256()
-    paths = sorted((root / "alpha_gym").rglob("*.py"))
-    if not paths:
-        raise ValueError("source root contains no alpha_gym implementation")
-    for path in paths:
-        digest.update(path.relative_to(root).as_posix().encode())
-        digest.update(path.read_bytes())
-    return digest.hexdigest()
+    return str(source_identity(root)["source_sha256"])
 
 
-def engine_identity() -> dict[str, str]:
-    import pybullet_data
-
-    model = Path(pybullet_data.getDataPath()) / "franka_panda" / "panda.urdf"
-    return {
-        "pybullet": version("pybullet"),
-        "numpy": version("numpy"),
-        "panda_urdf_sha256": hashlib.sha256(model.read_bytes()).hexdigest(),
-    }
+def engine_identity() -> dict[str, Any]:
+    return dependency_identity()
 
 
 def freeze_protocol(root: Path, path: Path, *, seeds: list[int], horizon: int = 1600) -> dict:
@@ -87,13 +72,15 @@ def freeze_protocol(root: Path, path: Path, *, seeds: list[int], horizon: int = 
         raise FileExistsError("a frozen protocol cannot be overwritten")
     if not seeds or len(seeds) != len(set(seeds)):
         raise ValueError("predeclare a nonempty list of distinct scene seeds")
+    loaded_source_root(root)
     config = DualFrankaConfig(max_control_steps=horizon)
     protocol = {
-        "schema_version": 1,
+        "schema_version": 2,
         "role": "fresh_seed_oracle_physics",
         "does_not_measure": ["language understanding", "visual generalization", "learned policy"],
         "historical_test_role": "development_regression",
         "implementation_sha256": implementation_digest(root),
+        "loaded_root": str(root.resolve()),
         "engine": engine_identity(),
         "config": asdict(config),
         "cases": [
@@ -114,6 +101,9 @@ def run_frozen_protocol(root: Path, path: Path, output: Path) -> dict:
     expected = protocol.pop("protocol_sha256")
     if expected != canonical_json_sha256(protocol):
         raise ValueError("frozen protocol has been modified")
+    loaded_source_root(root)
+    if protocol.get("schema_version") != 2 or protocol.get("loaded_root") != str(root.resolve()):
+        raise ValueError("protocol does not bind the actually loaded implementation; freeze a new version")
     if implementation_digest(root) != protocol["implementation_sha256"]:
         raise ValueError("implementation changed after freeze; previous holdout becomes development data")
     if protocol["engine"] != engine_identity():

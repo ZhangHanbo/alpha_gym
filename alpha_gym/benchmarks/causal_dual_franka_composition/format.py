@@ -9,7 +9,20 @@ from collections.abc import Iterable
 from pathlib import Path
 from typing import Any
 
-FORMAT_VERSION = "causal_pybullet_dual_franka_composition_v2.0_sharded"
+import numpy as np
+
+FORMAT_VERSION = "causal_pybullet_dual_franka_composition_v2.2_native_fixedpoint_exact_state_sharded"
+STATE_STORAGE_CONTRACT = "native_float64_arm_individual_finger_object_pose_velocity_v1"
+EXACT_STATE_FIELDS = (
+    "arm_qpos",
+    "arm_qvel",
+    "finger_qpos",
+    "finger_qvel",
+    "ee_pose_wxyz",
+    "gripper_width_m",
+    "object_pose_wxyz",
+    "object_velocity",
+)
 SHARD_MANIFEST_VERSION = 1
 CAMERA_NAMES = ("base_0_rgb", "left_wrist_0_rgb", "right_wrist_0_rgb")
 POLICY_VISIBLE_FIELDS = (
@@ -31,6 +44,51 @@ def sha256_file(path: Path) -> str:
         while chunk := stream.read(1024 * 1024):
             digest.update(chunk)
     return digest.hexdigest()
+
+
+def validate_trajectory_state_header(path: Path, *, frames: int) -> None:
+    """Check mandatory exact-state arrays without decompressing trajectory bodies."""
+    import zipfile
+
+    expected_shapes = {
+        "arm_qpos": (frames, 2, 7),
+        "arm_qvel": (frames, 2, 7),
+        "finger_qpos": (frames, 2, 2),
+        "finger_qvel": (frames, 2, 2),
+        "ee_pose_wxyz": (frames, 2, 7),
+        "gripper_width_m": (frames, 2),
+        "object_pose_wxyz": (frames, 9, 7),
+        "object_velocity": (frames, 9, 6),
+    }
+    with zipfile.ZipFile(path) as archive:
+        for key in EXACT_STATE_FIELDS:
+            if key + ".npy" not in archive.namelist():
+                raise ValueError(f"trajectory lacks exact individual-finger/native-state field: {key}")
+            with archive.open(key + ".npy") as stream:
+                version = np.lib.format.read_magic(stream)
+                if version == (1, 0):
+                    shape, _, dtype = np.lib.format.read_array_header_1_0(stream)
+                elif version == (2, 0):
+                    shape, _, dtype = np.lib.format.read_array_header_2_0(stream)
+                else:
+                    raise ValueError("unsupported native-state NPY header version")
+            if dtype != np.dtype(np.float64) or not shape or shape[0] != frames:
+                raise ValueError(f"trajectory exact state {key} must be float64 T+1")
+            if shape != expected_shapes[key]:
+                raise ValueError(f"trajectory {key} does not preserve the complete native state shape")
+        key = "native_command_fixed_point"
+        if key + ".npy" not in archive.namelist():
+            raise ValueError("trajectory lacks mandatory per-action native command fixed-point evidence")
+        with archive.open(key + ".npy") as stream:
+            version = np.lib.format.read_magic(stream)
+            if version == (1, 0):
+                shape, _, dtype = np.lib.format.read_array_header_1_0(stream)
+            elif version == (2, 0):
+                shape, _, dtype = np.lib.format.read_array_header_2_0(stream)
+            else:
+                raise ValueError("unsupported fixed-point evidence NPY header version")
+        if dtype != np.dtype(np.bool_) or shape != (frames - 1,):
+            raise ValueError("native command fixed-point evidence must be bool T")
 
 
 def atomic_write_json(path: Path, value: Any) -> None:

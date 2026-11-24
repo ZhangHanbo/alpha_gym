@@ -2,11 +2,15 @@
 
 import importlib.util
 import sys
+from importlib.resources import files
 
 import numpy as np
-from alpha_gym_remote import Client, Record
 
-for package in ("alpha_gym", "pybullet", "torch", "isaacsim"):
+from alpha_gym.remote import Client, Record
+
+assert files("alpha_gym.remote").joinpath("remote_sim.proto").is_file()
+assert "alpha_gym.benchmarks" not in sys.modules
+for package in ("pybullet", "torch", "isaacsim"):
     assert importlib.util.find_spec(package) is None, package
 
 with Client(sys.argv[1]) as client:
@@ -23,4 +27,4 @@ with Client(sys.argv[1]) as client:
     assert frame.kind == "CameraFrame"
     assert frame.fields["control_step"] == 1
     assert frame.fields["rgb"].std() > 1
-    print("PASS SDK-only wheel: no simulator packages; Describe, Reset, Step, RGB-D, Close")
+    print("PASS remote extra: no simulator packages; Describe, Reset, Step, RGB-D, Close")

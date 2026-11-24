@@ -88,6 +88,7 @@ class TraceRecorder:
         self.requested_contracts: list[str] = []
         self.requested_dims: list[int] = []
         self.executed_contracts: list[str] = []
+        self.native_fixed_points: list[bool] = []
         self.realized_motion: list[np.ndarray] = []
         self.contact_metrics: list[list[float]] = []
         self.safety_scales: list[float] = []
@@ -105,6 +106,7 @@ class TraceRecorder:
         self.motor_joint_targets: list[np.ndarray] = []
         self.motor_width_targets: list[np.ndarray] = []
         self.motor_gripper_forces: list[np.ndarray] = []
+        self.allowed_contacts: list[list[str]] = []
         self.states: list[dict[str, np.ndarray | int]] = []
         self.segments: list[SegmentRecord] = []
         self.states.append(self._snapshot())
@@ -175,6 +177,9 @@ class TraceRecorder:
 
     def _listener(self, result: StepResult) -> None:
         supervisor = result.info["supervisor"]
+        self.allowed_contacts.append(
+            [self.env.supervisor.allowed_contact_object[name] or "" for name in ("left", "right")]
+        )
         phase = self._phase()
         next_state = self._snapshot()
         joint_servo = supervisor["action_contract"].startswith("dual_franka_joint_")
@@ -197,6 +202,7 @@ class TraceRecorder:
         self.requested_contracts.append(supervisor["action_contract"])
         self.executed_actions.append(executed)
         self.executed_contracts.append(supervisor["motor_contract"])
+        self.native_fixed_points.append(supervisor["native_fixed_point_verified"] is True)
         self.realized_motion.append(realized)
         metrics = supervisor["contact_metrics"]
         self.contact_metrics.append(
@@ -248,6 +254,8 @@ class TraceRecorder:
     def _snapshot(self) -> dict[str, np.ndarray | int]:
         arm_qpos = []
         arm_qvel = []
+        finger_qpos = []
+        finger_qvel = []
         ee_pose = []
         widths = []
         proprio: list[float] = []
@@ -256,6 +264,11 @@ class TraceRecorder:
             robot_state = robot.state()
             arm_qpos.append(robot_state.qpos)
             arm_qvel.append(robot_state.qvel)
+            fingers = self.env.world.p.getJointStates(
+                robot.body_id, robot.finger_joint_ids, physicsClientId=self.env.world.client
+            )
+            finger_qpos.append([state[0] for state in fingers])
+            finger_qvel.append([state[1] for state in fingers])
             ee_pose.append(robot_state.ee_pose_wxyz)
             widths.append(robot_state.gripper_width_m)
             proprio.extend(float(value) for value in robot_state.qpos)
@@ -275,19 +288,21 @@ class TraceRecorder:
                 max((contact.normal_force_n for contact in contacts), default=0.0),
                 sum(contact.normal_force_n for contact in contacts),
             ),
-            dtype=np.float32,
+            dtype=np.float64,
         )
         support, robot_contact = self.env.object_contact_forces()
         return {
             "object_support_force_n": support,
             "object_robot_contact_force_n": robot_contact,
-            "arm_qpos": np.asarray(arm_qpos, dtype=np.float32),
-            "arm_qvel": np.asarray(arm_qvel, dtype=np.float32),
-            "ee_pose_wxyz": np.asarray(ee_pose, dtype=np.float32),
-            "gripper_width_m": np.asarray(widths, dtype=np.float32),
+            "arm_qpos": np.asarray(arm_qpos, dtype=np.float64),
+            "arm_qvel": np.asarray(arm_qvel, dtype=np.float64),
+            "finger_qpos": np.asarray(finger_qpos, dtype=np.float64),
+            "finger_qvel": np.asarray(finger_qvel, dtype=np.float64),
+            "ee_pose_wxyz": np.asarray(ee_pose, dtype=np.float64),
+            "gripper_width_m": np.asarray(widths, dtype=np.float64),
             "proprioception": np.asarray(proprio, dtype=np.float32),
-            "object_pose_wxyz": np.asarray(object_pose, dtype=np.float32),
-            "object_velocity": np.asarray(object_velocity, dtype=np.float32),
+            "object_pose_wxyz": np.asarray(object_pose, dtype=np.float64),
+            "object_velocity": np.asarray(object_velocity, dtype=np.float64),
             "contact_summary": contact_summary,
             "physics_step": self.env.world.physics_step,
             "control_step": self.env.world.control_step,
@@ -297,6 +312,15 @@ class TraceRecorder:
         if len(self.states) != len(self.executed_actions) + 1:
             raise AssertionError("state/action temporal alignment is broken")
         arrays = {key: np.asarray([state[key] for state in self.states]) for key in self.states[0]}
+        import json
+
+        task_events = [event for event in self.env.event_log if event["type"] == "task_boundary"]
+        arrays["task_boundary_step"] = np.asarray(
+            [event["control_step"] for event in task_events], dtype=np.int64
+        )
+        arrays["task_boundary_json"] = np.asarray(
+            [json.dumps(event["task"], sort_keys=True) for event in task_events], dtype=np.str_
+        )
         arrays.update(
             {
                 "requested_action": np.asarray(self.requested_actions, dtype=np.float64),
@@ -306,6 +330,7 @@ class TraceRecorder:
                 "realized_cartesian_motion": np.asarray(self.realized_motion),
                 "physical_contact_metrics": np.asarray(self.contact_metrics),
                 "executed_action": np.asarray(self.executed_actions, dtype=np.float64),
+                "native_command_fixed_point": np.asarray(self.native_fixed_points, dtype=np.bool_),
                 "safety_scale": np.asarray(self.safety_scales, dtype=np.float32),
                 "safety_code_bits": np.asarray(self.safety_code_bits, dtype=np.uint8),
                 "semantic_segment_id": np.asarray(self.semantic_segment_ids, dtype=np.int16),
@@ -321,6 +346,7 @@ class TraceRecorder:
                 "motor_joint_target": np.asarray(self.motor_joint_targets, dtype=np.float64),
                 "motor_gripper_width_m": np.asarray(self.motor_width_targets, dtype=np.float64),
                 "motor_gripper_force_n": np.asarray(self.motor_gripper_forces, dtype=np.float64),
+                "allowed_contact_object": np.asarray(self.allowed_contacts, dtype="<U32"),
             }
         )
         return arrays
@@ -383,26 +409,54 @@ def _non_target_endpoint_clearance(
 ) -> float:
     """Measure conservative hand/arm clearance at a candidate endpoint."""
 
-    snapshot = env.world.save_state()
-    try:
+    with env.supervisor.query_context() as query:
         env.supervisor._set_joint_state(targets)
-        robot = env.world.robots[robot_name]
+        robot = query.robots[robot_name]
         minimum = query_distance_m
-        for object_name in env.world.object_names:
+        for object_name in query.object_names:
             if object_name == target_object:
                 continue
-            points = env.world.p.getClosestPoints(
+            points = query.p.getClosestPoints(
                 robot.body_id,
-                env.world.object_body_id(object_name),
+                query.object_body_id(object_name),
                 distance=query_distance_m,
-                physicsClientId=env.world.client,
+                physicsClientId=query.client,
             )
             if points:
                 minimum = min(minimum, *(float(point[8]) for point in points))
         return minimum
-    finally:
-        env.world.restore_state(snapshot)
-        env.world.remove_state(snapshot)
+
+
+def _contact_miss_retreat_plan(
+    env: CausalDualFrankaEnv,
+    robot_name: str,
+    contact_targets: dict[str, np.ndarray],
+    contact_position: np.ndarray,
+    orientation: np.ndarray,
+) -> tuple[np.ndarray, np.ndarray] | None:
+    """Check the unchanged 18cm retreat before accepting a miss direction.
+
+    A reachable contact probe near the outer workspace is not sufficient:
+    lifting that probe straight upwards can leave the IK solver without a
+    valid fixed-orientation successor. Search only the original circle of misses,
+    and retain its sampled magnitude and correction budget.
+    """
+    retreat = contact_position.copy()
+    retreat[2] = max(float(retreat[2]) + 0.18, 0.28)
+    with env.supervisor.query_context() as query:
+        for name, robot in query.robots.items():
+            robot.reset(
+                contact_targets[name],
+                width_m=0.08 if name == robot_name else robot.gripper_width(),
+            )
+        solution = query.robots[robot_name].solve_ik(retreat, orientation, exhaustive=True)
+        if not solution.valid:
+            return None
+        targets = {**contact_targets, robot_name: solution.qpos}
+        safe, _ = env.supervisor.trajectory_is_safe(contact_targets, targets)
+        if not safe:
+            return None
+        return retreat, solution.qpos.copy()
 
 
 def _inject_corrective_recovery(
@@ -661,7 +715,7 @@ def _inject_corrective_recovery(
     opening_xy /= max(float(np.linalg.norm(opening_xy)), 1e-12)
     env.set_allowed_contact(donor, True)
     contact_start_targets = {name: instance.arm_qpos() for name, instance in env.world.robots.items()}
-    reachable_candidates: list[tuple[float, float, float, float, np.ndarray]] = []
+    reachable_candidates: list[tuple[float, float, float, float, np.ndarray, np.ndarray, np.ndarray]] = []
     for clearance, candidate in zip(clearances, candidates, strict=True):
         solution = env.world.robots[donor].solve_ik(candidate, orientation)
         if solution.valid and solution.joint_margin_rad >= -1e-8:
@@ -674,6 +728,9 @@ def _inject_corrective_recovery(
                 task.object_name,
             )
             if robust_clearance < 0.001:
+                continue
+            retreat_plan = _contact_miss_retreat_plan(env, donor, contact_targets, candidate, orientation)
+            if retreat_plan is None:
                 continue
             miss_direction = candidate[:2] - contact[:2]
             miss_direction /= max(float(np.linalg.norm(miss_direction)), 1e-12)
@@ -690,6 +747,8 @@ def _inject_corrective_recovery(
                     float(clearance),
                     solution.joint_margin_rad,
                     candidate,
+                    retreat_plan[0],
+                    retreat_plan[1],
                 )
             )
     if not reachable_candidates:
@@ -701,15 +760,16 @@ def _inject_corrective_recovery(
         # Offset across the finger length rather than along the closing axis.
         # The 4 cm case is also lifted above the thick pad envelope so the
         # near finger cannot push the largest cube into an accidental pinch.
-        missed_contact = max(
+        selected_candidate = max(
             reachable_candidates,
             key=lambda item: (-item[0], item[1], item[2], item[3]),
-        )[4]
+        )
     else:
-        missed_contact = max(
+        selected_candidate = max(
             reachable_candidates,
             key=lambda item: (item[1], -item[0], item[2], item[3]),
-        )[4]
+        )
+    missed_contact, retreat, retreat_qpos = selected_candidate[4:]
     approach_width = 0.0 if failed_close else 0.08
     if failed_close:
         expert.motion.hold_width(
@@ -742,8 +802,6 @@ def _inject_corrective_recovery(
                 f"{contact_magnitude:.2f} m contact miss produced stable grasp",
             )
         expert.motion.hold_width(donor, 0.08, phase="recovery_reopen", steps=18)
-    retreat = missed_contact.copy()
-    retreat[2] = max(float(retreat[2]) + 0.18, 0.28)
     expert.motion.move_to(
         donor,
         retreat,
@@ -754,6 +812,9 @@ def _inject_corrective_recovery(
         position_tolerance_m=0.015,
         fallback_position_tolerance_m=0.200,
         orientation_tolerance_rad=0.30,
+        fixed_joint_servo=True,
+        joint_goal_qpos=retreat_qpos,
+        synchronize_joints=True,
     )
     expert.motion.move_to(
         donor,
@@ -784,6 +845,8 @@ def _inject_corrective_recovery(
         "requested_missed_contact_point": missed_contact.tolist(),
         "realized_missed_contact_point": realized_missed_contact.tolist(),
         "realized_contact_xy_offset_m": float(np.linalg.norm(realized_missed_contact[:2] - contact[:2])),
+        "requested_retreat_point": retreat.tolist(),
+        "retreat_endpoint_and_path_prevalidated": True,
     }
 
 

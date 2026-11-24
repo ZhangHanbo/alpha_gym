@@ -1,0 +1,9 @@
+# Development candidate thresholds, not the frozen formal success protocol.
+# Both primary targets and movable auxiliaries must meet these criteria together.
+schema_version: 1
+evaluation:
+  id: pose_goal_v1
+  status: draft
+  scope: terminal_pose
+  position_tolerance_m: 0.10
+  orientation_tolerance_deg: 10.0

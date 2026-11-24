@@ -1,4 +1,4 @@
-"""Registered dual-Franka and dual-Flexiv tasks and runtime factories."""
+"""Registered tasks and runtime factories."""
 
 from collections.abc import Iterator, Mapping
 from copy import deepcopy
@@ -66,7 +66,7 @@ def register(spec: TaskSpec) -> None:
     unknown_axes = sorted(set(spec.generalization_axes) - set(GENERALIZATION_AXES))
     if unknown_axes:
         raise ValueError(f"task {spec.task_id!r}: unknown generalization axes {unknown_axes}")
-    if spec.sim_backend != "pybullet":
+    if spec.runtime_id is None and spec.sim_backend != "pybullet":
         raise ValueError(f"task {spec.task_id!r}: unknown sim backend {spec.sim_backend!r}")
     if int(spec.horizon) <= 0:
         raise ValueError(f"task {spec.task_id!r}: horizon must be positive")

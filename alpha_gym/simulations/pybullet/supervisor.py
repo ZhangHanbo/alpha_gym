@@ -4,7 +4,8 @@ from __future__ import annotations
 
 import math
 from collections.abc import Callable
-from dataclasses import asdict, dataclass
+from contextlib import contextmanager
+from dataclasses import asdict, dataclass, replace
 from typing import Any
 
 import numpy as np
@@ -42,6 +43,7 @@ class SupervisorResult:
     motor_command: np.ndarray
     motor_contract: str
     contact_metrics: dict[str, float]
+    native_fixed_point_verified: bool = False
 
 
 class DualFrankaSupervisor:
@@ -62,7 +64,29 @@ class DualFrankaSupervisor:
             raise KeyError(object_name)
         self.allowed_contact_object[robot_name] = object_name
 
-    def _set_joint_state(self, q_by_robot: dict[str, np.ndarray]) -> None:
+    def _legal_position_candidate(
+        self, robot_name: str, measured: np.ndarray, desired: np.ndarray, *, rate_scale: float = 1.0
+    ) -> np.ndarray:
+        """Project into the intersection of joint and unchanged one-tick rate bounds."""
+        robot = self.world.robots[robot_name]
+        maximum = (
+            rate_scale
+            * self.config.joint_speed_fraction
+            * robot.max_velocities
+            / self.config.physics.control_hz
+        )
+        lower = np.maximum(robot.lower_limits, measured - maximum)
+        upper = np.minimum(robot.upper_limits, measured + maximum)
+        if np.any(lower > upper):
+            raise RuntimeError("measured joint state is outside the legal one-tick recovery envelope")
+        return np.clip(desired, lower, upper)
+
+    def _legal_hold_position(
+        self, robot_name: str, measured: np.ndarray, *, rate_scale: float = 1.0
+    ) -> np.ndarray:
+        return self._legal_position_candidate(robot_name, measured, measured, rate_scale=rate_scale)
+
+    def _set_joint_state(self, q_by_robot: dict[str, np.ndarray], *, detect: bool = True) -> None:
         for robot_name, qpos in q_by_robot.items():
             robot = self.world.robots[robot_name]
             for joint_id, value in zip(robot.arm_joint_ids, qpos, strict=True):
@@ -73,7 +97,8 @@ class DualFrankaSupervisor:
                     targetVelocity=0.0,
                     physicsClientId=self.world.client,
                 )
-        self.world.p.performCollisionDetection(physicsClientId=self.world.client)
+        if detect:
+            self.world.p.performCollisionDetection(physicsClientId=self.world.client)
 
     def _candidate_collisions(self) -> tuple[CollisionFinding, ...]:
         return self.collisions.findings()
@@ -81,19 +106,105 @@ class DualFrankaSupervisor:
     def collision_findings(self) -> tuple[CollisionFinding, ...]:
         return self.collisions.findings()
 
+    def _current_state_can_open(self) -> bool:
+        # Opening an otherwise stationary healthy grasp decreases contact.
+        # Use the actual contact gate for this exit, so the stricter approach
+        # reserve cannot deadlock a legal grasp between 1 and 2 mm depth.
+        return all(
+            finding.distance_m >= -self.config.forbidden_penetration_tolerance_m
+            for finding in self.collisions.findings(predictive=False)
+        )
+
     def _trajectory_is_safe(
         self,
         start: dict[str, np.ndarray],
         target: dict[str, np.ndarray],
+        *,
+        width_targets: dict[str, float] | None = None,
+    ) -> tuple[bool, tuple[CollisionFinding, ...]]:
+        with self.query_context():
+            return self._query_trajectory_is_safe(start, target, width_targets=width_targets)
+
+    @contextmanager
+    def query_context(self):
+        """Yield a synchronized isolated geometry world, preserving live dynamics."""
+        actual = self.world
+        actual_monitor = self.collisions.world
+        query = actual.query_world(reuse_synced=True)
+        snapshot = query.save_state()
+        self.world = self.collisions.world = query
+        try:
+            yield query
+        finally:
+            query.restore_state(snapshot)
+            query.remove_state(snapshot)
+            self.world = actual
+            self.collisions.world = actual_monitor
+
+    def _query_trajectory_is_safe(
+        self,
+        start: dict[str, np.ndarray],
+        target: dict[str, np.ndarray],
+        *,
+        width_targets: dict[str, float] | None = None,
     ) -> tuple[bool, tuple[CollisionFinding, ...]]:
         max_delta = max(float(np.max(np.abs(target[name] - start[name]))) for name in start)
         count = max(1, int(math.ceil(max_delta / self.config.collision_interpolation_rad)))
         snapshot = self.world.save_state()
         try:
+            finger_start = (
+                {
+                    name: np.asarray(
+                        [
+                            state[0]
+                            for state in self.world.p.getJointStates(
+                                robot.body_id, robot.finger_joint_ids, physicsClientId=self.world.client
+                            )
+                        ]
+                    )
+                    for name, robot in self.world.robots.items()
+                }
+                if width_targets is not None
+                else {}
+            )
+            payloads = {}
+            for object_name, carrier in self.collisions.payload_carriers.items():
+                pose = self.world.robots[carrier].ee_pose_wxyz()
+                object_pose = self.world.entity_state(object_name).pose_wxyz
+                inverse = self.world.p.invertTransform(pose[:3], np.r_[pose[4:], pose[3]])
+                local = self.world.p.multiplyTransforms(
+                    *inverse, object_pose[:3], np.r_[object_pose[4:], object_pose[3]]
+                )
+                payloads[object_name] = (carrier, local)
             for index in range(1, count + 1):
                 fraction = index / count
                 candidate = {name: start[name] + fraction * (target[name] - start[name]) for name in start}
-                self._set_joint_state(candidate)
+                self._set_joint_state(candidate, detect=not (payloads or width_targets is not None))
+                if width_targets is not None:
+                    for name, robot in self.world.robots.items():
+                        finger_goal = width_targets[name] / 2
+                        for joint, initial in zip(robot.finger_joint_ids, finger_start[name], strict=True):
+                            self.world.p.resetJointState(
+                                robot.body_id,
+                                joint,
+                                float(initial + fraction * (finger_goal - initial)),
+                                targetVelocity=0.0,
+                                physicsClientId=self.world.client,
+                            )
+                for object_name, (carrier, local) in payloads.items():
+                    pose = self.world.robots[carrier].ee_pose_wxyz()
+                    predicted = self.world.p.multiplyTransforms(pose[:3], np.r_[pose[4:], pose[3]], *local)
+                    # This is a saved-state collision query, not a simulation
+                    # action. Keeping a carried block fixed in world space
+                    # creates fictitious pad penetration on every translation
+                    # and previously throttled valid carries to 1/16 speed.
+                    self.world.p.resetBasePositionAndOrientation(
+                        self.world.object_body_id(object_name),
+                        *predicted,
+                        physicsClientId=self.world.client,
+                    )
+                if payloads or width_targets is not None:
+                    self.world.p.performCollisionDetection(physicsClientId=self.world.client)
                 findings = self._candidate_collisions()
                 if findings:
                     return False, findings
@@ -129,7 +240,7 @@ class DualFrankaSupervisor:
                 np.linalg.norm(arm_action.translation_delta_m) < 1e-12
                 and np.linalg.norm(arm_action.rotation_delta_rad) < 1e-12
             ):
-                targets[name] = robot.arm_qpos()
+                targets[name] = self._legal_hold_position(name, robot.arm_qpos())
                 reports[name] = {
                     "valid": True,
                     "position_error_m": 0.0,
@@ -165,10 +276,13 @@ class DualFrankaSupervisor:
                 )
                 return None, reports, tuple(events)
             current = robot.arm_qpos()
+            # Keep the established Cartesian servo arithmetic. Its selected
+            # endpoint is then projected before the same collision query.
             max_delta = (
                 self.config.joint_speed_fraction * robot.max_velocities / self.config.physics.control_hz
             )
-            targets[name] = current + np.clip(solution.qpos - current, -max_delta, max_delta)
+            candidate = current + np.clip(solution.qpos - current, -max_delta, max_delta)
+            targets[name] = self._legal_position_candidate(name, current, candidate)
         return targets, reports, tuple(events)
 
     def step(self, command: ActionCommand | np.ndarray) -> SupervisorResult:
@@ -222,15 +336,17 @@ class DualFrankaSupervisor:
         opening_only = zero_arm_motion and all(
             action.arm(name).gripper_width_m >= start_width[name] - 1e-6 for name in self.world.robot_names
         )
+        candidate_widths = self._limit_widths(
+            {name: action.arm(name).gripper_width_m for name in self.world.robot_names}, start_width
+        )
         if opening_only:
             # An arm may finish placement inside the preventive positive
             # clearance band without any penetration. Refusing an opening-
             # only command then deadlocks the hand around the payload. Since
             # opening reduces contact and q is held exactly, accept it unless
             # the current state already contains a forbidden penetration.
-            current_findings = self._candidate_collisions()
-            if all(finding.distance_m >= -1e-5 for finding in current_findings):
-                selected_targets = start
+            if self._current_state_can_open():
+                selected_targets = {name: self._legal_hold_position(name, q) for name, q in start.items()}
                 selected_scale = 1.0
         for scale in scales:
             if selected_targets is not None:
@@ -240,7 +356,7 @@ class DualFrankaSupervisor:
             if targets is None:
                 all_events.extend(events)
                 continue
-            safe, findings = self._trajectory_is_safe(start, targets)
+            safe, findings = self._trajectory_is_safe(start, targets, width_targets=candidate_widths)
             if safe:
                 selected_targets = targets
                 selected_scale = scale
@@ -256,7 +372,7 @@ class DualFrankaSupervisor:
             )
 
         if selected_targets is None:
-            selected_targets = start
+            selected_targets = {name: self._legal_hold_position(name, q) for name, q in start.items()}
             all_events.append(
                 SafetyEvent(
                     code="SAFETY_REJECT",
@@ -276,7 +392,7 @@ class DualFrankaSupervisor:
             )
 
         if selected_scale > 0.0:
-            target_widths = {name: action.arm(name).gripper_width_m for name in self.world.robot_names}
+            target_widths = candidate_widths
         else:
             # A rejected command must be atomic: holding the arm while still
             # closing its fingers would make the logged safety decision false.
@@ -285,7 +401,6 @@ class DualFrankaSupervisor:
                 name: self.config.gripper_force_n * robot.gripper_force_scale
                 for name, robot in self.world.robots.items()
             }
-        target_widths = self._limit_widths(target_widths, start_width)
         motor = {
             name: JointTarget("position", selected_targets[name], target_widths[name], forces[name])
             for name in self.world.robot_names
@@ -309,6 +424,7 @@ class DualFrankaSupervisor:
             motor_command=joint_command(motor).values.copy(),
             motor_contract=JOINT_POSITION,
             contact_metrics=metrics,
+            native_fixed_point_verified=True,
         )
         self.last_result = result
         return result
@@ -333,7 +449,10 @@ class DualFrankaSupervisor:
             rate_scale=rate_scale,
         )
 
-    def _step_joint_command(self, command: ActionCommand, *, rate_scale: float = 1.0) -> SupervisorResult:
+    def _plan_joint_command(
+        self, command: ActionCommand, *, rate_scale: float = 1.0
+    ) -> tuple[dict[str, JointTarget], dict[str, np.ndarray], dict[str, float], SupervisorResult]:
+        """The shared native filter, with no actuator writes or physics steps."""
         if not np.isfinite(rate_scale) or not 0 < rate_scale <= 1:
             raise ValueError("joint rate scale must be in (0, 1]")
         targets = decode_joint_command(command, maximum_force_n=self.config.max_gripper_force_n)
@@ -352,6 +471,14 @@ class DualFrankaSupervisor:
                 max_velocity=rate_scale * self.config.joint_speed_fraction * robot.max_velocities,
                 dt=dt,
             )
+            if not velocity_mode:
+                target = limited[name]
+                limited[name] = JointTarget(
+                    target.mode,
+                    self._legal_position_candidate(name, start[name], target.values, rate_scale=rate_scale),
+                    target.width_m,
+                    target.force_n,
+                )
         events = []
         if not velocity_mode:
             for name, target in targets.items():
@@ -366,25 +493,29 @@ class DualFrankaSupervisor:
             for n, t in limited.items()
         )
         opening = all(t.width_m >= widths[n] - 1e-6 for n, t in limited.items())
-        if (
-            stationary
-            and opening
-            and all(
-                f.distance_m >= -self.config.forbidden_penetration_tolerance_m
-                for f in self._candidate_collisions()
-            )
-        ):
+        candidate_widths = self._limit_widths({n: t.width_m for n, t in limited.items()}, widths)
+        if stationary and opening and self._current_state_can_open():
             selected = limited
         while selected is None and scale >= self.config.min_action_scale - 1e-12:
             candidate = {
                 name: (
                     start[name] + scale * target.values * dt
                     if velocity_mode
+                    else target.values.copy()
+                    if scale == 1.0
                     else start[name] + scale * (target.values - start[name])
                 )
                 for name, target in limited.items()
             }
-            safe, findings = self._trajectory_is_safe(start, candidate)
+            if not velocity_mode:
+                # Interpolating from a measured overshoot can leave even a
+                # scaled candidate outside the safe joint domain. Project
+                # before the same geometry query, never after acceptance.
+                candidate = {
+                    name: self._legal_position_candidate(name, start[name], q, rate_scale=rate_scale)
+                    for name, q in candidate.items()
+                }
+            safe, findings = self._trajectory_is_safe(start, candidate, width_targets=candidate_widths)
             if safe:
                 selected = {
                     name: JointTarget(
@@ -410,7 +541,9 @@ class DualFrankaSupervisor:
             selected = {
                 name: JointTarget(
                     target.mode,
-                    np.zeros(7) if velocity_mode else start[name],
+                    np.zeros(7)
+                    if velocity_mode
+                    else self._legal_hold_position(name, start[name], rate_scale=rate_scale),
                     widths[name],
                     self.config.gripper_force_n * self.world.robots[name].gripper_force_scale,
                 )
@@ -419,11 +552,10 @@ class DualFrankaSupervisor:
             events.append(SafetyEvent("SAFETY_REJECT", 1.0, 0.0, {}))
         elif scale < 1:
             events.append(SafetyEvent("ACTION_SCALED", 1.0, scale, {}))
-        limited_widths = self._limit_widths({n: t.width_m for n, t in selected.items()}, widths)
+        limited_widths = candidate_widths if scale > 0 else widths
         selected = {
             n: JointTarget(t.mode, t.values, limited_widths[n], t.force_n) for n, t in selected.items()
         }
-        metrics = self._execute(selected, start, widths)
         executed = joint_command(selected)
         result = SupervisorResult(
             command.values.copy(),
@@ -442,17 +574,100 @@ class DualFrankaSupervisor:
             command.contract,
             executed.values.copy(),
             executed.contract,
-            metrics,
+            {},
+        )
+        return selected, start, widths, result
+
+    def _step_joint_command(self, command: ActionCommand, *, rate_scale: float = 1.0) -> SupervisorResult:
+        selected, start, widths, result = self._plan_joint_command(command, rate_scale=rate_scale)
+        result = replace(
+            result, contact_metrics=self._execute(selected, start, widths), native_fixed_point_verified=True
         )
         self.last_result = result
         return result
 
+    def preview_native_command(self, command: ActionCommand) -> ActionCommand:
+        """Run the same native filter in an isolated, unstepped geometry world."""
+        with self.query_context():
+            selected, _, _, _ = self._plan_joint_command(command)
+            return joint_command(selected)
+
+    def _assert_native_fixed_point(self, targets: dict[str, JointTarget]) -> None:
+        command = joint_command(targets)
+        filtered = self.preview_native_command(command)
+        if command.contract != filtered.contract or not np.array_equal(command.values, filtered.values):
+            raise RuntimeError("selected actuator command is not an exact native-filter fixed point")
+
     def _limit_widths(self, targets, start):
+        with self.query_context():
+            return self._query_limit_widths(targets, start)
+
+    def _query_limit_widths(self, targets, start):
         delta = self.config.gripper_width_speed_m_s / self.config.physics.control_hz
-        return {
+        limited = {
             n: float(np.clip(w, max(0.0, start[n] - delta), min(0.08, start[n] + delta)))
             for n, w in targets.items()
         }
+        candidates = {
+            name: self.collisions.allowed_contact_objects[name]
+            | ({allowed} if (allowed := self.allowed_contact_object[name]) is not None else set())
+            for name in limited
+        }
+        closing = [name for name in limited if limited[name] < start[name] - 1e-9 and candidates[name]]
+        if not closing:
+            return limited
+        snapshot = self.world.save_state()
+        try:
+            # Arm interpolation previously omitted jaw motion entirely. A
+            # 4 mm width command could pass its arm-only query and crush a
+            # unilateral contact past the actual 2 mm rejection threshold.
+            # Reserve half that tolerance for contact dynamics. This changes
+            # preventive motor targets, never the physical acceptance rule.
+            reserve = (
+                self.config.allowed_finger_penetration_m * self.config.preventive_finger_penetration_fraction
+            )
+            for name in closing:
+                robot = self.world.robots[name]
+                object_ids = [self.world.object_body_id(value) for value in sorted(candidates[name])]
+
+                def penetration(width):
+                    for joint in robot.finger_joint_ids:
+                        self.world.p.resetJointState(
+                            robot.body_id,
+                            joint,
+                            width / 2,
+                            targetVelocity=0,
+                            physicsClientId=self.world.client,
+                        )
+                    return max(
+                        (
+                            -float(point[8])
+                            for object_id in object_ids
+                            for point in self.world.p.getClosestPoints(
+                                robot.body_id, object_id, distance=0, physicsClientId=self.world.client
+                            )
+                            if int(point[3]) in robot.fingertip_link_ids
+                        ),
+                        default=0.0,
+                    )
+
+                candidate = limited[name]
+                # Both entry and final verification use the same strict
+                # reserve. A tolerance only on the final test previously
+                # published a command that the next identical native query
+                # would alter by another 10 micrometres.
+                for _ in range(8):
+                    depth = penetration(candidate)
+                    if depth <= reserve or candidate == start[name]:
+                        break
+                    candidate = min(start[name], candidate + 2 * (depth - reserve) + 1e-5)
+                if candidate < start[name] and penetration(candidate) > reserve:
+                    candidate = start[name]
+                limited[name] = float(candidate)
+            return limited
+        finally:
+            self.world.restore_state(snapshot)
+            self.world.remove_state(snapshot)
 
     def _execute(self, targets: dict[str, JointTarget], start, start_width) -> dict[str, float]:
         """Single actuator writer, shared by all public commands and experts."""
@@ -464,6 +679,10 @@ class DualFrankaSupervisor:
             "violating_contact_count": 0.0,
             "violating_physics_steps": 0.0,
         }
+        # This invariant covers Cartesian, native, scaled and rejected/hold
+        # commands before any motor receives them. Learned native requests
+        # still pass through the exact same planner and all safety gates.
+        self._assert_native_fixed_point(targets)
         substeps = self.config.physics.substeps_per_control
         for index in range(1, substeps + 1):
             fraction = index / substeps

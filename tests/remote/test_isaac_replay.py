@@ -5,8 +5,9 @@ from pathlib import Path
 import numpy as np
 import pybullet as p
 import pybullet_data
-from alpha_gym_isaac.replay_data import forward_kinematics, pose_matrices
 from scipy.spatial.transform import Rotation
+
+from alpha_gym.simulations.isaac.replay_data import forward_kinematics, pose_matrices
 
 
 def test_replay_all_link_frames_match_pybullet():

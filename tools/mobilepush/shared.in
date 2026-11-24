@@ -1,0 +1,6 @@
+-r service.in
+mani-skill==3.0.1
+sapien==3.0.3
+gymnasium==1.4.0
+mplib==0.1.1
+pytorch-kinematics==0.7.6

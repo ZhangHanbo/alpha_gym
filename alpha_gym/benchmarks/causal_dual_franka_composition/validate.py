@@ -14,14 +14,17 @@ import pyarrow.parquet as pq
 import torch
 from torch.utils.data import DataLoader, DistributedSampler
 
+from alpha_gym.benchmarks.causal_dual_franka_composition.dataset import audit_motor_parameter_domain
 from alpha_gym.benchmarks.causal_dual_franka_composition.format import (
     FORMAT_VERSION,
     POLICY_VISIBLE_FIELDS,
+    STATE_STORAGE_CONTRACT,
     atomic_write_json,
     canonical_json_sha256,
     read_jsonl,
     sha256_file,
     shard_file_checksums,
+    validate_trajectory_state_header,
 )
 from alpha_gym.benchmarks.causal_dual_franka_composition.loader import (
     DualFrankaSampleDataset,
@@ -34,6 +37,18 @@ from alpha_gym.benchmarks.causal_dual_franka_composition.plans import (
     corrective_seed_for_attempt,
 )
 from alpha_gym.benchmarks.causal_dual_franka_composition.samples import route_stage_id
+from alpha_gym.benchmarks.reproducibility import source_identity
+
+
+def action_chunks_match_storage(chunks: np.ndarray, reference: np.ndarray) -> bool:
+    """Require exact float32 labels, including their deliberate quantization.
+
+    The authoritative actuator trace is float64. A 3-radian joint value can
+    round by 1.19e-7 in the declared float32 parquet schema. Comparing against
+    float64 at a fixed 1e-7 both rejected valid labels and missed some smaller
+    one-ULP corruptions. Compare against the exact specified storage transform.
+    """
+    return bool(np.array_equal(np.asarray(chunks, dtype=np.float32), np.asarray(reference, dtype=np.float32)))
 
 
 def _composition1000(root: Path, episodes: list[dict[str, Any]]) -> dict[str, Any]:
@@ -231,7 +246,9 @@ def validate_dataset(root: Path, *, require_complete_population: bool = True) ->
         for episode_id in np.unique(episode_ids):
             row = episode_by_id[str(episode_id)]
             trajectory_path = root / row["trajectory"]
+            validate_trajectory_state_header(trajectory_path, frames=int(row["num_frames"]))
             trajectory = CachedNpzArchive(trajectory_path, allow_pickle=False)
+            audit_motor_parameter_domain(trajectory)
             selected = np.flatnonzero(episode_ids == episode_id)
             starts = frame_indices[selected]
             if np.any(segment_indices[selected] != trajectory["semantic_segment_id"][starts]):
@@ -253,11 +270,8 @@ def validate_dataset(root: Path, *, require_complete_population: bool = True) ->
                     != stage_ids[active]
                 ):
                     raise AssertionError(f"chunk crosses route-stage boundary: {episode_id}")
-                if not np.allclose(
-                    chunks[active, horizon_index],
-                    trajectory["executed_action"][source_indices],
-                    atol=1e-7,
-                    rtol=0.0,
+                if not action_chunks_match_storage(
+                    chunks[active, horizon_index], trajectory["executed_action"][source_indices]
                 ):
                     raise AssertionError(f"chunk action mismatch: {episode_id}")
             trajectory.close()
@@ -305,6 +319,20 @@ def validate_dataset(root: Path, *, require_complete_population: bool = True) ->
     for plan, row in zip(plans, sorted(episodes, key=lambda value: value["episode_index"]), strict=True):
         generation_attempt = int(row["generation_attempt"])
         rejections = row["rejected_attempts"]
+        journal_path = root / "attempts" / f"episode_{int(row['episode_index']):05d}.json"
+        if not journal_path.is_file():
+            raise AssertionError(f"missing persistent attempt journal: {row['episode_id']}")
+        journal = json.loads(journal_path.read_text())
+        if (
+            journal.get("status") != "accepted"
+            or journal.get("episode_id") != row["episode_id"]
+            or journal.get("attempt") != generation_attempt
+            or journal.get("corrective_seed") != row["corrective_seed"]
+            or journal.get("rejected_attempts") != rejections
+        ):
+            raise AssertionError(f"attempt journal disagrees with published episode: {row['episode_id']}")
+        if not 0 <= generation_attempt < int(configuration["max_generation_attempts"]):
+            raise AssertionError(f"retry exceeded frozen candidate budget: {row['episode_id']}")
         if generation_attempt != len(rejections):
             raise AssertionError(f"retry audit length mismatch: {row['episode_id']}")
         expected_corrective_seed = corrective_seed_for_attempt(plan, generation_attempt)
@@ -365,6 +393,10 @@ def validate_dataset(root: Path, *, require_complete_population: bool = True) ->
         ):
             raise AssertionError("corrective coverage is incomplete")
     normalizer = training_normalizer(manifests)
+    train_action_count = sum(int(row["num_actions"]) for row in episodes if row["split"] == "train")
+    if normalizer["count"] != train_action_count:
+        raise AssertionError("normalization denominator differs from the frozen train population")
+    atomic_write_json(root / "normalization.json", normalizer)
     view = _composition1000(root, episodes)
     loader = _loader_audit(root)
     audit = {
@@ -434,10 +466,17 @@ def validate_dataset(root: Path, *, require_complete_population: bool = True) ->
             "TinyRenderer visual fidelity is not evidence for real-world sim-to-real transfer",
         ],
         "validated_at_unix": time.time(),
+        "validator_implementation": source_identity(),
+        "actuator_storage_contract": "authoritative_float64_trace_to_exact_float32_parquet_labels",
+        "state_storage_contract": STATE_STORAGE_CONTRACT,
+        "exact_state_headers_checked": len(episodes),
+        "actuator_domain_checked": len(episodes),
+        "native_fixed_point_actions_checked": int(metadata["actions"]),
     }
     audit["evidence_sha256"] = canonical_json_sha256(audit)
     atomic_write_json(root / "audit.json", audit)
     complete = {
+        "seal_version": 2,
         "status": "PASS",
         "metadata_sha256": canonical_json_sha256(metadata),
         "audit_sha256": canonical_json_sha256(audit),
@@ -446,6 +485,15 @@ def validate_dataset(root: Path, *, require_complete_population: bool = True) ->
         "task_catalog_sha256": canonical_json_sha256(catalog),
         "composition1000_selection_sha256": view.get("selection_sha256"),
         "visual_audit_sha256": (canonical_json_sha256(visual_audit) if visual_audit is not None else None),
+        "normalization_sha256": canonical_json_sha256(normalizer),
+        "shard_manifest_sha256": {
+            (shard / "manifest.json").relative_to(root).as_posix(): sha256_file(shard / "manifest.json")
+            for shard in shard_dirs
+        },
+        "attempt_journal_sha256": {
+            path.relative_to(root).as_posix(): sha256_file(path)
+            for path in sorted((root / "attempts").glob("episode_*.json"))
+        },
     }
     progress = json.loads((root / "progress.json").read_text(encoding="utf-8"))
     if require_complete_population:

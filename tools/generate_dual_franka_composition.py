@@ -30,6 +30,7 @@ def main() -> None:
     )
     parser.add_argument("--workers", type=int, default=1)
     parser.add_argument("--max-generation-attempts", type=int, default=MAX_GENERATION_ATTEMPTS)
+    parser.add_argument("--min-free-gib", type=float, default=12.0)
     args = parser.parse_args()
     metadata = generate_dataset(
         args.output,
@@ -42,6 +43,7 @@ def main() -> None:
         rollout_recipe=args.rollout_recipe,
         workers=args.workers,
         max_generation_attempts=args.max_generation_attempts,
+        min_free_gib=args.min_free_gib,
     )
     print(json.dumps(metadata, ensure_ascii=False, indent=2))
 

@@ -20,7 +20,7 @@ for name in (
     "imageio",
     "alpha_gym.envs",
     "grpc",
-    "alpha_gym_remote",
+    "isaacsim",
 ):
     assert importlib.util.find_spec(name) is None, name
 

@@ -130,12 +130,15 @@ class JointPositionController:
         maximum = np.asarray(max_velocity) * dt
         if self.synchronize:
             fraction = min(1.0, float(np.min(maximum / np.maximum(abs(delta), 1e-12))))
-            delta = delta * fraction
+            position_target = desired.copy() if fraction == 1.0 else position + delta * fraction
         else:
-            delta = np.clip(delta, -maximum, maximum)
-        return JointTarget(
-            "position", np.clip(position + delta, lower, upper), target.width_m, target.force_n
-        )
+            # Feasible position references already are actuator parameters.
+            # Reconstructing position + (desired - position) can change their
+            # float64 bytes near a zero crossing even when no limiting applies.
+            position_target = np.where(
+                np.abs(delta) <= maximum, desired, position + np.clip(delta, -maximum, maximum)
+            )
+        return JointTarget("position", np.clip(position_target, lower, upper), target.width_m, target.force_n)
 
 
 @dataclass(frozen=True)

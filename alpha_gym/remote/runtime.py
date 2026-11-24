@@ -3,8 +3,6 @@
 from collections.abc import Mapping
 from typing import Any
 
-from alpha_gym_remote import Client, RemoteError
-
 from alpha_gym.remote.mapping import from_wire
 from alpha_gym.simulations.runtime_v2 import (
     ActionCommand,
@@ -14,6 +12,8 @@ from alpha_gym.simulations.runtime_v2 import (
     RobotState,
     StepResult,
 )
+
+from .client import Client, RemoteError
 
 
 class RemoteRuntimeV2:

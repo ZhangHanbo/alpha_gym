@@ -297,6 +297,13 @@ def run_one(
         base.update(overrides)
         return EvalResult(**base)
 
+    if spec.metadata.get("evaluation_ready") is False:
+        return _cell(
+            status="unsupported",
+            failure_kind="unsupported",
+            reason="task is not ready for formal evaluation",
+        )
+
     try:
         spec, backend_instance = make(
             task_id,

@@ -18,8 +18,8 @@ jobs:
         with:
           python-version: ${{ matrix.python }}
       - run: uv sync --frozen --extra dev --extra data --extra video
-      - run: .venv/bin/ruff check alpha_gym tests packages integrations tools examples .github/scripts
-      - run: .venv/bin/ruff format --check alpha_gym tests packages integrations tools examples .github/scripts
+      - run: .venv/bin/ruff check alpha_gym tests tools .github/scripts
+      - run: .venv/bin/ruff format --check alpha_gym tests tools .github/scripts
       - run: .venv/bin/mypy alpha_gym
       - run: .venv/bin/pytest -q -m "not gpu"
       - run: uv build
@@ -27,7 +27,8 @@ jobs:
         run: |
           tmp_dir="$(mktemp -d)"
           uv venv "$tmp_dir/venv"
-          uv pip install --python "$tmp_dir/venv/bin/python" dist/*.whl
+          wheel=$(find dist -maxdepth 1 -name 'alpha_gym-*.whl' -print -quit)
+          uv pip install --python "$tmp_dir/venv/bin/python" "$wheel[pybullet]"
           "$tmp_dir/venv/bin/python" -I .github/scripts/wheel_smoke.py
           "$tmp_dir/venv/bin/alpha-gym-eval" --help >/dev/null
 
@@ -39,19 +40,50 @@ jobs:
         with:
           python-version: "3.10"
       - run: uv sync --frozen --extra dev --extra remote
-      - run: .venv/bin/ruff check alpha_gym/remote packages/alpha-gym-remote/src tests/remote examples/remote_sim integrations/isaac
-      - run: .venv/bin/mypy alpha_gym/remote packages/alpha-gym-remote/src/alpha_gym_remote --exclude remote_sim_pb2
+      - run: .venv/bin/ruff check alpha_gym/remote alpha_gym/simulations/isaac tests/remote tools/examples/remote_sim tools/mobilepush
+      - run: .venv/bin/mypy alpha_gym/remote --exclude remote_sim_pb2
       - run: .venv/bin/pytest -q tests/remote
-      - name: Build independent wheels and test SDK-only client
+      - name: Check MobilePush tool entry points
+        run: |
+          bash -n tools/mobilepush/install.sh
+          bash -n tools/mobilepush/launch.sh
+          bash tools/mobilepush/launch.sh "$PWD/.venv" --help
+          bash tools/mobilepush/install.sh --profile shared --prefix /tmp/alpha-gym-mobilepush --dry-run
+          .venv/bin/python -I tools/mobilepush/probe.py --help
+      - name: Test optional extras in separate installed environments
         run: |
           uv build --wheel
-          uv build packages/alpha-gym-remote --wheel --out-dir dist/remote
-          uv build packages/alpha-gym-isaac --wheel --out-dir dist/isaac
+          wheel=$(find dist -maxdepth 1 -name 'alpha_gym-*.whl' -print -quit)
           uv venv temp/server-wheel
           uv venv temp/client-wheel
-          uv pip install --python temp/server-wheel/bin/python dist/*.whl dist/remote/*.whl
-          uv pip install --python temp/client-wheel/bin/python dist/remote/*.whl
+          uv pip install --python temp/server-wheel/bin/python "$wheel[pybullet,remote]"
+          temp/server-wheel/bin/alpha-gym-pybullet --help >/dev/null
+          uv pip install --python temp/client-wheel/bin/python "$wheel[remote]"
           temp/server-wheel/bin/python -I .github/scripts/run_remote_wheel_smoke.py "$PWD/temp/client-wheel/bin/python"
           uv venv temp/isaac-wheel
-          uv pip install --python temp/isaac-wheel/bin/python dist/remote/*.whl dist/isaac/*.whl
+          uv pip install --python temp/isaac-wheel/bin/python "$wheel[isaac-integration]"
           temp/isaac-wheel/bin/python -I .github/scripts/isaac_wheel_smoke.py
+
+  windows-wheel:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.11"
+      - name: Install the wheel and check the RemoteSim and Isaac entry points
+        shell: pwsh
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          uv build --wheel
+          $wheel = (Get-Item dist/alpha_gym-*.whl).FullName
+          uv venv temp/client-wheel
+          uv pip install --python temp/client-wheel/Scripts/python.exe "${wheel}[remote]"
+          uv pip check --python temp/client-wheel/Scripts/python.exe
+          ./temp/client-wheel/Scripts/python.exe -I -c 'from alpha_gym.remote import Client, connect'
+          uv venv temp/isaac-wheel
+          uv pip install --python temp/isaac-wheel/Scripts/python.exe "${wheel}[isaac-render]"
+          uv pip check --python temp/isaac-wheel/Scripts/python.exe
+          ./temp/isaac-wheel/Scripts/python.exe -I .github/scripts/isaac_wheel_smoke.py
+          ./temp/isaac-wheel/Scripts/alpha-gym-isaac.exe --help
+          ./temp/isaac-wheel/Scripts/alpha-gym-isaac-mobile-push.exe --help

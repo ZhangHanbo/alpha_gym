@@ -1,5 +1,20 @@
 # Setup
 
+## One wheel for Ubuntu and Windows
+
+Build with `uv build --wheel`. The resulting `alpha_gym-0.6.0-py3-none-any.whl`
+installs on Ubuntu and Windows. Choose extras for the machine's role.
+
+| Machine | Install or provision | Launch or connect |
+|---|---|---|
+| Policy machine, Ubuntu or Windows | `python -m pip install 'dist/alpha_gym-0.6.0-py3-none-any.whl[remote]'` | `alpha_gym.remote.Client(endpoint)` or `alpha_gym.remote.connect(endpoint)` |
+| PyBullet host, Ubuntu | Install the same wheel with `[pybullet,remote]` | `alpha-gym-pybullet --port 50051` |
+| Isaac Franka host, Windows | `tools/isaac/install_windows.ps1` or the wheel with `[isaac-render]` in a configured Isaac environment | `tools/isaac/launch_windows.ps1` |
+| MobilePush host, native Ubuntu with glibc 2.35 or newer | `tools/mobilepush/install.sh` | `tools/mobilepush/launch.sh` with the environment prefix and task config |
+
+The servers listen on loopback. Forward the port to the policy machine over SSH
+when running across machines. The client extra installs no simulation engines.
+
 ## Locked development environment
 
 Python 3.10 or newer is required. Both environments use CPU PyBullet DIRECT;
@@ -8,8 +23,8 @@ no ManiSkill, SAPIEN, Isaac Lab, Gymnasium or CUDA runtime is required.
 ```bash
 uv sync --frozen --extra dev --extra data --extra video --extra flexiv-rearrangement
 uv run --frozen pytest -q
-uv run --frozen ruff check alpha_gym tests packages integrations tools examples .github/scripts
-uv run --frozen ruff format --check alpha_gym tests packages integrations tools examples .github/scripts
+uv run --frozen ruff check alpha_gym tests tools .github/scripts
+uv run --frozen ruff format --check alpha_gym tests tools .github/scripts
 uv run --frozen mypy alpha_gym
 ```
 
@@ -17,18 +32,22 @@ Optional extras:
 
 | Extra | Purpose |
 |---|---|
+| `pybullet` | Local PyBullet tasks and the PyBullet service |
 | `video` | MP4 recording and Franka acceptance videos |
 | `flexiv-rearrangement` | MPlib planning and T08 recording |
 | `asset-build` | Rebuild Flexiv visual LOD; unnecessary for shipped assets |
 | `data` | Parquet datasets and video IO |
 | `learning` | Torch BC training and checkpoint evaluation |
-| `dev` | Tests, lint, typing, builds and engine-free Isaac integration tests (includes SciPy) |
-| `isaac-integration` | Pure Python integration package; the Isaac engine remains a separate installation |
-| `remote` | Synchronous gRPC client and single-instance PyBullet service |
-| `all` | Local simulation/learning optional features; add `dev`/`remote` separately |
+| `dev` | Tests, lint, typing and builds, with PyBullet, RemoteSim and SciPy |
+| `isaac-integration` | Isaac provider dependencies, including RemoteSim and SciPy. Install Isaac Sim separately. |
+| `isaac-render` | Isaac provider and recording dependencies for the Franka tools |
+| `remote` | Synchronous gRPC transport and client |
+| `remote-codegen` | Pinned protobuf and gRPC binding generator |
+| `all` | Local simulation and learning features. Add `dev` or `remote` separately. |
 
-The default package includes PyBullet (with Panda meshes), NumPy, PyYAML and
-Pillow. The Flexiv model and its visual LOD are package data.
+The base package depends on NumPy, PyYAML and Pillow. Install `pybullet` for
+the simulator and its Panda meshes. The Flexiv model and its visual LOD are
+package data.
 
 ## T08 task planner
 
@@ -86,17 +105,15 @@ Use dedicated experts for successful manipulation examples.
 
 ## Remote PyBullet (protocol v1)
 
-The remote feature uses a dedicated service process and five synchronous RPCs:
-Describe, Reset, Step, Render, Close. The server owns the physics loop. Waiting
-for another request and rendering an image never advance the simulation.
-Only the two registered PyBullet tasks are implemented; this is not an Isaac
-adapter or an automatic migration of the task experts.
+The PyBullet service exposes Describe, Reset, Step, Render, and Close for both
+registered PyBullet tasks. The server owns the physics loop. Waiting for another
+request and rendering an image never advance the simulation.
 
-Install from this checkout on the server and on a root-package client:
+Install from this checkout on the PyBullet host:
 
 ```bash
-uv sync --inexact --extra remote --extra dev --extra video
-.venv/bin/python -m alpha_gym.remote.pybullet_server \
+uv sync --inexact --extra pybullet --extra remote
+.venv/bin/alpha-gym-pybullet \
   --task object_centric.causal_dual_franka_v1 --port 50051 --horizon 100
 ```
 
@@ -120,7 +137,7 @@ with connect("127.0.0.1:50051", timeout=30.0) as runtime:
     print(result.truncated, left.qpos, image.rgb.shape, image.depth_m.shape)
 ```
 
-The root client implements SimRuntimeV2; it can be wrapped using the existing
+The runtime client implements SimRuntimeV2 and can be wrapped using the existing
 RuntimeV2SimBackendAdapter, factory.action_adapter, primary_robot and embodiment.
 State reads use the latest Reset/Step response, so two arm reads do not add two
 network round trips. Commands are typed ActionCommand values. The client must
@@ -128,23 +145,21 @@ use the server's action contract, frame, dimensions and arm order; the service
 does not run the facade action adapter a second time. The existing `make` and
 `make_runtime` APIs, evaluators, planners and dataset formats are unchanged.
 
-For a client without **any** simulator packages, build and install the independent
-SDK wheel. The root wheel and SDK wheel are separate distributions; include both
-when installing a server outside a source checkout:
+The same Alpha Gym wheel supports the host and a client without simulator
+packages. Select the extras in each environment:
 
 ```bash
 uv build --wheel
-uv build packages/alpha-gym-remote --wheel --out-dir dist/remote
-# Server / root client, in its own environment:
-pip install dist/alpha_gym-0.6.0-py3-none-any.whl dist/remote/alpha_gym_remote-0.1.0-py3-none-any.whl
-# SDK-only client, in a separate environment:
-pip install dist/remote/alpha_gym_remote-0.1.0-py3-none-any.whl
+# PyBullet server
+pip install 'dist/alpha_gym-0.6.0-py3-none-any.whl[pybullet,remote]'
+# Remote client
+pip install 'dist/alpha_gym-0.6.0-py3-none-any.whl[remote]'
 ```
 
-The independent `alpha_gym_remote.Client` exposes `descriptor`, `reset(seed=...)`,
+The low-level `alpha_gym.remote.Client` exposes `descriptor`, `reset(seed=...)`,
 `step(values, contract=..., frame=...)`, `render(camera)` and `close()`. It returns
-plain mappings, NumPy arrays and allowlisted `Record(kind, fields)` objects,
-without importing alpha_gym or PyBullet. Reset returns `observation`, `robots`,
+plain mappings, NumPy arrays and allowlisted `Record(kind, fields)` objects.
+Reset returns `observation`, `robots`,
 `entities`, `contacts`; Step returns `result` (a StepResult Record) plus the same
 named state bundle. `control_step`, `physics_step`, `sim_time`, `boot_id` and
 `episode_id` are available on the client. Sensor arrays retain their dtype and
@@ -177,7 +192,7 @@ Run the remote verification and record an MP4 entirely from RPC-returned RGB-D:
 
 ```bash
 .venv/bin/pytest -q tests/remote
-.venv/bin/python examples/remote_sim/demo.py --steps 240 \
+.venv/bin/python -m tools.examples.remote_sim.demo --steps 240 \
   --output artifacts/remote_pybullet_demo
 ```
 
@@ -186,23 +201,19 @@ Cartesian and gripper commands from the client, and records step-aligned frames,
 JSONL traces, server logs, a run manifest and a contact sheet. It demonstrates
 communication and physical movement, not successful task planning or grasping.
 The video runs at the simulation control rate (20 fps); rendering and network
-wall time can be slower. This script needs the `video` extra and system ffmpeg /
-ffprobe. A loopback run validates the process/network boundary, not WAN latency.
+wall time can be slower. This script uses the `pybullet`, `remote` and `video`
+extras plus system ffmpeg / ffprobe. A loopback run validates the process and
+network boundary.
 
 To regenerate checked-in protobuf code, use the pinned code generator:
 
 ```bash
-uv pip install 'grpcio-tools==1.78.0'
-.venv/bin/python -m grpc_tools.protoc -I packages/alpha-gym-remote/src \
-  --python_out=packages/alpha-gym-remote/src \
-  --pyi_out=packages/alpha-gym-remote/src \
-  --grpc_python_out=packages/alpha-gym-remote/src \
-  packages/alpha-gym-remote/src/alpha_gym_remote/remote_sim.proto
+uv run --frozen --extra remote-codegen python -m tools.remote.generate_proto
 ```
 
 ## Isaac Franka integration (Windows service, WSL client)
 
-`integrations/isaac/` targets Isaac Sim 5.1.0 / Python 3.11 and exposes the same
+The Isaac integration targets Isaac Sim 5.1.0 / Python 3.11 and exposes the same
 five RPCs. It runs CPU PhysX and RTX RGB-D rendering on native Windows; WSL runs
 the client. Single and dual Franka diagnostic scenes contain a falling cube and
 a fixed camera. They are separate from the task benchmark and the
@@ -216,38 +227,38 @@ through NTFS hardlinks; the venv still uses the base Python/DLLs in the original
 `behavior` environment. Keep that base environment installed. The package
 manifest and provisioning evidence are in the acceptance artifacts.
 
-The integration is now an independent installable package,
-`packages/alpha-gym-isaac`; launchers use `python -I -m alpha_gym_isaac...`.
-Neither the root PyBullet wheel nor the Isaac engine is imported by its pure
-protocol/control modules. Keep the root package out of the Windows engine venv.
+The launchers use `python -I -m alpha_gym.simulations.isaac...` with the
+`isaac-render` extra. The Windows host runs its own Python environment.
 
-From this checkout, provision the integration into an isolated environment:
+PowerShell paths cited under `integrations/isaac/` in dated reports now live
+under `tools/isaac/`. Python commands cited as `integrations.isaac` or
+`alpha_gym_isaac` use `alpha_gym.simulations.isaac` in this checkout. Provision
+the integration into an isolated environment:
 
 ```powershell
-.\integrations\isaac\install_windows.ps1 -BasePython C:\path\to\Python311\python.exe
+.\tools\isaac\install_windows.ps1 -BasePython C:\path\to\Python311\python.exe
 # To install the engine as well, after reading NVIDIA's EULA:
 # add -InstallEngine -AcceptNvidiaEula
 ```
 
-The installer builds/installs both local SDK and integration packages, applies
-the dedicated Windows constraints, runs `pip check` and preflight. It does not
-modify BEHAVIOR. Installing the packages into the existing engine environment
+The installer installs Alpha Gym with the `isaac-render` extra, applies the
+Windows constraints, and runs `pip check` and preflight. Installing the
+integration into the existing engine environment
 and running them in isolated mode were tested; a brand-new engine download on
 a second machine has not been tested. GPU/driver suitability is still required.
 
-For wheel distribution, build a third wheel alongside the root and SDK wheels:
+For wheel distribution, use the Alpha Gym wheel with `isaac-render`:
 
 ```bash
-uv build packages/alpha-gym-isaac --wheel --out-dir dist/isaac
+uv build --wheel
 # In the separate Isaac Python 3.11 environment:
-pip install dist/remote/alpha_gym_remote-0.1.0-py3-none-any.whl \
-  'dist/isaac/alpha_gym_isaac-0.1.0-py3-none-any.whl[render]'
+pip install 'dist/alpha_gym-0.6.0-py3-none-any.whl[isaac-render]'
 ```
 
 From the repository root in Windows PowerShell:
 
 ```powershell
-.\integrations\isaac\launch_windows.ps1 -Dual -Horizon 600
+.\tools\isaac\launch_windows.ps1 -Dual -Horizon 600
 # Optional: -PythonEnv C:\path\to\dedicated-env -Port 50051
 # Omit -Dual to use one Franka.
 ```
@@ -257,10 +268,10 @@ The launcher configures native DLL paths. The server selects D3D12 on Windows
 RTX 5090 workstation. Linux keeps its normal graphics backend. Physics remains
 on CPU; rendering still uses the GPU.
 
-From this checkout in WSL (requires the remote SDK and video dependencies):
+From this checkout in WSL with `isaac-render` installed:
 
 ```bash
-.venv/bin/python -m alpha_gym_isaac.probe \
+.venv/bin/python -m alpha_gym.simulations.isaac.probe \
   --endpoint 127.0.0.1:50051 --steps 400 --record-video \
   --output artifacts/isaac_dual_franka
 ```
@@ -293,11 +304,13 @@ Action/state rules:
 
 See [SIMULATION_SUPPORT.md](SIMULATION_SUPPORT.md) for registered tasks versus
 independent integrations. Installed simulator packages do not register tasks.
+The [MobilePush guide](MOBILE_PUSH.md) covers Linux Isaac host setup and the
+MobilePush benchmark probe.
 
 The dataset recorder requires `--inputs` explicitly. For real action simulation:
 
 ```bash
-python -m alpha_gym_isaac.physx_dataset_actions --inputs /path/to/prepared/inputs \
+python -m alpha_gym.simulations.isaac.physx_dataset_actions --inputs /path/to/prepared/inputs \
   --output /path/to/output --episode 0 --control-mode cartesian-delta
 ```
 
@@ -309,6 +322,5 @@ safety. State playback in `render_dataset_replay` is explicitly a rendering
 reference. Record the mode with every result.
 
 The historical standalone recorder and CPU-test animation are under `.legacy`.
-Current runtime code is in `alpha_gym_isaac.tabletop_scene`, `physx_scene`,
-`replay_scene`, `demo_scene` and `adapter`; PowerShell and Python integration
-entry points select arguments and launch those packaged implementations.
+The `alpha_gym.simulations.isaac` package contains the scene, provider, and
+rendering implementations. The PowerShell tools launch those implementations.

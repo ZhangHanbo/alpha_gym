@@ -1,0 +1,10 @@
+{
+  "source": "producer_candidate16 train_pair_63_r07 original attempt1 final valid control267",
+  "scene_seed": 292381032,
+  "physical_object_id": 0,
+  "failed_q": [-0.2381768043666241, -0.02971996497689997, 0.8268693627718563, -3.080217966448558, 0.2604144112462338, 3.057162889353593, 2.9468995618834772],
+  "grasp_position": [-0.42827534310164006, 0.13270593732381378, 0.05138206744247916],
+  "object_yaw": 1.3090415404358646,
+  "bad_quarter_turns": 2,
+  "good_quarter_turns": 0
+}

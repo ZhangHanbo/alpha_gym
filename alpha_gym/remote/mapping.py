@@ -3,8 +3,6 @@
 from dataclasses import fields
 from typing import Any
 
-from alpha_gym_remote.codec import Record
-
 from alpha_gym.simulations.runtime_v2 import (
     ActionCommand,
     CameraFrame,
@@ -14,6 +12,8 @@ from alpha_gym.simulations.runtime_v2 import (
     SafetyEvent,
     StepResult,
 )
+
+from .codec import Record
 
 CLASSES = {
     c.__name__: c

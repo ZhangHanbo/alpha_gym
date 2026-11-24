@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import hashlib
 import math
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -19,6 +20,7 @@ from alpha_gym.simulations.pybullet.config import DualFrankaConfig
 from alpha_gym.simulations.runtime_v2 import RobotState
 
 ARM_JOINT_NAMES = tuple(f"panda_joint{i}" for i in range(1, 8))
+SAFE_JOINT_LIMIT_MARGIN_RAD = 0.01
 FINGER_JOINT_NAMES = ("panda_finger_joint1", "panda_finger_joint2")
 FINGERTIP_LINK_NAMES = ("panda_leftfinger", "panda_rightfinger")
 EE_LINK_NAME = "panda_grasptarget"
@@ -64,6 +66,7 @@ class FrankaRobotRuntime:
         config: DualFrankaConfig,
     ) -> None:
         self.p = p
+        self.kinematic_query: Callable[[], FrankaRobotRuntime] | None = None
         self.client = client
         self.name = name
         self.config = config
@@ -99,8 +102,8 @@ class FrankaRobotRuntime:
         self.lower_limits = np.asarray([self.joint_lower[n] for n in ARM_JOINT_NAMES])
         self.upper_limits = np.asarray([self.joint_upper[n] for n in ARM_JOINT_NAMES])
         # Avoid driving on the exact hard stops exposed by the URDF.
-        self.lower_limits += 0.01
-        self.upper_limits -= 0.01
+        self.lower_limits += SAFE_JOINT_LIMIT_MARGIN_RAD
+        self.upper_limits -= SAFE_JOINT_LIMIT_MARGIN_RAD
         self.joint_ranges = self.upper_limits - self.lower_limits
         self.max_forces = np.asarray([self.joint_force[n] for n in ARM_JOINT_NAMES])
         self.max_velocities = np.asarray([self.joint_velocity[n] for n in ARM_JOINT_NAMES])
@@ -251,24 +254,49 @@ class FrankaRobotRuntime:
         return np.asarray(state[4]), np.asarray(state[5])
 
     def solve_ik(
-        self, position_world: np.ndarray, orientation_wxyz: np.ndarray, *, exhaustive: bool = False
+        self,
+        position_world: np.ndarray,
+        orientation_wxyz: np.ndarray,
+        *,
+        exhaustive: bool = False,
+        local_only: bool = False,
+        precise: bool = False,
     ) -> IKSolution:
+        if self.kinematic_query is not None:
+            return self.kinematic_query().solve_ik(
+                position_world,
+                orientation_wxyz,
+                exhaustive=exhaustive,
+                local_only=local_only,
+                precise=precise,
+            )
         position_world = np.asarray(position_world, dtype=np.float64).reshape(3)
         orientation_xyzw = quat_wxyz_to_xyzw(orientation_wxyz)
         current = self.arm_qpos()
         old_q = self.arm_qpos()
         old_dq = self.arm_qvel()
+        position_tolerance = (
+            min(self.config.ik_position_tolerance_m, 0.0005)
+            if precise
+            else self.config.ik_position_tolerance_m
+        )
+        orientation_tolerance = (
+            min(self.config.ik_orientation_tolerance_rad, 0.01)
+            if precise
+            else self.config.ik_orientation_tolerance_rad
+        )
         candidates: list[IKSolution] = []
         # The current configuration remains the preferred rest pose.  A
         # second, known non-singular rest pose prevents DLS from getting
         # trapped on a hard stop during large wrist reorientations such as
         # side-grasp handover.  Joint-rate limiting still makes execution
         # continuous even when this alternate branch is selected.
-        rest_poses = [current, self.home_qpos]
+        rest_poses = [current] if local_only else [current, self.home_qpos]
         for sign in (-1.0, 1.0):
             rest = self.home_qpos.copy()
             rest[[0, 2, 4, 6]] = (sign * 0.7, -sign * 0.8, sign * 0.5, sign * 2.0)
-            rest_poses.append(rest)
+            if not local_only:
+                rest_poses.append(rest)
         try:
             for seed_index, rest in enumerate(rest_poses):
                 if seed_index >= 2 and (not exhaustive or any(candidate.valid for candidate in candidates)):
@@ -297,7 +325,7 @@ class FrankaRobotRuntime:
                     restPoses=rest.tolist(),
                     jointDamping=[0.01] * 9,
                     solver=self.p.IK_DLS,
-                    maxNumIterations=160 if seed_index < 2 else 600,
+                    maxNumIterations=600 if local_only or precise or seed_index >= 2 else 160,
                     residualThreshold=1e-5,
                     physicsClientId=self.client,
                 )
@@ -331,8 +359,8 @@ class FrankaRobotRuntime:
                 orientation_error = _quat_angle_xyzw(actual_orientation, orientation_xyzw)
                 margin = float(np.min(np.minimum(qpos - self.lower_limits, self.upper_limits - qpos)))
                 valid = (
-                    position_error <= self.config.ik_position_tolerance_m
-                    and orientation_error <= self.config.ik_orientation_tolerance_rad
+                    position_error <= position_tolerance
+                    and orientation_error <= orientation_tolerance
                     and margin >= -1e-8
                 )
                 candidates.append(

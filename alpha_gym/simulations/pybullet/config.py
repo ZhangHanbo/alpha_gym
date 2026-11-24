@@ -49,6 +49,7 @@ class DualFrankaConfig:
     joint_speed_fraction: float = 0.82
     gripper_width_speed_m_s: float = 0.08
     allowed_finger_penetration_m: float = 0.002
+    preventive_finger_penetration_fraction: float = 0.5
     forbidden_penetration_tolerance_m: float = 1e-5
     placement_height_tolerance_m: float = 0.005
     placement_linear_speed_m_s: float = 0.02
@@ -107,6 +108,10 @@ class DualFrankaConfig:
                 raise ValueError(f"{name} must be finite and positive")
         if self.max_gripper_force_n < self.gripper_force_n or self.joint_speed_fraction > 1:
             raise ValueError("invalid actuator force/speed limits")
+        if not 0 < self.preventive_finger_penetration_fraction <= 1:
+            raise ValueError(
+                "preventive finger margin must be a positive fraction of the actual contact gate"
+            )
         if self.schema_version != 1:
             raise ValueError(f"unsupported DualFrankaConfig schema {self.schema_version}")
         if not 0.0 < self.min_action_scale <= 1.0:

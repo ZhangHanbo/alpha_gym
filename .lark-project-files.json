@@ -1209,6 +1209,15 @@
       "sha256": "44bd2651dc8a2e1109759debf48436f3c3efaf866a7d6497694cc175eac338bd",
       "verified_at": "2026-10-07T16:58:50.929958+00:00",
       "owner_open_id": "ou_71c451b032d27a5b6bd409b36205a892"
+    },
+    "docs/VERSION_REVIEW_20261009.md": {
+      "remote_type": "markdown",
+      "file_token": "F7t4beLLzo8WZixfyOpcAO1in5b",
+      "url": "https://sii-czxy.feishu.cn/file/F7t4beLLzo8WZixfyOpcAO1in5b",
+      "folder_token": "CcGRfA3bplxzD8dYSLgcyRUXntd",
+      "sha256": "8fb6e36c38ce52037d6b9924510f5f47d3c006b493abf9ab2fac3af6f2cc0bbb",
+      "verified_at": "2026-10-09T05:31:49.053873+00:00",
+      "owner_open_id": "ou_71c451b032d27a5b6bd409b36205a892"
     }
   },
   "project_id": "alpha_gym",

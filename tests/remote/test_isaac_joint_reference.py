@@ -5,7 +5,8 @@ from types import SimpleNamespace
 
 import numpy as np
 import pytest
-from alpha_gym_isaac.physx_scene import PhysxScene
+
+from alpha_gym.simulations.isaac.physx_scene import PhysxScene
 
 
 @pytest.fixture
