@@ -61,7 +61,7 @@ def main():
 
     print(f"Recording dual-view video ({n_steps} steps)...")
     out = env.record_dual_view(
-        output_path="output/uplook_dual_view.mp4",
+        output_path="outputs/uplook_dual_view.mp4",
         n_steps=n_steps,
         fps=30,
         action_fn=action_fn,

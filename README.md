@@ -58,6 +58,48 @@ PYTHONPATH= python -m risegym.evaluation.runner --episodes 1
 > conda env's site-packages. Always prefix `PYTHONPATH=` when running risegym
 > in the `maniskill` env, or unset it in your shell.
 
+## Local dashboard
+
+From the repository root, start the local server.
+
+```bash
+python3 -m tools.replay_server
+```
+
+Open the dashboard at [127.0.0.1:8000](http://127.0.0.1:8000/).
+
+### Recordings
+
+**Recordings** opens at `outputs/`. Browse folders in **Files**, select an MP4 to play it, and use **Refresh** after generating new files. Use **Choose folder** to browse elsewhere, including the older `output/` directory, or **Open recording** to pick a single MP4. Playback only requires standard Python and a browser.
+
+To generate recordings, activate the simulation environment from the quick start and install the video dependencies with `PYTHONPATH= pip install -e ".[data]"`. Run the examples from the repository root.
+
+| Command | Recording |
+| --- | --- |
+| `PYTHONPATH= python examples/offline_render_tabletop.py` | `outputs/tabletop_render_output.mp4` |
+| `PYTHONPATH= python examples/offline_render_uplook.py` | `outputs/uplook_render_output.mp4` |
+| `PYTHONPATH= python examples/dual_view_render.py` | `outputs/uplook_dual_view.mp4` |
+| `PYTHONPATH= python examples/offline_render.py` | `outputs/offline_render_output.mp4` |
+
+### Live control
+
+Start the dashboard with the command above. In **Live control**, choose an environment and a control mode, then click **Start**. Focus the camera to use the keyboard. Tap a movement key for one nudge or hold it to keep moving. Combine keys to move diagonally, drive and turn, or move the arm while driving Fetch. Opposite directions cancel. Releasing the keys or leaving the camera stops sending movement commands. **Reset** restarts the scene, **Stop** releases the simulator, and `Esc` releases keyboard focus.
+
+| Control mode | Keyboard |
+| --- | --- |
+| End effector | `↑` / `↓` move forward or back, `←` / `→` move left or right, `R` / `F` move up or down. Movement uses robot-base axes and holds orientation. |
+| Joints | `1`–`7` select a joint, `↑` / `↓` nudge it. |
+| Both modes | `[` / `]` open or close the gripper. In Fetch ReplicaCAD, `W` / `S` drive and `A` / `D` turn the base. |
+
+The dashboard can launch an executable configured through `--sim-python` or `RISEGYM_SIM_PYTHON`. It also discovers a checkout-local `.risegym/sim-python` launcher, the current Python, or a compatible local virtual environment. A launcher can set renderer and asset environment variables before invoking Python. For example, from the repository root run `python3 -m tools.replay_server --sim-python /path/to/maniskill/bin/python`.
+
+Live control uses ManiSkill and Pillow. The `[data]` extra installs Pillow through `imageio`. See the [ManiSkill macOS setup guide](https://maniskill.readthedocs.io/en/latest/user_guide/getting_started/macos_install.html) for Vulkan setup. Download `ycb` for Franka Uplook and `ReplicaCAD` for Fetch in the simulator environment.
+
+```bash
+PYTHONPATH= python -m mani_skill.utils.download_asset ycb
+PYTHONPATH= python -m mani_skill.utils.download_asset ReplicaCAD
+```
+
 ## Adding a new sim backend
 
 1. Subclass `risegym.sim_adapters.base.SimBackend` in a new file under

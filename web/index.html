@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Simulation workspace · RiseGym</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="replay.css">
+    <script src="replay.js" defer></script>
+    <script src="live.js" defer></script>
+  </head>
+  <body>
+    <header class="page-header">
+      <div class="shell header-content">
+        <div>
+          <p class="wordmark">RiseGym</p>
+          <h1>Simulation workspace</h1>
+        </div>
+        <nav class="view-switch" aria-label="Workspace views">
+          <button id="recordings-tab" type="button" aria-controls="recordings-view" aria-pressed="true">Recordings</button>
+          <button id="live-tab" type="button" aria-controls="live-view" aria-pressed="false">Live control</button>
+        </nav>
+      </div>
+    </header>
+
+    <main class="shell">
+      <section class="workspace" id="recordings-view" aria-label="Recordings">
+        <section class="panel file-browser" aria-labelledby="files-heading">
+          <div class="panel-bar">
+            <h2 class="panel-heading" id="files-heading">Files</h2>
+            <button class="utility-button" id="refresh-outputs" type="button">Refresh</button>
+          </div>
+          <nav class="folder-path" id="folder-path" aria-label="Folder path" tabindex="-1" hidden>
+            <ol id="folder-crumbs"></ol>
+          </nav>
+          <p class="browser-message" id="browser-status" role="status">Opening outputs…</p>
+          <ul class="file-list" id="file-list" aria-label="Folder contents" hidden></ul>
+          <div class="file-actions">
+            <button class="utility-button" id="show-outputs" type="button">Outputs</button>
+            <button class="utility-button" id="open-folder" type="button">Choose folder</button>
+            <button class="utility-button" id="open-recording" type="button">Open recording</button>
+            <input id="recording-file" type="file" accept=".mp4,video/mp4" hidden>
+            <input id="recording-folder" type="file" webkitdirectory hidden>
+          </div>
+        </section>
+
+        <section class="panel player" aria-labelledby="recording-name">
+          <div class="player-heading">
+            <h2 class="panel-heading" id="recording-name">Recording</h2>
+            <p class="recording-location" id="recording-location" hidden></p>
+          </div>
+          <div class="viewport">
+            <div class="message" id="player-message">
+              <span class="camera-mark" aria-hidden="true"></span>
+              <p class="message-title" id="message-title">No recording open</p>
+              <p class="message-detail" id="message-detail">Select an MP4 from Files or open a recording.</p>
+            </div>
+            <video id="recording-video" aria-label="Simulation recording" controls playsinline preload="metadata" hidden></video>
+          </div>
+        </section>
+        <p class="visually-hidden" id="playback-status" role="status"></p>
+      </section>
+
+      <section class="workspace" id="live-view" aria-label="Live control" hidden>
+        <section class="panel simulator-panel" aria-labelledby="simulator-heading">
+          <h2 class="panel-heading" id="simulator-heading">Simulator</h2>
+          <div class="simulator-controls">
+            <label for="simulator-profile">Environment</label>
+            <select id="simulator-profile" disabled>
+              <option value="">Loading environments…</option>
+            </select>
+            <label for="simulator-control-mode">Control mode</label>
+            <select id="simulator-control-mode" disabled>
+              <option value="ee">End effector</option>
+              <option value="joint" selected>Joints</option>
+            </select>
+            <div class="simulator-actions">
+              <button class="open-button" id="start-simulation" type="button" disabled>Start</button>
+              <button class="open-button secondary-button" id="reset-simulation" type="button" disabled>Reset</button>
+              <button class="open-button secondary-button" id="stop-simulation" type="button" disabled>Stop</button>
+            </div>
+            <p id="simulator-status" class="simulator-status" role="status"></p>
+          </div>
+          <div class="keyboard-panel">
+            <h3>Keyboard</h3>
+            <p id="keyboard-help">Focus the camera, then hold or combine movement keys. Release to stop. Press Esc to release focus.</p>
+            <dl class="key-map">
+              <div data-joint-key><dt><kbd>1</kbd>–<kbd>7</kbd></dt><dd>Select a joint</dd></div>
+              <div data-joint-key><dt><kbd>↑</kbd> <kbd>↓</kbd></dt><dd>Nudge the joint</dd></div>
+              <div data-ee-key hidden><dt><kbd>↑</kbd> <kbd>↓</kbd></dt><dd>Move forward or back</dd></div>
+              <div data-ee-key hidden><dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>Move left or right</dd></div>
+              <div data-ee-key hidden><dt><kbd>R</kbd> <kbd>F</kbd></dt><dd>Move up or down</dd></div>
+              <div><dt><kbd>[</kbd> <kbd>]</kbd></dt><dd>Open or close gripper</dd></div>
+              <div data-fetch-key hidden><dt><kbd>W</kbd> <kbd>S</kbd></dt><dd>Drive forward or back</dd></div>
+              <div data-fetch-key hidden><dt><kbd>A</kbd> <kbd>D</kbd></dt><dd>Turn left or right</dd></div>
+            </dl>
+            <p class="cartesian-note" id="cartesian-note" hidden>End-effector movement follows the robot’s base axes and holds its orientation.</p>
+          </div>
+        </section>
+
+        <section class="panel player" aria-labelledby="camera-heading">
+          <div class="panel-bar">
+            <h2 class="panel-heading" id="camera-heading">Live camera</h2>
+            <p class="joint-selection" id="joint-selection" hidden>Joint 1 selected</p>
+          </div>
+          <div class="viewport live-viewport" id="live-viewport" role="region" aria-label="Robot camera" aria-describedby="keyboard-help" tabindex="-1">
+            <div class="message" id="camera-placeholder" aria-live="polite" aria-atomic="true">
+              <span class="camera-mark" aria-hidden="true"></span>
+              <p class="message-title" id="camera-message">Simulation stopped</p>
+              <p class="message-detail" id="camera-detail">Start an environment to see its camera.</p>
+            </div>
+            <img id="live-frame" alt="Third-person view of the simulated robot" hidden>
+          </div>
+        </section>
+      </section>
+    </main>
+  </body>
+</html>

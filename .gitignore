@@ -3,3 +3,5 @@
 **egg-info**
 *.mp4
 output/*
+outputs/*
+/.risegym/

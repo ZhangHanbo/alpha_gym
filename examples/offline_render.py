@@ -74,7 +74,7 @@ def main():
 
     # Record video while the trajectory executes
     output_path = env.record_frames(
-        output_path="output/offline_render_output.mp4",
+        output_path="outputs/offline_render_output.mp4",
         duration=5.0,
         fps=30,
     )

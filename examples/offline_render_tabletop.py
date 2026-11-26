@@ -80,7 +80,7 @@ def main():
 
     print("Recording trajectory (120 steps)...")
     output_path = env.record_frames(
-        output_path="output/tabletop_render_output.mp4",
+        output_path="outputs/tabletop_render_output.mp4",
         n_steps=120,
         fps=30,
         action_fn=action_fn,

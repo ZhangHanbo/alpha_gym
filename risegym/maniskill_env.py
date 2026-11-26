@@ -14,11 +14,19 @@ import gymnasium as gym
 import numpy as np
 import torch
 from mani_skill.sensors.camera import Camera
+from mani_skill.utils.registration import make as make_maniskill_env
 from mani_skill.utils.structs.types import GPUMemoryConfig, SceneConfig, SimConfig
 
 from risegym.base import RobotEnv
 
 log = logging.getLogger(__name__)
+
+
+def _make_maniskill_env(env_id: str, max_episode_steps: Optional[int], **kwargs):
+    if max_episode_steps == -1:
+        # ManiSkill's Gym registrations add a separate TimeLimit wrapper.
+        return make_maniskill_env(env_id, **kwargs)
+    return gym.make(env_id, max_episode_steps=max_episode_steps, **kwargs)
 
 
 class ManiSkillEnv(RobotEnv):
@@ -27,6 +35,7 @@ class ManiSkillEnv(RobotEnv):
 
     Runs a background control loop that converts waypoint queues into
     velocity commands sent to ManiSkill's ``pd_joint_vel`` control mode.
+    Pass ``auto_step=False`` to advance the simulation directly with ``step``.
     """
 
     def __init__(
@@ -38,10 +47,24 @@ class ManiSkillEnv(RobotEnv):
         render_mode: Optional[str] = "rgb_array",
         camera_width: int = 640,
         camera_height: int = 480,
+        *,
+        auto_step: bool = True,
+        reconfiguration_freq: Optional[int] = None,
+        build_config_idxs: Optional[int] = None,
+        render_shader_pack: Optional[str] = None,
+        max_episode_steps: Optional[int] = None,
     ):
         self.control_mode = control_mode
-        self.env = gym.make(
+        scene_options = {}
+        if reconfiguration_freq is not None:
+            scene_options["reconfiguration_freq"] = reconfiguration_freq
+        if build_config_idxs is not None:
+            scene_options["build_config_idxs"] = build_config_idxs
+        if render_shader_pack is not None:
+            scene_options["human_render_camera_configs"] = {"shader_pack": render_shader_pack}
+        self.env = _make_maniskill_env(
             env_id,
+            max_episode_steps=max_episode_steps,
             robot_uids=robot_uids,
             obs_mode=obs_mode,
             control_mode=control_mode,
@@ -53,6 +76,7 @@ class ManiSkillEnv(RobotEnv):
                 ),
                 scene_config=SceneConfig(contact_offset=0.001),
             ),
+            **scene_options,
         )
         self.agent = self.env.unwrapped.agent
         obs, _ = self.env.reset()
@@ -81,7 +105,7 @@ class ManiSkillEnv(RobotEnv):
         )
         self._lock = threading.RLock()
         self._env_lock = threading.RLock()
-        self._running = True
+        self._running = auto_step
         self._tick_hz = 30.0
 
         # Waypoint stream: merged whole-body waypoints [x, y, th, torso, 7 arm]
@@ -127,14 +151,16 @@ class ManiSkillEnv(RobotEnv):
         self._qpos_base_offset: np.ndarray = np.zeros(3, dtype=np.float32)
         self._init_qpos_world_offset()
 
-        self._bg_thread = threading.Thread(target=self._background_loop, daemon=True)
-        self._bg_thread.start()
+        self._bg_thread: Optional[threading.Thread] = None
+        if auto_step:
+            self._bg_thread = threading.Thread(target=self._background_loop, daemon=True)
+            self._bg_thread.start()
 
     # ── Lifecycle ────────────────────────────────────────────────────────
 
     def close(self):
         self._running = False
-        if self._bg_thread.is_alive():
+        if self._bg_thread is not None and self._bg_thread.is_alive():
             self._bg_thread.join(timeout=1.0)
         self.env.close()
 
@@ -157,6 +183,21 @@ class ManiSkillEnv(RobotEnv):
             current_opening = sum(fingers) / 2.0
             self._gripper_target = current_opening / 0.05
         return obs, info
+
+    def step(self, action: np.ndarray):
+        """Advance the simulator once when constructed with auto_step=False."""
+        if self._bg_thread is not None:
+            raise RuntimeError("Disable background stepping to call step directly.")
+        return self._step_simulation(action)
+
+    def _step_simulation(self, action: np.ndarray):
+        with self._env_lock:
+            obs, reward, terminated, truncated, info = self.env.step(action)
+        result = (obs, float(reward), bool(terminated), bool(truncated), info)
+        with self._lock:
+            self.obs = obs
+            self._last_step = result
+        return result
 
     # ── Background control loop ──────────────────────────────────────────
 
@@ -269,14 +310,7 @@ class ManiSkillEnv(RobotEnv):
                 self._overlay_once.clear()
 
             action = np.nan_to_num(action, nan=0.0)
-            with self._env_lock:
-                obs, reward, terminated, truncated, info = self.env.step(action)
-
-            with self._lock:
-                self.obs = obs
-                self._last_step = (
-                    obs, float(reward), bool(terminated), bool(truncated), info,
-                )
+            self._step_simulation(action)
 
             if getattr(self.env, "render_mode", None) == "human" and self._running:
                 with self._env_lock:
@@ -284,6 +318,13 @@ class ManiSkillEnv(RobotEnv):
             time.sleep(1.0 / self._tick_hz)
 
     # ── Observation / State ──────────────────────────────────────────────
+
+    @staticmethod
+    def _joint_observation(obs: Dict[str, Any]) -> np.ndarray:
+        qpos = obs["state"] if "state" in obs else obs["agent"]["qpos"]
+        if isinstance(qpos, torch.Tensor):
+            qpos = qpos.detach().cpu().numpy()
+        return qpos[0] if qpos.ndim == 2 else qpos
 
     def _get_head_camera(self) -> Camera:
         sensors = self.env.unwrapped._sensors
@@ -296,11 +337,7 @@ class ManiSkillEnv(RobotEnv):
 
     def get_joint_states(self) -> Tuple[List[str], List[float]]:
         with self._lock:
-            qpos = self.obs["state"]
-            if isinstance(qpos, torch.Tensor):
-                qpos = qpos.detach().cpu().numpy()
-            if qpos.ndim == 2:
-                qpos = qpos[0]
+            qpos = self._joint_observation(self.obs)
         with self._env_lock:
             joint_names = [j.name for j in self.agent.robot.active_joints]
         return joint_names, qpos.tolist()
@@ -332,11 +369,7 @@ class ManiSkillEnv(RobotEnv):
         self, world_frame: str = "map", robot_base_frame: str = "base_link"
     ) -> Tuple[float, float, float]:
         with self._lock:
-            qpos = self.obs["state"]
-            if isinstance(qpos, torch.Tensor):
-                qpos = qpos.detach().cpu().numpy()
-            if qpos.ndim == 2:
-                qpos = qpos[0]
+            qpos = self._joint_observation(self.obs)
             ix, iy, ith = self._qpos_base_indices
             qx = float(qpos[ix])
             qy = float(qpos[iy])
@@ -385,11 +418,7 @@ class ManiSkillEnv(RobotEnv):
                 rgb_data = rgb_data.detach().cpu().numpy()
             rgb = rgb_data[0]
 
-            qpos = obs_snapshot["state"]
-            if isinstance(qpos, torch.Tensor):
-                qpos = qpos.detach().cpu().numpy()
-            if qpos.ndim == 2:
-                qpos = qpos[0]
+            qpos = self._joint_observation(obs_snapshot)
 
             segmentation_data = obs_snapshot["sensor_data"]["fetch_head"]["segmentation"]
             if isinstance(segmentation_data, torch.Tensor):
@@ -682,11 +711,7 @@ class ManiSkillEnv(RobotEnv):
         ith = joint_names.index(base_joint_names[2])
         self._qpos_base_indices = (ix, iy, ith)
 
-        qpos = self.obs["state"]
-        if isinstance(qpos, torch.Tensor):
-            qpos = qpos.detach().cpu().numpy()
-        if qpos.ndim == 2:
-            qpos = qpos[0]
+        qpos = self._joint_observation(self.obs)
         qx = float(qpos[ix])
         qy = float(qpos[iy])
         qth = float(qpos[ith])

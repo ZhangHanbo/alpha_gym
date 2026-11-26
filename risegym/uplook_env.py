@@ -43,6 +43,8 @@ from mani_skill.utils.structs import Actor, Pose
 from mani_skill.utils.structs.types import GPUMemoryConfig, SimConfig
 from mani_skill.sensors.camera import Camera
 
+from risegym.maniskill_env import _make_maniskill_env
+
 log = logging.getLogger(__name__)
 
 # ── Paths ─────────────────────────────────────────────────────────────────────
@@ -255,6 +257,8 @@ class UplookEnv:
         RNG seed for object and pose selection.
     camera_width / camera_height:
         RGB-D resolution.
+    max_episode_steps:
+        Override the registered episode limit. Use -1 for free exploration.
     """
 
     def __init__(
@@ -263,11 +267,14 @@ class UplookEnv:
         seed: int = 0,
         camera_width: int = 640,
         camera_height: int = 480,
+        *,
+        max_episode_steps: Optional[int] = None,
     ):
         self.n_objects = n_objects
         self.seed = seed
         self.camera_width = camera_width
         self.camera_height = camera_height
+        self.max_episode_steps = max_episode_steps
 
         self._rng = np.random.default_rng(seed)
         self._record: Optional[SceneRecord] = None
@@ -281,8 +288,9 @@ class UplookEnv:
         if self.env is not None:
             self.env.close()
 
-        self.env = gym.make(
+        self.env = _make_maniskill_env(
             "UplookTable-v1",
+            max_episode_steps=self.max_episode_steps,
             object_ids=object_ids,
             obs_mode="rgbd",
             reward_mode="none",
@@ -312,6 +320,8 @@ class UplookEnv:
         self,
         object_ids: Optional[List[str]] = None,
         seed: Optional[int] = None,
+        *,
+        hold_arm_pose: bool = False,
     ) -> SceneRecord:
         """Generate a random cluttered layout.
 
@@ -322,6 +332,8 @@ class UplookEnv:
             IDs at random from the full YCB catalogue.
         seed:
             Override the RNG seed for this scene.
+        hold_arm_pose:
+            Hold the Panda's reset pose while the clutter settles.
 
         Returns
         -------
@@ -342,14 +354,16 @@ class UplookEnv:
         # Reset with random placement
         place_rng = np.random.default_rng(self.seed + 1)
         obs, _ = self.env.reset(
-            options={"rng": place_rng}
+            seed=self.seed if hold_arm_pose else None,
+            options={"rng": place_rng},
         )
         self.obs = obs
 
-        # Settle physics briefly by stepping with zero action
-        zero = np.zeros(self.action_dim, dtype=np.float32)
+        settling_action = np.zeros(self.action_dim, dtype=np.float32)
+        if hold_arm_pose:
+            settling_action = self.build_action(arm=self.get_arm_joint_positions(), gripper=1.0)
         for _ in range(30):
-            obs, _, _, _, _ = self.env.step(zero)
+            obs, _, _, _, _ = self.env.step(settling_action)
         self.obs = obs
 
         final_poses = self._task.get_object_poses()

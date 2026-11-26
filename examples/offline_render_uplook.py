@@ -28,7 +28,7 @@ def main():
 
     print("Recording video...")
     video = env.record_frames(
-        output_path="output/uplook_render_output.mp4",
+        output_path="outputs/uplook_render_output.mp4",
         n_steps=60,
         fps=30,
     )
