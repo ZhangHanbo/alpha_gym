@@ -77,6 +77,8 @@ uv run --frozen --extra video python -m examples.causal_dual_franka_closed_loop 
   --seed 0 --output outputs/dual_franka_closed_loop.mp4
 ```
 
+任务执行失败时也会保存录像和轨迹，命令会返回退出码 `2`。
+
 **Live control** 使用原有的 ManiSkill 环境。按照旧分支 README 安装 ManiSkill、Pillow 和对应仿真资产，并将旧分支检出到独立工作区。
 
 ```bash

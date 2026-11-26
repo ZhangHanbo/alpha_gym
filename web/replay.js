@@ -205,7 +205,7 @@ function renderEntries(entries, path) {
   fileList.hidden = entries.length === 0;
   if (entries.length === 0) {
     showBrowserMessage(path.length === 1 && path[0] === outputs
-      ? "No recordings yet. From the repository root, run uv run --frozen python -m examples.causal_dual_franka_closed_loop --seed 0 --output outputs/dual_franka_closed_loop.mp4, then refresh."
+      ? "No recordings yet. From the repository root, run uv run --frozen --extra video python -m examples.causal_dual_franka_closed_loop --seed 0 --output outputs/dual_franka_closed_loop.mp4, then refresh."
       : "This folder is empty.");
   } else {
     browserStatus.hidden = true;
