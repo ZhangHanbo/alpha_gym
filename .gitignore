@@ -3,6 +3,9 @@
 **egg-info**
 *.mp4
 output/*
+outputs/*
+/.risegym/
+/node_modules/
 
 # Local run products and caches
 artifacts/

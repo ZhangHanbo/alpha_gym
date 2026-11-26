@@ -77,6 +77,29 @@ uv run --frozen python -m tools.validate_dual_franka_composition \
 通用评测可用 `alpha-gym-eval --tasks all --episodes 1 --policy zero` 做接口检查。
 零动作不代表任务专家；成功验收使用上述专用执行链。当前未声明的扰动会明确返回 unsupported。
 
+## 本地回放面板
+
+在仓库根目录运行 `python3 -m tools.replay_server`，然后打开 [127.0.0.1:8000](http://127.0.0.1:8000/)。
+**Recordings** 默认浏览 `outputs/`。可以使用 **Choose folder** 浏览 `output/`、`artifacts/` 或其他目录，也可以直接打开单个 MP4 文件。
+
+生成一段双 Franka 录像：
+
+```bash
+uv run --frozen --extra pybullet --extra video python -m tools.examples.causal_dual_franka_closed_loop \
+  --seed 0 --output outputs/dual_franka_closed_loop.mp4
+```
+
+任务执行失败时也会保存录像和轨迹，命令会返回退出码 `2`。
+
+**Live control** 使用原有的 ManiSkill 环境。按照旧分支 README 安装 ManiSkill、Pillow 和对应仿真资产，并将旧分支检出到独立工作区。
+
+```bash
+git worktree add --detach .risegym/legacy-replay origin/wip/replay-272736d
+python3 -m tools.replay_server --sim-python /path/to/maniskill/bin/python
+```
+
+也可以通过 `--sim-checkout` 指向已检出的旧分支。如果已有 `.risegym/sim-python` 启动脚本，服务器会自动发现它。
+
 ## 架构与文档
 
 ```text
