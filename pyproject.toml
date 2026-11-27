@@ -28,6 +28,13 @@ pybullet = ["pybullet==3.2.7"]
 remote = ["grpcio==1.78.0", "protobuf>=6.31.1,<7"]
 remote-codegen = ["grpcio-tools==1.78.0"]
 video = ["imageio>=2.31", "imageio-ffmpeg>=0.4.9", "opencv-python-headless>=4.8,<5"]
+maniskill-replay = [
+    "mani-skill==3.0.0b22",
+    "sapien==3.0.3",
+    "gymnasium==0.29.1",
+    "pytorch-kinematics==0.7.6",
+    "torch",
+]
 flexiv-rearrangement = [
     "alpha-gym[pybullet]", "imageio>=2.31", "imageio-ffmpeg>=0.4.9", "mplib==0.1.1", "trimesh>=4",
 ]
@@ -54,6 +61,7 @@ namespaces = false
 [tool.setuptools.package-data]
 "alpha_gym.remote" = ["*.proto", "*.pyi"]
 "alpha_gym.simulations.isaac.mobile_push" = ["data/*.yaml"]
+"alpha_gym.simulations.maniskill_replay" = ["uplook_scenes/*.json"]
 alpha_gym = [
     "py.typed", "assets/provenance.yaml",
     "assets/textures/*.png", "scenes/library/*.yaml",
@@ -101,13 +109,17 @@ follow_imports = "skip"
 module = [
     "google.protobuf.*",
     "grpc.*",
+    "gymnasium.*",
     "imageio.*",
     "mplib.*",
+    "mani_skill.*",
     "pymeshlab.*",
     "pyarrow.*",
     "pybullet.*",
     "pybullet_data.*",
     "pddlstream.*",
+    "pytorch_kinematics.*",
+    "sapien.*",
     "torch.*",
     "trimesh.*",
     "yaml.*",

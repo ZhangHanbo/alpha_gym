@@ -1,9 +1,14 @@
 import http.client
 import json
+import os
+import shlex
+import subprocess
+import sys
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from threading import Thread
+from unittest.mock import patch
 from urllib.parse import urlencode
 
 from tools.replay_server import ReplayServer
@@ -232,3 +237,46 @@ class ReplayServerTest(unittest.TestCase):
         self.assertEqual((status, json.loads(body)["error"]), (503, runtime["error"]))
         self.assertEqual(self.request("GET", "/")[2], b"<title>Replay</title>")
         self.assertEqual(self.request("GET", "/api/outputs")[0], 200)
+
+    def test_missing_native_dependencies_leave_recording_playback_available(self):
+        executable = self.root / "isolated-python"
+        executable.write_text(f'#!/bin/sh\nexec {shlex.quote(sys.executable)} -S "$@"\n')
+        executable.chmod(0o755)
+        self.outputs.mkdir()
+        (self.outputs / "clip.mp4").write_bytes(b"0123456789")
+        with patch.dict(os.environ, clear=True):
+            self.start_server(sim_python=str(executable))
+            status, _, body = self.request("GET", "/api/live/profiles")
+            self.assertEqual(status, 200)
+            runtime = json.loads(body)["runtime"]
+            self.assertIsNone(runtime["python"])
+            self.assertIn("Missing simulator packages", runtime["error"])
+            self.assertIn("maniskill-replay", runtime["error"])
+            self.assertNotIn("--sim-checkout", runtime["error"])
+            status, _, body = self.request("POST", "/api/live/sessions", payload={"profile": "tabletop"})
+            self.assertEqual((status, json.loads(body)["error"]), (503, runtime["error"]))
+            self.assertEqual(self.request("GET", "/")[2], b"<title>Replay</title>")
+            self.assertEqual(self.request("GET", "/api/outputs")[0], 200)
+            status, headers, body = self.request(
+                "GET", "/api/recording?path=clip.mp4", headers={"Range": "bytes=2-5"}
+            )
+            self.assertEqual((status, headers["Content-Range"], body), (206, "bytes 2-5/10", b"2345"))
+
+
+def test_dashboard_import_requires_only_standard_library():
+    environment = os.environ.copy()
+    environment.pop("PYTHONPATH", None)
+    subprocess.run(
+        [
+            sys.executable,
+            "-S",
+            "-c",
+            "import sys; import tools.replay_server; import tools.replay_sim; "
+            "assert not {'alpha_gym', 'numpy', 'PIL', 'torch', 'mani_skill', 'sapien'} & sys.modules.keys()",
+        ],
+        cwd=Path(__file__).resolve().parents[2],
+        env=environment,
+        check=True,
+        capture_output=True,
+        text=True,
+    )

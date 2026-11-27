@@ -1,7 +1,11 @@
 """Exercise the installed wheel from an isolated Python process."""
 
 import importlib.util
+import json
+import sys
+from importlib.resources import files
 from pathlib import Path
+from subprocess import run
 
 import numpy as np
 
@@ -23,6 +27,11 @@ for name in (
     "isaacsim",
 ):
     assert importlib.util.find_spec(name) is None, name
+
+replay_package = "alpha_gym.simulations.maniskill_replay"
+scene = files(replay_package).joinpath("uplook_scenes", "demo_scene.json")
+assert len(json.loads(scene.read_text(encoding="utf-8"))["object_ids"]) == 8
+run([sys.executable, "-I", "-m", f"{replay_package}.worker", "--help"], check=True)
 
 for task_id in list_tasks():
     _, env = make(task_id, sim_kwargs_override={"seed": 42, "max_episode_steps": 3})

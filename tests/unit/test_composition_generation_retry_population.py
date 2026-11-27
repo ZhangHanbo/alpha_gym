@@ -72,21 +72,34 @@ def test_windows_copy_fallback_obeys_reserve_before_file_growth(tmp_path, monkey
     assert not destination.exists()
 
 
-@pytest.mark.parametrize("stage,error_type", [
-    ("control", RuntimeError), ("control", OSError), ("control", MemoryError),
-    ("control", PermissionError), ("control", AssertionError),
-    ("validation", RuntimeError), ("validation", OSError), ("validation", MemoryError),
-])
-def test_infrastructure_and_unknown_software_failures_preserve_same_attempt(tmp_path, monkeypatch, stage, error_type):
+@pytest.mark.parametrize(
+    "stage,error_type",
+    [
+        ("control", RuntimeError),
+        ("control", OSError),
+        ("control", MemoryError),
+        ("control", PermissionError),
+        ("control", AssertionError),
+        ("validation", RuntimeError),
+        ("validation", OSError),
+        ("validation", MemoryError),
+    ],
+)
+def test_infrastructure_and_unknown_software_failures_preserve_same_attempt(
+    tmp_path, monkeypatch, stage, error_type
+):
     args = checkpoint_arguments(tmp_path)
     calls = []
+
     def generate(*unused, **kwargs):
         calls.append(kwargs["corrective_seed"])
         if stage == "control":
             raise error_type("synthetic engineering fault")
         return object()
+
     def validate(*unused):
         raise error_type("synthetic engineering fault")
+
     monkeypatch.setattr(dataset, "generate_program_rollout", generate)
     monkeypatch.setattr(dataset, "validate_rollout", validate)
     for _ in range(2):

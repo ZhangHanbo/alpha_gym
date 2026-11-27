@@ -1,4 +1,4 @@
-"""Find a legacy replay checkout and launch its live simulator worker."""
+"""Find a simulator Python and launch the packaged or an explicit legacy worker."""
 
 import argparse
 import os
@@ -15,12 +15,30 @@ import sys
 
 if sys.version_info < (3, 10):
     raise SystemExit('Python 3.10 or newer is required.')
-packages = ('risegym', 'gymnasium', 'mani_skill', 'numpy', 'PIL', 'sapien', 'torch')
+legacy = sys.argv[1] == 'tools.replay_runtime'
+package = 'risegym' if legacy else 'alpha_gym'
+packages = (package, 'gymnasium', 'mani_skill', 'numpy', 'PIL', 'sapien', 'torch', 'pytorch_kinematics')
 missing = [name for name in packages if importlib.util.find_spec(name) is None]
 if missing:
     raise SystemExit('Missing simulator packages: ' + ', '.join(missing) + '.')
+if not legacy:
+    try:
+        worker = importlib.util.find_spec(sys.argv[1])
+    except ModuleNotFoundError:
+        worker = None
+    if worker is None:
+        raise SystemExit('The installed alpha_gym does not contain the live replay worker.')
 """
-_SETUP_HELP = "Set --sim-python or RISEGYM_SIM_PYTHON to a Python environment with ManiSkill and Pillow."
+_NATIVE_WORKER = "alpha_gym.simulations.maniskill_replay.worker"
+_SETUP_HELP = (
+    "Install this checkout with python -m pip install -e '.[maniskill-replay]' "
+    "or install its wheel with the maniskill-replay extra. "
+    "Set --sim-python or RISEGYM_SIM_PYTHON to that Python environment."
+)
+_LEGACY_SETUP_HELP = (
+    "Set --sim-python or RISEGYM_SIM_PYTHON to a Python environment with the legacy RiseGym "
+    "dependencies, including ManiSkill, Pillow and pytorch-kinematics."
+)
 _CHECKOUT_HELP = "Set --sim-checkout or RISEGYM_SIM_CHECKOUT to the legacy RiseGym replay checkout."
 _LEGACY_FILES = ("risegym/__init__.py", "tools/replay_runtime.py", "tools/replay_sim.py")
 
@@ -39,12 +57,12 @@ class SimulatorRuntime:
         self.repository = Path(repository).absolute()
         self.requested = executable if executable is not None else os.environ.get("RISEGYM_SIM_PYTHON")
         requested_checkout = checkout if checkout is not None else os.environ.get("RISEGYM_SIM_CHECKOUT")
-        if requested_checkout is not None:
+        self.legacy = requested_checkout is not None
+        if self.legacy:
             self.checkout = Path(os.path.expanduser(requested_checkout)).absolute()
-        elif _has_legacy_worker(self.repository):
-            self.checkout = self.repository
         else:
-            self.checkout = self.repository / ".risegym" / "legacy-replay"
+            self.checkout = self.repository
+        self.worker_module = "tools.replay_runtime" if self.legacy else _NATIVE_WORKER
         self.python = None
         self._lock = Lock()
 
@@ -52,7 +70,7 @@ class SimulatorRuntime:
         with self._lock:
             if self.python is not None:
                 return {"python": self.python, "error": None}
-            if not _has_legacy_worker(self.checkout):
+            if self.legacy and not _has_legacy_worker(self.checkout):
                 error = f"No legacy RiseGym replay worker was found at {str(self.checkout)!r}."
                 return {"python": None, "error": f"{error} {_CHECKOUT_HELP}"}
 
@@ -72,7 +90,7 @@ class SimulatorRuntime:
                 seen.add(absolute)
                 try:
                     probe = subprocess.run(
-                        [absolute, "-c", _RUNTIME_PROBE],
+                        [absolute, "-c", _RUNTIME_PROBE, self.worker_module],
                         cwd=self.checkout,
                         env=self.worker_env(),
                         stdin=subprocess.DEVNULL,
@@ -82,18 +100,17 @@ class SimulatorRuntime:
                         timeout=5,
                     )
                 except (OSError, subprocess.TimeoutExpired):
-                    if self.requested is not None:
-                        error = f"Couldn’t check simulator Python at {absolute!r}."
+                    error = f"Couldn’t check simulator Python at {absolute!r}."
                     continue
                 if probe.returncode == 0:
                     self.python = absolute
                     return {"python": self.python, "error": None}
-                if self.requested is not None:
-                    reason = probe.stderr.strip().splitlines()
-                    error = f"Simulator Python at {absolute!r} is unavailable."
-                    if reason:
-                        error += f" {reason[-1]}"
-            return {"python": None, "error": f"{error} {_SETUP_HELP}"}
+                reason = probe.stderr.strip().splitlines()
+                error = f"Simulator Python at {absolute!r} is unavailable."
+                if reason:
+                    error += f" {reason[-1]}"
+            help_text = _LEGACY_SETUP_HELP if self.legacy else _SETUP_HELP
+            return {"python": None, "error": f"{error} {help_text}"}
 
     def _default_candidates(self):
         active_environments = (os.environ.get("VIRTUAL_ENV"), os.environ.get("CONDA_PREFIX"))
@@ -123,7 +140,7 @@ class SimulatorRuntime:
         command = [
             runtime["python"],
             "-m",
-            "tools.replay_runtime",
+            self.worker_module,
             str(descriptor),
             profile,
             str(seed),
@@ -178,7 +195,7 @@ class SimulatorProcess:
 def main():
     from tools.replay_sim import _run_worker
 
-    parser = argparse.ArgumentParser(description="Internal RiseGym live simulation worker.")
+    parser = argparse.ArgumentParser(description="Internal Alpha Gym live simulation worker.")
     parser.add_argument("descriptor", type=int)
     parser.add_argument("profile")
     parser.add_argument("seed", type=int)

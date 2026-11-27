@@ -1,4 +1,5 @@
 import os
+import shlex
 import sys
 import unittest
 from multiprocessing import Pipe
@@ -28,12 +29,33 @@ class SimulatorRuntimeTest(unittest.TestCase):
         path.chmod(0o755)
         return str(path)
 
+    def isolated_python(self):
+        executable = Path(self.executable("isolated-python"))
+        executable.write_text(f'#!/bin/sh\nexec {shlex.quote(sys.executable)} -S "$@"\n')
+        return str(executable)
+
+    def native_checkout(self, *, missing_dependency=None, worker=True):
+        package = self.repository / "alpha_gym" / "simulations" / "maniskill_replay"
+        package.mkdir(parents=True)
+        for directory in (package, package.parent, package.parent.parent):
+            (directory / "__init__.py").touch()
+        for name in ("gymnasium", "mani_skill", "numpy", "PIL", "sapien", "torch", "pytorch_kinematics"):
+            if name != missing_dependency:
+                (self.repository / f"{name}.py").touch()
+        if worker:
+            (package / "worker.py").write_text(
+                "import os, sys\n"
+                "from multiprocessing.connection import Connection\n"
+                "with Connection(int(sys.argv[1])) as connection:\n"
+                "    connection.send((os.getcwd(), sys.argv[2:], os.environ.get('PYTHONPATH')))\n"
+                "    connection.send(connection.recv())\n"
+            )
+
     def test_explicit_interpreter_beats_environment_and_repository_wrapper(self):
-        self.legacy_checkout(self.repository)
         explicit = self.executable("explicit-python")
         from_env = self.executable("environment-python")
         self.executable(".risegym/sim-python")
-        with patch.dict(os.environ, {"RISEGYM_SIM_PYTHON": from_env}):
+        with patch.dict(os.environ, {"RISEGYM_SIM_PYTHON": from_env}, clear=True):
             self.assertEqual(
                 SimulatorRuntime(self.repository, explicit).describe(),
                 {"python": explicit, "error": None},
@@ -47,7 +69,6 @@ class SimulatorRuntimeTest(unittest.TestCase):
         self.assertIn("not executable", invalid["error"])
 
     def test_repository_wrapper_beats_current_python_and_preserves_symlink_path(self):
-        self.legacy_checkout(self.repository)
         target = self.executable("actual-python")
         wrapper = self.repository / ".risegym" / "sim-python"
         wrapper.parent.mkdir()
@@ -58,19 +79,87 @@ class SimulatorRuntimeTest(unittest.TestCase):
                 {"python": str(wrapper), "error": None},
             )
 
-    def test_discover_legacy_checkout_and_use_dashboard_launcher(self):
+    def test_default_uses_current_checkout_even_when_legacy_checkout_exists(self):
         checkout = self.repository / ".risegym" / "legacy-replay"
         self.legacy_checkout(checkout)
         wrapper = self.executable(".risegym/sim-python")
         with patch.dict(os.environ, clear=True):
             runtime = SimulatorRuntime(self.repository)
-            self.assertEqual(runtime.checkout, checkout)
+            self.assertEqual(runtime.checkout, self.repository)
             self.assertEqual(runtime.describe(), {"python": wrapper, "error": None})
+
+    def test_native_worker_launches_from_current_checkout_and_exchanges_commands(self):
+        self.native_checkout()
+        executable = self.isolated_python()
+        with patch.dict(os.environ, {"PYTHONPATH": "/unrelated-environment"}, clear=True):
+            runtime = SimulatorRuntime(self.repository, executable)
+            self.assertEqual(runtime.describe(), {"python": executable, "error": None})
+            host, child = Pipe()
+            with host, child:
+                process = runtime.launch(None, (child, "fetch", 123, "ee"))
+                self.assertEqual(
+                    process.command[1:3], ["-m", "alpha_gym.simulations.maniskill_replay.worker"]
+                )
+                process.start()
+                child.close()
+                try:
+                    self.assertTrue(host.poll(5))
+                    directory, arguments, pythonpath = host.recv()
+                    self.assertEqual(Path(directory).resolve(), self.repository.resolve())
+                    self.assertEqual(arguments, ["fetch", "123", "ee"])
+                    self.assertIsNone(pythonpath)
+                    command = {"action": "move", "ee": [0, 0, 1], "gripper": True}
+                    host.send(command)
+                    self.assertTrue(host.poll(5))
+                    self.assertEqual(host.recv(), command)
+                finally:
+                    process.join(2)
+                    if process.is_alive():
+                        process.kill()
+                        process.join()
+                    process.close()
+
+    def test_native_probe_requires_end_effector_dependency_and_explains_installation(self):
+        self.native_checkout(missing_dependency="pytorch_kinematics")
+        with patch.dict(os.environ, clear=True):
+            runtime = SimulatorRuntime(self.repository, self.isolated_python()).describe()
+        self.assertIsNone(runtime["python"])
+        self.assertIn("Missing simulator packages: pytorch_kinematics.", runtime["error"])
+        self.assertIn(".[maniskill-replay]", runtime["error"])
+        self.assertIn("--sim-python", runtime["error"])
+
+    def test_native_probe_rejects_package_without_replay_worker(self):
+        self.native_checkout(worker=False)
+        with patch.dict(os.environ, clear=True):
+            runtime = SimulatorRuntime(self.repository, self.isolated_python()).describe()
+        self.assertIsNone(runtime["python"])
+        self.assertIn("does not contain the live replay worker", runtime["error"])
+
+    def test_environment_checkout_explicitly_selects_legacy_runtime(self):
+        checkout = self.repository / ".risegym" / "legacy-replay"
+        self.legacy_checkout(checkout)
+        executable = self.executable("legacy-python")
+        with patch.dict(os.environ, {"RISEGYM_SIM_CHECKOUT": str(checkout)}, clear=True):
+            runtime = SimulatorRuntime(self.repository, executable)
+            self.assertEqual(runtime.checkout, checkout)
+            host, child = Pipe()
+            with host, child:
+                process = runtime.launch(None, (child, "tabletop", 42, "joint"))
+                self.assertEqual(process.command[1:3], ["-m", "tools.replay_runtime"])
 
     def test_explicit_relative_checkout_beats_environment_and_launches_its_worker(self):
         checkout = self.repository / "legacy checkout"
         self.legacy_checkout(checkout)
-        for name in ("gymnasium", "mani_skill", "numpy", "PIL", "sapien", "torch", "tools/__init__"):
+        for name in (
+            "gymnasium",
+            "mani_skill",
+            "numpy",
+            "PIL",
+            "sapien",
+            "torch",
+            "pytorch_kinematics",
+            "tools/__init__",
+        ):
             (checkout / f"{name}.py").touch()
         (checkout / "tools" / "replay_runtime.py").write_text(
             "import os, sys\n"

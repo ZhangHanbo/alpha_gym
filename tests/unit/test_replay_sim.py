@@ -1,12 +1,17 @@
 import os
 import signal
+from io import BytesIO
 from math import sqrt
+from multiprocessing import Pipe
+from threading import Thread
 from time import monotonic, sleep
 from types import SimpleNamespace
 
 import pytest
 
-from tools.replay_sim import LiveError, LiveManager, _LiveRobot, _validate_command
+from alpha_gym.simulations.maniskill_replay import worker
+from alpha_gym.simulations.maniskill_replay.worker import _LiveRobot
+from tools.replay_sim import LiveError, LiveManager, _validate_command
 
 
 def _test_worker(connection, profile, seed, control_mode):
@@ -218,3 +223,64 @@ def test_fetch_renders_the_third_person_camera_as_rgb_bytes():
     rgb = robot.get_rgb()
     assert rgb.dtype == np.uint8
     np.testing.assert_array_equal(rgb, np.full((12, 16, 3), 127, dtype=np.uint8))
+
+
+@pytest.mark.parametrize("fail", [False, True])
+def test_packaged_worker_streams_jpeg_and_closes_robot(monkeypatch, fail):
+    import numpy as np
+    from PIL import Image
+
+    closed = []
+
+    class FakeRobot:
+        def __init__(self, profile, seed, control_mode):
+            assert (profile, seed, control_mode) == ("tabletop", 42, "joint")
+            self.ended = False
+
+        def get_rgb(self):
+            return np.full((12, 16, 3), 127, dtype=np.uint8)
+
+        def command(self, command):
+            if fail:
+                raise RuntimeError("test simulator error")
+            self.ended = command["action"] != "reset"
+
+        def close(self):
+            closed.append(True)
+
+    monkeypatch.setattr(worker, "_LiveRobot", FakeRobot)
+
+    def expect_frame(connection, expected):
+        assert connection.poll(5)
+        state, jpeg, error = connection.recv()
+        assert state == expected
+        assert error is None
+        with Image.open(BytesIO(jpeg)) as frame:
+            assert frame.format == "JPEG"
+            assert frame.size == (16, 12)
+
+    parent, child = Pipe()
+    with parent, child:
+        thread = Thread(target=worker._run_worker, args=(child, "tabletop", 42), daemon=True)
+        thread.start()
+        try:
+            expect_frame(parent, "ready")
+            parent.send({"action": "joint", "joint": 1, "direction": 1})
+            if fail:
+                assert parent.poll(5)
+                state, frame, error = parent.recv()
+                assert (state, frame) == ("error", None)
+                assert "test simulator error" in error
+            else:
+                expect_frame(parent, "ended")
+                parent.send({"action": "reset"})
+                expect_frame(parent, "ready")
+        finally:
+            if not fail or thread.is_alive():
+                try:
+                    parent.send(None)
+                except BrokenPipeError:
+                    pass
+            thread.join(5)
+        assert not thread.is_alive()
+        assert closed == [True]

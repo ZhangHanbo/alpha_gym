@@ -91,14 +91,25 @@ uv run --frozen --extra pybullet --extra video python -m tools.examples.causal_d
 
 任务执行失败时也会保存录像和轨迹，命令会返回退出码 `2`。
 
-**Live control** 使用原有的 ManiSkill 环境。按照旧分支 README 安装 ManiSkill、Pillow 和对应仿真资产，并将旧分支检出到独立工作区。
+**Live control** 使用可选的 ManiSkill 环境。请在支持 SAPIEN Vulkan 渲染的 Linux 环境中运行。Uplook 需要 YCB 资产，Fetch 需要 ReplicaCAD 资产；仅使用 Franka tabletop 时可跳过这两项下载。
 
 ```bash
-git worktree add --detach .risegym/legacy-replay origin/wip/replay-272736d
-python3 -m tools.replay_server --sim-python /path/to/maniskill/bin/python
+uv sync --locked --extra maniskill-replay
+.venv/bin/python -m mani_skill.utils.download_asset ycb
+.venv/bin/python -m mani_skill.utils.download_asset ReplicaCAD
+.venv/bin/python -m tools.replay_server
 ```
 
-也可以通过 `--sim-checkout` 指向已检出的旧分支。如果已有 `.risegym/sim-python` 启动脚本，服务器会自动发现它。
+也可以使用 `--sim-python` 或 `RISEGYM_SIM_PYTHON` 指定装有此 extra 的 Python。如果已有 `.risegym/sim-python` 启动脚本，服务器仍会自动发现它。使用旧版 RiseGym worker 时，显式传入 `--sim-checkout` 或设置 `RISEGYM_SIM_CHECKOUT`。
+
+实时模拟默认使用 GPU 渲染。若已配置兼容的 Vulkan 软件驱动，可设置 `ALPHA_GYM_REPLAY_RENDER_BACKEND=cpu`。
+
+验证三个实时场景的渲染、控制和重置：
+
+```bash
+ALPHA_GYM_TEST_MANISKILL_REPLAY=1 uv run --locked --extra maniskill-replay --with pytest \
+  pytest -q tests/integration/test_maniskill_replay_native.py
+```
 
 ## 架构与文档
 

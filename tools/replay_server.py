@@ -329,7 +329,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--port", type=int, default=8000, help="local port (default 8000)")
     parser.add_argument("--sim-python", help="Python executable for live simulation workers")
-    parser.add_argument("--sim-checkout", help="Legacy RiseGym replay checkout for live simulation workers")
+    parser.add_argument(
+        "--sim-checkout",
+        help="Explicit legacy RiseGym checkout override (default: this checkout's packaged worker)",
+    )
     args = parser.parse_args()
     if not 0 <= args.port <= 65535:
         parser.error("--port must be between 0 and 65535")
