@@ -6,14 +6,14 @@ The selected archive entry supplies the room configuration, initial scene and ro
 
 ## Install and start the host
 
-Run the installer on native Linux x86-64 with glibc 2.35+ and a supported NVIDIA Vulkan stack. `shared` installs the pinned simulator environment and ManiSkill 3.0.1. Use `service` for the MobilePush server alone. Each engine runs in its own process. [Installer details](../tools/mobilepush/README.md)
+Run the installer on native Linux x86-64 with glibc 2.35+ and a supported NVIDIA Vulkan stack. `shared` installs the pinned simulator environment and ManiSkill 3.0.1. Use `service` for the MobilePush server alone. Each engine runs in its own process. The shell installer targets Linux. On Windows, use a dedicated Python 3.11 environment with Isaac Sim 5.1, OmniGibson 3.9.0, BDDL 3.7.0, and the Alpha Gym wheel with the `isaac-integration` extra. Run `python -I -m alpha_gym.simulations.isaac.mobile_push.serve --config mobile-push.yaml --task <instance> --preflight` in that environment before starting Kit. [Installer details](../tools/mobilepush/README.md)
 
 ```bash
 bash tools/mobilepush/install.sh \
   --profile shared --prefix "$HOME/.venvs/alpha-gym-mobilepush"
 ```
 
-Write a host config such as `mobile-push.yaml`. Relative values are resolved from the config file. The external BEHAVIOR directory contains `behavior_data/behavior-1k-assets`, `behavior_data/omnigibson.key`, and the prepared OmniGibson app data. The Autolife checkout must include the original USD and its referenced layers.
+Write a host config such as `mobile-push.yaml`. Relative values are resolved from the config file. The external BEHAVIOR directory contains `behavior_data/behavior-1k-assets`, `behavior_data/omnigibson.key`, and the prepared OmniGibson app data. The Autolife checkout must include the original USD and its referenced layers. If the dataset is already installed elsewhere, set optional `paths.behavior_data` to the directory containing the assets and dataset key. Kit app data still lives under `behavior_deps_root`.
 
 ```yaml
 schema_version: 1
@@ -36,7 +36,28 @@ On a host with the prebuilt wheel installed, the `alpha-gym-isaac-mobile-push` c
 
 Set `OMNI_KIT_ACCEPT_EULA=YES` after accepting the Isaac license. The service listens on localhost. To reach it from another machine, forward the port with `ssh -N -L 50051:127.0.0.1:50051 <isaac-host>`. One server owns one task instance and one active episode. `Close` shuts down that server. The horizon is an operational step limit. The v1 archive leaves the formal experiment budgets and repeat seeds unset.
 
-Start with `--camera` to enable `render(camera="base_0_rgb")` for synchronized RGB frames.
+Start with `--camera` for synchronized `base_0_rgb` frames, or `--topdown-camera` for the static overhead `topdown_rgb` view.
+
+### Windows overhead recording
+
+Use the dedicated Windows Python environment with the packaged Alpha Gym wheel and the pinned BEHAVIOR source from `tools/mobilepush/service.in`. On a host that requires D3D12, apply `tools/mobilepush/omnigibson-windows-d3d12.patch` from the root of the dedicated BEHAVIOR source checkout. Set `OMNI_KIT_ACCEPT_EULA=YES` in the server shell after accepting the Isaac license.
+
+```powershell
+.\tools\mobilepush\launch_windows.ps1 -PythonEnv D:\alpha-gym-mobilepush\venv `
+  -Config D:\alpha-gym-mobilepush\mobile-push.yaml `
+  -Task same_room_house_upper_living_room_0_setup_a -Camera topdown
+```
+
+Once the server announces readiness, run the recorder from the client environment with `remote` and FFmpeg installed. The selected overhead preset uses a near clipping plane matched to the three-object House Upper test scene. Inspect framing when using another layout.
+
+```bash
+python tools/mobilepush/record_topdown.py --endpoint 127.0.0.1:50051 \
+  --instance same_room_house_upper_living_room_0_setup_a \
+  --manifest /path/to/v1/manifest.json --output artifacts/mobilepush-topdown
+```
+
+The recorder writes an MP4, control trace, and JSON report, then the client closes the server. Its seeded movements exercise the transport, physics clock and RGB path. They do not measure task success.
+
 
 ## Use the environment
 

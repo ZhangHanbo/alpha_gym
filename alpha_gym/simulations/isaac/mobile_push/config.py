@@ -19,8 +19,12 @@ class PathConfig:
     source_file: Path
     paths: Mapping[str, Path]
 
+    @property
+    def behavior_data(self) -> Path:
+        return self.paths.get("behavior_data", self.paths["behavior_deps_root"] / "behavior_data")
+
     def checks(self) -> dict[str, tuple[Path, bool]]:
-        behavior_data = self.paths["behavior_deps_root"] / "behavior_data"
+        behavior_data = self.behavior_data
         autolife = self.paths["autolife_sim_root"]
         archive_root = self.paths["archive_root"]
         targets = {
@@ -58,7 +62,9 @@ def load_paths(config_file: str | Path) -> PathConfig:
         raise ValueError("Expected a MobilePush paths mapping")
 
     resolved = {}
-    for name in _PATHS:
+    for name in (*_PATHS, "behavior_data"):
+        if name == "behavior_data" and name not in values:
+            continue
         value = values.get(name)
         if not isinstance(value, str) or not value.strip():
             raise ValueError(f"Missing or invalid MobilePush path: {name}")

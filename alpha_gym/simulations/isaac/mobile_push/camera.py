@@ -11,7 +11,7 @@ CAMERA_HEIGHT = 480
 
 
 class MobilePushCamera:
-    def __init__(self, driver: Any, robot_origin: list[float]) -> None:
+    def __init__(self, driver: Any, robot_origin: list[float], *, topdown: bool = False) -> None:
         from isaacsim.sensors.camera import Camera
         from pxr import Gf
 
@@ -31,7 +31,12 @@ class MobilePushCamera:
         self.sim = driver.og.sim
         eye = Gf.Vec3d(*(np.asarray(robot_origin) + [0.8, 2.2, 1.6]))
         target = Gf.Vec3d(*(np.asarray(robot_origin) + [0.0, 0.0, 0.65]))
-        rotation = Gf.Matrix4d().SetLookAt(eye, target, Gf.Vec3d(0, 0, 1)).GetInverse().ExtractRotationQuat()
+        up = Gf.Vec3d(0, 0, 1)
+        if topdown:
+            target = Gf.Vec3d(*(np.asarray(robot_origin) + [0.0, 0.3, 0.0]))
+            eye = target + Gf.Vec3d(0, 0, 6.0)
+            up = Gf.Vec3d(0, 1, 0)
+        rotation = Gf.Matrix4d().SetLookAt(eye, target, up).GetInverse().ExtractRotationQuat()
         with self.sim.editing_usd():
             self.camera = SynchronizedCamera(
                 prim_path="/World/MobilePushCamera",
@@ -46,6 +51,8 @@ class MobilePushCamera:
             )
             self.camera.set_horizontal_aperture(0.036)
             self.camera.set_focal_length(0.018)
+            if topdown:
+                self.camera.set_clipping_range(4.0, 30.0)
             self.camera.initialize()
 
     def capture(self, native_time: float) -> dict[str, Any]:

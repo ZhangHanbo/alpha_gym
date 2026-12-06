@@ -1,0 +1,12 @@
+--- a/OmniGibson/omnigibson/simulator.py
++++ b/OmniGibson/omnigibson/simulator.py
+@@ -171,6 +171,9 @@
+     # e.g. when an attachment joint is being created due to contacts (create_joint calls og.sim.render() internally).
+     gpu_id = None if gm.GPU_ID is None else int(gm.GPU_ID)
+     config_kwargs = {"headless": gm.HEADLESS or bool(gm.REMOTE_STREAMING), "multi_gpu": False}
++    if os.name == "nt":
++        config_kwargs["extra_args"] = ["--/app/vulkan=false"]
++
+     if gpu_id is not None:
+         config_kwargs["active_gpu"] = gpu_id
+         config_kwargs["physics_gpu"] = gpu_id

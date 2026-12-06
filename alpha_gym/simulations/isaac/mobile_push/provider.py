@@ -50,6 +50,7 @@ class MobilePushProvider:
         *,
         horizon: int = DIAGNOSTIC_HORIZON,
         camera: bool = False,
+        topdown: bool = False,
         configure_drives: Callable[[Any, Any, Path, str], dict] = apply_autolife_motion_drives,
     ) -> None:
         if isinstance(horizon, bool) or not isinstance(horizon, int) or horizon <= 0:
@@ -60,7 +61,8 @@ class MobilePushProvider:
         self.instance_id = task.spec.task_group_id
         self.archive_sha256 = task.file_hashes[str(task.archive_root / "manifest.json")]
         self.checksums_sha256 = task.file_hashes[str(task.archive_root / "checksums.json")]
-        self.camera_enabled = camera
+        self.camera_enabled = camera or topdown
+        self.camera_name = "topdown_rgb" if topdown else DEFAULT_CAMERA
         self.camera: Any = None
         self.control_step = 0
         self._closed = False
@@ -104,7 +106,7 @@ class MobilePushProvider:
         if self.camera_enabled:
             from .camera import CAMERA_HEIGHT, CAMERA_WIDTH
 
-            cameras[DEFAULT_CAMERA] = {
+            cameras[self.camera_name] = {
                 "width": CAMERA_WIDTH,
                 "height": CAMERA_HEIGHT,
                 "rgb_dtype": "uint8",
@@ -235,7 +237,11 @@ class MobilePushProvider:
         if self.camera_enabled:
             from .camera import MobilePushCamera
 
-            self.camera = MobilePushCamera(self.scene, robot["asset_root_pose"]["position_world_m"])
+            self.camera = MobilePushCamera(
+                self.scene,
+                robot["asset_root_pose"]["position_world_m"],
+                topdown=self.camera_name == "topdown_rgb",
+            )
         if self.scene.clock() != before:
             raise RuntimeError("Restoring the frozen MobilePush snapshot advanced physics")
         self.task.assert_files_unchanged()
@@ -298,8 +304,8 @@ class MobilePushProvider:
         return self.control_step, physics_step - self._origin_physics_step, time - self._origin_time
 
     def render(self, camera: str) -> Record:
-        if camera != DEFAULT_CAMERA or self.camera is None:
-            raise ValueError("MobilePush RGB camera is unavailable; launch with --camera")
+        if camera != self.camera_name or self.camera is None:
+            raise ValueError("MobilePush RGB camera is unavailable; launch with --camera or --topdown-camera")
         before = self.clock()
         frame = self.camera.capture(self.scene.clock()[1])
         if self.clock() != before:

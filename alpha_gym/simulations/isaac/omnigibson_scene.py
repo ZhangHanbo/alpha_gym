@@ -27,8 +27,11 @@ def plain(value: Any) -> Any:
 class OmniGibsonScene:
     """Own the stage and consume native OmniGibson layout and state dictionaries."""
 
-    def __init__(self, behavior_deps_root: Path, *, og: Any = None, gpu_id: int = 0) -> None:
+    def __init__(
+        self, behavior_deps_root: Path, *, behavior_data: Path | None = None, og: Any = None, gpu_id: int = 0
+    ) -> None:
         self.behavior_deps_root, self.og, self.gpu_id = behavior_deps_root, og, gpu_id
+        self.behavior_data = behavior_data or behavior_deps_root / "behavior_data"
         self.env: Any = None
         self._owns_stage = False
         self._closed = False
@@ -39,7 +42,7 @@ class OmniGibsonScene:
         if os.environ.get("OMNI_KIT_ACCEPT_EULA") != "YES":
             raise ValueError("Activate the licensed Isaac environment with OMNI_KIT_ACCEPT_EULA=YES")
         os.environ.update(
-            OMNIGIBSON_DATA_PATH=str(self.behavior_deps_root / "behavior_data"),
+            OMNIGIBSON_DATA_PATH=str(self.behavior_data),
             OMNIGIBSON_APPDATA_PATH=str(self.behavior_deps_root / "omnigibson_appdata"),
             OMNIGIBSON_HEADLESS="1",
             OMNIGIBSON_GPU_ID=str(self.gpu_id),

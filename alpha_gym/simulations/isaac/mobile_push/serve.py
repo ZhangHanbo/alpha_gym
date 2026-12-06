@@ -20,8 +20,8 @@ from .runtime_tasks import ArchivedTaskCatalog
 def _preflight(paths: PathConfig) -> dict:
     report = inspect_environment()
     blockers = report["blockers"]
-    if platform.system() != "Linux" or platform.machine() not in {"x86_64", "AMD64"}:
-        blockers.append("MobilePush's Isaac deployment requires native Linux x86-64")
+    if platform.system() not in {"Linux", "Windows"} or platform.machine() not in {"x86_64", "AMD64"}:
+        blockers.append("MobilePush requires native Linux or Windows x86-64")
     versions = {}
     for package, expected in (("omnigibson", "3.9.0"), ("bddl", "3.7.0")):
         try:
@@ -54,7 +54,9 @@ def main() -> None:
     )
     parser.add_argument("--port", type=int, default=50051)
     parser.add_argument("--gpu-id", type=int, default=0)
-    parser.add_argument("--camera", action="store_true", help="enable the calibrated base_0_rgb view")
+    cameras = parser.add_mutually_exclusive_group()
+    cameras.add_argument("--camera", action="store_true", help="enable the calibrated base_0_rgb view")
+    cameras.add_argument("--topdown-camera", action="store_true", help="enable topdown_rgb")
     parser.add_argument("--ready-file", type=Path)
     args = parser.parse_args()
     if not 0 <= args.port <= 65535 or args.horizon <= 0 or args.gpu_id < 0:
@@ -89,10 +91,14 @@ def main() -> None:
 
     assert task is not None
     stop = threading.Event()
-    scene = OmniGibsonScene(paths.paths["behavior_deps_root"], gpu_id=args.gpu_id)
+    scene = OmniGibsonScene(
+        paths.paths["behavior_deps_root"], behavior_data=paths.behavior_data, gpu_id=args.gpu_id
+    )
 
     def create_provider() -> MobilePushProvider:
-        provider = MobilePushProvider(scene, task, horizon=args.horizon, camera=args.camera)
+        provider = MobilePushProvider(
+            scene, task, horizon=args.horizon, camera=args.camera, topdown=args.topdown_camera
+        )
         # OmniGibson installs a SIGINT handler during import. Keep RPC/server cleanup on the main thread.
         for signum in (signal.SIGINT, signal.SIGTERM):
             signal.signal(signum, lambda *_: stop.set())
