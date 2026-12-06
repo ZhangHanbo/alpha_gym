@@ -50,6 +50,7 @@ jobs:
           bash tools/mobilepush/launch.sh "$PWD/.venv" --help
           bash tools/mobilepush/install.sh --profile shared --prefix /tmp/alpha-gym-mobilepush --dry-run
           .venv/bin/python -I tools/mobilepush/probe.py --help
+          .venv/bin/python -I tools/mobilepush/record_topdown.py --help
       - name: Test optional extras in separate installed environments
         run: |
           uv build --wheel

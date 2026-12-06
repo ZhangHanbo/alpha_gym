@@ -105,21 +105,7 @@ def record(client: Client, instance: str, archive_sha256: str, seed: int, output
     }
 
 
-def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--endpoint", default="127.0.0.1:50051")
-    parser.add_argument("--instance", required=True)
-    parser.add_argument("--manifest", type=Path, required=True)
-    parser.add_argument("--output", type=Path, required=True)
-    parser.add_argument("--seed", type=int, default=23)
-    args = parser.parse_args()
-    ffmpeg = shutil.which("ffmpeg")
-    if ffmpeg is None:
-        parser.error("ffmpeg must be on PATH")
-    archive_sha256 = hashlib.sha256(args.manifest.read_bytes()).hexdigest()
-    args.output.mkdir(parents=True, exist_ok=False)
-    with Client(args.endpoint, timeout=180) as client:
-        report = record(client, args.instance, archive_sha256, args.seed, args.output)
+def encode_recording(output: Path, report: dict, ffmpeg: str) -> None:
     subprocess.run(
         [
             ffmpeg,
@@ -135,7 +121,7 @@ def main() -> None:
             "-framerate",
             str(report["fps"]),
             "-i",
-            str(args.output / "frames.rgb"),
+            str(output / "frames.rgb"),
             "-c:v",
             "libx264",
             "-crf",
@@ -144,12 +130,30 @@ def main() -> None:
             "yuv420p",
             "-movflags",
             "+faststart",
-            str(args.output / "mobilepush-topdown-random.mp4"),
+            str(output / "mobilepush-topdown-random.mp4"),
         ],
         check=True,
     )
-    (args.output / "frames.rgb").unlink()
-    (args.output / "report.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+    (output / "frames.rgb").unlink()
+    (output / "report.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--endpoint", default="127.0.0.1:50051")
+    parser.add_argument("--instance", required=True)
+    parser.add_argument("--manifest", type=Path, required=True)
+    parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--seed", type=int, default=23)
+    args = parser.parse_args()
+    ffmpeg = shutil.which("ffmpeg")
+    if ffmpeg is None:
+        parser.error("ffmpeg must be on PATH")
+    archive_sha256 = hashlib.sha256(args.manifest.read_bytes()).hexdigest()
+    args.output.mkdir(parents=True, exist_ok=False)
+    with Client(args.endpoint, timeout=180) as client:
+        report = record(client, args.instance, archive_sha256, args.seed, args.output)
+    encode_recording(args.output, report, ffmpeg)
 
 
 if __name__ == "__main__":

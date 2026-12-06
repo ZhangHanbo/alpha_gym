@@ -105,6 +105,8 @@ All 40 original instances can be selected. The loader verifies the selected runt
 
 ## Native acceptance probe
 
+The [fixed regression matrix](MOBILE_PUSH_TEST_PLAN.md) covers portable tests and the opt-in native Windows acceptance.
+
 The SDK-only probe verifies two zero-step resets and can run the original base and arm motion checks. Set `mobilepush_manifest_sha` to the SHA-256 of the local v1 `manifest.json`.
 
 ```bash
