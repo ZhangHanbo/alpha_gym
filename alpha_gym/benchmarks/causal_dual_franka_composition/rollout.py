@@ -15,6 +15,7 @@ from alpha_gym.benchmarks.causal_dual_franka.expert import (
     ExpertResult,
 )
 from alpha_gym.benchmarks.causal_dual_franka.programs import MoveBlockTask
+from alpha_gym.benchmarks.causal_dual_franka_composition.episode import score_program
 from alpha_gym.benchmarks.causal_dual_franka_composition.legacy_schema import ProgramSpec
 from alpha_gym.benchmarks.causal_dual_franka_composition.scene import (
     CompositionSceneSpec,
@@ -828,14 +829,12 @@ def generate_program_rollout(
                     name: env.world.robots[name].arm_qpos().round(8).tolist() for name in env.robot_names
                 },
             }
-        initial_objects = {
-            name: env.world.entity_state(name).pose_wxyz.copy() for name in env.world.object_names
-        }
+        initial_objects = {name: env.entity_state(name).pose_wxyz[:3].copy() for name in env.world.object_names}
         recorder = TraceRecorder(env)
         selections = select_objects(scene, program, expert_seed=expert_seed)
         corrective_records: list[dict[str, Any]] = []
         final_targets: dict[int, int] = {}
-        final_target_positions: dict[int, np.ndarray] = {}
+        final_tasks: list[MoveBlockTask] = []
         target_slot_counts = {0: 0, 1: 0, 2: 0}
         segment_index = 0
         try:
@@ -900,32 +899,20 @@ def generate_program_rollout(
                         result=result,
                     )
                     final_targets[object_id] = int(clause.target)
-                    final_target_positions[object_id] = task.target_position.copy()
+                    final_tasks.append(task)
                     segment_index += 1
             arrays = recorder.arrays()
         finally:
             recorder.close()
 
-        for object_id in final_targets:
-            position = env.world.entity_state(f"block_{object_id}").pose_wxyz[:3]
-            if float(np.max(np.abs(position[:2] - final_target_positions[object_id][:2]))) > 0.10:
+        score = score_program(env, tuple(final_tasks), initial_objects, require_settled=False)
+        for task in final_tasks:
+            if not score.target_results[task.object_name]:
                 raise ExpertFailure(
                     "PROGRAM_PREDICATE_FAILED",
-                    f"object {object_id} is outside target {final_targets[object_id]}",
+                    f"object {task.physical_object_id} is outside target {task.target_id}",
                 )
-        unrequested = set(range(len(scene.legacy_colors))) - set(final_targets)
-        max_unrequested = max(
-            (
-                float(
-                    np.linalg.norm(
-                        env.world.entity_state(f"block_{object_id}").pose_wxyz[:3]
-                        - initial_objects[f"block_{object_id}"][:3]
-                    )
-                )
-                for object_id in unrequested
-            ),
-            default=0.0,
-        )
+        max_unrequested = score.max_unrequested_displacement_m
         if max_unrequested > 0.015:
             raise ExpertFailure(
                 "PROGRAM_COLLATERAL",

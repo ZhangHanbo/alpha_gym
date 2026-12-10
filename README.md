@@ -79,7 +79,16 @@ uv run --frozen --extra video python -m examples.causal_dual_franka_closed_loop 
 
 任务执行失败时也会保存录像和轨迹，命令会返回退出码 `2`。
 
-**Live control** 使用原有的 ManiSkill 环境。按照旧分支 README 安装 ManiSkill、Pillow 和对应仿真资产，并将旧分支检出到独立工作区。
+**Live control** 可按机器人、环境和任务 ID 选择双 Franka、Franka composition、双 Flexiv T08 以及原有的 ManiSkill 场景。
+PyBullet 任务支持双臂手动控制、重置和目标状态查看。手动检查 T08 场景只需基础依赖。
+
+```bash
+uv sync --frozen
+python3 -m tools.replay_server
+```
+
+面板自动发现仓库的 `.venv`，也可以通过 `--benchmark-python` 指定 PyBullet 环境的 Python。
+使用原有 ManiSkill 场景时，按照旧分支 README 安装 ManiSkill、Pillow 和对应仿真资产，并将旧分支检出到独立工作区。
 
 ```bash
 git worktree add --detach .risegym/legacy-replay origin/wip/replay-272736d

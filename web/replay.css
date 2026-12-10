@@ -413,7 +413,9 @@ video,
 }
 
 .simulator-controls select {
+  display: block;
   width: 100%;
+  min-width: 0;
   min-height: 2.5rem;
   padding: 0.375rem 0.5rem;
   border: 1px solid #cbd3e4;
@@ -424,13 +426,47 @@ video,
   font-size: 0.9375rem;
 }
 
+.simulator-controls select:disabled {
+  background: #f6f7fb;
+  color: #4f5d77;
+  opacity: 1;
+}
+
 .simulator-controls select:focus-visible {
   outline: 2px solid #353f91;
   outline-offset: 2px;
 }
 
-.simulator-controls select + label {
+.simulator-field + .simulator-field {
   margin-top: 0.75rem;
+}
+
+.simulator-field {
+  min-width: 0;
+}
+
+.simulator-task-detail {
+  margin-top: 0.375rem;
+  color: #4f5d77;
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.simulator-task-detail p {
+  margin: 0;
+}
+
+.simulator-task-detail p:empty {
+  display: none;
+}
+
+#simulator-task-id,
+.live-task-id {
+  color: #63708a;
+  font-family: ui-monospace, monospace;
+  font-size: 0.75rem;
+  overflow-wrap: anywhere;
 }
 
 .simulator-actions {
@@ -535,6 +571,88 @@ kbd {
   content: "";
 }
 
+.live-task-panel {
+  padding: 1rem 1.125rem;
+  border-top: 1px solid #dce3ee;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.live-task-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.75rem;
+}
+
+.live-task-header h3 {
+  margin: 0;
+  font-size: 0.9375rem;
+}
+
+.live-task-progress,
+.live-task-id,
+.live-task-instruction {
+  margin: 0;
+}
+
+.live-task-progress {
+  color: #4f5d77;
+}
+
+.live-task-progress[data-success="true"] {
+  color: #165e46;
+  font-weight: 650;
+}
+
+.live-task-instruction {
+  margin-top: 0.375rem;
+}
+
+.task-objectives {
+  display: grid;
+  gap: 0.375rem;
+  margin: 0.625rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.task-objectives li {
+  display: grid;
+  grid-template-columns: 1rem minmax(0, 1fr);
+  align-items: start;
+  gap: 0.5rem;
+}
+
+.objective-mark {
+  display: grid;
+  place-items: center;
+  width: 1rem;
+  height: 1rem;
+  margin-top: 0.125rem;
+  border: 1px solid #a8b4c8;
+  border-radius: 50%;
+  font-size: 0.6875rem;
+  line-height: 1;
+}
+
+[data-done="true"] > .objective-mark {
+  border-color: #b6ddce;
+  background: #e4f4ed;
+  color: #165e46;
+  font-weight: 700;
+}
+
+.live-task-notice {
+  margin: 0.625rem 0 0;
+  padding: 0.375rem 0.625rem;
+  border-left: 2px solid #bb6572;
+  background: #fcf4f5;
+  color: #902b3c;
+}
+
 .visually-hidden {
   position: absolute;
   width: 1px;
@@ -561,6 +679,26 @@ kbd {
   }
 }
 
+@media (min-width: 36.01rem) and (max-width: 52rem) {
+  .simulator-controls {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+
+  .simulator-controls .simulator-field,
+  .simulator-actions,
+  .simulator-status {
+    margin-top: 0;
+  }
+
+  .simulator-task-field,
+  .simulator-actions,
+  .simulator-status {
+    grid-column: 1 / -1;
+  }
+}
+
 @media (max-width: 36rem) {
   .shell {
     width: calc(100% - 2rem);
@@ -568,5 +706,10 @@ kbd {
 
   .workspace {
     padding-block: 1rem;
+  }
+
+  .simulator-controls select {
+    min-height: 2.75rem;
+    font-size: 1rem;
   }
 }

@@ -15,14 +15,16 @@ class FakeLiveManager:
         self.session = None
         self.command_payload = None
         self.control_mode = None
+        self.task_id = None
 
     def profiles(self):
         return [{"id": "tabletop", "label": "Franka tabletop", "base": False, "ee": True}]
 
-    def create(self, profile, *, control_mode):
+    def create(self, profile, *, control_mode="joint", task_id=None):
         if profile != "tabletop":
             raise LiveError(400, "Unknown simulation profile.")
         self.control_mode = control_mode
+        self.task_id = task_id
         self.session = {"id": "sample", "state": "starting", "frameVersion": 0, "error": None}
         return self.session
 
@@ -174,9 +176,13 @@ class ReplayServerTest(unittest.TestCase):
         self.assertEqual(self.request("GET", session)[0], 404)
         invalid = {"profile": "tabletop", "controlMode": "something else"}
         self.assertEqual(self.request("POST", sessions, payload=invalid)[0], 400)
-        ee = {"profile": "tabletop", "controlMode": "ee"}
+        for invalid_id in (None, "", 42):
+            invalid_task = {"profile": "tabletop", "taskId": invalid_id}
+            self.assertEqual(self.request("POST", sessions, payload=invalid_task)[0], 400)
+        ee = {"profile": "tabletop", "controlMode": "ee", "taskId": "PickCube-v1"}
         self.assertEqual(self.request("POST", sessions, payload=ee)[0], 202)
         self.assertEqual(self.manager.control_mode, "ee")
+        self.assertEqual(self.manager.task_id, "PickCube-v1")
         command = {"action": "ee", "axis": "z", "direction": 1}
         self.assertEqual(self.request("POST", session + "/command", payload=command)[0], 202)
         self.assertEqual(self.manager.command_payload, command)

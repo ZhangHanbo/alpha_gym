@@ -1,6 +1,7 @@
 import os
 import signal
 from math import sqrt
+from multiprocessing import get_context
 from time import monotonic, sleep
 from types import SimpleNamespace
 
@@ -17,6 +18,16 @@ def _test_worker(connection, profile, seed, control_mode):
                 connection.send(("ready", b"initial frame", None))
             else:
                 connection.send(("ended", b"final frame", None))
+
+
+def _test_benchmark_worker(connection, profile, seed, control_mode, task_id):
+    assert (profile, seed, control_mode, task_id) == ("test-dual", 0, "ee", "second")
+    with connection:
+        connection.send(("ready", b"initial frame", None, {"taskId": task_id, "success": False}))
+        command = connection.recv()
+        assert command == {"action": "move", "forward": 0, "turn": 0, "ee": [0, 0, 1], "arm": "right"}
+        connection.send(("ended", b"final frame", None, {"taskId": task_id, "success": True}))
+        assert connection.recv() is None
 
 
 def _failing_worker(connection, profile, seed, control_mode):
@@ -81,6 +92,37 @@ def test_live_worker_is_reaped_when_no_requests_arrive():
         while manager._session is not None and monotonic() < deadline:
             sleep(0.02)
         manager.create("tabletop")
+    finally:
+        manager.close()
+
+
+def test_benchmark_session_selects_task_and_routes_arm_commands_and_progress():
+    profile = {
+        "id": "test-dual", "base": False, "joint": False, "ee": True, "arms": ["left", "right"],
+        "tasks": [{"id": "first"}, {"id": "second"}],
+    }
+    runtime = SimpleNamespace(
+        profiles=lambda: [profile],
+        launch=lambda _worker, args: get_context("spawn").Process(target=_test_benchmark_worker, args=args),
+    )
+    manager = LiveManager(benchmark_runtime=runtime)
+    try:
+        assert manager.profiles()[-1] == profile
+        for options in ({}, {"task_id": "other"}, {"task_id": "second", "control_mode": "joint"}):
+            with pytest.raises(LiveError) as invalid:
+                manager.create("test-dual", **options)
+            assert invalid.value.status == 400
+
+        session_id = manager.create("test-dual", task_id="second")["id"]
+        ready = _wait_for_state(manager, session_id, "ready")
+        assert ready["task"] == {"taskId": "second", "success": False}
+        command = {"action": "move", "ee": [0, 0, 1], "arm": "right"}
+        with pytest.raises(LiveError) as invalid:
+            manager.command(session_id, {**command, "arm": "third"})
+        assert invalid.value.status == 400
+        assert manager.command(session_id, command)["state"] == "busy"
+        assert _wait_for_state(manager, session_id, "ended")["task"]["success"] is True
+        assert manager.frame(session_id) == b"final frame"
     finally:
         manager.close()
 
@@ -180,6 +222,8 @@ def test_fetch_base_commands_finish_with_zero_velocity(command, velocity, arm, g
     robot.arm_high = np.ones(7)
     robot.gripper_target = -1.0
     steps = []
+    camera_steps = []
+    robot.follow_camera = SimpleNamespace(advance=lambda: camera_steps.append(len(steps)))
 
     def step(action):
         steps.append(action.copy())
@@ -192,6 +236,7 @@ def test_fetch_base_commands_finish_with_zero_velocity(command, velocity, arm, g
     )
     robot.command(command)
     assert len(steps) == 5
+    assert camera_steps == [1, 2, 3, 4, 5]
     np.testing.assert_allclose(steps[0][11:], velocity)
     np.testing.assert_array_equal(steps[-1][11:], [0, 0])
     assert all(action[0] == pytest.approx(arm) and action[7] == gripper for action in steps)
@@ -203,12 +248,10 @@ def test_fetch_renders_the_third_person_camera_as_rgb_bytes():
     robot.np = np
     robot.profile = "fetch"
 
-    def render_rgb_array(*, camera_name):
-        assert camera_name == "robot_render_camera"
+    def render():
         return np.full((1, 12, 16, 3), 0.5, dtype=np.float32)
 
-    gym_env = SimpleNamespace(unwrapped=SimpleNamespace(render_rgb_array=render_rgb_array))
-    robot.env = SimpleNamespace(env=gym_env)
+    robot.follow_camera = SimpleNamespace(render=render)
     rgb = robot.get_rgb()
     assert rgb.dtype == np.uint8
     np.testing.assert_array_equal(rgb, np.full((12, 16, 3), 127, dtype=np.uint8))

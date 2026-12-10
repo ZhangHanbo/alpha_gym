@@ -140,10 +140,15 @@ class CausalDualFrankaEnv:
     def _success(self) -> bool:
         if self.task is None:
             return False
-        state = self.world.entity_state(self.task.object_name)
+        return self.task_succeeded(self.task)
+
+    def task_succeeded(self, task: MoveBlockTask) -> bool:
+        """Evaluate a placement without changing the active task or stepping physics."""
+
+        state = self.world.entity_state(task.object_name)
         position = state.pose_wxyz[:3]
-        target = self.task.target_position
-        tolerance = float(self.task.target_tolerance_m)
+        target = task.target_position
+        tolerance = float(task.target_tolerance_m)
         return bool(
             abs(position[0] - target[0]) <= tolerance
             and abs(position[1] - target[1]) <= tolerance

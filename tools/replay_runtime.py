@@ -1,4 +1,4 @@
-"""Find a legacy replay checkout and launch its live simulator worker."""
+"""Find a legacy RiseGym checkout and launch the dashboard worker against it."""
 
 import argparse
 import os
@@ -22,12 +22,19 @@ if missing:
 """
 _SETUP_HELP = "Set --sim-python or RISEGYM_SIM_PYTHON to a Python environment with ManiSkill and Pillow."
 _CHECKOUT_HELP = "Set --sim-checkout or RISEGYM_SIM_CHECKOUT to the legacy RiseGym replay checkout."
-_LEGACY_FILES = ("risegym/__init__.py", "tools/replay_runtime.py", "tools/replay_sim.py")
+_WORKER_BOOTSTRAP = """
+import sys
+
+sys.path.insert(0, sys.argv.pop(1))
+from tools.replay_runtime import main
+sys.path.pop(0)
+main()
+"""
 
 
-def _has_legacy_worker(checkout):
+def _has_legacy_checkout(checkout):
     try:
-        return all((checkout / path).is_file() for path in _LEGACY_FILES)
+        return (checkout / "risegym" / "__init__.py").is_file()
     except OSError:
         return False
 
@@ -41,7 +48,7 @@ class SimulatorRuntime:
         requested_checkout = checkout if checkout is not None else os.environ.get("RISEGYM_SIM_CHECKOUT")
         if requested_checkout is not None:
             self.checkout = Path(os.path.expanduser(requested_checkout)).absolute()
-        elif _has_legacy_worker(self.repository):
+        elif _has_legacy_checkout(self.repository):
             self.checkout = self.repository
         else:
             self.checkout = self.repository / ".risegym" / "legacy-replay"
@@ -52,8 +59,8 @@ class SimulatorRuntime:
         with self._lock:
             if self.python is not None:
                 return {"python": self.python, "error": None}
-            if not _has_legacy_worker(self.checkout):
-                error = f"No legacy RiseGym replay worker was found at {str(self.checkout)!r}."
+            if not _has_legacy_checkout(self.checkout):
+                error = f"No legacy RiseGym package was found at {str(self.checkout)!r}."
                 return {"python": None, "error": f"{error} {_CHECKOUT_HELP}"}
 
             candidates = [self.requested] if self.requested is not None else self._default_candidates()
@@ -120,8 +127,10 @@ class SimulatorRuntime:
             raise LiveError(503, runtime["error"])
         connection, profile, seed, control_mode = arguments
         descriptor = connection.fileno()
+        # Load our tools package while keeping the legacy checkout as the source of risegym.
+        dashboard_root = Path(__file__).resolve().parents[1]
         command = [
-            runtime["python"], "-m", "tools.replay_runtime", str(descriptor),
+            runtime["python"], "-c", _WORKER_BOOTSTRAP, str(dashboard_root), str(descriptor),
             profile, str(seed), control_mode,
         ]
         return SimulatorProcess(command, descriptor, self.checkout, self.worker_env())

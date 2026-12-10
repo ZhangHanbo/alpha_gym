@@ -3,8 +3,15 @@
   const liveTab = document.querySelector("#live-tab");
   const recordingsView = document.querySelector("#recordings-view");
   const liveView = document.querySelector("#live-view");
+  const robotSelect = document.querySelector("#simulator-robot");
   const profileSelect = document.querySelector("#simulator-profile");
+  const taskSelect = document.querySelector("#simulator-task");
+  const taskDetail = document.querySelector("#simulator-task-detail");
+  const taskLabel = document.querySelector("#simulator-task-label");
+  const taskId = document.querySelector("#simulator-task-id");
   const controlSelect = document.querySelector("#simulator-control-mode");
+  const armField = document.querySelector("#arm-field");
+  const armSelect = document.querySelector("#simulator-arm");
   const startButton = document.querySelector("#start-simulation");
   const resetButton = document.querySelector("#reset-simulation");
   const stopButton = document.querySelector("#stop-simulation");
@@ -19,6 +26,13 @@
   const cartesianKeys = document.querySelectorAll("[data-ee-key]");
   const cartesianNote = document.querySelector("#cartesian-note");
   const fetchKeys = document.querySelectorAll("[data-fetch-key]");
+  const gripperKeyRow = document.querySelector("[data-gripper-key]");
+  const liveTask = document.querySelector("#live-task");
+  const liveTaskId = document.querySelector("#live-task-id");
+  const liveTaskInstruction = document.querySelector("#live-task-instruction");
+  const liveTaskObjectives = document.querySelector("#live-task-objectives");
+  const liveTaskProgress = document.querySelector("#live-task-progress");
+  const liveTaskNotice = document.querySelector("#live-task-notice");
 
   const liveApi = "/api/live";
   const baseKeys = new Set(["w", "s", "a", "d"]);
@@ -34,11 +48,26 @@
     ended: "Episode ended. Reset to continue.",
     error: "The simulation stopped with an error.",
   };
+  const panda = { id: "panda", label: "Franka Panda" };
+  const legacyRobots = new Map([
+    ["tabletop", panda],
+    ["uplook", panda],
+    ["fetch", { id: "fetch", label: "Fetch" }],
+  ]);
+  const armLabels = { left: "Left arm", right: "Right arm" };
   let profiles = [];
+  let legacyRuntime;
+  let benchmarkRuntime;
   let loadingProfiles = false;
+  let selectedProfile;
+  let tasks = [];
+  let arms = [];
   let hasBase = false;
   let hasEndEffector = false;
+  let hasJoints = false;
+  let hasGripper = false;
   let preferredMode = "ee";
+  let lastTaskState = "";
   let session;
   let sessionVersion = 0;
   let statusVersion = 0;
@@ -104,6 +133,7 @@
     frameVersion = 0;
     camera.hidden = true;
     camera.removeAttribute("src");
+    showLiveTask();
     showPlaceholder("Simulation stopped", "Start an environment to see its camera.");
   }
 
@@ -114,35 +144,110 @@
 
   function updateControls() {
     const occupied = starting || stopping || Boolean(session && session.state !== "error");
-    profileSelect.disabled = occupied || profiles.length === 0;
-    controlSelect.disabled = occupied || !hasEndEffector;
-    startButton.disabled = occupied || profiles.length === 0;
+    taskDetail.hidden = occupied || !taskSelect.value;
+    robotSelect.disabled = occupied || profiles.length === 0;
+    profileSelect.disabled = occupied || !selectedProfile;
+    taskSelect.disabled = occupied || tasks.length < 2;
+    controlSelect.disabled = occupied || !hasEndEffector || !hasJoints;
+    armSelect.disabled = starting || stopping || arms.length < 2;
+    startButton.disabled = occupied || !selectedProfile || (tasks.length > 0 && !taskSelect.value) ||
+      !controlSelect.value || Boolean(runtimeError());
     resetButton.disabled = sending || !["ready", "ended"].includes(session?.state);
     stopButton.disabled = stopping || !(starting || session);
     const canFocus = frameVersion > 0 && session?.state !== "error";
     viewport.tabIndex = canFocus ? 0 : -1;
     jointLabel.hidden = !canFocus;
-    jointLabel.textContent = controlSelect.value === "ee" ? "End effector" : `Joint ${selectedJoint} selected`;
+    const mode = controlSelect.value === "ee" ? "End effector" : `Joint ${selectedJoint} selected`;
+    const arm = arms.length ? armLabels[armSelect.value] : "";
+    jointLabel.textContent = arm ? `${arm} · ${mode}` : mode;
   }
 
   function updateKeyMap() {
-    const profile = profiles.find((option) => option.id === profileSelect.value);
-    hasBase = Boolean(profile?.base);
-    hasEndEffector = Boolean(profile?.ee);
-    controlSelect.options[0].disabled = !hasEndEffector;
-    controlSelect.value = hasEndEffector ? preferredMode : "joint";
+    hasBase = Boolean(selectedProfile?.base);
+    hasEndEffector = Boolean(selectedProfile?.ee);
+    hasJoints = Boolean(selectedProfile && selectedProfile.joint !== false);
+    hasGripper = Boolean(selectedProfile && selectedProfile.gripper !== false);
+    const modes = { ee: hasEndEffector, joint: hasJoints };
+    for (const option of controlSelect.options) {
+      option.disabled = !modes[option.value];
+    }
+    controlSelect.value = modes[preferredMode] ? preferredMode : Object.keys(modes).find((mode) => modes[mode]) || "";
     const usingEndEffector = controlSelect.value === "ee";
     for (const row of jointKeys) {
-      row.hidden = usingEndEffector;
+      row.hidden = !hasJoints || usingEndEffector;
     }
     for (const row of cartesianKeys) {
       row.hidden = !usingEndEffector;
     }
     cartesianNote.hidden = !usingEndEffector;
+    cartesianNote.textContent = arms.length
+      ? "The selected arm moves along the scene axes and holds its orientation."
+      : "End-effector movement follows the robot’s base axes and holds its orientation.";
     for (const row of fetchKeys) {
       row.hidden = !hasBase;
     }
+    gripperKeyRow.hidden = !hasGripper;
     updateControls();
+  }
+
+  function robotFor(profile) {
+    return profile.robot || legacyRobots.get(profile.id) || { id: profile.id, label: profile.label };
+  }
+
+  function runtimeError() {
+    if (!selectedProfile) {
+      return "";
+    }
+    const fallback = legacyRobots.has(selectedProfile.id) ? legacyRuntime : benchmarkRuntime;
+    return (selectedProfile.runtime || fallback)?.error || "";
+  }
+
+  function showRuntimeStatus() {
+    const missingBenchmarkCatalog = !profiles.some((profile) => !legacyRobots.has(profile.id));
+    const error = runtimeError() || (missingBenchmarkCatalog && benchmarkRuntime?.error) || "";
+    showStatus(error, Boolean(error));
+  }
+
+  function updateTaskChoice() {
+    const selected = tasks.find((task) => task.id === taskSelect.value);
+    taskLabel.textContent = selected?.label !== selected?.id ? (selected?.label || "") : "";
+    taskId.textContent = selected?.id || "";
+    updateControls();
+  }
+
+  function updateProfile() {
+    selectedProfile = profiles.find((profile) => profile.id === profileSelect.value);
+    tasks = selectedProfile?.tasks || [];
+    const groups = new Map();
+    const options = [];
+    for (const task of tasks) {
+      const label = task.label && task.label !== task.id ? `${task.id} · ${task.label}` : task.id;
+      const option = new Option(label, task.id);
+      if (!task.group) {
+        options.push(option);
+        continue;
+      }
+      if (!groups.has(task.group)) {
+        const group = document.createElement("optgroup");
+        group.label = task.group;
+        groups.set(task.group, group);
+        options.push(group);
+      }
+      groups.get(task.group).append(option);
+    }
+    taskSelect.replaceChildren(...(options.length ? options : [new Option("Free control", "")]));
+    arms = selectedProfile?.arms || [];
+    armField.hidden = !arms.length;
+    armSelect.replaceChildren(...arms.map((arm) => new Option(armLabels[arm] || arm, arm)));
+    updateTaskChoice();
+    updateKeyMap();
+    showRuntimeStatus();
+  }
+
+  function updateRobot() {
+    const available = profiles.filter((profile) => robotFor(profile).id === robotSelect.value);
+    profileSelect.replaceChildren(...available.map((profile) => new Option(profile.label, profile.id)));
+    updateProfile();
   }
 
   async function loadProfiles() {
@@ -157,12 +262,18 @@
         throw new Error("No live environments were returned.");
       }
       profiles = result.profiles;
-      profileSelect.replaceChildren(...profiles.map((profile) => new Option(profile.label, profile.id)));
-      updateKeyMap();
-      const runtimeError = result.runtime?.error;
-      showStatus(runtimeError || "", Boolean(runtimeError));
+      legacyRuntime = result.runtime;
+      benchmarkRuntime = result.benchmarkRuntime;
+      const robots = new Map(profiles.map((profile) => {
+        const robot = robotFor(profile);
+        return [robot.id, robot];
+      }));
+      robotSelect.replaceChildren(...Array.from(robots.values(), (robot) => new Option(robot.label, robot.id)));
+      updateRobot();
     } catch (error) {
-      profileSelect.options[0].textContent = "Environments unavailable";
+      robotSelect.replaceChildren(new Option("Robots unavailable", ""));
+      profileSelect.replaceChildren(new Option("Environments unavailable", ""));
+      taskSelect.replaceChildren(new Option("Tasks unavailable", ""));
       showStartupFailure(error.status === 404
         ? "Start the RiseGym server with python3 -m tools.replay_server to use live control."
         : error.message);
@@ -170,6 +281,47 @@
       loadingProfiles = false;
       updateControls();
     }
+  }
+
+  function showLiveTask(task) {
+    const hasTask = Boolean(task && (task.taskId || task.instruction || task.objectives?.length || task.success || task.notice));
+    const taskState = hasTask ? JSON.stringify(task) : "";
+    if (taskState === lastTaskState) {
+      return;
+    }
+    lastTaskState = taskState;
+    liveTask.hidden = !hasTask;
+    if (!hasTask) {
+      return;
+    }
+    const objectives = Array.isArray(task.objectives) ? task.objectives : [];
+    const done = objectives.filter((objective) => objective.done).length;
+    liveTaskProgress.textContent = task.success ? "Task complete" : `${done} of ${objectives.length} complete`;
+    liveTaskProgress.hidden = !objectives.length && !task.success;
+    liveTaskProgress.dataset.success = String(Boolean(task.success));
+    const metadata = [task.taskId, Number.isInteger(task.seed) ? `Seed ${task.seed}` : ""].filter(Boolean);
+    liveTaskId.textContent = metadata.join(" · ");
+    liveTaskId.hidden = !metadata.length;
+    liveTaskInstruction.textContent = task.instruction || "";
+    liveTaskInstruction.hidden = !task.instruction || (objectives.length === 1 && objectives[0].label === task.instruction);
+    liveTaskObjectives.hidden = !objectives.length;
+    liveTaskObjectives.replaceChildren(...objectives.map((objective) => {
+      const item = document.createElement("li");
+      item.dataset.done = String(Boolean(objective.done));
+      const mark = document.createElement("span");
+      mark.className = "objective-mark";
+      mark.setAttribute("aria-hidden", "true");
+      mark.textContent = objective.done ? "✓" : "";
+      const label = document.createElement("span");
+      label.textContent = objective.label;
+      const status = document.createElement("span");
+      status.className = "visually-hidden";
+      status.textContent = objective.done ? "Complete. " : "Pending. ";
+      item.append(mark, status, label);
+      return item;
+    }));
+    liveTaskNotice.textContent = task.notice || "";
+    liveTaskNotice.hidden = !task.notice;
   }
 
   function applySession(next) {
@@ -188,6 +340,7 @@
       frameVersion = next.frameVersion;
       camera.src = `${sessionUrl(next.id)}/frame.jpg?v=${frameVersion}`;
     }
+    showLiveTask(next.task);
     updateControls();
   }
 
@@ -229,6 +382,9 @@
     const hadPendingPresses = pendingPresses.size > 0;
     const direction = (positive, negative) => Number(keys.has(positive)) - Number(keys.has(negative));
     const command = { action: "move", forward: direction("w", "s"), turn: direction("a", "d") };
+    if (arms.length) {
+      command.arm = armSelect.value;
+    }
     const vertical = direction("arrowup", "arrowdown");
     if (controlSelect.value === "ee") {
       const ee = [vertical, direction("arrowleft", "arrowright"), direction("r", "f")];
@@ -293,10 +449,12 @@
     showStatus("Starting simulation…");
     showPlaceholder("Starting simulation", "Waiting for the first camera frame.");
     try {
-      const next = await request(`${liveApi}/sessions`, {
-        method: "POST",
-        body: { profile: profileSelect.value, controlMode: controlSelect.value },
-      });
+      const body = {
+        profile: profileSelect.value,
+        taskId: taskSelect.value || undefined,
+        controlMode: controlSelect.value,
+      };
+      const next = await request(`${liveApi}/sessions`, { method: "POST", body });
       if (version !== sessionVersion) {
         await releaseSession(next);
         return;
@@ -312,7 +470,7 @@
       if (stopping && version !== sessionVersion) {
         stopping = false;
         if (!session) {
-          showStatus("");
+          showRuntimeStatus();
         }
       }
       updateControls();
@@ -352,7 +510,7 @@
     }
     await releaseSession(previous);
     if (!session) {
-      showStatus("");
+      showRuntimeStatus();
     }
     stopping = false;
     updateControls();
@@ -405,10 +563,16 @@
 
   recordingsTab.addEventListener("click", () => showView(false));
   liveTab.addEventListener("click", () => showView(true));
-  profileSelect.addEventListener("change", updateKeyMap);
+  robotSelect.addEventListener("change", updateRobot);
+  profileSelect.addEventListener("change", updateProfile);
+  taskSelect.addEventListener("change", updateTaskChoice);
   controlSelect.addEventListener("change", () => {
     preferredMode = controlSelect.value;
     updateKeyMap();
+  });
+  armSelect.addEventListener("change", () => {
+    clearMotion();
+    updateControls();
   });
   startButton.addEventListener("click", startSimulation);
   stopButton.addEventListener("click", stopSimulation);
@@ -449,10 +613,10 @@
 
     const key = event.key.toLowerCase();
     const usingEndEffector = controlSelect.value === "ee";
-    const gripperKey = key === "[" || key === "]";
-    const jointKey = !usingEndEffector && /^[1-7]$/.test(key);
+    const gripperKey = hasGripper && (key === "[" || key === "]");
+    const jointKey = hasJoints && !usingEndEffector && /^[1-7]$/.test(key);
     const movementKey = (hasBase && baseKeys.has(key)) || (usingEndEffector
-      ? eeKeys.has(key) : key === "arrowup" || key === "arrowdown");
+      ? eeKeys.has(key) : hasJoints && (key === "arrowup" || key === "arrowdown"));
     if (!gripperKey && !jointKey && !movementKey) {
       return;
     }

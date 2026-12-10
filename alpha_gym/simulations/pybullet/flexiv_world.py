@@ -319,9 +319,18 @@ class DualFlexivWorld:
 
     def step_physics(self, count: int = 1) -> None:
         for _ in range(int(count)):
+            if guard := getattr(self, "_physics_guard", None):
+                guard()
             self.model.apply_motor_targets()
             self.p.stepSimulation(physicsClientId=self.client)
             self.physics_step += 1
+            if listener := getattr(self, "_physics_listener", None):
+                listener()
+
+    def set_physics_hooks(self, *, guard=None, listener=None) -> None:
+        """Install per-tick control admission and telemetry for an episode owner."""
+        self._physics_guard = guard
+        self._physics_listener = listener
 
     def reset(
         self,
