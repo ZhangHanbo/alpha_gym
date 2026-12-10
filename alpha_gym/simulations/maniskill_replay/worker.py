@@ -7,10 +7,12 @@ import io
 import logging
 import os
 from contextlib import redirect_stderr, redirect_stdout, suppress
+from importlib import import_module
 from multiprocessing.connection import Connection
 from typing import TYPE_CHECKING, Any, cast
 
 if TYPE_CHECKING:
+    from .camera import ReplicaCADCamera
     from .maniskill_env import ManiSkillEnv
     from .table_env import TableEnv
     from .uplook_env import UplookEnv
@@ -67,7 +69,7 @@ class _EndEffectorControl:
 class _LiveRobot:
     """Run a few physics steps per command on the existing robot wrappers."""
 
-    def __init__(self, profile: str, seed: int, control_mode: str = "joint"):
+    def __init__(self, profile: str, seed: int, control_mode: str = "joint", *, legacy: bool = False):
         import numpy as np
         from mani_skill import ASSET_DIR
 
@@ -75,42 +77,31 @@ class _LiveRobot:
         self.profile = profile
         self.seed = seed
         self.control_mode = control_mode
-        camera_width, camera_height = 480, 360
-        render_backend = os.environ.get("ALPHA_GYM_REPLAY_RENDER_BACKEND", "gpu")
+        self.follow_camera: ReplicaCADCamera | None = None
+        cameras: dict[str, Any] = {"camera_width": 480, "camera_height": 360}
+        legacy_package = import_module("risegym") if legacy else None
+        if not legacy:
+            cameras["render_backend"] = os.environ.get("ALPHA_GYM_REPLAY_RENDER_BACKEND", "gpu")
         self.env: ManiSkillEnv | TableEnv | UplookEnv
         if profile == "tabletop":
-            from .table_env import TableEnv
-
-            self.env = TableEnv(
-                max_episode_steps=1000,
-                camera_width=camera_width,
-                camera_height=camera_height,
-                render_backend=render_backend,
-            )
+            table_module = legacy_package or import_module(".table_env", __package__)
+            self.env = table_module.TableEnv(max_episode_steps=1000, **cameras)
         elif profile == "uplook":
             if not (ASSET_DIR / "assets/mani_skill2_ycb/info_pick_v0.json").is_file():
                 raise FileNotFoundError(
                     "Uplook requires YCB assets. Run python -m mani_skill.utils.download_asset ycb."
                 )
-            from .uplook_env import UplookEnv
-
-            self.env = UplookEnv(
-                seed=seed,
-                max_episode_steps=-1,
-                camera_width=camera_width,
-                camera_height=camera_height,
-                render_backend=render_backend,
-            )
+            uplook_module = legacy_package or import_module(".uplook_env", __package__)
+            self.env = uplook_module.UplookEnv(seed=seed, max_episode_steps=-1, **cameras)
         else:
             if not (ASSET_DIR / "scene_datasets/replica_cad_dataset/configs/scenes").is_dir():
                 raise FileNotFoundError(
                     "Fetch requires ReplicaCAD assets. "
                     "Run python -m mani_skill.utils.download_asset ReplicaCAD."
                 )
-            from .maniskill_env import ManiSkillEnv
-
+            maniskill_module = legacy_package or import_module(".maniskill_env", __package__)
             # Pin the lightest ordinary ReplicaCAD apartment and reuse it on reset.
-            self.env = ManiSkillEnv(
+            self.env = maniskill_module.ManiSkillEnv(
                 env_id="ReplicaCAD_SceneManipulation-v1",
                 robot_uids="fetch",
                 obs_mode="state_dict",
@@ -120,12 +111,14 @@ class _LiveRobot:
                 build_config_idxs=0,
                 render_shader_pack="minimal",
                 max_episode_steps=-1,
-                camera_width=camera_width,
-                camera_height=camera_height,
-                render_backend=render_backend,
+                **cameras,
             )
         try:
             self.reset()
+            if profile == "fetch":
+                from .camera import ReplicaCADCamera
+
+                self.follow_camera = ReplicaCADCamera(self._simulator.unwrapped)
             if control_mode == "ee":
                 self.ee_control = _EndEffectorControl(self._simulator.unwrapped.agent)
         except Exception:
@@ -137,6 +130,8 @@ class _LiveRobot:
             cast("UplookEnv", self.env).setup_scene(seed=self.seed, hold_arm_pose=self.control_mode == "ee")
         else:
             self.env.reset(seed=self.seed)
+        if self.follow_camera is not None:
+            self.follow_camera.reset()
         arm_slice = self.env.action_slices["arm"]
         action_space = self._simulator.action_space
         self.arm_low = action_space.low[arm_slice]
@@ -145,6 +140,7 @@ class _LiveRobot:
         self.arm_target = self.np.clip(arm_position, self.arm_low, self.arm_high).astype(self.np.float32)
         self.gripper_target = 1.0
         self.ended = False
+        self.task_success = False
 
     @property
     def _simulator(self) -> Any:
@@ -199,16 +195,16 @@ class _LiveRobot:
             self._step(robot_action)
 
     def _step(self, action) -> bool:
-        _, _, terminated, truncated, _ = self.env.step(action)
+        _, _, terminated, truncated, info = self.env.step(action)
+        if self.follow_camera is not None:
+            self.follow_camera.advance()
+        if self.profile == "tabletop":
+            self.task_success = bool(info.get("success", False))
         self.ended = bool(terminated) or bool(truncated)
         return self.ended
 
     def get_rgb(self):
-        gym_env = self._simulator
-        if self.profile == "fetch":
-            frame = gym_env.unwrapped.render_rgb_array(camera_name="robot_render_camera")
-        else:
-            frame = gym_env.render()
+        frame = self.follow_camera.render() if self.follow_camera is not None else self._simulator.render()
         if frame is None:
             raise RuntimeError("The simulator returned no RGB frame.")
         if hasattr(frame, "detach"):
@@ -226,7 +222,9 @@ class _LiveRobot:
         self.env.close()
 
 
-def _run_worker(connection: Connection, profile: str, seed: int, control_mode: str = "joint") -> None:
+def _run_worker(
+    connection: Connection, profile: str, seed: int, control_mode: str = "joint", *, legacy: bool = False
+) -> None:
     robot = None
     try:
         from PIL import Image
@@ -236,13 +234,25 @@ def _run_worker(connection: Connection, profile: str, seed: int, control_mode: s
 
             # ReplicaCAD needs more descriptor capacity than SAPIEN's default.
             sapien.render.set_global_config(max_num_materials=512, max_num_textures=1024)
-        robot = _LiveRobot(profile, seed, control_mode)
+        robot = _LiveRobot(profile, seed, control_mode, legacy=legacy)
         while True:
             with io.BytesIO() as image:
                 frame = Image.fromarray(robot.get_rgb())
                 frame.thumbnail((640, 640))
                 frame.save(image, format="JPEG", quality=85)
-                connection.send(("ended" if robot.ended else "ready", image.getvalue(), None))
+                packet: tuple = ("ended" if robot.ended else "ready", image.getvalue(), None)
+                if profile == "tabletop":
+                    packet += (
+                        {
+                            "taskId": "PickCube-v1",
+                            "instruction": "Pick up the cube and place it at the goal.",
+                            "objectives": [
+                                {"label": "Cube at goal with the arm stationary", "done": robot.task_success},
+                            ],
+                            "success": robot.task_success,
+                        },
+                    )
+                connection.send(packet)
             command = connection.recv()
             if command is None:
                 return

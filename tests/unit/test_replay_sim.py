@@ -2,15 +2,17 @@ import os
 import signal
 from io import BytesIO
 from math import sqrt
-from multiprocessing import Pipe
+from multiprocessing import Pipe, get_context
 from threading import Thread
 from time import monotonic, sleep
 from types import SimpleNamespace
+from unittest.mock import Mock
 
 import pytest
 
 from alpha_gym.simulations.maniskill_replay import worker
 from alpha_gym.simulations.maniskill_replay.worker import _LiveRobot
+from tools.replay_benchmarks import BenchmarkSession
 from tools.replay_sim import LiveError, LiveManager, _validate_command
 
 
@@ -22,6 +24,16 @@ def _test_worker(connection, profile, seed, control_mode):
                 connection.send(("ready", b"initial frame", None))
             else:
                 connection.send(("ended", b"final frame", None))
+
+
+def _test_benchmark_worker(connection, profile, seed, control_mode, task_id):
+    assert (profile, seed, control_mode, task_id) == ("test-dual", 0, "ee", "second")
+    with connection:
+        connection.send(("ready", b"initial frame", None, {"taskId": task_id, "success": False}))
+        command = connection.recv()
+        assert command == {"action": "move", "forward": 0, "turn": 0, "ee": [0, 0, 1], "arm": "right"}
+        connection.send(("ended", b"final frame", None, {"taskId": task_id, "success": True}))
+        assert connection.recv() is None
 
 
 def _failing_worker(connection, profile, seed, control_mode):
@@ -88,6 +100,77 @@ def test_live_worker_is_reaped_when_no_requests_arrive():
         manager.create("tabletop")
     finally:
         manager.close()
+
+
+def test_benchmark_session_selects_task_and_routes_arm_commands_and_progress():
+    profile = {
+        "id": "test-dual",
+        "base": False,
+        "joint": False,
+        "ee": True,
+        "arms": ["left", "right"],
+        "tasks": [{"id": "first"}, {"id": "second"}],
+    }
+    runtime = SimpleNamespace(
+        profiles=lambda: [profile],
+        launch=lambda _worker, args: get_context("spawn").Process(target=_test_benchmark_worker, args=args),
+    )
+    manager = LiveManager(benchmark_runtime=runtime)
+    try:
+        assert manager.profiles()[-1] == profile
+        for options in ({}, {"task_id": "other"}, {"task_id": "second", "control_mode": "joint"}):
+            with pytest.raises(LiveError) as invalid:
+                manager.create("test-dual", **options)
+            assert invalid.value.status == 400
+
+        session_id = manager.create("test-dual", task_id="second")["id"]
+        ready = _wait_for_state(manager, session_id, "ready")
+        assert ready["task"] == {"taskId": "second", "success": False}
+        command = {"action": "move", "ee": [0, 0, 1], "arm": "right"}
+        with pytest.raises(LiveError) as invalid:
+            manager.command(session_id, {**command, "arm": "third"})
+        assert invalid.value.status == 400
+        assert manager.command(session_id, command)["state"] == "busy"
+        assert _wait_for_state(manager, session_id, "ended")["task"]["success"] is True
+        assert manager.frame(session_id) == b"final frame"
+    finally:
+        manager.close()
+
+
+@pytest.mark.parametrize(
+    ("native_success", "safety_violation", "steps"),
+    [(False, False, 4), (True, False, 1), (False, True, 1)],
+)
+def test_franka_dashboard_respects_native_episode_outcome(native_success, safety_violation, steps):
+    np = pytest.importorskip("numpy")
+    result = SimpleNamespace(
+        terminated=native_success or safety_violation,
+        truncated=False,
+        info={
+            "success": native_success,
+            "safety_violation": safety_violation,
+            "supervisor": {"accepted": True},
+        },
+    )
+    session = BenchmarkSession.__new__(BenchmarkSession)
+    session.np = np
+    session.runtime = SimpleNamespace(step=Mock(return_value=result), task_succeeded=lambda _task: True)
+    session.is_flexiv = session.is_composition = False
+    session.grippers = {"left": 1.0}
+    session._goals = [(object(), "Place the block")]
+    session._active_goal = 0
+    session._action = Mock()
+    session.success = False
+
+    session.command({"action": "gripper", "open": False})
+
+    assert session.runtime.step.call_count == steps
+    assert session.ended is result.terminated
+    assert session.success is native_success
+    if safety_violation:
+        assert "safety violation" in session.notice
+    else:
+        assert session.objectives == [{"label": "Place the block", "done": native_success}]
 
 
 @pytest.mark.parametrize(
@@ -191,6 +274,8 @@ def test_fetch_base_commands_finish_with_zero_velocity(command, velocity, arm, g
     robot.arm_high = np.ones(7)
     robot.gripper_target = -1.0
     steps = []
+    camera_steps = []
+    robot.follow_camera = SimpleNamespace(advance=lambda: camera_steps.append(len(steps)))
 
     def step(action):
         steps.append(action.copy())
@@ -203,6 +288,7 @@ def test_fetch_base_commands_finish_with_zero_velocity(command, velocity, arm, g
     )
     robot.command(command)
     assert len(steps) == 5
+    assert camera_steps == [1, 2, 3, 4, 5]
     np.testing.assert_allclose(steps[0][11:], velocity)
     np.testing.assert_array_equal(steps[-1][11:], [0, 0])
     assert all(action[0] == pytest.approx(arm) and action[7] == gripper for action in steps)
@@ -214,12 +300,10 @@ def test_fetch_renders_the_third_person_camera_as_rgb_bytes():
     robot.np = np
     robot.profile = "fetch"
 
-    def render_rgb_array(*, camera_name):
-        assert camera_name == "robot_render_camera"
+    def render():
         return np.full((1, 12, 16, 3), 0.5, dtype=np.float32)
 
-    gym_env = SimpleNamespace(unwrapped=SimpleNamespace(render_rgb_array=render_rgb_array))
-    robot.env = SimpleNamespace(env=gym_env)
+    robot.follow_camera = SimpleNamespace(render=render)
     rgb = robot.get_rgb()
     assert rgb.dtype == np.uint8
     np.testing.assert_array_equal(rgb, np.full((12, 16, 3), 127, dtype=np.uint8))
@@ -233,9 +317,11 @@ def test_packaged_worker_streams_jpeg_and_closes_robot(monkeypatch, fail):
     closed = []
 
     class FakeRobot:
-        def __init__(self, profile, seed, control_mode):
+        def __init__(self, profile, seed, control_mode, *, legacy):
             assert (profile, seed, control_mode) == ("tabletop", 42, "joint")
+            assert legacy is False
             self.ended = False
+            self.task_success = False
 
         def get_rgb(self):
             return np.full((12, 16, 3), 127, dtype=np.uint8)
@@ -244,6 +330,7 @@ def test_packaged_worker_streams_jpeg_and_closes_robot(monkeypatch, fail):
             if fail:
                 raise RuntimeError("test simulator error")
             self.ended = command["action"] != "reset"
+            self.task_success = self.ended
 
         def close(self):
             closed.append(True)
@@ -252,9 +339,11 @@ def test_packaged_worker_streams_jpeg_and_closes_robot(monkeypatch, fail):
 
     def expect_frame(connection, expected):
         assert connection.poll(5)
-        state, jpeg, error = connection.recv()
+        state, jpeg, error, task = connection.recv()
         assert state == expected
         assert error is None
+        assert task["taskId"] == "PickCube-v1"
+        assert task["success"] is (expected == "ended")
         with Image.open(BytesIO(jpeg)) as frame:
             assert frame.format == "JPEG"
             assert frame.size == (16, 12)

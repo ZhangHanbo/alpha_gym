@@ -188,30 +188,34 @@ class CausalDualFrankaEnv:
                     robot_force[i] += force
         return support, robot_force
 
-    def _placement_checks(self) -> dict[str, bool]:
-        if self.task is None:
+    def _placement_checks(self, task: MoveBlockTask | None) -> dict[str, bool]:
+        if task is None:
             return {}
-        state = self.world.entity_state(self.task.object_name)
+        state = self.world.entity_state(task.object_name)
         support, robot_force = self.object_contact_forces()
-        index = self.world.object_names.index(self.task.object_name)
+        index = self.world.object_names.index(task.object_name)
         return placement_checks(
             pose=state.pose_wxyz,
             linear_velocity=state.linear_velocity,
             angular_velocity=state.angular_velocity,
             half_extent_m=self.scene.half_extents_m[index],
-            target=self.task.target_position,
-            xy_tolerance_m=self.task.target_tolerance_m,
+            target=task.target_position,
+            xy_tolerance_m=task.target_tolerance_m,
             support_force_n=float(support[index]),
             robot_contact_force_n=float(robot_force[index]),
             criteria=self.placement.criteria,
         )
 
+    def task_succeeded(self, task: MoveBlockTask) -> bool:
+        """Check the current physical placement without updating task progress."""
+
+        return not self._safety_failed and all(self._placement_checks(task).values())
+
     def _success(self) -> bool:
         return (
             self.task is not None
-            and not self._safety_failed
             and self.placement.success
-            and all(self._placement_checks().values())
+            and self.task_succeeded(self.task)
             and max(self.collateral_motion().values(), default=0.0) <= 0.015
         )
 
@@ -358,7 +362,7 @@ class CausalDualFrankaEnv:
 
     def _finish_step(self, supervisor_result) -> StepResult:
         self._safety_failed |= supervisor_result.contact_metrics["violating_physics_steps"] > 0
-        self.placement.update(self.world.control_step, self._placement_checks())
+        self.placement.update(self.world.control_step, self._placement_checks(self.task))
         success = self._success()
         truncated = self.world.control_step >= self.config.max_control_steps
         minimum_forbidden_distance_m = supervisor_result.contact_metrics["minimum_forbidden_distance_m"]

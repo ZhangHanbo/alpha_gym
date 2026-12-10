@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import math
-from collections.abc import Iterable, Mapping
+from collections.abc import Callable, Iterable, Mapping
 from copy import deepcopy
 from dataclasses import dataclass
 from typing import Any
@@ -102,6 +102,8 @@ class DualFlexivWorld:
         self._closed = False
         self.physics_step = 0
         self.control_step = 0
+        self._physics_guard: Callable[[], None] | None = None
+        self._physics_listener: Callable[[], None] | None = None
         self._object_specs = tuple(objects)
         self._object_ids: dict[str, int] = {}
         self._body_name: dict[int, str] = {}
@@ -319,9 +321,20 @@ class DualFlexivWorld:
 
     def step_physics(self, count: int = 1) -> None:
         for _ in range(int(count)):
+            if self._physics_guard is not None:
+                self._physics_guard()
             self.model.apply_motor_targets()
             self.p.stepSimulation(physicsClientId=self.client)
             self.physics_step += 1
+            if self._physics_listener is not None:
+                self._physics_listener()
+
+    def set_physics_hooks(
+        self, *, guard: Callable[[], None] | None = None, listener: Callable[[], None] | None = None
+    ) -> None:
+        """Install per-tick control admission and telemetry for an episode owner."""
+        self._physics_guard = guard
+        self._physics_listener = listener
 
     def reset(
         self,

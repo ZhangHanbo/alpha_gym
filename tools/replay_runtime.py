@@ -40,12 +40,21 @@ _LEGACY_SETUP_HELP = (
     "dependencies, including ManiSkill, Pillow and pytorch-kinematics."
 )
 _CHECKOUT_HELP = "Set --sim-checkout or RISEGYM_SIM_CHECKOUT to the legacy RiseGym replay checkout."
-_LEGACY_FILES = ("risegym/__init__.py", "tools/replay_runtime.py", "tools/replay_sim.py")
+_WORKER_BOOTSTRAP = """
+import sys
+
+dashboard_root = sys.argv.pop(1)
+sys.path.insert(0, dashboard_root)
+from tools.replay_runtime import main
+sys.path.pop(0)
+sys.path.insert(1, dashboard_root)
+main()
+"""
 
 
-def _has_legacy_worker(checkout):
+def _has_legacy_checkout(checkout):
     try:
-        return all((checkout / path).is_file() for path in _LEGACY_FILES)
+        return (checkout / "risegym" / "__init__.py").is_file()
     except OSError:
         return False
 
@@ -70,8 +79,8 @@ class SimulatorRuntime:
         with self._lock:
             if self.python is not None:
                 return {"python": self.python, "error": None}
-            if self.legacy and not _has_legacy_worker(self.checkout):
-                error = f"No legacy RiseGym replay worker was found at {str(self.checkout)!r}."
+            if self.legacy and not _has_legacy_checkout(self.checkout):
+                error = f"No legacy RiseGym package was found at {str(self.checkout)!r}."
                 return {"python": None, "error": f"{error} {_CHECKOUT_HELP}"}
 
             candidates = [self.requested] if self.requested is not None else self._default_candidates()
@@ -137,15 +146,13 @@ class SimulatorRuntime:
             raise LiveError(503, runtime["error"])
         connection, profile, seed, control_mode = arguments
         descriptor = connection.fileno()
-        command = [
-            runtime["python"],
-            "-m",
-            self.worker_module,
-            str(descriptor),
-            profile,
-            str(seed),
-            control_mode,
-        ]
+        if self.legacy:
+            # Load our tools package while keeping the legacy checkout as the source of risegym.
+            dashboard_root = Path(__file__).resolve().parents[1]
+            worker = ["-c", _WORKER_BOOTSTRAP, str(dashboard_root)]
+        else:
+            worker = ["-m", self.worker_module]
+        command = [runtime["python"], *worker, str(descriptor), profile, str(seed), control_mode]
         return SimulatorProcess(command, descriptor, self.checkout, self.worker_env())
 
 
@@ -201,7 +208,7 @@ def main():
     parser.add_argument("seed", type=int)
     parser.add_argument("control_mode")
     args = parser.parse_args()
-    _run_worker(Connection(args.descriptor), args.profile, args.seed, args.control_mode)
+    _run_worker(Connection(args.descriptor), args.profile, args.seed, args.control_mode, legacy=True)
 
 
 if __name__ == "__main__":

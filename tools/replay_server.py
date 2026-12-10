@@ -12,6 +12,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path, PureWindowsPath
 from urllib.parse import parse_qs, urlsplit
 
+from tools.replay_benchmark_runtime import BenchmarkRuntime
 from tools.replay_runtime import SimulatorRuntime
 
 HOST = "127.0.0.1"
@@ -96,7 +97,16 @@ def byte_range(header, size):
 
 
 class ReplayServer(ThreadingHTTPServer):
-    def __init__(self, port=8000, *, repository=REPOSITORY, manager=None, sim_python=None, sim_checkout=None):
+    def __init__(
+        self,
+        port=8000,
+        *,
+        repository=REPOSITORY,
+        manager=None,
+        sim_python=None,
+        sim_checkout=None,
+        benchmark_python=None,
+    ):
         from tools.replay_sim import LiveError, LiveManager
 
         self.web_root = repository / "web"
@@ -105,8 +115,16 @@ class ReplayServer(ThreadingHTTPServer):
         self.runtime = (
             SimulatorRuntime(repository, sim_python, checkout=sim_checkout) if manager is None else None
         )
+        self.benchmark_runtime = BenchmarkRuntime(repository, benchmark_python) if manager is None else None
         super().__init__((HOST, port), ReplayHandler)
-        self.live = manager if manager is not None else LiveManager(launcher=self.runtime.launch)
+        self.live = (
+            manager
+            if manager is not None
+            else LiveManager(
+                launcher=self.runtime.launch,
+                benchmark_runtime=self.benchmark_runtime,
+            )
+        )
 
     def server_close(self):
         super().server_close()
@@ -199,16 +217,24 @@ class ReplayHandler(BaseHTTPRequestHandler):
             response = {"profiles": manager.profiles()}
             if self.server.runtime is not None:
                 response["runtime"] = self.server.runtime.describe()
+                response["benchmarkRuntime"] = self.server.benchmark_runtime.describe()
             self.send_json(HTTPStatus.OK, response)
             return True
         if path == LIVE_SESSIONS and self.command == "POST":
             payload = self.read_json("profile")
             if not isinstance(payload["profile"], str):
                 raise RequestError(HTTPStatus.BAD_REQUEST, "Profile must be a string.")
-            control_mode = payload.get("controlMode", "joint")
-            if control_mode not in ("joint", "ee"):
-                raise RequestError(HTTPStatus.BAD_REQUEST, "Control mode must be joint or ee.")
-            self.send_json(HTTPStatus.ACCEPTED, manager.create(payload["profile"], control_mode=control_mode))
+            options = {}
+            if "controlMode" in payload:
+                if payload["controlMode"] not in ("joint", "ee"):
+                    raise RequestError(HTTPStatus.BAD_REQUEST, "Control mode must be joint or ee.")
+                options["control_mode"] = payload["controlMode"]
+            if "taskId" in payload:
+                task_id = payload["taskId"]
+                if not isinstance(task_id, str) or not task_id:
+                    raise RequestError(HTTPStatus.BAD_REQUEST, "Task ID must be a non-empty string.")
+                options["task_id"] = task_id
+            self.send_json(HTTPStatus.ACCEPTED, manager.create(payload["profile"], **options))
             return True
 
         match = LIVE_SESSION_PATH.fullmatch(path)
@@ -333,12 +359,18 @@ def main():
         "--sim-checkout",
         help="Explicit legacy RiseGym checkout override (default: this checkout's packaged worker)",
     )
+    parser.add_argument("--benchmark-python", help="Python executable with alpha_gym's PyBullet dependencies")
     args = parser.parse_args()
     if not 0 <= args.port <= 65535:
         parser.error("--port must be between 0 and 65535")
 
     try:
-        server = ReplayServer(args.port, sim_python=args.sim_python, sim_checkout=args.sim_checkout)
+        server = ReplayServer(
+            args.port,
+            sim_python=args.sim_python,
+            sim_checkout=args.sim_checkout,
+            benchmark_python=args.benchmark_python,
+        )
     except OSError as error:
         parser.exit(1, f"Couldn’t start the replay server on {HOST}:{args.port}. {error.strerror}.\n")
 

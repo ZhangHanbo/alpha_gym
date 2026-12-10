@@ -1,5 +1,6 @@
 import os
 import shlex
+import shutil
 import sys
 import unittest
 from multiprocessing import Pipe
@@ -7,6 +8,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
+from tools import replay_runtime
 from tools.replay_runtime import SimulatorProcess, SimulatorRuntime
 
 
@@ -17,10 +19,9 @@ class SimulatorRuntimeTest(unittest.TestCase):
         self.repository = Path(temporary.name)
 
     def legacy_checkout(self, path):
-        for relative_path in ("risegym/__init__.py", "tools/replay_runtime.py", "tools/replay_sim.py"):
-            file = path / relative_path
-            file.parent.mkdir(parents=True, exist_ok=True)
-            file.touch()
+        package = path / "risegym" / "__init__.py"
+        package.parent.mkdir(parents=True, exist_ok=True)
+        package.touch()
 
     def executable(self, relative_path):
         path = self.repository / relative_path
@@ -142,12 +143,10 @@ class SimulatorRuntimeTest(unittest.TestCase):
         with patch.dict(os.environ, {"RISEGYM_SIM_CHECKOUT": str(checkout)}, clear=True):
             runtime = SimulatorRuntime(self.repository, executable)
             self.assertEqual(runtime.checkout, checkout)
-            host, child = Pipe()
-            with host, child:
-                process = runtime.launch(None, (child, "tabletop", 42, "joint"))
-                self.assertEqual(process.command[1:3], ["-m", "tools.replay_runtime"])
+            self.assertTrue(runtime.legacy)
+            self.assertEqual(runtime.describe(), {"python": executable, "error": None})
 
-    def test_explicit_relative_checkout_beats_environment_and_launches_its_worker(self):
+    def test_explicit_relative_checkout_launches_dashboard_worker_with_legacy_package(self):
         checkout = self.repository / "legacy checkout"
         self.legacy_checkout(checkout)
         for name in (
@@ -158,18 +157,41 @@ class SimulatorRuntimeTest(unittest.TestCase):
             "sapien",
             "torch",
             "pytorch_kinematics",
-            "tools/__init__",
         ):
             (checkout / f"{name}.py").touch()
-        (checkout / "tools" / "replay_runtime.py").write_text(
-            "import os, sys\n"
-            "from multiprocessing.connection import Connection\n"
-            "with Connection(int(sys.argv[1])) as connection:\n"
-            "    connection.send((os.getcwd(), sys.argv[2:]))\n"
+        legacy_tools = checkout / "tools"
+        legacy_tools.mkdir()
+        (legacy_tools / "__init__.py").touch()
+        for module in ("replay_runtime", "replay_sim"):
+            (legacy_tools / f"{module}.py").write_text("raise AssertionError('legacy replay code loaded')\n")
+
+        dashboard_tools = self.repository / "tools"
+        dashboard_tools.mkdir()
+        (dashboard_tools / "__init__.py").touch()
+        dashboard_runtime = dashboard_tools / "replay_runtime.py"
+        shutil.copyfile(replay_runtime.__file__, dashboard_runtime)
+        (dashboard_tools / "replay_sim.py").write_text(
+            "import os\n"
+            "import risegym\n"
+            "\n"
+            "def _run_worker(connection, profile, seed, control_mode, *, legacy):\n"
+            "    assert legacy\n"
+            "    with connection:\n"
+            "        connection.send((os.getcwd(), risegym.__file__, profile, seed, control_mode))\n"
         )
+        self.legacy_checkout(self.repository)
+        dashboard_package = self.repository / "risegym" / "__init__.py"
+        dashboard_package.write_text("raise AssertionError('wrong risegym loaded')\n")
         configured = {"RISEGYM_SIM_CHECKOUT": str(self.repository / "missing")}
         relative_checkout = os.path.relpath(checkout)
-        with patch.dict(os.environ, configured, clear=True):
+        with (
+            patch.dict(os.environ, configured, clear=True),
+            patch.object(
+                replay_runtime,
+                "__file__",
+                str(dashboard_runtime),
+            ),
+        ):
             runtime = SimulatorRuntime(self.repository, sys.executable, checkout=relative_checkout)
             self.assertIn("RISEGYM_SIM_CHECKOUT", SimulatorRuntime(self.repository).describe()["error"])
             self.assertEqual(runtime.describe(), {"python": sys.executable, "error": None})
@@ -180,9 +202,11 @@ class SimulatorRuntimeTest(unittest.TestCase):
                 child.close()
                 try:
                     self.assertTrue(host.poll(5))
-                    directory, arguments = host.recv()
+                    directory, package_file, profile, seed, control_mode = host.recv()
                     self.assertEqual(Path(directory).resolve(), checkout.resolve())
-                    self.assertEqual(arguments, ["tabletop", "42", "ee"])
+                    legacy_package = checkout / "risegym" / "__init__.py"
+                    self.assertEqual(Path(package_file).resolve(), legacy_package.resolve())
+                    self.assertEqual((profile, seed, control_mode), ("tabletop", 42, "ee"))
                 finally:
                     process.join(2)
                     if process.is_alive():

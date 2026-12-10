@@ -15,6 +15,7 @@ from alpha_gym.benchmarks.causal_dual_franka.expert import (
     ExpertResult,
 )
 from alpha_gym.benchmarks.causal_dual_franka.programs import MoveBlockTask
+from alpha_gym.benchmarks.causal_dual_franka_composition.episode import max_unrequested_displacement
 from alpha_gym.benchmarks.causal_dual_franka_composition.legacy_schema import ProgramSpec
 from alpha_gym.benchmarks.causal_dual_franka_composition.scene import (
     CompositionSceneSpec,
@@ -914,13 +915,13 @@ def generate_program_rollout(
                 },
             }
         initial_objects = {
-            name: env.world.entity_state(name).pose_wxyz.copy() for name in env.world.object_names
+            name: env.entity_state(name).pose_wxyz[:3].copy() for name in env.world.object_names
         }
         recorder = TraceRecorder(env)
         selections = select_objects(scene, program, expert_seed=expert_seed)
         corrective_records: list[dict[str, Any]] = []
         final_targets: dict[int, int] = {}
-        final_target_positions: dict[int, np.ndarray] = {}
+        final_tasks: dict[int, MoveBlockTask] = {}
         target_slot_counts = {0: 0, 1: 0, 2: 0}
         segment_index = 0
         try:
@@ -985,37 +986,27 @@ def generate_program_rollout(
                         result=result,
                     )
                     final_targets[object_id] = int(clause.target)
-                    final_target_positions[object_id] = task.target_position.copy()
+                    final_tasks[object_id] = task
                     segment_index += 1
             arrays = recorder.arrays()
         finally:
             recorder.close()
 
-        for object_id in final_targets:
+        for object_id, task in final_tasks.items():
             if not trajectory_placement_valid(
                 arrays,
                 object_id=object_id,
                 end_index=len(arrays["object_pose_wxyz"]) - 1,
                 half_extent_m=scene.half_extents_m[object_id],
-                target=final_target_positions[object_id],
+                target=task.target_position,
                 xy_tolerance_m=0.10,
                 criteria=env.placement.criteria,
             ):
                 raise ExpertFailure(
                     "PROGRAM_PREDICATE_FAILED", f"object {object_id} is not released and stable at its target"
                 )
-        unrequested = set(range(len(scene.legacy_colors))) - set(final_targets)
-        max_unrequested = max(
-            (
-                float(
-                    np.linalg.norm(
-                        env.world.entity_state(f"block_{object_id}").pose_wxyz[:3]
-                        - initial_objects[f"block_{object_id}"][:3]
-                    )
-                )
-                for object_id in unrequested
-            ),
-            default=0.0,
+        max_unrequested = max_unrequested_displacement(
+            env, initial_objects, {task.object_name for task in final_tasks.values()}
         )
         if max_unrequested > 0.015:
             raise ExpertFailure(

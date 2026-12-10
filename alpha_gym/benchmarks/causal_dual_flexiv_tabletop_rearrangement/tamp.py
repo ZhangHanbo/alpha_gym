@@ -70,6 +70,7 @@ def solve_t08(
     *,
     feasibility_test: Callable[[str, tuple[object, ...]], bool] | None = None,
     max_time_s: float = 60.0,
+    subprocess_timeout_s: float | None = None,
 ) -> TAMPSolution:
     """Solve T08 with PDDLStream Adaptive and Fast Downward A*/LM-cut.
 
@@ -98,7 +99,9 @@ def solve_t08(
         check=False,
         capture_output=True,
         text=True,
-        timeout=max(30.0, float(max_time_s) + 60.0),
+        timeout=(
+            max(30.0, float(max_time_s) + 60.0) if subprocess_timeout_s is None else subprocess_timeout_s
+        ),
     )
     if completed.stdout:
         print(completed.stdout, end="")

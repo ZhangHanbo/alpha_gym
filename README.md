@@ -79,7 +79,7 @@ uv run --frozen python -m tools.validate_dual_franka_composition \
 
 ## 本地回放面板
 
-在仓库根目录运行 `python3 -m tools.replay_server`，然后打开 [127.0.0.1:8000](http://127.0.0.1:8000/)。
+启动下面任一配置后，打开 [127.0.0.1:8000](http://127.0.0.1:8000/)。如果只需要 **Recordings**，在仓库根目录用 Python 3.10 或更新版本运行 `python3 -m tools.replay_server` 即可。
 **Recordings** 默认浏览 `outputs/`。可以使用 **Choose folder** 浏览 `output/`、`artifacts/` 或其他目录，也可以直接打开单个 MP4 文件。
 
 生成一段双 Franka 录像：
@@ -91,18 +91,29 @@ uv run --frozen --extra pybullet --extra video python -m tools.examples.causal_d
 
 任务执行失败时也会保存录像和轨迹，命令会返回退出码 `2`。
 
-**Live control** 使用可选的 ManiSkill 环境。请在支持 SAPIEN Vulkan 渲染的 Linux 环境中运行。Uplook 需要 YCB 资产，Fetch 需要 ReplicaCAD 资产；仅使用 Franka tabletop 时可跳过这两项下载。
+**Live control** 可按机器人、环境和任务 ID 选择双 Franka、Franka composition、双 Flexiv T08 以及原有的 ManiSkill 场景。
+PyBullet 任务支持手动末端位移控制和场景重置。通过 **Active arm** 选择手臂，在 **Task goals** 查看目标状态。手动检查 T08 场景只需安装 `pybullet` extra。
 
 ```bash
-uv sync --locked --extra maniskill-replay
+uv sync --frozen --extra pybullet
+.venv/bin/python -m tools.replay_server
+```
+
+面板自动发现仓库的 `.venv`，也可以通过 `--benchmark-python` 或 `ALPHA_GYM_BENCHMARK_PYTHON` 指定 PyBullet 环境的 Python。
+
+ManiSkill 场景需要支持 SAPIEN Vulkan 渲染的 Linux 环境。Uplook 需要 YCB 资产，Fetch 需要 ReplicaCAD 资产；仅使用 Franka tabletop 时可跳过这两项下载。
+
+```bash
+uv sync --locked --extra pybullet --extra maniskill-replay
 .venv/bin/python -m mani_skill.utils.download_asset ycb
 .venv/bin/python -m mani_skill.utils.download_asset ReplicaCAD
 .venv/bin/python -m tools.replay_server
 ```
 
-也可以使用 `--sim-python` 或 `RISEGYM_SIM_PYTHON` 指定装有此 extra 的 Python。如果已有 `.risegym/sim-python` 启动脚本，服务器仍会自动发现它。使用旧版 RiseGym worker 时，显式传入 `--sim-checkout` 或设置 `RISEGYM_SIM_CHECKOUT`。
+也可以使用 `--sim-python` 或 `RISEGYM_SIM_PYTHON` 指定装有此 extra 的 Python。如果已有 `.risegym/sim-python` 启动脚本，服务器仍会自动发现它。
+使用旧版 RiseGym 场景时，通过 `--sim-checkout` 或 `RISEGYM_SIM_CHECKOUT` 指定已检出的 RiseGym 工作区。可以通过 `--sim-python` 指定装有该工作区依赖的 Python。
 
-实时模拟默认使用 GPU 渲染。若已配置兼容的 Vulkan 软件驱动，可设置 `ALPHA_GYM_REPLAY_RENDER_BACKEND=cpu`。
+内置 ManiSkill worker 默认使用 GPU 渲染。若已配置兼容的 Vulkan 软件驱动，可设置 `ALPHA_GYM_REPLAY_RENDER_BACKEND=cpu`。
 
 验证三个实时场景的渲染、控制和重置：
 
