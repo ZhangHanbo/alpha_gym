@@ -209,7 +209,7 @@ class EngineDouble:
 
 
 @contextmanager
-def _loopback(monkeypatch, *, task=None, bad_tick=False, missing_velocity=False):
+def _loopback(monkeypatch, *, task=None, bad_tick=False, missing_velocity=False, camera="none"):
     ready = threading.Event()
     stop = threading.Event()
     shared = {}
@@ -234,7 +234,14 @@ def _loopback(monkeypatch, *, task=None, bad_tick=False, missing_velocity=False)
         engine = EngineDouble(bad_tick=bad_tick, missing_velocity=missing_velocity)
         shared["engine"] = engine
         scene = OmniGibsonScene(Path("/mock/behavior"), og=engine.og)
-        return provider.MobilePushProvider(scene, task, horizon=2, configure_drives=lambda *_: {"test": True})
+        return provider.MobilePushProvider(
+            scene,
+            task,
+            horizon=2,
+            camera=camera == "base",
+            topdown=camera == "topdown",
+            configure_drives=lambda *_: {"test": True},
+        )
 
     def report(port, _boot):
         shared["endpoint"] = f"127.0.0.1:{port}"
@@ -358,3 +365,44 @@ def test_mobile_push_remote_faults_on_missing_dynamic_object_velocity(monkeypatc
         command = ActionCommand(np.zeros(ACTION_DIM), ACTION_CONTRACT, "joint")
         with pytest.raises(RemoteError, match="INTERNAL.*Missing native root velocity for chair"):
             runtime.step(command)
+
+
+@pytest.mark.parametrize(("mode", "name"), [("base", "base_0_rgb"), ("topdown", "topdown_rgb")])
+def test_mobile_push_camera_rpc_is_read_only_and_closes_on_reset(monkeypatch, mode, name):
+    from alpha_gym.simulations.isaac.mobile_push import camera
+
+    created = []
+
+    class CameraDouble:
+        def __init__(self, scene, origin, *, topdown):
+            assert topdown == (mode == "topdown")
+            self.closed = False
+            created.append(self)
+
+        def capture(self, native_time):
+            assert not self.closed
+            return {"rgb": np.full((camera.CAMERA_HEIGHT, camera.CAMERA_WIDTH, 3), 17, dtype=np.uint8)}
+
+        def close(self):
+            assert not self.closed
+            self.closed = True
+
+    monkeypatch.setattr(camera, "MobilePushCamera", CameraDouble)
+    with _loopback(monkeypatch, camera=mode) as shared, connect(shared["endpoint"]) as runtime:
+        client = runtime.client
+        assert tuple(client.descriptor["cameras"]) == (name,)
+        runtime.reset()
+        for _ in range(2):
+            frame = client.render(name).fields
+            assert frame["name"] == name
+            assert frame["control_step"] == frame["physics_step"] == 0
+            assert frame["rgb"].shape == (camera.CAMERA_HEIGHT, camera.CAMERA_WIDTH, 3)
+        assert shared["engine"].ticks == 0
+        with pytest.raises(RemoteError, match="INVALID_ARGUMENT"):
+            client.render("unlisted_camera")
+        runtime.step(ActionCommand(np.zeros(ACTION_DIM), ACTION_CONTRACT, "joint"))
+        frame = client.render(name).fields
+        assert (frame["control_step"], frame["physics_step"]) == (1, 2)
+        runtime.reset()
+        assert len(created) == 2 and created[0].closed and not created[1].closed
+    assert all(item.closed for item in created)
