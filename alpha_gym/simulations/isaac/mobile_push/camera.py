@@ -2,12 +2,23 @@
 
 from __future__ import annotations
 
+from itertools import chain, repeat
 from typing import Any
 
 import numpy as np
 
 CAMERA_WIDTH = 640
 CAMERA_HEIGHT = 480
+
+
+class MobilePushFrameUnavailable(RuntimeError):
+    """The RGB sensor produced no valid frame for the requested simulation time."""
+
+
+def _render_replicator_frame() -> None:
+    from omni.replicator.core import orchestrator
+
+    orchestrator.step(rt_subframes=1, pause_timeline=True, delta_time=0.0, wait_for_render=True)
 
 
 class MobilePushCamera:
@@ -57,8 +68,12 @@ class MobilePushCamera:
 
     def capture(self, native_time: float) -> dict[str, Any]:
         generation = self.camera.generation
-        for _ in range(16):
-            self.sim.render()
+        ordinary_frames = repeat(self.sim.render, 16)
+        # A camera callback can have fresh timing while its RGB readback is empty.
+        # Explicitly request Replicator capture with the timeline held in place.
+        synchronized_frames = repeat(_render_replicator_frame, 4)
+        for render in chain(ordinary_frames, synchronized_frames):
+            render()
             if self.camera.generation - generation < 3:
                 continue
             frame = self.camera.get_current_frame(clone=True)
@@ -76,7 +91,7 @@ class MobilePushCamera:
                 "intrinsics": np.asarray(self.camera.get_intrinsics_matrix()).copy(),
                 "extrinsics_world_from_camera": np.linalg.inv(self.camera.get_view_matrix_ros()),
             }
-        raise RuntimeError("No fresh MobilePush RGB frame matched the native physics time")
+        raise MobilePushFrameUnavailable("No fresh MobilePush RGB frame matched the native physics time")
 
     def close(self) -> None:
         with self.sim.editing_usd():

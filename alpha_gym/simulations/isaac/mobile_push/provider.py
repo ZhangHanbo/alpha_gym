@@ -32,6 +32,7 @@ from ..autolife import (
     validate_action,
 )
 from ..omnigibson_scene import OmniGibsonScene
+from .camera import MobilePushFrameUnavailable
 from .contract import BACKEND, DEFAULT_CAMERA, DIAGNOSTIC_HORIZON, TASK_ID
 from .reset_audit import audit_reset
 from .rooms import rooms_scene_config
@@ -307,9 +308,18 @@ class MobilePushProvider:
         if camera != self.camera_name or self.camera is None:
             raise ValueError("MobilePush RGB camera is unavailable; launch with --camera or --topdown-camera")
         before = self.clock()
-        frame = self.camera.capture(self.scene.clock()[1])
-        if self.clock() != before:
-            raise RuntimeError("MobilePush camera rendering advanced physics")
+        try:
+            try:
+                frame = self.camera.capture(self.scene.clock()[1])
+            finally:
+                if self.clock() != before:
+                    raise RuntimeError("MobilePush camera rendering advanced physics")
+        except MobilePushFrameUnavailable as error:
+            import grpc
+
+            from alpha_gym.remote.server import Rejected
+
+            raise Rejected(grpc.StatusCode.UNAVAILABLE, f"CAMERA_FRAME_UNAVAILABLE: {error}") from error
         return Record(
             "CameraFrame", {"name": camera, **frame, "control_step": before[0], "physics_step": before[1]}
         )

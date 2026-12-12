@@ -153,6 +153,8 @@ The corresponding environment variables are `ALPHA_GYM_LIBERO_PYTHON`, `ALPHA_GY
 
 Focus the camera to use the displayed keyboard mappings. Hold a gripper key to continue opening or closing the fingers in a shared environment. BEHAVIOR-1K keyboard control uses gripper calibration from the current Alpha Gym worker. The **Native action** editor sends one tick per Apply. Change the camera to inspect the current state. Reset starts the same case again, including on an attached RemoteSim worker. Stop closes that worker's episode and service. Start a fresh worker for the next session.
 
+If Isaac Sim returns no fresh Autolife RGB image, the dashboard keeps keyboard and native action controls available. Choose the camera again to retry its feed without resetting the episode.
+
 ## Native smoke tests
 
 Install `pytest` in the environment that runs each test. The LIBERO-Pro test exercises native rendering and compares a fixed action trace against the pinned simulator. The BEHAVIOR-1K test uses the `turning_on_radio` worker started above and closes its owned session on completion.

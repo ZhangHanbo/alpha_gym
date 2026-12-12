@@ -104,6 +104,45 @@ def test_worker_round_trip_has_one_native_step_and_camera_does_not_step(monkeypa
     assert not worker.is_alive() and env.closed
 
 
+def test_autolife_camera_can_retry_without_reset_or_blocking_control(monkeypatch):
+    from alpha_gym.remote.client import RemoteError
+
+    class Autolife(_FakeEnv):
+        action_spec = ActionSpec(AUTOLIFE, (2 * len(DOF_NAMES),), "float64", "joint")
+        camera_names = ("main",)
+
+        def reset(self, *, seed):
+            self.steps.clear()
+            return {"proprioception": {"qpos": np.zeros(len(DOF_NAMES))}}, {"control_step": 0}
+
+        def step(self, values):
+            self.steps.append(values.copy())
+            observation = {"proprioception": {"qpos": values[: len(DOF_NAMES)]}}
+            return observation, 0.0, False, False, {"control_step": len(self.steps)}
+
+        def render(self, camera):
+            if not self.steps:
+                raise RemoteError("UNAVAILABLE", "CAMERA_FRAME_UNAVAILABLE: empty RGB")
+            return super().render(camera)
+
+    env = Autolife()
+    monkeypatch.setattr(replay_env_worker, "make_env", lambda *args, **kwargs: env)
+    session = replay_env_worker.EnvSession("playground.autolife", "free_play", {})
+    try:
+        assert session.render_jpeg() is None
+        assert session.metadata()["camera"] is None and session.metadata()["cameraError"]
+        session.command({"action": "move", "forward": 1})
+        assert session.state == "ready"
+        assert len(env.steps) == 1 and env.steps[0][0] > 0
+        assert session.render_jpeg() is None
+        session.command({"action": "camera", "camera": "main"})
+        assert session.render_jpeg().startswith(b"\xff\xd8")
+        assert session.metadata()["camera"] == "main" and "cameraError" not in session.metadata()
+        assert session.metadata()["episode"]["controlStep"] == 1
+    finally:
+        session.close()
+
+
 def test_franka_joint_nudge_starts_from_both_observed_arms():
     spec = ActionSpec(JOINT_POSITION, (18,), "float64", "joint")
     proprio = np.array([0.1] * 7 + [0.04] + [0.3] * 7 + [0.05])

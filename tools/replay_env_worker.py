@@ -96,6 +96,9 @@ class EnvSession:
     def reset(self):
         self.observation, self.info = self.env.reset(seed=self.seed)
         self.controls.reset(self.observation["proprioception"], self.info)
+        if self.camera is None:
+            self.camera = self.env.default_camera
+        self.camera_error = None
         self.reward = None
         self.terminated = self.truncated = self.final_hold = False
         self.notice = None
@@ -112,6 +115,7 @@ class EnvSession:
             if camera not in self.env.camera_names:
                 raise CommandError("Choose a camera available in this environment.")
             self.camera = camera
+            self.camera_error = None
         elif self.state == "ended":
             raise CommandError("The episode has ended. Reset it to send another action.")
         elif action == "evaluate":
@@ -208,6 +212,7 @@ class EnvSession:
                 **({"holdAction": hold} if hold is not None else {}),
                 "cameras": self.env.camera_names,
                 "camera": self.camera,
+                **({"cameraError": self.camera_error} if self.camera_error is not None else {}),
                 "episode": episode,
                 "canEvaluate": self.archive_case is not None and self.final_hold and self.state == "ready",
             }
@@ -218,7 +223,23 @@ class EnvSession:
             return None
         from PIL import Image
 
-        image = Image.fromarray(self.env.render(self.camera)["rgb"]).convert("RGB")
+        try:
+            rgb = self.env.render(self.camera)["rgb"]
+        except RuntimeError as error:
+            if self.controls.contract != AUTOLIFE:
+                raise
+            from alpha_gym.remote.client import RemoteError
+
+            if (
+                not isinstance(error, RemoteError)
+                or error.code != "UNAVAILABLE"
+                or not str(error).startswith("UNAVAILABLE: CAMERA_FRAME_UNAVAILABLE:")
+            ):
+                raise
+            self.camera = None
+            self.camera_error = "Isaac did not return a fresh RGB image."
+            return None
+        image = Image.fromarray(rgb).convert("RGB")
         image.thumbnail((960, 960))
         with io.BytesIO() as output:
             image.save(output, format="JPEG", quality=85)

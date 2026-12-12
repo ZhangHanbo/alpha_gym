@@ -421,6 +421,76 @@ def test_mobile_push_camera_rpc_is_read_only_and_closes_on_reset(monkeypatch, mo
     assert all(item.closed for item in created)
 
 
+@pytest.mark.parametrize("advance_physics", [False, True])
+def test_mobile_push_camera_failure_leaves_episode_usable_only_if_clock_unchanged(
+    monkeypatch, advance_physics
+):
+    from alpha_gym.simulations.isaac.mobile_push.camera import MobilePushFrameUnavailable
+
+    created = _mock_camera(monkeypatch, "topdown")
+    with _loopback(monkeypatch, camera="topdown") as shared, connect(shared["endpoint"]) as runtime:
+        runtime.reset()
+
+        def missing_frame(_native_time):
+            if advance_physics:
+                shared["engine"].current_time_step_index += 1
+            raise MobilePushFrameUnavailable("No fresh RGB")
+
+        created[-1].capture = missing_frame
+        command = ActionCommand(np.zeros(ACTION_DIM), ACTION_CONTRACT, "joint")
+        if advance_physics:
+            with pytest.raises(RemoteError, match="INTERNAL.*advanced physics"):
+                runtime.client.render("topdown_rgb")
+            with pytest.raises(RemoteError, match="FAULTED"):
+                runtime.step(command)
+        else:
+            with pytest.raises(RemoteError, match="UNAVAILABLE: CAMERA_FRAME_UNAVAILABLE: No fresh RGB"):
+                runtime.client.render("topdown_rgb")
+            assert shared["engine"].ticks == 0
+            runtime.step(command)
+            assert shared["engine"].ticks == 1
+            assert (runtime.client.control_step, runtime.client.physics_step) == (1, 2)
+
+
+@pytest.mark.parametrize("available", ["ordinary", "replicator", "stale", "empty"])
+def test_mobile_push_camera_uses_bounded_replicator_fallback_after_missing_rgb(monkeypatch, available):
+    from alpha_gym.simulations.isaac.mobile_push import camera
+
+    rgb = np.zeros((480, 640, 4), dtype=np.uint8)
+    frame = {"rgb": np.empty(0, dtype=np.uint8), "rendering_time": 2.0}
+    sensor = SimpleNamespace(
+        generation=0,
+        get_current_frame=lambda **_: frame,
+        get_intrinsics_matrix=lambda: np.eye(3),
+        get_view_matrix_ros=lambda: np.eye(4),
+    )
+    attempts = {"ordinary": 0, "replicator": 0}
+
+    def render(kind):
+        attempts[kind] += 1
+        sensor.generation += 1
+        if available == kind:
+            frame["rgb"] = rgb
+        if available == "stale" and kind == "replicator":
+            frame.update(rgb=rgb, rendering_time=1.0)
+
+    view = camera.MobilePushCamera.__new__(camera.MobilePushCamera)
+    view.camera = sensor
+    view.sim = SimpleNamespace(render=lambda: render("ordinary"))
+    monkeypatch.setattr(camera, "_render_replicator_frame", lambda: render("replicator"))
+    if available in {"stale", "empty"}:
+        with pytest.raises(camera.MobilePushFrameUnavailable, match="native physics time"):
+            view.capture(2.0)
+        assert attempts == {"ordinary": 16, "replicator": 4}
+    else:
+        sample = view.capture(2.0)
+        assert sample["rgb"].shape == (480, 640, 3)
+        assert not np.shares_memory(sample["rgb"], rgb)
+        assert attempts == (
+            {"ordinary": 3, "replicator": 0} if available == "ordinary" else {"ordinary": 16, "replicator": 1}
+        )
+
+
 def test_mobile_push_dashboard_converts_keyboard_to_native_targets(monkeypatch):
     from tools.replay_env_catalog import EnvRuntime
     from tools.replay_sim import LiveManager

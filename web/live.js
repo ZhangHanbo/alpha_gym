@@ -24,6 +24,7 @@
   const evaluateButton = document.querySelector("#evaluate-simulation");
   const statusText = document.querySelector("#simulator-status");
   const remoteNote = document.querySelector("#simulator-remote-note");
+  remoteNote.textContent = "Stop closes this episode and its dedicated simulator service. Start a new worker to connect again.";
   const viewport = document.querySelector("#live-viewport");
   const cameraField = document.querySelector("#camera-field");
   const cameraSelect = document.querySelector("#simulator-camera");
@@ -145,8 +146,12 @@
   }
 
   function showPlaceholder(title, detail) {
-    cameraMessage.textContent = title;
-    cameraDetail.textContent = detail;
+    if (cameraMessage.textContent !== title) {
+      cameraMessage.textContent = title;
+    }
+    if (cameraDetail.textContent !== detail) {
+      cameraDetail.textContent = detail;
+    }
     placeholder.hidden = false;
   }
 
@@ -548,10 +553,18 @@
 
   function showCameras(names, current) {
     cameraField.hidden = !names.length;
-    if (cameraSelect.options.length !== names.length || names.some((name, index) => cameraSelect.options[index].value !== name)) {
-      cameraSelect.replaceChildren(...names.map((name) => new Option(name.replaceAll("_", " "), name)));
+    const canRetry = current === null && names.length > 0;
+    const values = canRetry ? ["", ...names] : names;
+    if (cameraSelect.options.length !== values.length || values.some((name, index) => cameraSelect.options[index].value !== name)) {
+      const options = values.map((name) => new Option(name ? name.replaceAll("_", " ") : "Choose a camera", name));
+      if (canRetry) {
+        options[0].disabled = true;
+      }
+      cameraSelect.replaceChildren(...options);
     }
-    if (current && selectHasValue(cameraSelect, current)) {
+    if (canRetry) {
+      cameraSelect.value = "";
+    } else if (current && selectHasValue(cameraSelect, current)) {
       cameraSelect.value = current;
     }
   }
@@ -613,6 +626,8 @@
 
   function applySession(next) {
     session = next;
+    const missingCamera = selectedProfile?.shared && next.state === "ready" && !next.camera;
+    const canRetryCamera = missingCamera && next.camera === null && next.cameras?.length > 0;
     if (next.state === "ended" || next.state === "error") {
       clearMotion();
     }
@@ -625,15 +640,20 @@
     }
     if (next.frameVersion > frameVersion) {
       frameVersion = next.frameVersion;
-      camera.src = `${sessionUrl(next.id)}/frame.jpg?v=${frameVersion}`;
+      if (!canRetryCamera) {
+        camera.src = `${sessionUrl(next.id)}/frame.jpg?v=${frameVersion}`;
+      }
     }
     showLiveTask(next.task);
     showSessionTools();
-    if (selectedProfile?.shared && next.state === "ready" && frameVersion === 0 && !next.camera) {
-      const detail = keyboardAvailable()
-        ? "Check the simulator’s camera setup. You can click here to use the keyboard controls."
-        : "Check the simulator’s camera setup.";
-      showPlaceholder("No camera feed", detail);
+    if (missingCamera && (canRetryCamera || frameVersion === 0)) {
+      if (canRetryCamera) {
+        camera.hidden = true;
+        camera.removeAttribute("src");
+      }
+      const hint = canRetryCamera ? "Choose a camera to retry." : "Check the simulator’s camera setup.";
+      const keyboardHint = keyboardAvailable() ? "You can click here to use the keyboard controls." : "";
+      showPlaceholder("No camera feed", [next.cameraError, hint, keyboardHint].filter(Boolean).join(" "));
     }
   }
 
@@ -916,13 +936,13 @@
   nativeHold.addEventListener("click", fillNativeHold);
 
   camera.addEventListener("load", () => {
-    if (session && frameVersion > 0) {
+    if (session && frameVersion > 0 && camera.hasAttribute("src")) {
       camera.hidden = false;
       placeholder.hidden = true;
     }
   });
   camera.addEventListener("error", () => {
-    if (session && frameVersion > 0) {
+    if (session && frameVersion > 0 && camera.hasAttribute("src")) {
       camera.hidden = true;
       showPlaceholder("Camera frame unavailable", "Use Reset to request a fresh frame.");
     }
