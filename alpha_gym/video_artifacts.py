@@ -6,7 +6,6 @@ import json
 import subprocess
 from pathlib import Path
 
-import imageio.v2 as imageio
 import numpy as np
 from PIL import Image
 
@@ -54,6 +53,8 @@ def write_review_sheet(
 
     if count <= 0 or columns <= 0:
         raise ValueError("count and columns must be positive")
+    import imageio.v2 as imageio
+
     reader = imageio.get_reader(video_path)
     try:
         frame_count = int(getattr(reader, "count_frames")())

@@ -2,8 +2,8 @@
 
 The active registry contains exactly two PyBullet tasks:
 
-- `object_centric.causal_dual_franka_v1`
-- `long_horizon.causal_dual_flexiv_t08_v1`
+- `object_centric.franka_dual_pnp_v1`
+- `long_horizon.flexiv_rearrange_v1`
 
 Composition remains a dedicated dual-Franka program and dataset workflow.
 It does not add placeholder entries to the generic task registry.
@@ -17,7 +17,7 @@ it is not an expert. Scripted policies can be explicitly registered through
 The old single-arm PickCube expert is removed.
 
 Successful manipulation is validated through `ClosedLoopDualFrankaExpert`,
-composition rollouts, and `alpha-gym-flexiv-t08`. Both registered tasks use
+composition rollouts, and `alpha-gym-flexiv-rearrange`. Both registered tasks use
 the runtime's `native_success` predicate. Missing success inputs raise an
 infrastructure error rather than becoming false task results.
 

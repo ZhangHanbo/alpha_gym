@@ -3,8 +3,8 @@
 import numpy as np
 import pytest
 
-from alpha_gym.benchmarks.causal_dual_franka.compatibility import (
-    adapt_legacy_causal_14d,
+from alpha_gym.benchmarks.franka_dual_pnp.compatibility import (
+    adapt_legacy_franka_14d,
     adapt_pi05_16d,
     adapt_umi_20d,
 )
@@ -16,7 +16,7 @@ def test_legacy_suction_maps_to_physical_width_and_rpy_to_rotvec():
     source = np.zeros(14)
     source[3:6] = [0.0, 0.0, 0.1]
     source[6] = 1.0
-    converted = adapt_legacy_causal_14d(source)
+    converted = adapt_legacy_franka_14d(source)
     action = decode_action(converted.command)
     np.testing.assert_allclose(action.left.rotation_delta_rad, [0.0, 0.0, 0.1], atol=1e-12)
     assert action.left.gripper_width_m == 0.0

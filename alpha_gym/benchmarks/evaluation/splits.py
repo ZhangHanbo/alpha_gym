@@ -20,7 +20,7 @@ report a "generalization gap" that is pure noise).
 
 To add a per-task split, register it in ``_PER_TASK_EXTRA``:
 
-    register_split("object_centric.causal_dual_franka_v1", Split(
+    register_split("object_centric.franka_dual_pnp_v1", Split(
         name="novel_object", seed_lo=2000, seed_hi=3000,
         reset_options={"object_set": "test"},
         description="held-out object configurations"))

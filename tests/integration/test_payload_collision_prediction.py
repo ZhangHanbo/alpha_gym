@@ -3,11 +3,11 @@ import pytest
 
 pytest.importorskip("pybullet")
 
-from alpha_gym.benchmarks.causal_dual_franka import CausalDualFrankaEnv
+from alpha_gym.benchmarks.franka_dual_pnp import FrankaDualPnPEnv
 
 
 def test_payload_moves_only_inside_collision_forecast_and_state_is_restored(monkeypatch):
-    with CausalDualFrankaEnv() as env:
+    with FrankaDualPnPEnv() as env:
         env.reset()
         supervisor = env.supervisor
         payload, untouched = env.world.object_names[:2]

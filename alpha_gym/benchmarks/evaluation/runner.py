@@ -266,8 +266,9 @@ def run_one(
     from alpha_gym.scenes.support import UnsupportedRobotError, UnsupportedSceneError
     from alpha_gym.simulations.runtime_registry import UnsupportedRuntimeBackendError
 
-    split = split or get_split(task_id, "train")
     spec = get(task_id)
+    task_id = spec.task_id
+    split = split or get_split(task_id, "train")
     backend_name = backend or spec.sim_backend
     # Runtime V2 returns state observations; state_obs remains a compatible CLI flag.
     del state_obs
@@ -664,12 +665,12 @@ def main() -> None:
     if args.episodes <= 0 or args.seeds <= 0:
         parser.error("--episodes and --seeds must be positive")
 
-    from alpha_gym.benchmarks import list_tasks
+    from alpha_gym.benchmarks import get, list_tasks
 
     if args.tasks == "all":
         tasks = list_tasks()
     else:
-        tasks = [t.strip() for t in args.tasks.split(",") if t.strip()]
+        tasks = [get(t.strip()).task_id for t in args.tasks.split(",") if t.strip()]
     tasks = filter_tasks(tasks, args.filter)
     if not tasks:
         raise SystemExit("no tasks matched --tasks/--filter")
@@ -680,8 +681,6 @@ def main() -> None:
         task_splits = {t: get_split(t, args.split) for t in tasks}
     except UnsupportedSplitError as exc:
         raise SystemExit(f"--split {args.split!r}: {exc}")
-
-    from alpha_gym.benchmarks import get
 
     for task, split in task_splits.items():
         lo = split.seed_lo + (get(task).reset.seed or 0)

@@ -1,5 +1,7 @@
 # alpha_gym cleanup plan
 
+Historical plan. See [Environments for agents and policies](docs/ENVIRONMENTS.md#benchmark-package-names) for the current benchmark names and IDs.
+
 Implements [CLEANUP_SPEC.md](CLEANUP_SPEC.md). Working document; delete it with the spec after merge.
 
 **Naming.** `causal_*` is a benchmark-family prefix inherited from the Causal PyBullet benchmarks (dataset `causal_pybullet_dual_franka_composition_v1`).

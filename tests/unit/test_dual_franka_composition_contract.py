@@ -4,12 +4,12 @@ from collections import Counter
 
 import numpy as np
 
-from alpha_gym.benchmarks.causal_dual_franka_composition.plans import (
+from alpha_gym.benchmarks.franka_dual_pnp_compose.plans import (
     SPLIT_PROGRAM_COUNTS,
     build_episode_plans,
     build_task_definitions,
 )
-from alpha_gym.benchmarks.causal_dual_franka_composition.scene import (
+from alpha_gym.benchmarks.franka_dual_pnp_compose.scene import (
     make_composition_scene,
     select_objects,
 )

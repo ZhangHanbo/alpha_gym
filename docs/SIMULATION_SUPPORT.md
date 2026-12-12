@@ -5,7 +5,7 @@
 
 | 仿真后端 | 注册任务 | 当前集成 | 限制 |
 |---|---|---|---|
-| PyBullet | `object_centric.causal_dual_franka_v1`；`long_horizon.causal_dual_flexiv_t08_v1` | Runtime V2、双 Franka 抓放与组合程序、Flexiv T08、5 RPC | 组合任务是同一环境上的 258 个定义；专家成功率需物理验收 |
+| PyBullet | `object_centric.franka_dual_pnp_v1`；`long_horizon.flexiv_rearrange_v1` | Runtime V2、双 Franka 抓放与组合程序、Flexiv T08、5 RPC | 组合任务是同一环境上的 258 个定义；专家成功率需物理验收 |
 | Isaac Sim 5.1 | `mobile.mobile_push_v1`（显式启用） | MobilePush 的 BEHAVIOR/OmniGibson 场景、36 自由度 Autolife、Runtime V2 和 5 RPC；原有单/双 Franka 诊断 | MobilePush v1 保留原始终态评价，正式评测仍取决于归档就绪状态；GPU 验收见 [MobilePush](MOBILE_PUSH.md) |
 | SAPIEN 3 | 无 | 原生 CPU PhysX + Vulkan 引擎验证 | 没有 alpha_gym 任务适配器，不能用于本项目任务评测 |
 
@@ -17,7 +17,7 @@
 ## 代码边界
 
 - `alpha_gym/`：任务、Runtime V2、PyBullet、数据/评测；兼容 facade 和
-  `causal_dual_franka_composition/legacy_schema.py` 仍有生产调用，必须保留。
+  `franka_dual_pnp_compose/legacy_schema.py` 仍有生产调用，必须保留。
 - `alpha_gym/remote/`：RemoteSim 协议、客户端和服务端。
 - `alpha_gym/simulations/isaac/`：Isaac 场景、控制、Provider、真实物理和渲染执行。
   `TabletopScene` 共享几何与相机，`PhysxScene` 与 `ReplayRenderer` 分别实现

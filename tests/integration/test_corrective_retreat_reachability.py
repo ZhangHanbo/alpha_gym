@@ -8,18 +8,18 @@ import pytest
 
 pytest.importorskip("pybullet")
 
-from alpha_gym.benchmarks.causal_dual_franka import CausalDualFrankaEnv
-from alpha_gym.benchmarks.causal_dual_franka_composition.rollout import (
+from alpha_gym.benchmarks.franka_dual_pnp import FrankaDualPnPEnv
+from alpha_gym.benchmarks.franka_dual_pnp_compose.rollout import (
     _contact_miss_retreat_plan,
     composition_sim_config,
 )
-from alpha_gym.benchmarks.causal_dual_franka_composition.scene import make_composition_scene
+from alpha_gym.benchmarks.franka_dual_pnp_compose.scene import make_composition_scene
 
 
 def test_original_contact_probe_with_invalid_retreat_is_filtered_without_changing_radius():
     fixture = json.loads((Path(__file__).parents[1] / "fixtures/recorded_contact_retreat17.json").read_text())
     scene = make_composition_scene(fixture["scene_seed"])
-    with CausalDualFrankaEnv(scene=scene.runtime_scene, config=composition_sim_config()) as env:
+    with FrankaDualPnPEnv(scene=scene.runtime_scene, config=composition_sim_config()) as env:
         env.reset()
         initial_steps = (env.world.control_step, env.world.physics_step)
         before = {name: robot.arm_qpos() for name, robot in env.world.robots.items()}

@@ -3,7 +3,7 @@
 from alpha_gym.benchmarks.evaluation.runner import EvalResult, _build_report
 
 
-def _ok_row(task_id="object_centric.causal_dual_franka_v1", sr=1.0, label="nominal", **kw) -> EvalResult:
+def _ok_row(task_id="object_centric.franka_dual_pnp_v1", sr=1.0, label="nominal", **kw) -> EvalResult:
     return EvalResult(
         task_id=task_id,
         sim="pybullet",
@@ -37,7 +37,7 @@ def test_per_task_and_headline_are_nominal_only():
     rep = _build_report(rows, policy_label="zero", split="train", perturb_mode="single")
     # Mixing nominal with perturbed cells described neither — per_task and
     # headline must use nominal rows only.
-    assert rep["per_task"]["object_centric.causal_dual_franka_v1"]["mean_sr"] == 1.0
+    assert rep["per_task"]["object_centric.franka_dual_pnp_v1"]["mean_sr"] == 1.0
     assert rep["headline"]["mean_sr"] == 1.0
     assert abs(rep["perturbed_headline"]["mean_sr"] - 0.4) < 1e-9
     assert "lighting_intensity" in rep["per_axis"]

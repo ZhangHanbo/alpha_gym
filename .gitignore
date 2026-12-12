@@ -4,7 +4,7 @@
 *.mp4
 output/*
 outputs/*
-/.risegym/
+/.alpha_gym/
 /node_modules/
 
 # Local run products and caches

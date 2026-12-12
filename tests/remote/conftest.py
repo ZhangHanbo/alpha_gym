@@ -15,7 +15,7 @@ def server_factory(tmp_path):
     counter = 0
 
     @contextmanager
-    def start(task="object_centric.causal_dual_franka_v1", horizon=50, fault=False, control_mode="cartesian"):
+    def start(task="object_centric.franka_dual_pnp_v1", horizon=50, fault=False, control_mode="cartesian"):
         nonlocal counter
         counter += 1
         folder = tmp_path / str(counter)

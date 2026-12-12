@@ -30,12 +30,12 @@ def test_every_registered_task_has_train_and_test():
 
 def test_unimplemented_novel_split_errors():
     with pytest.raises(UnsupportedSplitError, match="does not implement"):
-        get_split("object_centric.causal_dual_franka_v1", "novel_object")
+        get_split("object_centric.franka_dual_pnp_v1", "novel_object")
 
 
 def test_unknown_split_name_errors():
     with pytest.raises(UnsupportedSplitError, match="unknown split"):
-        get_split("object_centric.causal_dual_franka_v1", "wednesday")
+        get_split("object_centric.franka_dual_pnp_v1", "wednesday")
 
 
 def test_register_split_roundtrip():

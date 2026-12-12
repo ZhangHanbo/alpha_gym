@@ -5,14 +5,14 @@ import pytest
 
 pytest.importorskip("pybullet")
 
-from alpha_gym.benchmarks.causal_dual_franka import CausalDualFrankaEnv, make_scene_spec
+from alpha_gym.benchmarks.franka_dual_pnp import FrankaDualPnPEnv, make_scene_spec
 from alpha_gym.simulations.pybullet.action import ACTION_CONTRACT, hold_action
 from alpha_gym.simulations.runtime_v2 import ActionCommand
 
 
 @pytest.mark.requires_pybullet
 def test_runtime_loads_two_named_pandas_without_object_constraints():
-    with CausalDualFrankaEnv(scene=make_scene_spec(3)) as env:
+    with FrankaDualPnPEnv(scene=make_scene_spec(3)) as env:
         first = env.reset()
         assert env.robot_names == ("left", "right")
         assert set(first["debug"]["robots"]) == {"left", "right"}
@@ -50,7 +50,7 @@ def test_runtime_loads_two_named_pandas_without_object_constraints():
 
 @pytest.mark.requires_pybullet
 def test_reset_and_hold_are_deterministic_and_logged():
-    with CausalDualFrankaEnv(scene=make_scene_spec(4)) as env:
+    with FrankaDualPnPEnv(scene=make_scene_spec(4)) as env:
         first = env.reset()
         first_poses = {name: state.pose_wxyz.copy() for name, state in first["debug"]["objects"].items()}
         env.step(hold_action())
@@ -66,7 +66,7 @@ def test_reset_and_hold_are_deterministic_and_logged():
 
 @pytest.mark.requires_pybullet
 def test_arm_arm_collision_is_rejected_atomically():
-    with CausalDualFrankaEnv(scene=make_scene_spec(7)) as env:
+    with FrankaDualPnPEnv(scene=make_scene_spec(7)) as env:
         env.reset()
         inward = np.zeros(14)
         inward[[0, 7]] = (0.035, -0.035)

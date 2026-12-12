@@ -55,8 +55,8 @@ The environment itself does not need the task planner. Full T08 execution
 requires PDDLStream and a Fast Downward release build. The authoritative
 revisions and required local patch are in:
 
-- `alpha_gym/benchmarks/causal_dual_flexiv_tabletop_rearrangement/pddl/pddlstream.lock.json`
-- `alpha_gym/benchmarks/causal_dual_flexiv_tabletop_rearrangement/pddl/pddlstream_temp_dir.patch`
+- `alpha_gym/benchmarks/flexiv_rearrange/pddl/pddlstream.lock.json`
+- `alpha_gym/benchmarks/flexiv_rearrange/pddl/pddlstream_temp_dir.patch`
 
 PDDLStream revision: `2c7d6f514b07ed018e18710192aa0f91c2e70ee2`.
 Fast Downward revision: `11e98c555c58a44d42a28a76174620d421de2d3b`.
@@ -65,7 +65,7 @@ our packaged patch before building:
 
 ```bash
 git submodule update --init --recursive
-.venv/bin/python -m alpha_gym.benchmarks.causal_dual_flexiv_tabletop_rearrangement.dependencies \
+.venv/bin/python -m alpha_gym.benchmarks.flexiv_rearrange.dependencies \
   --checkout third_party/pddlstream --build
 ```
 
@@ -94,9 +94,9 @@ for the canonical acceptance run. See the task's `assets.py` and manifest.
 ## Running
 
 ```bash
-uv run --frozen python -m tools.preflight_dual_franka --json
-uv run --frozen python -m tools.validate_dual_franka --profile quick
-uv run --frozen alpha-gym-flexiv-t08 --output-dir artifacts/t08
+uv run --frozen python -m tools.preflight_franka_dual_pnp --json
+uv run --frozen python -m tools.validate_franka_dual_pnp --profile quick
+uv run --frozen alpha-gym-flexiv-rearrange --output-dir artifacts/t08
 uv run --frozen alpha-gym-eval --tasks all --episodes 1 --policy zero
 ```
 
@@ -114,7 +114,7 @@ Install from this checkout on the PyBullet host:
 ```bash
 uv sync --inexact --extra pybullet --extra remote
 .venv/bin/alpha-gym-pybullet \
-  --task object_centric.causal_dual_franka_v1 --port 50051 --horizon 100
+  --task object_centric.franka_dual_pnp_v1 --port 50051 --horizon 100
 ```
 
 The server binds loopback only. From a different machine, use a separate terminal:

@@ -7,9 +7,9 @@ import pytest
 
 pytest.importorskip("pybullet")
 
-from alpha_gym.benchmarks.causal_dual_franka import CausalDualFrankaEnv
-from alpha_gym.benchmarks.causal_dual_franka_composition.render import _scene_from_row, restore_frame
-from alpha_gym.benchmarks.causal_dual_franka_composition.rollout import composition_sim_config
+from alpha_gym.benchmarks.franka_dual_pnp import FrankaDualPnPEnv
+from alpha_gym.benchmarks.franka_dual_pnp_compose.render import _scene_from_row, restore_frame
+from alpha_gym.benchmarks.franka_dual_pnp_compose.rollout import composition_sim_config
 
 
 def test_recorded_near_clipped_wrist_keeps_exact_rgb_and_marks_unknown_depth():
@@ -17,7 +17,7 @@ def test_recorded_near_clipped_wrist_keeps_exact_rgb_and_marks_unknown_depth():
         (Path(__file__).parents[1] / "fixtures/recorded_wrist_near_clip_depth.json").read_text()
     )
     arrays = {key: np.asarray([value]) for key, value in fixture["state"].items()}
-    with CausalDualFrankaEnv(
+    with FrankaDualPnPEnv(
         scene=_scene_from_row(fixture).runtime_scene, config=composition_sim_config()
     ) as env:
         restore_frame(env, arrays, 0)

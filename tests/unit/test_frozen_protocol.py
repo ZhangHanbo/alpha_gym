@@ -2,8 +2,8 @@ import json
 
 import pytest
 
-from alpha_gym.benchmarks.causal_dual_franka import evaluation
-from alpha_gym.benchmarks.causal_dual_franka.evaluation import freeze_protocol, run_frozen_protocol
+from alpha_gym.benchmarks.franka_dual_pnp import evaluation
+from alpha_gym.benchmarks.franka_dual_pnp.evaluation import freeze_protocol, run_frozen_protocol
 from alpha_gym.benchmarks.reproducibility import loaded_source_root
 
 

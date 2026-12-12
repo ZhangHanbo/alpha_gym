@@ -16,7 +16,7 @@ class _StubGen:
     name = "stub"
 
     class _Spec:
-        task_id = "object_centric.causal_dual_franka_v1"
+        task_id = "object_centric.franka_dual_pnp_v1"
         embodiment_name = "franka"
         sim_backend = "pybullet"
 

@@ -2,13 +2,13 @@ import numpy as np
 import pytest
 
 pytest.importorskip("pybullet")
-from alpha_gym.benchmarks.causal_dual_franka import CausalDualFrankaEnv
+from alpha_gym.benchmarks.franka_dual_pnp import FrankaDualPnPEnv
 from alpha_gym.simulations.pybullet.action import ACTION_CONTRACT
 from alpha_gym.simulations.runtime_v2 import ActionCommand
 
 
 def test_rejected_cartesian_hold_projects_actual_motor_and_recorded_goal(monkeypatch):
-    with CausalDualFrankaEnv() as env:
+    with FrankaDualPnPEnv() as env:
         env.reset()
         right = env.world.robots["right"]
         q = right.arm_qpos()
@@ -46,7 +46,7 @@ def test_rejected_cartesian_hold_projects_actual_motor_and_recorded_goal(monkeyp
 def test_scaled_native_candidate_is_projected_before_collision_gate(monkeypatch):
     from alpha_gym.simulations.controllers import JointTarget, joint_command
 
-    with CausalDualFrankaEnv() as env:
+    with FrankaDualPnPEnv() as env:
         env.reset()
         right = env.world.robots["right"]
         q = right.arm_qpos()
@@ -80,7 +80,7 @@ def test_scaled_native_candidate_is_projected_before_collision_gate(monkeypatch)
 
 
 def test_large_measured_limit_excursion_cannot_force_over_speed_recovery():
-    with CausalDualFrankaEnv() as env:
+    with FrankaDualPnPEnv() as env:
         env.reset()
         robot = env.world.robots["right"]
         measured = robot.arm_qpos()

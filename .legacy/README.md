@@ -7,7 +7,7 @@
 | `diagnostics/cpu_test_video.py` | 只把测试替身结果做成动画；不能证明 Isaac 物理或 RTX 成功。真实视频使用 `alpha_gym_isaac.probe`。 |
 | `diagnostics/record_dual_franka.py` | 早期独立录制器；双臂服务由 `alpha_gym_isaac.serve --dual` 和 `probe --record-video` 验收。 |
 
-当前任务仍使用 `causal_dual_franka_composition/legacy_schema.py`，因此该文件保留在运行包中。
+当前任务仍使用 `franka_dual_pnp_compose/legacy_schema.py`，因此该文件保留在运行包中。
 资产、许可证、PDDLStream 补丁和数据谱系不属于可随意删除的历史缓存。
 
 2026-09-15 的根目录 `fix_plan.md`、`fix_completion_report.md` 和

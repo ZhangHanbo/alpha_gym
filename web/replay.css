@@ -412,7 +412,10 @@ video,
   font-weight: 650;
 }
 
-.simulator-controls select {
+.simulator-controls select,
+.simulator-controls input,
+.camera-choice select,
+.native-action-fields input {
   display: block;
   width: 100%;
   min-width: 0;
@@ -426,18 +429,24 @@ video,
   font-size: 0.9375rem;
 }
 
-.simulator-controls select:disabled {
+.simulator-controls :is(select, input):disabled,
+.camera-choice select:disabled {
   background: #f6f7fb;
   color: #4f5d77;
   opacity: 1;
 }
 
-.simulator-controls select:focus-visible {
+.simulator-controls :is(select, input):focus-visible,
+.camera-choice select:focus-visible,
+.native-action-fields input:focus-visible,
+.native-panel summary:focus-visible {
   outline: 2px solid #353f91;
   outline-offset: 2px;
 }
 
-.simulator-field + .simulator-field {
+.simulator-field + .simulator-field,
+#simulator-launch-fields:not([hidden]),
+#simulator-launch-fields + .simulator-field:not([hidden]) {
   margin-top: 0.75rem;
 }
 
@@ -482,7 +491,22 @@ video,
   font-size: 0.875rem;
 }
 
+.camera-choice {
+  display: flex;
+  align-items: center;
+  max-width: 100%;
+  gap: 0.5rem;
+  padding: 0.5rem;
+  font-size: 0.875rem;
+}
+
+.camera-choice select {
+  min-height: 2rem;
+  font-size: 0.875rem;
+}
+
 .simulator-status,
+.simulator-note,
 .keyboard-panel p,
 .joint-selection {
   color: #4f5d77;
@@ -492,6 +516,10 @@ video,
 }
 
 .simulator-status {
+  margin: 0.75rem 0 0;
+}
+
+.simulator-note {
   margin: 0.75rem 0 0;
 }
 
@@ -653,6 +681,36 @@ kbd {
   color: #902b3c;
 }
 
+.native-panel {
+  padding: 1rem 1.125rem;
+  border-top: 1px solid #dce3ee;
+}
+
+.native-panel summary {
+  width: fit-content;
+  cursor: pointer;
+  font-size: 0.9375rem;
+  font-weight: 650;
+}
+
+.native-action-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.75rem), 1fr));
+  gap: 0.625rem;
+  margin-top: 0.75rem;
+}
+
+.native-action-fields label {
+  min-width: 0;
+  font-size: 0.8125rem;
+  overflow-wrap: anywhere;
+}
+
+.native-action-fields input {
+  margin-top: 0.25rem;
+  font-variant-numeric: tabular-nums;
+}
+
 .visually-hidden {
   position: absolute;
   width: 1px;
@@ -688,10 +746,22 @@ kbd {
 
   .simulator-controls .simulator-field,
   .simulator-actions,
-  .simulator-status {
+  .simulator-status,
+  .simulator-note,
+  #simulator-launch-fields:not([hidden]),
+  #simulator-launch-fields + .simulator-field:not([hidden]) {
     margin-top: 0;
   }
 
+  #simulator-launch-fields:not([hidden]) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+
+  #task-search-field,
+  #simulator-launch-fields,
+  #simulator-remote-note,
   .simulator-task-field,
   .simulator-actions,
   .simulator-status {
@@ -708,7 +778,8 @@ kbd {
     padding-block: 1rem;
   }
 
-  .simulator-controls select {
+  .simulator-controls :is(select, input),
+  .native-action-fields input {
     min-height: 2.75rem;
     font-size: 1rem;
   }

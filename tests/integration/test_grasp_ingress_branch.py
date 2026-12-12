@@ -9,18 +9,18 @@ import pytest
 
 pytest.importorskip("pybullet")
 
-from alpha_gym.benchmarks.causal_dual_franka import (
-    CausalDualFrankaEnv,
+from alpha_gym.benchmarks.franka_dual_pnp import (
     ClosedLoopDualFrankaExpert,
+    FrankaDualPnPEnv,
 )
-from alpha_gym.benchmarks.causal_dual_franka_composition.rollout import composition_sim_config
-from alpha_gym.benchmarks.causal_dual_franka_composition.scene import make_composition_scene
+from alpha_gym.benchmarks.franka_dual_pnp_compose.rollout import composition_sim_config
+from alpha_gym.benchmarks.franka_dual_pnp_compose.scene import make_composition_scene
 
 
 def test_broad_valid_but_wrong_wrist_branch_is_rejected_without_changing_live_state(monkeypatch):
     fixture = json.loads((Path(__file__).parents[1] / "fixtures/recorded_ingress_branch16.json").read_text())
     scene = make_composition_scene(fixture["scene_seed"])
-    with CausalDualFrankaEnv(scene=scene.runtime_scene, config=composition_sim_config()) as env:
+    with FrankaDualPnPEnv(scene=scene.runtime_scene, config=composition_sim_config()) as env:
         env.reset()
         expert = ClosedLoopDualFrankaExpert(env, handover_strategy="table")
         before = {name: (robot.arm_qpos(), robot.arm_qvel()) for name, robot in env.world.robots.items()}
@@ -65,7 +65,7 @@ def test_broad_valid_but_wrong_wrist_branch_is_rejected_without_changing_live_st
 def test_precise_multistart_does_not_stop_at_a_coarsely_valid_wrong_branch():
     fixture = json.loads((Path(__file__).parents[1] / "fixtures/recorded_ingress_branch16.json").read_text())
     scene = make_composition_scene(fixture["scene_seed"])
-    with CausalDualFrankaEnv(scene=scene.runtime_scene, config=composition_sim_config()) as env:
+    with FrankaDualPnPEnv(scene=scene.runtime_scene, config=composition_sim_config()) as env:
         env.reset()
         expert = ClosedLoopDualFrankaExpert(env, handover_strategy="table")
         orientation = expert.orientation_for("left", fixture["object_yaw"] + math.pi)
@@ -87,7 +87,7 @@ def test_outer_center_uses_reachable_high_route_without_lowering_height_or_movin
         (Path(__file__).parents[1] / "fixtures/recorded_outer_high_route18.json").read_text()
     )
     scene = make_composition_scene(275568970)
-    with CausalDualFrankaEnv(scene=scene.runtime_scene, config=composition_sim_config()) as env:
+    with FrankaDualPnPEnv(scene=scene.runtime_scene, config=composition_sim_config()) as env:
         env.reset()
         before = (env.world.control_step, env.world.physics_step)
         expert = ClosedLoopDualFrankaExpert(env, handover_strategy="table")

@@ -2,18 +2,18 @@ import numpy as np
 import pytest
 
 pytest.importorskip("pybullet")
-from alpha_gym.benchmarks.causal_dual_franka import CausalDualFrankaEnv
-from alpha_gym.benchmarks.causal_dual_franka_composition.dataset import (
+from alpha_gym.benchmarks.franka_dual_pnp import FrankaDualPnPEnv
+from alpha_gym.benchmarks.franka_dual_pnp_compose.dataset import (
     _native_joint_domain,
     audit_motor_parameter_domain,
 )
-from alpha_gym.benchmarks.causal_dual_franka_composition.rollout import composition_sim_config
+from alpha_gym.benchmarks.franka_dual_pnp_compose.rollout import composition_sim_config
 from alpha_gym.simulations.controllers import JOINT_POSITION
 
 
 def test_declared_motor_domain_matches_loaded_engine_and_rejects_original_hold():
     lower, upper, velocity = _native_joint_domain()
-    with CausalDualFrankaEnv(config=composition_sim_config()) as env:
+    with FrankaDualPnPEnv(config=composition_sim_config()) as env:
         robot = env.world.robots["right"]
         np.testing.assert_array_equal(lower, robot.lower_limits)
         np.testing.assert_array_equal(upper, robot.upper_limits)

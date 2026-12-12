@@ -19,7 +19,7 @@ def test_direction_filter():
 
 def test_and_semantics():
     out = filter_tasks(list_tasks(), "direction=object_centric,embodiment_name=dual_franka")
-    assert "object_centric.causal_dual_franka_v1" in out
+    assert "object_centric.franka_dual_pnp_v1" in out
     assert all(t.startswith("object_centric.") for t in out)
 
 

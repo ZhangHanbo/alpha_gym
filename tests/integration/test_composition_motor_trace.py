@@ -5,12 +5,12 @@ import pytest
 
 pytest.importorskip("pybullet")
 
-from alpha_gym.benchmarks.causal_dual_franka import CausalDualFrankaEnv, make_scene_spec
-from alpha_gym.benchmarks.causal_dual_franka_composition.rollout import TraceRecorder
+from alpha_gym.benchmarks.franka_dual_pnp import FrankaDualPnPEnv, make_scene_spec
+from alpha_gym.benchmarks.franka_dual_pnp_compose.rollout import TraceRecorder
 
 
 def test_motor_trace_records_actual_targets_force_limits_and_temporal_alignment():
-    with CausalDualFrankaEnv(scene=make_scene_spec(0)) as env:
+    with FrankaDualPnPEnv(scene=make_scene_spec(0)) as env:
         env.reset()
         recorder = TraceRecorder(env)
         expected = []

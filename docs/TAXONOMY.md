@@ -5,8 +5,8 @@ independent of which environment implementations are currently installed.
 
 | Registered task | Direction | Tier | Embodiment | Backend |
 |---|---|---|---|---|
-| `object_centric.causal_dual_franka_v1` | object_centric | composed | dual_franka | pybullet |
-| `long_horizon.causal_dual_flexiv_t08_v1` | long_horizon | long_horizon | dual_flexiv_umi3 | pybullet |
+| `object_centric.franka_dual_pnp_v1` | object_centric | composed | dual_franka | pybullet |
+| `long_horizon.flexiv_rearrange_v1` | long_horizon | long_horizon | dual_flexiv_umi3 | pybullet |
 
 Both are fixed-base, bimanual, implemented tasks. Composition programs use
 the dual-Franka runtime through their dedicated generator and validator.

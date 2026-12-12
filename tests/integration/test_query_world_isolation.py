@@ -3,13 +3,13 @@ import pytest
 
 pytest.importorskip("pybullet")
 
-from alpha_gym.benchmarks.causal_dual_franka import CausalDualFrankaEnv
+from alpha_gym.benchmarks.franka_dual_pnp import FrankaDualPnPEnv
 from alpha_gym.simulations.controllers import JOINT_POSITION
 from alpha_gym.simulations.runtime_v2 import ActionCommand
 
 
 def test_ik_collision_and_gripper_queries_never_reset_live_client(monkeypatch):
-    with CausalDualFrankaEnv() as env:
+    with FrankaDualPnPEnv() as env:
         env.reset()
         original = env.world.p.resetJointState
         reset_clients = []
@@ -34,7 +34,7 @@ def test_ik_collision_and_gripper_queries_never_reset_live_client(monkeypatch):
 
 
 def test_extra_speculative_queries_do_not_change_next_physical_rollout():
-    with CausalDualFrankaEnv() as first, CausalDualFrankaEnv() as second:
+    with FrankaDualPnPEnv() as first, FrankaDualPnPEnv() as second:
         first.reset()
         second.reset()
         pose = first.world.robots["left"].ee_pose_wxyz()

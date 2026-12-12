@@ -22,16 +22,21 @@ for name in (
     "gymnasium",
     "torch",
     "imageio",
-    "alpha_gym.envs",
     "grpc",
     "isaacsim",
 ):
     assert importlib.util.find_spec(name) is None, name
 
+assert "benchmark.libero_pro" in alpha_gym.list_envs()
+assert "benchmark.behavior_1k" in alpha_gym.list_envs()
+assert "free_play" in alpha_gym.list_tasks("playground.franka")
+
 replay_package = "alpha_gym.simulations.maniskill_replay"
 scene = files(replay_package).joinpath("uplook_scenes", "demo_scene.json")
 assert len(json.loads(scene.read_text(encoding="utf-8"))["object_ids"]) == 8
 run([sys.executable, "-I", "-m", f"{replay_package}.worker", "--help"], check=True)
+run([Path(sys.executable).with_name("alpha-gym-franka-dual-pnp-video"), "--help"], check=True)
+run([Path(sys.executable).with_name("alpha-gym-flexiv-rearrange"), "--help"], check=True)
 
 for task_id in list_tasks():
     _, env = make(task_id, sim_kwargs_override={"seed": 42, "max_episode_steps": 3})

@@ -57,7 +57,7 @@ def _adapter(values):
 
 
 def test_dual_franka_registered_as_runtime_v2():
-    spec = get("object_centric.causal_dual_franka_v1")
+    spec = get("object_centric.franka_dual_pnp_v1")
     assert spec.metadata["runtime_api"] == "v2"
     assert spec.implementation_status == "implemented"
 

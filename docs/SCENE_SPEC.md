@@ -14,8 +14,8 @@ scene and robot model for Runtime V2.
 
 ## Concrete assembly
 
-The only YAML library scene is `causal_dual_franka_v1`. Its two `franka`
-components are named `left` and `right`. `CausalSceneSpec.to_scene_spec()`
+The only YAML library scene is `franka_dual_pnp_v1`. Its two `franka`
+components are named `left` and `right`. `FrankaSceneSpec.to_scene_spec()`
 adds the seeded objects and uses `DualFrankaWorld.from_scene_spec()` to build
 physics. Different scene seeds require different runtime instances.
 

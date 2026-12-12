@@ -3,11 +3,11 @@ import pytest
 
 pytest.importorskip("pybullet")
 
-from alpha_gym.benchmarks.causal_dual_franka import CausalDualFrankaEnv
+from alpha_gym.benchmarks.franka_dual_pnp import FrankaDualPnPEnv
 
 
 def test_closing_width_reserves_contact_margin_and_restores_physical_state(monkeypatch):
-    with CausalDualFrankaEnv() as env:
+    with FrankaDualPnPEnv() as env:
         env.reset()
         supervisor = env.supervisor
         robot = env.world.robots["left"]

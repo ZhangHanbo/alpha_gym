@@ -60,7 +60,7 @@ def test_grasp_stability_counts_physical_ticks_not_reads():
 
 @pytest.mark.parametrize("link,expected", [(-1, False), (3, False), (8, True), (9, True)])
 def test_waypoint_fallback_requires_hand_contact_with_the_task_object(link, expected):
-    from alpha_gym.benchmarks.causal_dual_franka.motion import PoseMotionController
+    from alpha_gym.benchmarks.franka_dual_pnp.motion import PoseMotionController
 
     def contacts(**kwargs):
         assert kwargs["bodyA"] == 1 and kwargs["bodyB"] == 3

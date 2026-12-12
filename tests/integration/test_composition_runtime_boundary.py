@@ -3,10 +3,10 @@ import pytest
 
 pytest.importorskip("pybullet")
 
-from alpha_gym.benchmarks.causal_dual_franka.env import EpisodeBoundaryError
-from alpha_gym.benchmarks.causal_dual_franka_composition.legacy_schema import atomic_programs
-from alpha_gym.benchmarks.causal_dual_franka_composition.runtime import CompositionProgramEnv
-from alpha_gym.benchmarks.causal_dual_franka_composition.scene import make_composition_scene
+from alpha_gym.benchmarks.franka_dual_pnp.env import EpisodeBoundaryError
+from alpha_gym.benchmarks.franka_dual_pnp_compose.legacy_schema import atomic_programs
+from alpha_gym.benchmarks.franka_dual_pnp_compose.runtime import CompositionProgramEnv
+from alpha_gym.benchmarks.franka_dual_pnp_compose.scene import make_composition_scene
 from alpha_gym.simulations.controllers import JOINT_POSITION
 from alpha_gym.simulations.pybullet.config import DualFrankaConfig
 from alpha_gym.simulations.runtime_v2 import ActionCommand

@@ -9,7 +9,7 @@ Only the following simulator/task implementations are maintained:
 
 `third_party/pddlstream` is the only retained third-party source checkout.
 Its exact revisions, license metadata and required isolation patch are in
-`benchmarks/causal_dual_flexiv_tabletop_rearrangement/pddl/pddlstream.lock.json`.
+`alpha_gym/benchmarks/flexiv_rearrange/pddl/pddlstream.lock.json`.
 The solver executes in a subprocess and requires a Fast Downward release
 build. See [setup](SETUP.md).
 

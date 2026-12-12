@@ -2,11 +2,11 @@ import pytest
 
 pytest.importorskip("pybullet")
 
-from alpha_gym.benchmarks.causal_dual_franka import CausalDualFrankaEnv
+from alpha_gym.benchmarks.franka_dual_pnp import FrankaDualPnPEnv
 
 
 def test_predicted_pad_contact_has_reserve_while_actual_gate_and_opening_are_unchanged(monkeypatch):
-    with CausalDualFrankaEnv() as env:
+    with FrankaDualPnPEnv() as env:
         env.reset()
         robot = env.world.robots["left"]
         target = env.world.object_body_id("block_0")

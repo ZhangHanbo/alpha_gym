@@ -1,5 +1,7 @@
 # alpha_gym cleanup — specification
 
+Historical specification. See [Environments for agents and policies](docs/ENVIRONMENTS.md#benchmark-package-names) for the current benchmark names and IDs.
+
 Approved 2026-11-11; extended the same day with restructuring, physics fixes and the `artifacts/` relocation. Implementation: [REFACTOR_PLAN.md](REFACTOR_PLAN.md).
 
 ## Goal

@@ -77,8 +77,12 @@
                 <option value="">Loading environments…</option>
               </select>
             </div>
+            <div class="simulator-field" id="task-search-field" hidden>
+              <label for="task-search">Find a task</label>
+              <input id="task-search" type="search" autocomplete="off" aria-controls="simulator-task simulator-launch-fields">
+            </div>
             <div class="simulator-field simulator-task-field">
-              <label for="simulator-task">Task ID</label>
+              <label for="simulator-task">Task</label>
               <select id="simulator-task" aria-describedby="simulator-task-detail" disabled>
                 <option value="">Loading tasks…</option>
               </select>
@@ -87,7 +91,8 @@
                 <p id="simulator-task-id"></p>
               </div>
             </div>
-            <div class="simulator-field">
+            <div id="simulator-launch-fields" hidden></div>
+            <div class="simulator-field" id="legacy-mode-field">
               <label for="simulator-control-mode">Control mode</label>
               <select id="simulator-control-mode" disabled>
                 <option value="ee">End effector</option>
@@ -98,18 +103,24 @@
               <label for="simulator-arm">Active arm</label>
               <select id="simulator-arm" disabled></select>
             </div>
+            <div class="simulator-field" id="joint-field" hidden>
+              <label for="simulator-joint">Joint</label>
+              <select id="simulator-joint" disabled></select>
+            </div>
             <div class="simulator-actions">
               <button class="open-button" id="start-simulation" type="button" disabled>Start</button>
               <button class="open-button secondary-button" id="reset-simulation" type="button" disabled>Reset</button>
               <button class="open-button secondary-button" id="stop-simulation" type="button" disabled>Stop</button>
+              <button class="open-button secondary-button" id="evaluate-simulation" type="button" hidden>Evaluate goal</button>
             </div>
             <p id="simulator-status" class="simulator-status" role="status"></p>
+            <p id="simulator-remote-note" class="simulator-note" hidden>Stop closes the dashboard session. The remote simulator host stays running.</p>
           </div>
-          <div class="keyboard-panel">
+          <div class="keyboard-panel" id="keyboard-panel">
             <h3>Keyboard</h3>
             <p id="keyboard-help">Focus the camera, then hold or combine movement keys. Release to stop. Press Esc to release focus.</p>
             <dl class="key-map">
-              <div data-joint-key><dt><kbd>1</kbd>–<kbd>7</kbd></dt><dd>Select a joint</dd></div>
+              <div data-joint-key><dt><kbd>1</kbd>–<kbd>7</kbd></dt><dd id="joint-key-help">Select a joint</dd></div>
               <div data-joint-key><dt><kbd>↑</kbd> <kbd>↓</kbd></dt><dd>Nudge the joint</dd></div>
               <div data-ee-key hidden><dt><kbd>↑</kbd> <kbd>↓</kbd></dt><dd>Move forward or back</dd></div>
               <div data-ee-key hidden><dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>Move left or right</dd></div>
@@ -117,6 +128,7 @@
               <div data-gripper-key><dt><kbd>[</kbd> <kbd>]</kbd></dt><dd>Open or close gripper</dd></div>
               <div data-fetch-key hidden><dt><kbd>W</kbd> <kbd>S</kbd></dt><dd>Drive forward or back</dd></div>
               <div data-fetch-key hidden><dt><kbd>A</kbd> <kbd>D</kbd></dt><dd>Turn left or right</dd></div>
+              <div data-strafe-key hidden><dt><kbd>Q</kbd> <kbd>E</kbd></dt><dd>Move the base left or right</dd></div>
             </dl>
             <p class="cartesian-note" id="cartesian-note" hidden>End-effector movement follows the robot’s base axes and holds its orientation.</p>
           </div>
@@ -126,6 +138,10 @@
           <div class="panel-bar">
             <h2 class="panel-heading" id="camera-heading">Live camera</h2>
             <p class="joint-selection" id="joint-selection" hidden>Joint 1 selected</p>
+            <div class="camera-choice" id="camera-field" hidden>
+              <label for="simulator-camera">Camera</label>
+              <select id="simulator-camera"></select>
+            </div>
           </div>
           <div class="viewport live-viewport" id="live-viewport" role="region" aria-label="Robot camera" aria-describedby="keyboard-help" tabindex="-1">
             <div class="message" id="camera-placeholder" aria-live="polite" aria-atomic="true">
@@ -145,6 +161,23 @@
             <ol class="task-objectives" id="live-task-objectives" hidden></ol>
             <p class="live-task-notice" id="live-task-notice" role="status" hidden></p>
           </section>
+          <section class="live-task-panel" id="live-episode" aria-labelledby="live-episode-heading" hidden>
+            <div class="live-task-header">
+              <h3 id="live-episode-heading">Episode</h3>
+              <p class="live-task-progress" id="live-episode-result" role="status"></p>
+            </div>
+          </section>
+          <details class="native-panel" id="native-panel" hidden>
+            <summary>Native action</summary>
+            <form id="native-action-form">
+              <p id="native-action-contract" class="simulator-note"></p>
+              <div id="native-action-fields" class="native-action-fields"></div>
+              <div class="simulator-actions">
+                <button class="open-button" id="native-apply" type="submit" disabled>Apply one step</button>
+                <button class="open-button secondary-button" id="native-hold" type="button" hidden>Fill hold action</button>
+              </div>
+            </form>
+          </details>
         </section>
       </section>
     </main>

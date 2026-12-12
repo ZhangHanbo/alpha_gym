@@ -5,9 +5,9 @@ import pytest
 
 pytest.importorskip("pybullet")
 
-from alpha_gym.benchmarks.causal_dual_franka import CausalDualFrankaEnv
-from alpha_gym.benchmarks.causal_dual_franka.errors import ExpertFailure
-from alpha_gym.benchmarks.causal_dual_franka.motion import PoseMotionController
+from alpha_gym.benchmarks.franka_dual_pnp import FrankaDualPnPEnv
+from alpha_gym.benchmarks.franka_dual_pnp.errors import ExpertFailure
+from alpha_gym.benchmarks.franka_dual_pnp.motion import PoseMotionController
 
 
 def controller(env):
@@ -22,7 +22,7 @@ def controller(env):
 
 
 def test_local_native_lift_keeps_pose_and_uses_current_ik_branch(monkeypatch):
-    with CausalDualFrankaEnv() as env:
+    with FrankaDualPnPEnv() as env:
         env.reset()
         robot = env.world.robots["left"]
         initial = robot.ee_pose_wxyz()
@@ -58,7 +58,7 @@ def test_local_native_lift_keeps_pose_and_uses_current_ik_branch(monkeypatch):
 
 
 def test_waypoints_share_timeout_instead_of_allocating_one_per_subgoal():
-    with CausalDualFrankaEnv() as env:
+    with FrankaDualPnPEnv() as env:
         env.reset()
         pose = env.world.robots["left"].ee_pose_wxyz()
         initial_step = env.world.control_step
@@ -80,7 +80,7 @@ def test_waypoints_share_timeout_instead_of_allocating_one_per_subgoal():
 
 @pytest.mark.parametrize("step,fixed", [(0.003, True), (0.0, True), (0.002, False)])
 def test_waypoint_mode_rejects_unsafe_configuration(step, fixed):
-    with CausalDualFrankaEnv() as env:
+    with FrankaDualPnPEnv() as env:
         env.reset()
         pose = env.world.robots["left"].ee_pose_wxyz()
         with pytest.raises(ValueError, match="local Cartesian waypoints"):

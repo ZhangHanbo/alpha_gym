@@ -22,6 +22,10 @@ from alpha_gym.benchmarks._spec import (
 )
 
 _REGISTRY: dict[str, TaskSpec] = {}
+_TASK_ID_ALIASES = {
+    "object_centric.causal_dual_franka_v1": "object_centric.franka_dual_pnp_v1",
+    "long_horizon.causal_dual_flexiv_t08_v1": "long_horizon.flexiv_rearrange_v1",
+}
 
 
 class _RegistryView(Mapping[str, TaskSpec]):
@@ -43,6 +47,8 @@ REGISTRY: Mapping[str, TaskSpec] = _RegistryView()
 def register(spec: TaskSpec) -> None:
     if spec.task_id in _REGISTRY:
         raise ValueError(f"task already registered: {spec.task_id}")
+    if spec.task_id in _TASK_ID_ALIASES:
+        raise ValueError(f"task id is a reserved compatibility alias: {spec.task_id}")
     if spec.implementation_status not in IMPLEMENTATION_STATUSES:
         raise ValueError(
             f"task {spec.task_id!r} must declare implementation_status "
@@ -109,9 +115,10 @@ def list_tasks() -> list:
 
 
 def get(task_id: str) -> TaskSpec:
-    if task_id not in _REGISTRY:
+    canonical_id = _TASK_ID_ALIASES.get(task_id, task_id)
+    if canonical_id not in _REGISTRY:
         raise KeyError(f"unknown task {task_id!r}; known: {list_tasks()}")
-    return deepcopy(_REGISTRY[task_id])
+    return deepcopy(_REGISTRY[canonical_id])
 
 
 def make(
@@ -140,8 +147,8 @@ def make_runtime(task_id: str, backend: str | None = None, **kwargs: Any):
 
 # Eager imports register only the two retained runtime-backed benchmarks.
 from alpha_gym.benchmarks import (  # noqa: E402, F401
-    causal_dual_flexiv_tabletop_rearrangement,
-    causal_dual_franka,
+    flexiv_rearrange,
+    franka_dual_pnp,
 )
 
 __all__ = [

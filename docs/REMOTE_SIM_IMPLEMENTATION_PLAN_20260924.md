@@ -40,7 +40,7 @@
 | [`benchmarks/_spec.py`](../alpha_gym/benchmarks/_spec.py) | make_backend 已合并 seed/horizon/kwargs 并装配 facade/action adapter | PyBullet 服务端通过此入口构造并持有 facade，调用其 runtime 执行 typed command；不复制构造规则 |
 | [`simulations/runtime_registry.py`](../alpha_gym/simulations/runtime_registry.py) | factory 持有 action adapter、相机名等；已有 ID 明确属于 PyBullet | 只读取已有配置；不扩展成跨后端任务路由平台 |
 | [`benchmarks/__init__.py`](../alpha_gym/benchmarks/__init__.py) | make/make_runtime 和任务注册当前围绕两个 PyBullet 任务 | 原入口保持不变；新增独立 connect 入口，不把网络参数塞进所有工厂 |
-| [`causal_dual_franka/env.py`](../alpha_gym/benchmarks/causal_dual_franka/env.py) | seed 属于不可变场景；自定义 task reset 选项需要 Python 对象 | 每次 Reset 按 seed 重建实例；仅支持默认任务与空 options，自定义对象明确拒绝 |
+| [`causal_dual_franka/env.py`](https://github.com/ZhangHanbo/alpha_gym/blob/fbce8aa7e88413e7c7b27fc7b4a7288794f0b94d/alpha_gym/benchmarks/causal_dual_franka/env.py) | seed 属于不可变场景；自定义 task reset 选项需要 Python 对象 | 每次 Reset 按 seed 重建实例；仅支持默认任务与空 options，自定义对象明确拒绝 |
 | [`simulations/obs_utils.py`](../alpha_gym/simulations/obs_utils.py) | backend_qpos 分别读取各机器人状态 | Reset/Step 一次带回命名状态包，代理读取缓存，无需修改调用方 |
 | [`pyproject.toml`](../pyproject.toml) | 根包依赖 PyBullet 与 NumPy `<2`，没有 gRPC | 通信代码使用一个小型独立包；Isaac 环境仅安装该包，不强制安装根包 |
 

@@ -6,6 +6,7 @@ import threading
 from contextlib import contextmanager
 from copy import deepcopy
 from pathlib import Path
+from time import monotonic, sleep
 from types import SimpleNamespace
 
 import numpy as np
@@ -367,8 +368,7 @@ def test_mobile_push_remote_faults_on_missing_dynamic_object_velocity(monkeypatc
             runtime.step(command)
 
 
-@pytest.mark.parametrize(("mode", "name"), [("base", "base_0_rgb"), ("topdown", "topdown_rgb")])
-def test_mobile_push_camera_rpc_is_read_only_and_closes_on_reset(monkeypatch, mode, name):
+def _mock_camera(monkeypatch, mode):
     from alpha_gym.simulations.isaac.mobile_push import camera
 
     created = []
@@ -381,13 +381,26 @@ def test_mobile_push_camera_rpc_is_read_only_and_closes_on_reset(monkeypatch, mo
 
         def capture(self, native_time):
             assert not self.closed
-            return {"rgb": np.full((camera.CAMERA_HEIGHT, camera.CAMERA_WIDTH, 3), 17, dtype=np.uint8)}
+            return {
+                "rgb": np.full((camera.CAMERA_HEIGHT, camera.CAMERA_WIDTH, 3), 17, dtype=np.uint8),
+                "depth_m": None,
+                "intrinsics": np.eye(3),
+                "extrinsics_world_from_camera": np.eye(4),
+            }
 
         def close(self):
             assert not self.closed
             self.closed = True
 
     monkeypatch.setattr(camera, "MobilePushCamera", CameraDouble)
+    return created
+
+
+@pytest.mark.parametrize(("mode", "name"), [("base", "base_0_rgb"), ("topdown", "topdown_rgb")])
+def test_mobile_push_camera_rpc_is_read_only_and_closes_on_reset(monkeypatch, mode, name):
+    from alpha_gym.simulations.isaac.mobile_push import camera
+
+    created = _mock_camera(monkeypatch, mode)
     with _loopback(monkeypatch, camera=mode) as shared, connect(shared["endpoint"]) as runtime:
         client = runtime.client
         assert tuple(client.descriptor["cameras"]) == (name,)
@@ -406,3 +419,65 @@ def test_mobile_push_camera_rpc_is_read_only_and_closes_on_reset(monkeypatch, mo
         runtime.reset()
         assert len(created) == 2 and created[0].closed and not created[1].closed
     assert all(item.closed for item in created)
+
+
+def test_mobile_push_dashboard_converts_keyboard_to_native_targets(monkeypatch):
+    from tools.replay_env_catalog import EnvRuntime
+    from tools.replay_sim import LiveManager
+
+    _mock_camera(monkeypatch, "topdown")
+    with _loopback(monkeypatch, camera="topdown") as shared:
+        runtime = EnvRuntime(
+            Path(__file__).resolve().parents[2],
+            remote_python=sys.executable,
+            autolife_endpoint=shared["endpoint"],
+        )
+        manager = LiveManager(env_runtime=runtime)
+
+        def settled(session):
+            deadline = monotonic() + 15
+            while monotonic() < deadline:
+                status = manager.status(session)
+                if status["state"] not in {"starting", "busy"}:
+                    return status
+                sleep(0.02)
+            pytest.fail(f"Worker did not settle: {status}")
+
+        try:
+            mismatch = manager.create(
+                "playground.autolife",
+                task_id="mobile_push",
+                options={"instance_id": "another_room", "archive_sha256": "1" * 64},
+            )["id"]
+            failed = settled(mismatch)
+            assert failed["state"] == "error" and "instance_id" in failed["error"]
+            assert shared["engine"].ticks == 0
+            manager.delete(mismatch)
+
+            session = manager.create(
+                "playground.autolife",
+                task_id="mobile_push",
+                options={"instance_id": "room_a", "archive_sha256": "1" * 64},
+            )["id"]
+            ready = settled(session)
+            assert ready["state"] == "ready", ready
+            assert ready["camera"] == "topdown_rgb"
+            assert manager.frame(session).startswith(b"\xff\xd8")
+            assert len(ready["holdAction"]) == 2 * JOINT_COUNT
+            assert ready["episode"]["success"] is None
+            engine = shared["engine"]
+            manager.command(session, {"action": "move", "forward": 1})
+            stepped = settled(session)
+            assert stepped["episode"]["controlStep"] == 1
+            assert engine.ticks == 1
+            assert engine.positions[0, 0] > 0
+            manager.command(session, {"action": "native", "values": stepped["holdAction"]})
+            ended = settled(session)
+            assert ended["state"] == "ended" and ended["episode"]["truncated"]
+            assert engine.ticks == 2
+            manager.command(session, {"action": "reset"})
+            assert settled(session)["episode"]["controlStep"] == 0
+            assert engine.ticks == 2
+            manager.delete(session)
+        finally:
+            manager.close()

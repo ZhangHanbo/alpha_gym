@@ -1,10 +1,10 @@
 import pytest
 
-from alpha_gym.benchmarks.causal_dual_franka_composition.holdout import (
+from alpha_gym.benchmarks.franka_dual_pnp_compose.holdout import (
     freeze_composition_holdout,
     independent_composition_programs,
 )
-from alpha_gym.benchmarks.causal_dual_franka_composition.plans import build_task_definitions
+from alpha_gym.benchmarks.franka_dual_pnp_compose.plans import build_task_definitions
 
 
 def test_independent_compositions_are_unseen_tuples_with_seen_atoms():

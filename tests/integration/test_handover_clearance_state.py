@@ -4,8 +4,8 @@ import pytest
 
 pytest.importorskip("pybullet")
 
-from alpha_gym.benchmarks.causal_dual_franka import (
-    CausalDualFrankaEnv,
+from alpha_gym.benchmarks.franka_dual_pnp import (
+    FrankaDualPnPEnv,
     make_cross_table_task,
     make_scene_spec,
 )
@@ -14,7 +14,7 @@ from alpha_gym.benchmarks.causal_dual_franka import (
 def test_task_permission_keeps_normal_margin_and_observed_transfer_exits(monkeypatch):
     """1 mm synthetic gap is rejected except inside observed transfer state."""
     scene = make_scene_spec(0)
-    with CausalDualFrankaEnv(scene=scene) as env:
+    with FrankaDualPnPEnv(scene=scene) as env:
         env.reset()
         original = env.world.p.getClosestPoints
         left = env.world.robots["left"]

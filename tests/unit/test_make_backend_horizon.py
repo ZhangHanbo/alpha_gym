@@ -36,4 +36,4 @@ def test_removed_backend_is_not_silently_ignored():
     from alpha_gym.simulations.runtime_registry import UnsupportedRuntimeBackendError
 
     with pytest.raises(UnsupportedRuntimeBackendError):
-        make_backend(get("object_centric.causal_dual_franka_v1"), backend="maniskill")
+        make_backend(get("object_centric.franka_dual_pnp_v1"), backend="maniskill")

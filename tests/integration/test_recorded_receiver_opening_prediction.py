@@ -6,9 +6,9 @@ import pytest
 
 pytest.importorskip("pybullet")
 
-from alpha_gym.benchmarks.causal_dual_franka import CausalDualFrankaEnv
-from alpha_gym.benchmarks.causal_dual_franka.programs import MoveBlockTask
-from alpha_gym.benchmarks.causal_dual_franka.scene import CausalSceneSpec
+from alpha_gym.benchmarks.franka_dual_pnp import FrankaDualPnPEnv
+from alpha_gym.benchmarks.franka_dual_pnp.programs import MoveBlockTask
+from alpha_gym.benchmarks.franka_dual_pnp.scene import FrankaSceneSpec
 from alpha_gym.simulations.pybullet.config import DualFrankaConfig, PhysicsConfig
 from alpha_gym.simulations.runtime_v2 import ActionCommand
 
@@ -21,8 +21,8 @@ def test_recorded_receiver_descent_forecasts_the_commanded_opening():
     configuration["physics"] = PhysicsConfig(**configuration["physics"])
     task = fixture["task"]
     task["target_position"] = np.asarray(task["target_position"])
-    with CausalDualFrankaEnv(
-        scene=CausalSceneSpec(**fixture["scene"]), config=DualFrankaConfig(**configuration)
+    with FrankaDualPnPEnv(
+        scene=FrankaSceneSpec(**fixture["scene"]), config=DualFrankaConfig(**configuration)
     ) as env:
         env.reset()
         env.set_task(MoveBlockTask(**task))

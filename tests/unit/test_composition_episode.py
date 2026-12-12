@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from alpha_gym.benchmarks.causal_dual_franka_composition import make_composition_episode
+from alpha_gym.benchmarks.franka_dual_pnp_compose import make_composition_episode
 
 
 def test_live_composition_accepts_a_legal_non_teacher_choice_and_checks_collateral():

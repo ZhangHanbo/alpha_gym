@@ -56,11 +56,10 @@ def _assert_rgb(jpeg):
 
 @pytest.mark.parametrize("profile", ["tabletop", "uplook", "fetch"])
 @pytest.mark.parametrize("control_mode", ["joint", "ee"])
-def test_native_packaged_session_controls_frames_reset_and_cleanup(profile, control_mode, monkeypatch):
+def test_native_packaged_session_controls_frames_reset_and_cleanup(profile, control_mode):
     from tools.replay_runtime import SimulatorRuntime
     from tools.replay_sim import LiveError, LiveManager
 
-    monkeypatch.delenv("RISEGYM_SIM_CHECKOUT", raising=False)
     runtime = SimulatorRuntime(_REPOSITORY, sys.executable)
     description = runtime.describe()
     assert description["error"] is None, description

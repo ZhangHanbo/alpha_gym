@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "alpha_gym"
 version = "0.6.0"
-description = "Robotics benchmarks and RemoteSim tooling for PyBullet and Isaac Sim."
+description = "Robotics playgrounds and native benchmark adapters with a shared environment API."
 requires-python = ">=3.10"
 dependencies = [
     "numpy>=1.22,<2",
@@ -16,8 +16,10 @@ dependencies = [
 [project.scripts]
 alpha-gym-eval = "alpha_gym.benchmarks.evaluation.runner:main"
 alpha-gym-build-flexiv-lod = "alpha_gym.asset_pipeline.flexiv_lod:main"
-alpha-gym-flexiv-t08 = "alpha_gym.benchmarks.causal_dual_flexiv_tabletop_rearrangement.runner:main"
-alpha-gym-franka-acceptance-video = "alpha_gym.benchmarks.causal_dual_franka.acceptance_video:main"
+alpha-gym-flexiv-rearrange = "alpha_gym.benchmarks.flexiv_rearrange.runner:main"
+alpha-gym-franka-dual-pnp-video = "alpha_gym.benchmarks.franka_dual_pnp.acceptance_video:main"
+alpha-gym-flexiv-t08 = "alpha_gym.benchmarks.flexiv_rearrange.runner:main"
+alpha-gym-franka-acceptance-video = "alpha_gym.benchmarks.franka_dual_pnp.acceptance_video:main"
 alpha-gym-pybullet = "alpha_gym.remote.pybullet_server:main"
 alpha-gym-isaac = "alpha_gym.simulations.isaac.serve:main"
 alpha-gym-isaac-probe = "alpha_gym.simulations.isaac.probe:main"
@@ -66,12 +68,12 @@ alpha_gym = [
     "py.typed", "assets/provenance.yaml",
     "assets/textures/*.png", "scenes/library/*.yaml",
     "assets/r1_dual_flexiv_umi3_lod_v1/**/*",
-    "benchmarks/causal_dual_flexiv_tabletop_rearrangement/assets/*.srdf",
-    "benchmarks/causal_dual_flexiv_tabletop_rearrangement/assets/*.png",
-    "benchmarks/causal_dual_flexiv_tabletop_rearrangement/assets/*.svg",
-    "benchmarks/causal_dual_flexiv_tabletop_rearrangement/pddl/*.pddl",
-    "benchmarks/causal_dual_flexiv_tabletop_rearrangement/pddl/*.json",
-    "benchmarks/causal_dual_flexiv_tabletop_rearrangement/pddl/*.patch",
+    "benchmarks/flexiv_rearrange/assets/*.srdf",
+    "benchmarks/flexiv_rearrange/assets/*.png",
+    "benchmarks/flexiv_rearrange/assets/*.svg",
+    "benchmarks/flexiv_rearrange/pddl/*.pddl",
+    "benchmarks/flexiv_rearrange/pddl/*.json",
+    "benchmarks/flexiv_rearrange/pddl/*.patch",
 ]
 
 [tool.pytest.ini_options]
@@ -111,6 +113,7 @@ module = [
     "grpc.*",
     "gymnasium.*",
     "imageio.*",
+    "libero.*",
     "mplib.*",
     "mani_skill.*",
     "pymeshlab.*",
@@ -119,6 +122,7 @@ module = [
     "pybullet_data.*",
     "pddlstream.*",
     "pytorch_kinematics.*",
+    "robosuite.*",
     "sapien.*",
     "torch.*",
     "trimesh.*",

@@ -5,9 +5,9 @@ import numpy as np
 import pytest
 
 pytest.importorskip("pybullet")
-from alpha_gym.benchmarks.causal_dual_franka import CausalDualFrankaEnv
-from alpha_gym.benchmarks.causal_dual_franka_composition.render import _scene_from_row, restore_frame
-from alpha_gym.benchmarks.causal_dual_franka_composition.rollout import composition_sim_config
+from alpha_gym.benchmarks.franka_dual_pnp import FrankaDualPnPEnv
+from alpha_gym.benchmarks.franka_dual_pnp_compose.render import _scene_from_row, restore_frame
+from alpha_gym.benchmarks.franka_dual_pnp_compose.rollout import composition_sim_config
 from alpha_gym.simulations.controllers import JOINT_POSITION, JointTarget, joint_command
 from alpha_gym.simulations.runtime_v2 import ActionCommand
 
@@ -17,7 +17,7 @@ def test_recorded_near_contact_width_is_an_exact_native_fixed_point():
         (Path(__file__).parents[1] / "fixtures" / "recorded_native_width_boundary13.json").read_text()
     )
     trajectory = {key: np.asarray([value]) for key, value in fixture["state"].items()}
-    with CausalDualFrankaEnv(
+    with FrankaDualPnPEnv(
         scene=_scene_from_row(fixture["episode"]).runtime_scene, config=composition_sim_config()
     ) as env:
         env.reset()
@@ -51,7 +51,7 @@ def test_recorded_near_contact_width_is_an_exact_native_fixed_point():
 
 
 def test_motor_writer_rejects_non_fixed_command_before_physics(monkeypatch):
-    with CausalDualFrankaEnv() as env:
+    with FrankaDualPnPEnv() as env:
         env.reset()
         targets = {
             name: JointTarget("position", robot.arm_qpos(), 0.08, 20.0)

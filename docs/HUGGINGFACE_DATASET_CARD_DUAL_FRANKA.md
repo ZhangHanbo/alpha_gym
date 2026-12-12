@@ -147,8 +147,10 @@ every training row; it is deterministically re-rendered from recorded state.
 
 ### AlphaGym loader
 
-Download the private snapshot after authenticating with a Hugging Face token
-that has access to this repository:
+This example uses the v1 reader from AlphaGym commit `af1d89c`. Use the direct
+Parquet example below to inspect this v1 snapshot from a current checkout.
+Authenticate with a Hugging Face token that can access the snapshot before
+downloading it. [V1 reader source](https://github.com/ZhangHanbo/alpha_gym/blob/af1d89c1595a1bf62462eabbcdde0f04b2462b5e/alpha_gym/benchmarks/causal_dual_franka_composition/loader.py)
 
 ```python
 from huggingface_hub import snapshot_download

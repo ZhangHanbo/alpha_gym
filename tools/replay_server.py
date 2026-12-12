@@ -13,6 +13,7 @@ from pathlib import Path, PureWindowsPath
 from urllib.parse import parse_qs, urlsplit
 
 from tools.replay_benchmark_runtime import BenchmarkRuntime
+from tools.replay_env_catalog import EnvRuntime
 from tools.replay_runtime import SimulatorRuntime
 
 HOST = "127.0.0.1"
@@ -104,17 +105,19 @@ class ReplayServer(ThreadingHTTPServer):
         repository=REPOSITORY,
         manager=None,
         sim_python=None,
-        sim_checkout=None,
         benchmark_python=None,
+        libero_python=None,
+        remote_python=None,
+        autolife_endpoint=None,
+        behavior_endpoint=None,
+        mobile_push_config=None,
     ):
         from tools.replay_sim import LiveError, LiveManager
 
         self.web_root = repository / "web"
         self.output_root = repository / "outputs"
         self.live_error = LiveError
-        self.runtime = (
-            SimulatorRuntime(repository, sim_python, checkout=sim_checkout) if manager is None else None
-        )
+        self.runtime = SimulatorRuntime(repository, sim_python) if manager is None else None
         self.benchmark_runtime = BenchmarkRuntime(repository, benchmark_python) if manager is None else None
         super().__init__((HOST, port), ReplayHandler)
         self.live = (
@@ -123,6 +126,15 @@ class ReplayServer(ThreadingHTTPServer):
             else LiveManager(
                 launcher=self.runtime.launch,
                 benchmark_runtime=self.benchmark_runtime,
+                env_runtime=EnvRuntime(
+                    repository,
+                    benchmark_python=benchmark_python,
+                    libero_python=libero_python,
+                    remote_python=remote_python,
+                    autolife_endpoint=autolife_endpoint,
+                    behavior_endpoint=behavior_endpoint,
+                    archive_config=mobile_push_config,
+                ),
             )
         )
 
@@ -234,6 +246,10 @@ class ReplayHandler(BaseHTTPRequestHandler):
                 if not isinstance(task_id, str) or not task_id:
                     raise RequestError(HTTPStatus.BAD_REQUEST, "Task ID must be a non-empty string.")
                 options["task_id"] = task_id
+            if "options" in payload:
+                if not isinstance(payload["options"], dict):
+                    raise RequestError(HTTPStatus.BAD_REQUEST, "Launch options must be an object.")
+                options["options"] = payload["options"]
             self.send_json(HTTPStatus.ACCEPTED, manager.create(payload["profile"], **options))
             return True
 
@@ -354,12 +370,15 @@ class ReplayHandler(BaseHTTPRequestHandler):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--port", type=int, default=8000, help="local port (default 8000)")
-    parser.add_argument("--sim-python", help="Python executable for live simulation workers")
-    parser.add_argument(
-        "--sim-checkout",
-        help="Explicit legacy RiseGym checkout override (default: this checkout's packaged worker)",
-    )
+    parser.add_argument("--sim-python", help="Python executable for live ManiSkill workers")
     parser.add_argument("--benchmark-python", help="Python executable with alpha_gym's PyBullet dependencies")
+    parser.add_argument("--libero-python", help="LIBERO-Pro Python launcher")
+    parser.add_argument("--remote-python", help="Python executable with alpha_gym's RemoteSim client")
+    parser.add_argument("--autolife-endpoint", help="RemoteSim address of a running Autolife worker")
+    parser.add_argument("--behavior-endpoint", help="RemoteSim address of a running BEHAVIOR-1K worker")
+    parser.add_argument(
+        "--mobile-push-config", help="MobilePush path config for archive discovery and goal checks"
+    )
     args = parser.parse_args()
     if not 0 <= args.port <= 65535:
         parser.error("--port must be between 0 and 65535")
@@ -368,8 +387,12 @@ def main():
         server = ReplayServer(
             args.port,
             sim_python=args.sim_python,
-            sim_checkout=args.sim_checkout,
             benchmark_python=args.benchmark_python,
+            libero_python=args.libero_python,
+            remote_python=args.remote_python,
+            autolife_endpoint=args.autolife_endpoint,
+            behavior_endpoint=args.behavior_endpoint,
+            mobile_push_config=args.mobile_push_config,
         )
     except OSError as error:
         parser.exit(1, f"Couldn’t start the replay server on {HOST}:{args.port}. {error.strerror}.\n")

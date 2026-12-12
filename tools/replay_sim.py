@@ -6,7 +6,8 @@ import logging
 import multiprocessing
 import signal
 from contextlib import suppress
-from dataclasses import dataclass
+from dataclasses import dataclass, field
+from math import isfinite, prod
 from multiprocessing.connection import Connection
 from threading import Event, Lock, Thread
 from time import monotonic
@@ -61,12 +62,17 @@ def _is_direction(value, *, allow_zero: bool = False) -> bool:
 
 def _validate_move(payload: dict, config: dict, control_mode: str) -> dict:
     forward, turn = payload.get("forward", 0), payload.get("turn", 0)
-    if not (_is_direction(forward, allow_zero=True) and _is_direction(turn, allow_zero=True)):
+    strafe = payload.get("strafe", 0)
+    if not all(_is_direction(direction, allow_zero=True) for direction in (forward, turn, strafe)):
         raise LiveError(400, "Base directions must be -1, 0 or 1.")
     if (forward or turn) and not config["base"]:
         raise LiveError(400, "This simulation has no movable base.")
+    if strafe and not config.get("strafe"):
+        raise LiveError(400, "This base cannot strafe.")
 
     command = {"action": "move", "forward": forward, "turn": turn}
+    if strafe:
+        command["strafe"] = strafe
     if "ee" in payload:
         vector = payload["ee"]
         if (
@@ -80,19 +86,16 @@ def _validate_move(payload: dict, config: dict, control_mode: str) -> dict:
             command["ee"] = list(vector)
     if "joint" in payload or "direction" in payload:
         joint, direction = payload.get("joint"), payload.get("direction")
-        if (
-            control_mode != "joint"
-            or type(joint) is not int
-            or not 1 <= joint <= 7
-            or not _is_direction(direction)
-        ):
-            raise LiveError(400, "Provide a joint from 1 to 7 and a direction in joint mode.")
+        joints = config.get("joints")
+        valid_joint = (type(joint) is int and 1 <= joint <= 7) if joints is None else joint in joints
+        if control_mode != "joint" or not valid_joint or not _is_direction(direction):
+            raise LiveError(400, "Provide an available joint and a direction in joint mode.")
         command.update(joint=joint, direction=direction)
     if "gripper" in payload:
-        if not isinstance(payload["gripper"], bool):
-            raise LiveError(400, "The gripper state must be a boolean.")
+        if not isinstance(payload["gripper"], bool) or not config.get("gripper", True):
+            raise LiveError(400, "Provide an available gripper's open or closed state.")
         command["gripper"] = payload["gripper"]
-    if not (forward or turn or any(part in command for part in ("joint", "ee", "gripper"))):
+    if not (forward or turn or strafe or any(part in command for part in ("joint", "ee", "gripper"))):
         raise LiveError(400, "Provide a movement or gripper command.")
     return command
 
@@ -134,12 +137,48 @@ def _validate_command(payload, profile: str, control_mode: str, *, config: dict 
     raise LiveError(400, "Invalid command for this simulation.")
 
 
-def _run_worker(
-    connection: Connection, profile: str, seed: int, control_mode: str = "joint", *, legacy: bool = False
-) -> None:
+def _validate_env_command(payload: dict, metadata: dict) -> dict:
+    action = payload.get("action")
+    if action == "reset":
+        return {"action": action}
+    if action == "camera":
+        camera = payload.get("camera")
+        if not isinstance(camera, str) or camera not in metadata.get("cameras", ()):
+            raise LiveError(400, "Choose an available camera.")
+        return {"action": action, "camera": camera}
+    if action == "native":
+        shape = metadata.get("actionSpec", {}).get("shape")
+        values = payload.get("values")
+        if not shape or not isinstance(values, list) or len(values) != prod(shape):
+            raise LiveError(400, f"Provide a native action with shape {shape}.")
+        try:
+            valid = all(type(value) in (float, int) and isfinite(value) for value in values)
+        except OverflowError:
+            valid = False
+        if not valid:
+            raise LiveError(400, "Native action values must be finite numbers.")
+        return {"action": action, "values": values}
+    if action == "evaluate":
+        if not metadata.get("canEvaluate"):
+            raise LiveError(409, "A MobilePush goal check is unavailable for this episode.")
+        return {"action": action}
+    if action == "move":
+        controls = metadata["controls"]
+        config = {
+            "base": controls["base"],
+            "strafe": controls["strafe"],
+            "gripper": controls["gripper"],
+            "arms": [arm["id"] for arm in controls["arms"]],
+            "joints": [joint["id"] for joint in controls["joints"]],
+        }
+        return _validate_command(payload, "", controls["mode"], config=config)
+    raise LiveError(400, "Invalid command for this environment.")
+
+
+def _run_worker(connection: Connection, profile: str, seed: int, control_mode: str = "joint") -> None:
     from alpha_gym.simulations.maniskill_replay.worker import _run_worker as run_simulator
 
-    run_simulator(connection, profile, seed, control_mode, legacy=legacy)
+    run_simulator(connection, profile, seed, control_mode)
 
 
 @dataclass
@@ -156,9 +195,16 @@ class _Session:
     error: str | None = None
     config: dict | None = None
     task: dict | None = None
+    metadata: dict = field(default_factory=dict)
 
     def status(self) -> dict:
-        status = {"id": self.id, "state": self.state, "frameVersion": self.frame_version, "error": self.error}
+        status = {
+            **self.metadata,
+            "id": self.id,
+            "state": self.state,
+            "frameVersion": self.frame_version,
+            "error": self.error,
+        }
         if self.task is not None:
             status["task"] = self.task
         return status
@@ -174,11 +220,13 @@ class LiveManager:
         worker=_run_worker,
         launcher=None,
         benchmark_runtime=None,
+        env_runtime=None,
     ):
         self._context = multiprocessing.get_context("spawn")
         self._worker = worker
         self._launcher = launcher
         self._benchmark_runtime = benchmark_runtime
+        self._env_runtime = env_runtime
         self._idle_timeout = idle_timeout
         self._session: _Session | None = None
         self._lock = Lock()
@@ -188,16 +236,17 @@ class LiveManager:
 
     def profiles(self) -> list[dict]:
         benchmarks = self._benchmark_runtime.profiles() if self._benchmark_runtime is not None else []
-        return [dict(profile) for profile in _PROFILES.values()] + benchmarks
+        environments = self._env_runtime.profiles() if self._env_runtime is not None else []
+        return [dict(profile) for profile in _PROFILES.values()] + benchmarks + environments
 
-    def create(
+    def _select_legacy(
         self,
         profile: str,
         *,
-        control_mode: str | None = None,
-        seed: int | None = None,
-        task_id: str | None = None,
-    ) -> dict:
+        control_mode: str | None,
+        seed: int | None,
+        task_id: str | None,
+    ) -> tuple[dict, str, tuple, object]:
         settings = _PROFILES.get(profile) if isinstance(profile, str) else None
         benchmark = settings is None and isinstance(profile, str) and self._benchmark_runtime is not None
         if benchmark:
@@ -218,6 +267,40 @@ class LiveManager:
             task_id = tasks[0]["id"]
         if (task_id is not None or tasks) and not any(t["id"] == task_id for t in tasks):
             raise LiveError(400, "Choose a task ID available in this environment.")
+        launcher = self._benchmark_runtime.launch if benchmark else self._launcher
+        args = (profile, seed, control_mode, task_id) if benchmark else (profile, seed, control_mode)
+        return settings, control_mode, args, launcher
+
+    def create(
+        self,
+        profile: str,
+        *,
+        control_mode: str | None = None,
+        seed: int | None = None,
+        task_id: str | None = None,
+        options: dict | None = None,
+    ) -> dict:
+        settings = None
+        if self._env_runtime is not None and isinstance(profile, str):
+            if profile.startswith(("playground.", "benchmark.")):
+                settings = next(
+                    (entry for entry in self._env_runtime.profiles() if entry["id"] == profile), None
+                )
+        if settings is None:
+            if options is not None:
+                raise LiveError(400, "Launch options require a shared environment.")
+            settings, control_mode, args, launcher = self._select_legacy(
+                profile, control_mode=control_mode, seed=seed, task_id=task_id
+            )
+        else:
+            if control_mode is not None or seed is not None:
+                raise LiveError(400, "Use the environment's launch options to set its control mode or seed.")
+            if not isinstance(task_id, str) or not task_id:
+                raise LiveError(400, "Choose a task ID available in this environment.")
+            launch_config = self._env_runtime.validate(profile, task_id, {} if options is None else options)
+            args = (profile, task_id, launch_config)
+            launcher = self._env_runtime.launch
+            control_mode = "native"
 
         with self._lock:
             if self._closed.is_set():
@@ -225,11 +308,7 @@ class LiveManager:
             if self._session is not None:
                 raise LiveError(409, "Stop the current live simulation first.")
             parent, child = self._context.Pipe()
-            worker_args = (child, profile, seed, control_mode)
-            launcher = self._launcher
-            if benchmark:
-                launcher = self._benchmark_runtime.launch
-                worker_args += (task_id,)
+            worker_args = (child, *args)
             process = None
             try:
                 if launcher is None:
@@ -272,6 +351,8 @@ class LiveManager:
                 session.state, frame, session.error, *metadata = session.connection.recv()
                 if metadata:
                     session.task = metadata[0]
+                if len(metadata) > 1:
+                    session.metadata = metadata[1]
                 if frame is not None:
                     session.frame = frame
                     session.frame_version += 1
@@ -305,11 +386,22 @@ class LiveManager:
             return self._get_session(session_id).status()
 
     def command(self, session_id: str, payload: dict) -> dict:
+        if not isinstance(payload, dict):
+            raise LiveError(400, "Expected a live command object.")
         with self._lock:
             session = self._get_session(session_id)
-            command = _validate_command(payload, session.profile, session.control_mode, config=session.config)
-            if session.state != "ready" and not (session.state == "ended" and command["action"] == "reset"):
+            shared = session.control_mode == "native"
+            after_end = ("reset", "camera") if shared else ("reset",)
+            if session.state != "ready" and not (
+                session.state == "ended" and payload.get("action") in after_end
+            ):
                 raise LiveError(409, "This live session cannot accept that command right now.")
+            if shared:
+                command = _validate_env_command(payload, session.metadata)
+            else:
+                command = _validate_command(
+                    payload, session.profile, session.control_mode, config=session.config
+                )
             try:
                 session.connection.send(command)
             except (EOFError, OSError):
@@ -332,7 +424,8 @@ class LiveManager:
         with suppress(OSError):
             session.connection.send(None)
         session.connection.close()
-        session.process.join(timeout=1)
+        remote = session.config is not None and session.config.get("remote")
+        session.process.join(timeout=10 if remote else 1)
         if session.process.is_alive():
             session.process.terminate()
             session.process.join(timeout=1)

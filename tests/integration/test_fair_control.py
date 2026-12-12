@@ -3,14 +3,14 @@
 import numpy as np
 import pytest
 
-from alpha_gym.benchmarks.causal_dual_franka import (
-    CausalDualFrankaEnv,
+from alpha_gym.benchmarks.franka_dual_pnp import (
     ClosedLoopDualFrankaExpert,
+    FrankaDualPnPEnv,
     make_scene_spec,
 )
-from alpha_gym.benchmarks.causal_dual_franka.acceptance_video import _direct_instruction
-from alpha_gym.benchmarks.causal_dual_franka.env import EpisodeBoundaryError
-from alpha_gym.benchmarks.causal_dual_franka_composition.rollout import TraceRecorder
+from alpha_gym.benchmarks.franka_dual_pnp.acceptance_video import _direct_instruction
+from alpha_gym.benchmarks.franka_dual_pnp.env import EpisodeBoundaryError
+from alpha_gym.benchmarks.franka_dual_pnp_compose.rollout import TraceRecorder
 from alpha_gym.simulations.controllers import JOINT_POSITION, JOINT_VELOCITY, JointTarget, joint_command
 from alpha_gym.simulations.pybullet.action import hold_action
 from alpha_gym.simulations.pybullet.config import DualFrankaConfig
@@ -28,7 +28,7 @@ def command(env, mode, delta=0.0, force=3.0):
 
 @pytest.mark.parametrize("mode", ["position", "velocity"])
 def test_actual_motor_control_moves_and_has_exact_command_labels(mode):
-    with CausalDualFrankaEnv(scene=make_scene_spec(0)) as env:
+    with FrankaDualPnPEnv(scene=make_scene_spec(0)) as env:
         env.reset()
         initial = env.robot_state("left").qpos.copy()
         recorder = TraceRecorder(env)
@@ -53,7 +53,7 @@ def test_actual_motor_control_moves_and_has_exact_command_labels(mode):
 
 
 def test_budget_applies_to_expert_and_both_control_modes():
-    with CausalDualFrankaEnv(scene=make_scene_spec(4), config=DualFrankaConfig(max_control_steps=1)) as env:
+    with FrankaDualPnPEnv(scene=make_scene_spec(4), config=DualFrankaConfig(max_control_steps=1)) as env:
         env.reset()
         result = ClosedLoopDualFrankaExpert(env).run(_direct_instruction(env.scene, 0, 2))
         assert not result.success and result.failure_code == "TIME_LIMIT"
@@ -67,7 +67,7 @@ def test_budget_applies_to_expert_and_both_control_modes():
 
 
 def test_ik_exception_restores_joint_position_and_velocity(monkeypatch):
-    with CausalDualFrankaEnv(scene=make_scene_spec(0)) as env:
+    with FrankaDualPnPEnv(scene=make_scene_spec(0)) as env:
         env.reset()
         robot = env.world.robots["left"]
         q = robot.arm_qpos().copy()
@@ -88,7 +88,7 @@ def test_ik_exception_restores_joint_position_and_velocity(monkeypatch):
 
 
 def test_unsafe_physics_is_latched_and_cannot_resume(monkeypatch):
-    with CausalDualFrankaEnv(scene=make_scene_spec(0)) as env:
+    with FrankaDualPnPEnv(scene=make_scene_spec(0)) as env:
         env.reset()
         original = env.supervisor.collisions.measure
         calls = []
@@ -116,7 +116,7 @@ def test_unsafe_physics_is_latched_and_cannot_resume(monkeypatch):
 
 
 def test_joint_input_failure_is_atomic():
-    with CausalDualFrankaEnv(scene=make_scene_spec(0)) as env:
+    with FrankaDualPnPEnv(scene=make_scene_spec(0)) as env:
         env.reset()
         with pytest.raises(ValueError):
             env.step(command(env, "position", force=41))
@@ -124,7 +124,7 @@ def test_joint_input_failure_is_atomic():
 
 
 def test_position_limit_is_reported_and_executed_label_is_bounded():
-    with CausalDualFrankaEnv(scene=make_scene_spec(0)) as env:
+    with FrankaDualPnPEnv(scene=make_scene_spec(0)) as env:
         env.reset()
         result = env.step(command(env, "position", 100.0))
         robot = env.world.robots["left"]
@@ -137,7 +137,7 @@ def test_position_limit_is_reported_and_executed_label_is_bounded():
 
 def test_recorded_motor_actions_replay_in_the_same_engine():
     states = []
-    with CausalDualFrankaEnv(scene=make_scene_spec(7)) as env:
+    with FrankaDualPnPEnv(scene=make_scene_spec(7)) as env:
         env.reset()
         recorder = TraceRecorder(env)
         for _ in range(15):
@@ -147,7 +147,7 @@ def test_recorded_motor_actions_replay_in_the_same_engine():
         recorder.close()
     from alpha_gym.simulations.runtime_v2 import ActionCommand
 
-    with CausalDualFrankaEnv(scene=make_scene_spec(7)) as env:
+    with FrankaDualPnPEnv(scene=make_scene_spec(7)) as env:
         env.reset()
         for index, values in enumerate(arrays["executed_action"]):
             env.step(ActionCommand(values, str(arrays["executed_action_contract"][index]), "joint"))
@@ -155,10 +155,10 @@ def test_recorded_motor_actions_replay_in_the_same_engine():
 
 
 def test_policy_evaluation_never_supplies_oracle_state():
-    from alpha_gym.benchmarks.causal_dual_franka.evaluation import evaluate_policy
-    from alpha_gym.benchmarks.causal_dual_franka.programs import make_cross_table_task
+    from alpha_gym.benchmarks.franka_dual_pnp.evaluation import evaluate_policy
+    from alpha_gym.benchmarks.franka_dual_pnp.programs import make_cross_table_task
 
-    with CausalDualFrankaEnv(scene=make_scene_spec(3), config=DualFrankaConfig(max_control_steps=1)) as env:
+    with FrankaDualPnPEnv(scene=make_scene_spec(3), config=DualFrankaConfig(max_control_steps=1)) as env:
 
         class SpyPolicy:
             def act(self, observation):
@@ -176,9 +176,9 @@ def test_policy_evaluation_never_supplies_oracle_state():
 def test_released_placement_can_succeed_exactly_at_time_limit():
     from dataclasses import replace
 
-    from alpha_gym.benchmarks.causal_dual_franka.programs import make_cross_table_task
+    from alpha_gym.benchmarks.franka_dual_pnp.programs import make_cross_table_task
 
-    with CausalDualFrankaEnv(scene=make_scene_spec(0), config=DualFrankaConfig(max_control_steps=5)) as env:
+    with FrankaDualPnPEnv(scene=make_scene_spec(0), config=DualFrankaConfig(max_control_steps=5)) as env:
         env.reset()
         task = make_cross_table_task(env.scene)
         # An already correctly placed object still needs five physical observations.

@@ -2,14 +2,14 @@ import json
 
 import pytest
 
-from alpha_gym.benchmarks.causal_dual_franka_composition.format import (
+from alpha_gym.benchmarks.franka_dual_pnp_compose.format import (
     FORMAT_VERSION,
     STATE_STORAGE_CONTRACT,
     canonical_json_sha256,
     sha256_file,
     shard_file_checksums,
 )
-from alpha_gym.benchmarks.causal_dual_franka_composition.integrity import verify_completed_dataset
+from alpha_gym.benchmarks.franka_dual_pnp_compose.integrity import verify_completed_dataset
 
 
 def sealed_fixture(root):

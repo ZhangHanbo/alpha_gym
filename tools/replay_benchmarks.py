@@ -35,24 +35,24 @@ log = logging.getLogger(__name__)
 
 @lru_cache(maxsize=1)
 def _composition_plans():
-    from alpha_gym.benchmarks.causal_dual_franka_composition.plans import build_episode_plans
+    from alpha_gym.benchmarks.franka_dual_pnp_compose.plans import build_episode_plans
 
     return {plan.task_id: plan for plan in build_episode_plans(train_replicas=1, eval_replicas=1)}
 
 
 def profiles() -> list[dict]:
     """Discover live task choices from the installed benchmark catalog."""
-    from alpha_gym.benchmarks.causal_dual_flexiv_tabletop_rearrangement.spec import (
+    from alpha_gym.benchmarks.flexiv_rearrange.spec import (
         TASK_ID as FLEXIV_TASK,
     )
-    from alpha_gym.benchmarks.causal_dual_franka.spec import TASK_ID as FRANKA_TASK
+    from alpha_gym.benchmarks.franka_dual_pnp.spec import TASK_ID as FRANKA_TASK
 
     franka = {"id": "dual-franka", "label": "Dual Franka Panda"}
     flexiv = {"id": "dual-flexiv", "label": "Dual Flexiv R1 + UMI3"}
     catalog = (
         (
             "dual-franka",
-            "Franka tabletop",
+            "Franka pick-and-place",
             franka,
             [
                 {"id": FRANKA_TASK, "label": "Cross-table block placement"},
@@ -60,7 +60,7 @@ def profiles() -> list[dict]:
         ),
         (
             _COMPOSITION,
-            "Franka composition",
+            "Franka pick-and-place composition",
             franka,
             [
                 {"id": plan.task_id, "label": plan.task_name_en, "group": _SPLIT_LABELS[plan.split]}
@@ -69,7 +69,7 @@ def profiles() -> list[dict]:
         ),
         (
             _FLEXIV,
-            "Flexiv tabletop rearrangement",
+            "Flexiv rearrangement (T08)",
             flexiv,
             [
                 {"id": FLEXIV_TASK, "label": "T08: Plate, bowl, and mug rearrangement"},
@@ -92,9 +92,9 @@ def profiles() -> list[dict]:
 
 
 def _make_composition(task_id: str, seed: int):
-    from alpha_gym.benchmarks.causal_dual_franka import CausalDualFrankaEnv
-    from alpha_gym.benchmarks.causal_dual_franka_composition.rollout import composition_sim_config
-    from alpha_gym.benchmarks.causal_dual_franka_composition.scene import (
+    from alpha_gym.benchmarks.franka_dual_pnp import FrankaDualPnPEnv
+    from alpha_gym.benchmarks.franka_dual_pnp_compose.rollout import composition_sim_config
+    from alpha_gym.benchmarks.franka_dual_pnp_compose.scene import (
         make_composition_scene,
         move_task,
         select_objects,
@@ -114,7 +114,7 @@ def _make_composition(task_id: str, seed: int):
             if clause.family == "any_color":
                 label = f"For this seeded plan, {task.instruction}"
             objectives.append((task, label))
-    runtime = CausalDualFrankaEnv(scene=scene.runtime_scene, config=composition_sim_config())
+    runtime = FrankaDualPnPEnv(scene=scene.runtime_scene, config=composition_sim_config())
     return runtime, scene_seed, plan.task_name_en, objectives
 
 
@@ -125,7 +125,7 @@ class BenchmarkSession:
         import numpy as np
 
         from alpha_gym.benchmarks import make_runtime
-        from alpha_gym.benchmarks.causal_dual_franka.scene import COLOR_NAMES
+        from alpha_gym.benchmarks.franka_dual_pnp.scene import COLOR_NAMES
 
         profile_config = next((entry for entry in profiles() if entry["id"] == profile), None)
         if profile_config is None or not any(task_id == item["id"] for item in profile_config["tasks"]):

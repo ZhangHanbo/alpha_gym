@@ -1,6 +1,6 @@
 import numpy as np
 
-from alpha_gym.benchmarks.causal_dual_franka_composition.validate import action_chunks_match_storage
+from alpha_gym.benchmarks.franka_dual_pnp_compose.validate import action_chunks_match_storage
 
 
 def test_storage_audit_accepts_exact_declared_rounding_but_rejects_one_ulp_corruption():

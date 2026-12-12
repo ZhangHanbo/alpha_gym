@@ -74,7 +74,7 @@ def forward_kinematics(
 def prepare(root: Path, output: Path, count: int = 10) -> dict:
     import pybullet_data
 
-    from alpha_gym.benchmarks.causal_dual_franka_composition.render import _scene_from_row
+    from alpha_gym.benchmarks.franka_dual_pnp_compose.render import _scene_from_row
 
     root, output = root.resolve(), output.resolve()
     if count <= 0 or output == root or root in output.parents:

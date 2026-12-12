@@ -1,6 +1,6 @@
 """Eval runner CLI smoke — exercises argument parsing + report aggregation.
 
-Uses the zero policy + the existing `object_centric.causal_dual_franka_v1` task
+Uses the zero policy + the existing `object_centric.franka_dual_pnp_v1` task
 spec. Skipped if mani_skill isn't installed (the eval runner requires it
 for `make_backend`).
 """
@@ -61,7 +61,7 @@ def test_runner_smoke(tmp_path, monkeypatch):
     from alpha_gym import benchmarks
     from alpha_gym.benchmarks.evaluation import runner
 
-    task = "object_centric.causal_dual_franka_v1"
+    task = "object_centric.franka_dual_pnp_v1"
     spec = benchmarks.get(task)
     spec.horizon = 3
     monkeypatch.setitem(benchmarks._REGISTRY, task, spec)
@@ -103,7 +103,7 @@ def test_runner_rejects_unimplemented_split(tmp_path, monkeypatch):
         [
             "runner",
             "--tasks",
-            "object_centric.causal_dual_franka_v1",
+            "object_centric.franka_dual_pnp_v1",
             "--episodes",
             "1",
             "--split",

@@ -21,15 +21,17 @@ class FakeLiveManager:
         self.command_payload = None
         self.control_mode = None
         self.task_id = None
+        self.options = None
 
     def profiles(self):
         return [{"id": "tabletop", "label": "Franka tabletop", "base": False, "ee": True}]
 
-    def create(self, profile, *, control_mode="joint", task_id=None):
-        if profile != "tabletop":
+    def create(self, profile, *, control_mode="joint", task_id=None, options=None):
+        if profile not in {"tabletop", "benchmark.libero_pro"}:
             raise LiveError(400, "Unknown simulation profile.")
         self.control_mode = control_mode
         self.task_id = task_id
+        self.options = options
         self.session = {"id": "sample", "state": "starting", "frameVersion": 0, "error": None}
         return self.session
 
@@ -231,14 +233,26 @@ class ReplayServerTest(unittest.TestCase):
         self.assertEqual(self.request("POST", session + "/command", payload=command)[0], 202)
         self.assertEqual(self.manager.command_payload, command)
 
-    def test_missing_legacy_checkout_leaves_replay_available(self):
-        self.start_server(sim_checkout=str(self.root / "missing-checkout"))
+    def test_shared_launch_forwards_case_options(self):
+        case = {
+            "profile": "benchmark.libero_pro",
+            "taskId": "libero_goal_swap/0",
+            "options": {"init_mode": "seeded", "seed": 17},
+        }
+        status, _, body = self.request("POST", "/api/live/sessions", payload=case)
+        self.assertEqual((status, json.loads(body)["state"]), (202, "starting"))
+        self.assertEqual(self.manager.task_id, case["taskId"])
+        self.assertEqual(self.manager.options, case["options"])
+        self.assertEqual(self.request("POST", "/api/live/sessions", payload={**case, "options": []})[0], 400)
+
+    def test_missing_custom_interpreter_leaves_replay_available(self):
+        self.start_server(sim_python=str(self.root / "missing-simulator-python"))
         status, _, body = self.request("GET", "/api/live/profiles")
         self.assertEqual(status, 200)
         runtime = json.loads(body)["runtime"]
         self.assertIsNone(runtime["python"])
-        self.assertIn("missing-checkout", runtime["error"])
-        self.assertIn("--sim-checkout", runtime["error"])
+        self.assertIn("missing-simulator-python", runtime["error"])
+        self.assertIn("ALPHA_GYM_SIM_PYTHON", runtime["error"])
         status, _, body = self.request("POST", "/api/live/sessions", payload={"profile": "tabletop"})
         self.assertEqual((status, json.loads(body)["error"]), (503, runtime["error"]))
         self.assertEqual(self.request("GET", "/")[2], b"<title>Replay</title>")
@@ -258,7 +272,7 @@ class ReplayServerTest(unittest.TestCase):
             self.assertIsNone(runtime["python"])
             self.assertIn("Missing simulator packages", runtime["error"])
             self.assertIn("maniskill-replay", runtime["error"])
-            self.assertNotIn("--sim-checkout", runtime["error"])
+            self.assertIn("ALPHA_GYM_SIM_PYTHON", runtime["error"])
             status, _, body = self.request("POST", "/api/live/sessions", payload={"profile": "tabletop"})
             self.assertEqual((status, json.loads(body)["error"]), (503, runtime["error"]))
             self.assertEqual(self.request("GET", "/")[2], b"<title>Replay</title>")

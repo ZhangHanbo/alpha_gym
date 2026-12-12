@@ -2,9 +2,9 @@ from types import SimpleNamespace
 
 import numpy as np
 
-from alpha_gym.benchmarks.causal_dual_franka_composition.legacy_schema import Clause, ProgramSpec
-from alpha_gym.benchmarks.causal_dual_franka_composition.runtime import ProgramProgress
-from alpha_gym.benchmarks.causal_dual_franka_composition.scene import make_composition_scene, move_task
+from alpha_gym.benchmarks.franka_dual_pnp_compose.legacy_schema import Clause, ProgramSpec
+from alpha_gym.benchmarks.franka_dual_pnp_compose.runtime import ProgramProgress
+from alpha_gym.benchmarks.franka_dual_pnp_compose.scene import make_composition_scene, move_task
 from alpha_gym.benchmarks.placement import PlacementCriteria
 
 

@@ -5,7 +5,7 @@ import sys
 
 import pytest
 
-from alpha_gym.benchmarks.causal_dual_franka import acceptance_video
+from alpha_gym.benchmarks.franka_dual_pnp import acceptance_video
 
 
 @pytest.mark.parametrize("encoder_failure", [False, True])

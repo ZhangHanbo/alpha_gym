@@ -17,6 +17,10 @@ from alpha_gym.simulations.isaac.mobile_push.runtime_tasks import ArchivedTask
 from alpha_gym.simulations.runtime_v2 import ActionCommand, RuntimeContractError
 
 
+class TerminalCheckPreconditionError(RuntimeContractError):
+    """The terminal check was refused before it advanced the episode."""
+
+
 def check_terminal_success(
     runtime: RemoteRuntimeV2,
     task: ArchivedTask,
@@ -27,11 +31,14 @@ def check_terminal_success(
 ) -> dict[str, Any]:
     """Sample the original stability window after the policy has sent its final hold."""
     manifest = task.archive_root / "manifest.json"
-    task.assert_files_unchanged()
+    try:
+        task.assert_files_unchanged()
+    except ValueError as error:
+        raise TerminalCheckPreconditionError(str(error)) from error
     if require_evaluation_ready and not (
         task.metadata["evaluation_ready"] and read_json(manifest)["evaluation_ready"]
     ):
-        raise ValueError("MobilePush task is not ready for formal evaluation")
+        raise TerminalCheckPreconditionError("MobilePush task is not ready for formal evaluation")
 
     client = runtime.client
     descriptor = client.descriptor
@@ -40,27 +47,31 @@ def check_terminal_success(
         or descriptor.get("archive_sha256") != task.file_hashes[str(manifest)]
         or descriptor.get("checksums_sha256") != task.file_hashes[str(task.archive_root / "checksums.json")]
     ):
-        raise RuntimeContractError("MobilePush terminal evaluation task differs from the server task")
+        raise TerminalCheckPreconditionError(
+            "MobilePush terminal evaluation task differs from the server task"
+        )
     payload = client.payload
     if not payload or "result" not in payload:
-        raise RuntimeContractError("Send a final hold action before MobilePush terminal evaluation")
+        raise TerminalCheckPreconditionError("Send a final hold action before MobilePush terminal evaluation")
     last = from_wire(payload["result"])
     observation = last.observation
     hold = np.asarray(observation["executed_action"], dtype=np.float64)
     if hold.shape != (ACTION_DIM,) or np.any(hold[JOINT_COUNT:] != 0):
-        raise RuntimeContractError("MobilePush terminal hold requires zero velocity feedforward")
+        raise TerminalCheckPreconditionError("MobilePush terminal hold requires zero velocity feedforward")
     if last.terminated or last.truncated:
-        raise RuntimeContractError("MobilePush episode ended before the terminal evaluation window")
+        raise TerminalCheckPreconditionError("MobilePush episode ended before the terminal evaluation window")
 
     criteria = evaluation_config if evaluation_config is not None else load_stable_goal_config()
     config = criteria.stability
     if config is None:
-        raise ValueError("MobilePush terminal evaluation needs stability criteria")
+        raise TerminalCheckPreconditionError("MobilePush terminal evaluation needs stability criteria")
     dt = float(descriptor["control_dt"])
     if not math.isfinite(dt) or not 0 < dt <= config.sample_interval_s + 1e-9:
-        raise RuntimeContractError("MobilePush control tick exceeds the terminal sample interval")
+        raise TerminalCheckPreconditionError("MobilePush control tick exceeds the terminal sample interval")
     if descriptor["horizon"] - client.control_step < math.ceil((config.window_s - 1e-9) / dt):
-        raise RuntimeContractError("MobilePush server horizon does not reserve a full terminal window")
+        raise TerminalCheckPreconditionError(
+            "MobilePush server horizon does not reserve a full terminal window"
+        )
 
     monitor = TerminalStabilityMonitor(task.metadata, task.goal_scene, criteria)
     command = ActionCommand(hold, ACTION_CONTRACT, "joint")

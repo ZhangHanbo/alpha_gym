@@ -15,10 +15,10 @@
 
 ```python
 import numpy as np
-from alpha_gym.benchmarks.causal_dual_franka import CausalDualFrankaEnv
+from alpha_gym.benchmarks.franka_dual_pnp import FrankaDualPnPEnv
 from alpha_gym.simulations.controllers import JointTarget, joint_command
 
-with CausalDualFrankaEnv() as env:
+with FrankaDualPnPEnv() as env:
     env.reset()
     position = joint_command({
         name: JointTarget("position", env.robot_state(name).qpos, .08, 20.)
@@ -71,7 +71,7 @@ python -m alpha_gym.remote.pybullet_server --control-mode velocity --port 50051
 
 ```python
 from pathlib import Path
-from alpha_gym.benchmarks.causal_dual_franka_composition.loader import (
+from alpha_gym.benchmarks.franka_dual_pnp_compose.loader import (
     DualFrankaSampleDataset, assert_disjoint,
 )
 train = DualFrankaSampleDataset(Path("data_v2"), split="train")
@@ -90,14 +90,14 @@ assert_disjoint(train, dev)
 
 历史 258 个组合用例已经参与控制器开发，只能解释为 development regression；历史 split 名为兼容旧数据保留。oracle 从结构化任务和场景真值作决策，其成绩不证明视觉或语言泛化。
 
-`causal_dual_franka.evaluation.evaluate_policy` 只把图像、关节 proprioception 和原始指令交给策略，无专家恢复或教师历史；预算与控制器共用。这个 Python 边界面向可信策略代码，不是恶意代码的安全沙箱。
+`franka_dual_pnp.evaluation.evaluate_policy` 只把图像、关节 proprioception 和原始指令交给策略，无专家恢复或教师历史；预算与控制器共用。这个 Python 边界面向可信策略代码，不是恶意代码的安全沙箱。
 
 冻结、单次运行、失败保存的物理评测入口：
 
 ```bash
-python -m alpha_gym.benchmarks.causal_dual_franka.evaluation freeze \
+python -m alpha_gym.benchmarks.franka_dual_pnp.evaluation freeze \
   --protocol artifacts/protocol.json --seeds 7502101 7502102 7502103
-python -m alpha_gym.benchmarks.causal_dual_franka.evaluation run \
+python -m alpha_gym.benchmarks.franka_dual_pnp.evaluation run \
   --protocol artifacts/protocol.json --output artifacts/results.json
 ```
 
@@ -112,7 +112,7 @@ python -m alpha_gym.benchmarks.causal_dual_franka.evaluation run \
 - `simulations/pybullet/supervisor.py`：统一安全检查、执行和物理步观测。
 - `simulations/pybullet/collision.py`：预测净距与真实接触统计。
 - `benchmarks/placement.py`：在线／离线共同的放置谓词。
-- `causal_dual_franka/{expert,motion,release,handover,manipulation}.py`：任务、运动、释放、交接和类型化协作边界。
-- `causal_dual_franka/evaluation.py`：冻结和评测入口，业务逻辑不放在一次性脚本中。
+- `franka_dual_pnp/{expert,motion,release,handover,manipulation}.py`：任务、运动、释放、交接和类型化协作边界。
+- `franka_dual_pnp/evaluation.py`：冻结和评测入口，业务逻辑不放在一次性脚本中。
 
 接口依据：[Bullet 控制模式文档](https://github.com/bulletphysics/bullet3/blob/master/docs/pybullet_quickstart_guide/PyBulletQuickstartGuide.md.html)、[Gymnasium 时间限制语义](https://gymnasium.farama.org/v0.26.3/tutorials/handling_time_limits/)。具体容差是本项目显式配置，不冒称外部标准。

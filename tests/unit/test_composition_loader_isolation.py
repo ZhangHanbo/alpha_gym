@@ -10,12 +10,12 @@ pytest.importorskip("torch")
 pa = pytest.importorskip("pyarrow")
 import pyarrow.parquet as pq
 
-from alpha_gym.benchmarks.causal_dual_franka_composition.format import EXACT_STATE_FIELDS, FORMAT_VERSION
-from alpha_gym.benchmarks.causal_dual_franka_composition.loader import (
+from alpha_gym.benchmarks.franka_dual_pnp_compose.format import EXACT_STATE_FIELDS, FORMAT_VERSION
+from alpha_gym.benchmarks.franka_dual_pnp_compose.loader import (
     DualFrankaSampleDataset,
     assert_disjoint,
 )
-from alpha_gym.benchmarks.causal_dual_franka_composition.samples import SAMPLE_SCHEMA
+from alpha_gym.benchmarks.franka_dual_pnp_compose.samples import SAMPLE_SCHEMA
 from alpha_gym.simulations.controllers import JOINT_POSITION
 
 

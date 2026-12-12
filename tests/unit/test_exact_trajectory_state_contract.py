@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from alpha_gym.benchmarks.causal_dual_franka_composition.format import validate_trajectory_state_header
+from alpha_gym.benchmarks.franka_dual_pnp_compose.format import validate_trajectory_state_header
 
 
 def exact_arrays():

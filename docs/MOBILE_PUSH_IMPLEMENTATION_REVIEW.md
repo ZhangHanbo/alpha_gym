@@ -18,7 +18,7 @@
 | P1 | [录制器](../tools/mobilepush/record_topdown.py) 与 [SDK 探针](../tools/mobilepush/probe.py) 都校验任务身份、archive 摘要、动作空间和零步 reset。录制器还直接依赖 72 维布局。若只演进其中之一，诊断结论会分叉。 | 把共享的握手和 reset 校验做成小型有类型的客户端工具，读取服务声明的切片与关节名。保留探针、视频采集和终态评估三者各自的流程。 |
 | P2 | [MobilePushProvider](../alpha_gym/simulations/isaac/mobile_push/provider.py#L43) 同时负责编排场景、状态恢复、驱动配置、相机、传输状态和步进验收。重置依赖恢复和时钟检查的精确顺序，第二次重置会重建场景。 | 先提取观测编码与相机配置，保持 reset/step 状态机集中。用假引擎验证故障关闭和步数不前进，再用真实 Isaac 验证连续两次零步 reset。只有建立等价性证据后才优化重建开销。 |
 | P2 | [俯视相机](../alpha_gym/simulations/isaac/mobile_push/camera.py#L37) 固定使用为 House Upper 选取的高度与近裁剪距离。其他房间可能出现遮挡或裁掉机器人上半身。这次已在三物体场景人工核对构图。 | 把视点、视野和裁剪声明为可选场景相机配置，保留已验证的默认预设。验证服务返回的标定、朝向、帧步号和实际图像构图。 |
-| P2 | 最新的 [replay worker 选择](../tools/replay_runtime.py#L53) 同时管理原生 worker 与显式 legacy RiseGym checkout。进程 IPC 启动方案和 [LiveManager](../tools/replay_sim.py#L129) 的 HTTP 控制协议相互依赖，对 Windows 与跨解释器路径的支持边界不同。 | 先明确 legacy 的使用方与移除条件，再将 worker 解析和进程生命周期分开测试。保留现有 replay 和 RemoteSim 各自的传输协议，避免为了代码相似而合并两个服务。 |
+| P2 | 当时的 [回放 worker 选择](https://github.com/ZhangHanbo/alpha_gym/blob/5e5cffd4ea0d1f81248fbf040fc980fdb7a35c5f/tools/replay_runtime.py) 同时管理包内 worker 和旧版工作区。进程 IPC 启动方案与 HTTP 控制协议相互依赖，对 Windows 与跨解释器路径的支持边界不同。 | 先明确旧版工作区的使用方与移除条件，再将 worker 解析和进程生命周期分开测试。保留回放和 RemoteSim 各自的传输协议，避免为了代码相似而合并两个服务。 |
 
 ## 测试中的功能代码
 

@@ -4,7 +4,7 @@ import numpy as np
 import pytest
 
 pytest.importorskip("pyarrow")
-from alpha_gym.benchmarks.causal_dual_franka_composition.samples import sample_rows  # noqa: E402
+from alpha_gym.benchmarks.franka_dual_pnp_compose.samples import sample_rows  # noqa: E402
 from alpha_gym.simulations.controllers import JOINT_POSITION, JOINT_VELOCITY  # noqa: E402
 
 

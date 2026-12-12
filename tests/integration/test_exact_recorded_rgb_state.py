@@ -2,14 +2,14 @@ import numpy as np
 import pytest
 
 pytest.importorskip("pybullet")
-from alpha_gym.benchmarks.causal_dual_franka import CausalDualFrankaEnv
-from alpha_gym.benchmarks.causal_dual_franka_composition.format import CAMERA_NAMES, EXACT_STATE_FIELDS
-from alpha_gym.benchmarks.causal_dual_franka_composition.render import restore_frame
-from alpha_gym.benchmarks.causal_dual_franka_composition.rollout import TraceRecorder
+from alpha_gym.benchmarks.franka_dual_pnp import FrankaDualPnPEnv
+from alpha_gym.benchmarks.franka_dual_pnp_compose.format import CAMERA_NAMES, EXACT_STATE_FIELDS
+from alpha_gym.benchmarks.franka_dual_pnp_compose.render import restore_frame
+from alpha_gym.benchmarks.franka_dual_pnp_compose.rollout import TraceRecorder
 
 
 def test_native_float64_asymmetric_fingers_reconstruct_exact_three_camera_rgb():
-    with CausalDualFrankaEnv() as actual, CausalDualFrankaEnv() as restored:
+    with FrankaDualPnPEnv() as actual, FrankaDualPnPEnv() as restored:
         actual.reset()
         robot = actual.world.robots["left"]
         for joint, q, dq in zip(robot.finger_joint_ids, [0.015, 0.035], [0.0123, -0.0045], strict=True):

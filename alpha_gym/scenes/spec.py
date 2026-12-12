@@ -37,6 +37,7 @@ import numpy as np
 import yaml
 
 LIBRARY_DIR = Path(__file__).parent / "library"
+_LIBRARY_ALIASES = {"causal_dual_franka_v1": "franka_dual_pnp_v1"}
 
 IDENTITY_POSE = (0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0)  # x y z qw qx qy qz
 
@@ -531,7 +532,8 @@ class SceneSpec:
 
     @classmethod
     def from_library(cls, name: str) -> SceneSpec:
-        path = LIBRARY_DIR / f"{name}.yaml"
+        canonical_name = _LIBRARY_ALIASES.get(name, name)
+        path = LIBRARY_DIR / f"{canonical_name}.yaml"
         if not path.exists():
             available = sorted(p.stem for p in LIBRARY_DIR.glob("*.yaml"))
             raise FileNotFoundError(f"no scene {name!r} in {LIBRARY_DIR} (available: {available})")

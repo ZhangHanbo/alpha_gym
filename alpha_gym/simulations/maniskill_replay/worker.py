@@ -7,7 +7,6 @@ import io
 import logging
 import os
 from contextlib import redirect_stderr, redirect_stdout, suppress
-from importlib import import_module
 from multiprocessing.connection import Connection
 from typing import TYPE_CHECKING, Any, cast
 
@@ -69,7 +68,7 @@ class _EndEffectorControl:
 class _LiveRobot:
     """Run a few physics steps per command on the existing robot wrappers."""
 
-    def __init__(self, profile: str, seed: int, control_mode: str = "joint", *, legacy: bool = False):
+    def __init__(self, profile: str, seed: int, control_mode: str = "joint"):
         import numpy as np
         from mani_skill import ASSET_DIR
 
@@ -78,30 +77,34 @@ class _LiveRobot:
         self.seed = seed
         self.control_mode = control_mode
         self.follow_camera: ReplicaCADCamera | None = None
-        cameras: dict[str, Any] = {"camera_width": 480, "camera_height": 360}
-        legacy_package = import_module("risegym") if legacy else None
-        if not legacy:
-            cameras["render_backend"] = os.environ.get("ALPHA_GYM_REPLAY_RENDER_BACKEND", "gpu")
+        cameras: dict[str, Any] = {
+            "camera_width": 480,
+            "camera_height": 360,
+            "render_backend": os.environ.get("ALPHA_GYM_REPLAY_RENDER_BACKEND", "gpu"),
+        }
         self.env: ManiSkillEnv | TableEnv | UplookEnv
         if profile == "tabletop":
-            table_module = legacy_package or import_module(".table_env", __package__)
-            self.env = table_module.TableEnv(max_episode_steps=1000, **cameras)
+            from .table_env import TableEnv
+
+            self.env = TableEnv(max_episode_steps=1000, **cameras)
         elif profile == "uplook":
             if not (ASSET_DIR / "assets/mani_skill2_ycb/info_pick_v0.json").is_file():
                 raise FileNotFoundError(
                     "Uplook requires YCB assets. Run python -m mani_skill.utils.download_asset ycb."
                 )
-            uplook_module = legacy_package or import_module(".uplook_env", __package__)
-            self.env = uplook_module.UplookEnv(seed=seed, max_episode_steps=-1, **cameras)
+            from .uplook_env import UplookEnv
+
+            self.env = UplookEnv(seed=seed, max_episode_steps=-1, **cameras)
         else:
             if not (ASSET_DIR / "scene_datasets/replica_cad_dataset/configs/scenes").is_dir():
                 raise FileNotFoundError(
                     "Fetch requires ReplicaCAD assets. "
                     "Run python -m mani_skill.utils.download_asset ReplicaCAD."
                 )
-            maniskill_module = legacy_package or import_module(".maniskill_env", __package__)
+            from .maniskill_env import ManiSkillEnv
+
             # Pin the lightest ordinary ReplicaCAD apartment and reuse it on reset.
-            self.env = maniskill_module.ManiSkillEnv(
+            self.env = ManiSkillEnv(
                 env_id="ReplicaCAD_SceneManipulation-v1",
                 robot_uids="fetch",
                 obs_mode="state_dict",
@@ -222,9 +225,7 @@ class _LiveRobot:
         self.env.close()
 
 
-def _run_worker(
-    connection: Connection, profile: str, seed: int, control_mode: str = "joint", *, legacy: bool = False
-) -> None:
+def _run_worker(connection: Connection, profile: str, seed: int, control_mode: str = "joint") -> None:
     robot = None
     try:
         from PIL import Image
@@ -234,7 +235,7 @@ def _run_worker(
 
             # ReplicaCAD needs more descriptor capacity than SAPIEN's default.
             sapien.render.set_global_config(max_num_materials=512, max_num_textures=1024)
-        robot = _LiveRobot(profile, seed, control_mode, legacy=legacy)
+        robot = _LiveRobot(profile, seed, control_mode)
         while True:
             with io.BytesIO() as image:
                 frame = Image.fromarray(robot.get_rgb())

@@ -317,9 +317,8 @@ def test_packaged_worker_streams_jpeg_and_closes_robot(monkeypatch, fail):
     closed = []
 
     class FakeRobot:
-        def __init__(self, profile, seed, control_mode, *, legacy):
+        def __init__(self, profile, seed, control_mode):
             assert (profile, seed, control_mode) == ("tabletop", 42, "joint")
-            assert legacy is False
             self.ended = False
             self.task_success = False
 

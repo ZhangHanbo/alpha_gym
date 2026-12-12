@@ -3,9 +3,9 @@ from types import SimpleNamespace
 
 import pytest
 
-from alpha_gym.benchmarks.causal_dual_franka.errors import ExpertFailure
-from alpha_gym.benchmarks.causal_dual_franka_composition import dataset
-from alpha_gym.benchmarks.causal_dual_franka_composition.plans import (
+from alpha_gym.benchmarks.franka_dual_pnp.errors import ExpertFailure
+from alpha_gym.benchmarks.franka_dual_pnp_compose import dataset
+from alpha_gym.benchmarks.franka_dual_pnp_compose.plans import (
     build_episode_plans,
     corrective_seed_for_attempt,
 )

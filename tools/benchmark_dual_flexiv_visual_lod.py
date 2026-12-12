@@ -9,7 +9,7 @@ import statistics
 import time
 from pathlib import Path
 
-from alpha_gym.benchmarks.causal_dual_flexiv_tabletop_rearrangement import (
+from alpha_gym.benchmarks.flexiv_rearrange import (
     TabletopRearrangementWorld,
 )
 from alpha_gym.simulations.pybullet.flexiv import resolve_r1_dual_flexiv_asset_root

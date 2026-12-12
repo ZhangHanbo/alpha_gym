@@ -13,17 +13,16 @@ from typing import Any, Literal, cast
 
 import numpy as np
 
-from alpha_gym.benchmarks import get, list_tasks
+from alpha_gym.benchmarks import get
 from alpha_gym.benchmarks._spec import make_backend
+from alpha_gym.benchmarks.flexiv_rearrange.spec import TASK_ID as FLEXIV
+from alpha_gym.benchmarks.franka_dual_pnp.spec import TASK_ID as FRANKA
 from alpha_gym.remote.mapping import to_wire
 from alpha_gym.simulations.controllers import JOINT_POSITION, JOINT_VELOCITY, decode_joint_command
 from alpha_gym.simulations.runtime_v2 import ActionCommand
 
 from .codec import Record
 from .server import serve
-
-FRANKA = "object_centric.causal_dual_franka_v1"
-FLEXIV = "long_horizon.causal_dual_flexiv_t08_v1"
 
 
 class PyBulletProvider:
@@ -32,12 +31,12 @@ class PyBulletProvider:
     ) -> None:
         if control_mode not in {"cartesian", "position", "velocity"}:
             raise ValueError("unsupported control mode")
-        if task_id != FRANKA and control_mode != "cartesian":
+        self.spec = get(task_id)
+        if self.spec.task_id not in {FRANKA, FLEXIV}:
+            raise ValueError("only the two registered PyBullet tasks are supported")
+        if self.spec.task_id != FRANKA and control_mode != "cartesian":
             raise ValueError("explicit joint modes currently support the Franka backend")
         self.control_mode = control_mode
-        self.spec = get(task_id)
-        if task_id not in {FRANKA, FLEXIV}:
-            raise ValueError("only the two registered PyBullet tasks are supported")
         self.horizon = self.spec.horizon if horizon is None else horizon
         if self.horizon <= 0:
             raise ValueError("horizon must be positive")
@@ -175,9 +174,16 @@ class PyBulletProvider:
             self.env = None
 
 
+def _registered_task_id(value: str) -> str:
+    try:
+        return get(value).task_id
+    except KeyError as exc:
+        raise argparse.ArgumentTypeError(str(exc)) from exc
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--task", default=FRANKA, choices=list_tasks())
+    parser.add_argument("--task", default=FRANKA, choices=(FRANKA, FLEXIV), type=_registered_task_id)
     parser.add_argument("--port", type=int, default=50051)
     parser.add_argument("--horizon", type=int)
     parser.add_argument("--control-mode", choices=("cartesian", "position", "velocity"), default="cartesian")

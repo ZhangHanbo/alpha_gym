@@ -11,9 +11,9 @@
 
 | 环境 | 注册任务 | 能力与入口 |
 |---|---|---|
-| 双 Franka | `object_centric.causal_dual_franka_v1` | 双臂抓放、桌面接力、空中交接；`causal_dual_franka` |
-| 双 Franka composition | 同一双臂 runtime 的组合任务集 | 多步语言程序、轨迹生成、数据验证、状态重放；`causal_dual_franka_composition` |
-| 双 Flexiv R1＋UMI3 | `long_horizon.causal_dual_flexiv_t08_v1` | T08：盘／碗／杯整理、抽屉开关；PDDLStream＋Fast Downward＋MPlib |
+| 双 Franka | `object_centric.franka_dual_pnp_v1` | 双臂抓放、桌面接力、空中交接；`franka_dual_pnp` |
+| 双 Franka composition | 同一双臂 runtime 的组合任务集 | 多步语言程序、轨迹生成、数据验证、状态重放；`franka_dual_pnp_compose` |
+| 双 Flexiv R1＋UMI3 | `long_horizon.flexiv_rearrange_v1` | T08 整理盘、碗和杯子并操作抽屉。`flexiv_rearrange` 使用 PDDLStream＋Fast Downward＋MPlib |
 
 默认注册表有两个任务，均使用 `pybullet`。`franka` embodiment 是双臂场景中的单臂组件，没有单臂任务入口。
 历史实验报告和已有数据保留；旧报告中的支持矩阵不代表当前代码范围。
@@ -41,11 +41,13 @@ Ubuntu 和 Windows 使用同一个 `alpha_gym` wheel。策略端安装 `[remote]
 
 ## 环境接口
 
+面向 policy 和 agent 的统一入口是 `alpha_gym.make_env()`。Playground 包含 Franka、Flexiv 和 Autolife 的自由操作与任务预设。公开 benchmark 入口包含 LIBERO-Pro 和 BEHAVIOR-1K R1Pro。各环境共享 `reset`、`step`、`render` 和 `close`，动作格式由 `env.action_spec` 声明。参见 [环境与任务预设指南](docs/ENVIRONMENTS.md)。
+
 ```python
 from alpha_gym.benchmarks import make
 from alpha_gym.simulations.pybullet.action import hold_action
 
-spec, env = make("object_centric.causal_dual_franka_v1", sim_kwargs_override={"seed": 0})
+spec, env = make("object_centric.franka_dual_pnp_v1", sim_kwargs_override={"seed": 0})
 try:
     observation = env.reset(seed=0)
     observation, reward, terminated, truncated, info = env.step(hold_action().values)
@@ -63,14 +65,15 @@ Franka 的场景不可变：不同 seed 构造不同 runtime；评测和采集�
 ## 专用验收和数据链
 
 ```bash
-uv run --frozen python -m tools.preflight_dual_franka --json
-uv run --frozen python -m tools.validate_dual_franka --profile quick
-uv run --frozen python -m tools.examples.causal_dual_franka_closed_loop --seed 0
-uv run --frozen alpha-gym-flexiv-t08 --output-dir artifacts/t08
+uv run --frozen python -m tools.preflight_franka_dual_pnp --json
+uv run --frozen python -m tools.validate_franka_dual_pnp --profile quick
+uv run --frozen python -m tools.examples.franka_dual_pnp_closed_loop --seed 0
+uv run --frozen --extra pybullet --extra video alpha-gym-franka-dual-pnp-video --output artifacts/franka_dual_pnp.mp4
+uv run --frozen alpha-gym-flexiv-rearrange --output-dir artifacts/t08
 
-uv run --frozen python -m tools.generate_dual_franka_composition \
+uv run --frozen python -m tools.generate_franka_dual_pnp_compose \
   --output artifacts/composition_smoke --max-episodes 1 --train-replicas 1 --eval-replicas 1
-uv run --frozen python -m tools.validate_dual_franka_composition \
+uv run --frozen --extra learning python -m tools.validate_franka_dual_pnp_compose \
   artifacts/composition_smoke --allow-partial
 ```
 
@@ -85,14 +88,13 @@ uv run --frozen python -m tools.validate_dual_franka_composition \
 生成一段双 Franka 录像：
 
 ```bash
-uv run --frozen --extra pybullet --extra video python -m tools.examples.causal_dual_franka_closed_loop \
+uv run --frozen --extra pybullet --extra video python -m tools.examples.franka_dual_pnp_closed_loop \
   --seed 0 --output outputs/dual_franka_closed_loop.mp4
 ```
 
 任务执行失败时也会保存录像和轨迹，命令会返回退出码 `2`。
 
-**Live control** 可按机器人、环境和任务 ID 选择双 Franka、Franka composition、双 Flexiv T08 以及原有的 ManiSkill 场景。
-PyBullet 任务支持手动末端位移控制和场景重置。通过 **Active arm** 选择手臂，在 **Task goals** 查看目标状态。手动检查 T08 场景只需安装 `pybullet` extra。
+**Live control** 可选择 `alpha_gym` 注册的 Franka、Flexiv 和 Autolife playground、LIBERO-Pro、BEHAVIOR-1K，以及原有的 PyBullet 和 ManiSkill 场景。面板显示任务指令、相机和原生回合结果，支持按机器人的动作契约使用键盘或直接提交动作向量。手动检查 T08 只需安装 `pybullet` extra。
 
 ```bash
 uv sync --frozen --extra pybullet
@@ -100,6 +102,7 @@ uv sync --frozen --extra pybullet
 ```
 
 面板自动发现仓库的 `.venv`，也可以通过 `--benchmark-python` 或 `ALPHA_GYM_BENCHMARK_PYTHON` 指定 PyBullet 环境的 Python。
+LIBERO-Pro 使用独立的 Python launcher，Autolife 和 BEHAVIOR-1K 连接已经启动的 RemoteSim worker。参见 [面板配置与操作](docs/ENVIRONMENTS.md#live-control-dashboard)。
 
 ManiSkill 场景需要支持 SAPIEN Vulkan 渲染的 Linux 环境。Uplook 需要 YCB 资产，Fetch 需要 ReplicaCAD 资产；仅使用 Franka tabletop 时可跳过这两项下载。
 
@@ -110,8 +113,7 @@ uv sync --locked --extra pybullet --extra maniskill-replay
 .venv/bin/python -m tools.replay_server
 ```
 
-也可以使用 `--sim-python` 或 `RISEGYM_SIM_PYTHON` 指定装有此 extra 的 Python。如果已有 `.risegym/sim-python` 启动脚本，服务器仍会自动发现它。
-使用旧版 RiseGym 场景时，通过 `--sim-checkout` 或 `RISEGYM_SIM_CHECKOUT` 指定已检出的 RiseGym 工作区。可以通过 `--sim-python` 指定装有该工作区依赖的 Python。
+回放使用随包安装的 ManiSkill worker。可以通过 `--sim-python` 或 `ALPHA_GYM_SIM_PYTHON` 指定装有此 extra 的 Python。服务器也会查找仓库下的 `.alpha_gym/sim-python` 启动脚本。
 
 内置 ManiSkill worker 默认使用 GPU 渲染。若已配置兼容的 Vulkan 软件驱动，可设置 `ALPHA_GYM_REPLAY_RENDER_BACKEND=cpu`。
 

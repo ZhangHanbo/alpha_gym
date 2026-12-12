@@ -1,6 +1,6 @@
 import numpy as np
 
-from alpha_gym.benchmarks.causal_dual_franka_composition.normalization import (
+from alpha_gym.benchmarks.franka_dual_pnp_compose.normalization import (
     training_normalizer,
     training_sums,
 )
