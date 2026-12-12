@@ -205,6 +205,7 @@ def test_autolife_validates_remote_identity_and_does_not_infer_success(monkeypat
     from alpha_gym.simulations.isaac.autolife import ACTION_CONTRACT, DOF_NAMES, JOINT_COUNT
 
     calls = []
+    connection_options = []
     digest = "a" * 64
     descriptor = {
         "scene": "mobile.mobile_push_v1",
@@ -217,6 +218,7 @@ def test_autolife_validates_remote_identity_and_does_not_infer_success(monkeypat
         "action": {"contract": ACTION_CONTRACT, "frame": "joint", "dim": 72},
         "cameras": {"topdown_rgb": {}},
         "horizon": 3600,
+        "capabilities": {"close_releases_episode": True},
     }
 
     class Runtime:
@@ -261,7 +263,11 @@ def test_autolife_validates_remote_identity_and_does_not_infer_success(monkeypat
         def close(self):
             calls.append("episode")
 
-    monkeypatch.setattr(remote, "connect", lambda *_, **__: Runtime())
+    def connect_fixture(endpoint, **kwargs):
+        connection_options.append((endpoint, kwargs))
+        return Runtime()
+
+    monkeypatch.setattr(remote, "connect", connect_fixture)
     task = object()
 
     def evaluate(runtime, archived_task, *, require_evaluation_ready):
@@ -287,6 +293,8 @@ def test_autolife_validates_remote_identity_and_does_not_infer_success(monkeypat
         endpoint="test",
         instance_id="instance_1",
         archive_sha256=digest,
+        timeout=8.0,
+        reset_timeout=300.0,
     ) as env:
         assert env.action_spec.low is None
         assert env.default_camera == "topdown_rgb"
@@ -295,6 +303,7 @@ def test_autolife_validates_remote_identity_and_does_not_infer_success(monkeypat
         assert "evaluation_state" not in obs
         assert obs["cameras"] == {}
         assert info["evaluation_ready"] is False
+        assert info["remote_reusable"] is True
         assert info["success"] is None
         assert env.action_spec.low[0] == -1
         assert np.isneginf(env.action_spec.low[-1])
@@ -307,10 +316,13 @@ def test_autolife_validates_remote_identity_and_does_not_infer_success(monkeypat
         with pytest.raises(RuntimeError, match="ended"):
             env.step(np.zeros(72))
     assert calls == [("reset", 0), ("render", "topdown_rgb"), ("step", ACTION_CONTRACT), "episode"]
+    assert connection_options[-1] == ("test", {"timeout": 8.0, "reset_timeout": 300.0})
 
+    del descriptor["capabilities"]
     with make_env("playground.autolife", endpoint="test") as env:
         obs, info = env.reset()
         assert obs["instruction"] is None
         assert info["success"] is None
+        assert info["remote_reusable"] is False
         with pytest.raises(NotImplementedError, match="Free play"):
             env.evaluate_terminal(archived_task=task)

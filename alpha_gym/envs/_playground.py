@@ -385,6 +385,7 @@ class _AutolifePlayground(_NativePlayground):
         return {key: raw[key] for key in ("qpos", "qvel", "base_pose_wxyz", "wrist_poses_wxyz")}
 
     def _reset_info(self, raw: Observation) -> Info:
+        descriptor = self._remote.client.descriptor
         limits = raw["action_limits"]
         position = np.asarray(limits["position"], dtype=np.float64)
         velocity = np.asarray(
@@ -401,7 +402,8 @@ class _AutolifePlayground(_NativePlayground):
             "reward_available": False,
             "instance_id": raw["instance_id"],
             "archive_sha256": raw["archive_sha256"],
-            "evaluation_ready": self._remote.client.descriptor["evaluation_ready"],
+            "evaluation_ready": descriptor["evaluation_ready"],
+            "remote_reusable": descriptor.get("capabilities", {}).get("close_releases_episode") is True,
             "reset_audit": raw["reset_audit"],
         }
 
@@ -440,6 +442,7 @@ def _autolife(
     cameras: Sequence[str] | None = None,
     seed: int = 0,
     timeout: float = 30.0,
+    reset_timeout: float | None = None,
 ) -> _NativePlayground:
     from alpha_gym.remote import connect
     from alpha_gym.simulations.isaac.autolife import POSITION_UNITS, VELOCITY_UNITS
@@ -460,7 +463,7 @@ def _autolife(
     if archive_sha256 is not None and not re.fullmatch(r"[0-9a-f]{64}", archive_sha256):
         raise ValueError("archive_sha256 must be a lowercase SHA-256 digest")
 
-    runtime = connect(endpoint, timeout=timeout)
+    runtime = connect(endpoint, timeout=timeout, reset_timeout=reset_timeout)
     try:
         descriptor = runtime.client.descriptor
         expected = {

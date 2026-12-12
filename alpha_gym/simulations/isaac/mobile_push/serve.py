@@ -58,6 +58,9 @@ def main() -> None:
     cameras.add_argument("--camera", action="store_true", help="enable the calibrated base_0_rgb view")
     cameras.add_argument("--topdown-camera", action="store_true", help="enable topdown_rgb")
     parser.add_argument("--ready-file", type=Path)
+    parser.add_argument(
+        "--keep-alive", action="store_true", help="release episodes on Close and keep serving"
+    )
     args = parser.parse_args()
     if not 0 <= args.port <= 65535 or args.horizon <= 0 or args.gpu_id < 0:
         parser.error("port must be 0..65535, horizon positive, and gpu-id nonnegative")
@@ -119,7 +122,13 @@ def main() -> None:
         print(json.dumps({"ready": True, **details}), flush=True)
 
     try:
-        serve(create_provider, endpoint=f"127.0.0.1:{args.port}", ready=ready, stop=stop)
+        serve(
+            create_provider,
+            endpoint=f"127.0.0.1:{args.port}",
+            ready=ready,
+            stop=stop,
+            keep_alive=args.keep_alive,
+        )
     finally:
         if scene.og is not None and scene.og.app is not None:
             scene.og.shutdown()

@@ -44,6 +44,8 @@ _PROFILES = {
 }
 
 _BASE_MOTIONS = ("forward", "back", "left", "right")
+# The remote worker can still be finishing a Reset, Render, or Close RPC.
+_REMOTE_DRAIN_TIMEOUT = 365
 
 log = logging.getLogger(__name__)
 
@@ -229,6 +231,7 @@ class LiveManager:
         self._env_runtime = env_runtime
         self._idle_timeout = idle_timeout
         self._session: _Session | None = None
+        self._releasing: Thread | None = None
         self._lock = Lock()
         self._closed = Event()
         self._reaper = Thread(target=self._reap_idle, name="live-simulation-reaper", daemon=True)
@@ -305,6 +308,8 @@ class LiveManager:
         with self._lock:
             if self._closed.is_set():
                 raise LiveError(503, "The live simulation service is closed.")
+            if self._releasing is not None and self._releasing.is_alive():
+                raise LiveError(409, "The previous remote simulation is still releasing its episode.")
             if self._session is not None:
                 raise LiveError(409, "Stop the current live simulation first.")
             parent, child = self._context.Pipe()
@@ -425,7 +430,21 @@ class LiveManager:
             session.connection.send(None)
         session.connection.close()
         remote = session.config is not None and session.config.get("remote")
-        session.process.join(timeout=10 if remote else 1)
+        if remote and session.state in {"starting", "busy"}:
+            # Let the worker finish its pending native RPC and release the remote episode.
+            self._releasing = Thread(
+                target=self._finish_stop,
+                args=(session, _REMOTE_DRAIN_TIMEOUT),
+                name="live-remote-release",
+                daemon=True,
+            )
+            self._releasing.start()
+            return
+        self._finish_stop(session, 10 if remote else 1)
+
+    @staticmethod
+    def _finish_stop(session: _Session, timeout: float) -> None:
+        session.process.join(timeout=timeout)
         if session.process.is_alive():
             session.process.terminate()
             session.process.join(timeout=1)
@@ -446,4 +465,7 @@ class LiveManager:
         with self._lock:
             if self._session is not None:
                 self._stop(self._session)
+            releasing = self._releasing
         self._reaper.join()
+        if releasing is not None:
+            releasing.join()

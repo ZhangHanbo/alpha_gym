@@ -6,7 +6,8 @@ param(
     [int]$Horizon = 360,
     [string]$ReadyFile,
     [ValidateSet("none", "base", "topdown")][string]$Camera = "none",
-    [switch]$Preflight
+    [switch]$Preflight,
+    [switch]$KeepAlive
 )
 
 $ErrorActionPreference = "Stop"
@@ -24,6 +25,7 @@ $env:PATH = "$BaseDir;$BaseDir\Library\bin;$env:PATH"
 $ServerArgs = @("-I", "-u", "-m", "alpha_gym.simulations.isaac.mobile_push.serve",
     "--config", $Config, "--task", $Task, "--port", $Port, "--horizon", $Horizon)
 if ($Preflight) { $ServerArgs += "--preflight" }
+if ($KeepAlive) { $ServerArgs += "--keep-alive" }
 if ($ReadyFile) { $ServerArgs += @("--ready-file", $ReadyFile) }
 if ($Camera -eq "base") { $ServerArgs += "--camera" }
 if ($Camera -eq "topdown") { $ServerArgs += "--topdown-camera" }

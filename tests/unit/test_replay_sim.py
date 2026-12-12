@@ -1,5 +1,6 @@
 import os
 import signal
+from concurrent.futures import ThreadPoolExecutor
 from io import BytesIO
 from math import sqrt
 from multiprocessing import Pipe, get_context
@@ -34,6 +35,17 @@ def _test_benchmark_worker(connection, profile, seed, control_mode, task_id):
         assert command == {"action": "move", "forward": 0, "turn": 0, "ee": [0, 0, 1], "arm": "right"}
         connection.send(("ended", b"final frame", None, {"taskId": task_id, "success": True}))
         assert connection.recv() is None
+
+
+def _delayed_remote_worker(connection, profile, task_id, options, state, entered, release, closed):
+    with connection:
+        if state == "busy":
+            connection.send(("ready", None, None))
+            assert connection.recv() == {"action": "reset"}
+        entered.set()
+        assert release.wait(timeout=5)
+        assert connection.recv() is None
+    closed.set()
 
 
 def _failing_worker(connection, profile, seed, control_mode):
@@ -99,6 +111,49 @@ def test_live_worker_is_reaped_when_no_requests_arrive():
             sleep(0.02)
         manager.create("tabletop")
     finally:
+        manager.close()
+
+
+@pytest.mark.parametrize("state", ["starting", "busy"])
+def test_live_remote_stop_drains_active_rpc_before_allowing_next_start(state):
+    context = get_context("spawn")
+    entered, release, closed = context.Event(), context.Event(), context.Event()
+    profile = {"id": "playground.autolife", "remote": True}
+    runtime = SimpleNamespace(
+        profiles=lambda: [profile],
+        validate=lambda *_: {},
+        launch=lambda _worker, args: context.Process(
+            target=_delayed_remote_worker, args=(*args, state, entered, release, closed)
+        ),
+    )
+    manager = LiveManager(worker=_test_worker, env_runtime=runtime)
+    try:
+        session_id = manager.create(profile["id"], task_id="free_play")["id"]
+        if state == "busy":
+            _wait_for_state(manager, session_id, "ready")
+            manager.command(session_id, {"action": "reset"})
+        assert entered.wait(timeout=5)
+        with ThreadPoolExecutor(max_workers=1) as executor:
+            stopping = executor.submit(manager.delete, session_id)
+            try:
+                stopping.result(timeout=1)
+                with pytest.raises(LiveError, match="releasing") as conflict:
+                    manager.create("tabletop")
+                assert conflict.value.status == 409
+                assert not closed.is_set()
+            finally:
+                release.set()
+        assert closed.wait(timeout=5)
+        deadline = monotonic() + 5
+        while True:
+            try:
+                manager.create("tabletop")
+                break
+            except LiveError as conflict:
+                assert conflict.status == 409 and monotonic() < deadline
+                sleep(0.01)
+    finally:
+        release.set()
         manager.close()
 
 

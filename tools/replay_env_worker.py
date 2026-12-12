@@ -70,6 +70,22 @@ def _action_input(values, spec):
     return action
 
 
+def _open_environment(env_id, task_id, options):
+    if env_id != "playground.autolife":
+        return make_env(env_id, task=task_id, **options)
+    from alpha_gym.remote.client import RemoteError
+
+    try:
+        return make_env(env_id, task=task_id, **{"reset_timeout": 300.0, **options})
+    except RemoteError as error:
+        if error.code in {"UNAVAILABLE", "DEADLINE_EXCEEDED"}:
+            raise RuntimeError(
+                f"Couldn’t reach the Autolife worker at {options['endpoint']}. "
+                "Check the SSH tunnel and start the matching MobilePush worker with --keep-alive."
+            ) from error
+        raise
+
+
 class EnvSession:
     def __init__(self, env_id, task_id, config):
         self.task_id = task_id
@@ -80,7 +96,7 @@ class EnvSession:
         self.archive_case = (
             _load_archive(archive_config, options) if archive_config and is_mobile_push else None
         )
-        self.env = make_env(env_id, task=task_id, **options)
+        self.env = _open_environment(env_id, task_id, options)
         try:
             self.camera = self.env.default_camera
             self.controls = NativeControls(self.env.action_spec.contract)
@@ -95,6 +111,7 @@ class EnvSession:
 
     def reset(self):
         self.observation, self.info = self.env.reset(seed=self.seed)
+        self.remote_reusable = self.info.get("remote_reusable") is True
         self.controls.reset(self.observation["proprioception"], self.info)
         if self.camera is None:
             self.camera = self.env.default_camera
@@ -213,6 +230,7 @@ class EnvSession:
                 "cameras": self.env.camera_names,
                 "camera": self.camera,
                 **({"cameraError": self.camera_error} if self.camera_error is not None else {}),
+                "remoteReusable": self.remote_reusable,
                 "episode": episode,
                 "canEvaluate": self.archive_case is not None and self.final_hold and self.state == "ready",
             }

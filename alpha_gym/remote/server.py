@@ -44,8 +44,9 @@ class Job:
 
 
 class _Service(rpc.RemoteSimServicer):
-    def __init__(self, provider: Provider) -> None:
+    def __init__(self, provider: Provider, *, keep_alive: bool) -> None:
         self.provider = provider
+        self.keep_alive = keep_alive
         self.boot_id = uuid.uuid4().hex
         self.episode_id = ""
         self.finished = False
@@ -54,6 +55,11 @@ class _Service(rpc.RemoteSimServicer):
         self.pending: queue.Queue[Job] = queue.Queue(maxsize=1)
         self.busy = threading.Lock()
         self.descriptor = provider.describe()
+        if keep_alive:
+            self.descriptor = {
+                **self.descriptor,
+                "capabilities": {**self.descriptor.get("capabilities", {}), "close_releases_episode": True},
+            }
 
     def _dispatch(self, method: str, request: Any, context: Any) -> Any:
         if not self.busy.acquire(blocking=False):
@@ -114,7 +120,11 @@ class _Service(rpc.RemoteSimServicer):
         self._require(request.boot_id == self.boot_id, "BOOT_MISMATCH: restart and reconnect")
         if method == "Close":
             self._require(request.episode_id == self.episode_id, "EPISODE_MISMATCH")
-            self.closed = True
+            if self.keep_alive:
+                self.episode_id = ""
+                self.finished = False
+            else:
+                self.closed = True
             return pb.CloseReply()
         self._require(not self.faulted, "FAULTED: restart service")
         if method == "Reset":
@@ -178,13 +188,17 @@ def serve(
     ready: Callable[[int, str], None] | None = None,
     stop: threading.Event | None = None,
     idle: Callable[[Provider], None] | None = None,
+    keep_alive: bool = False,
 ) -> None:
-    """Run on the simulation/main thread; optional idle callback must not step physics."""
+    """Run on the simulation thread, with an optional idle callback that cannot advance physics.
+
+    By default Close shuts down the server. With keep_alive it releases the episode for another Reset.
+    """
     provider = factory()
     server = None
     pool = ThreadPoolExecutor(max_workers=4, thread_name_prefix="sim-rpc")
     try:
-        service = _Service(provider)
+        service = _Service(provider, keep_alive=keep_alive)
         server = grpc.server(pool, options=CHANNEL_OPTIONS, maximum_concurrent_rpcs=4)
         rpc.add_RemoteSimServicer_to_server(service, server)
         port = server.add_insecure_port(endpoint)

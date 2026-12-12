@@ -29,11 +29,14 @@ class RemoteError(RuntimeError):
 
 
 class Client:
-    def __init__(self, endpoint: str, *, timeout: float = 30.0) -> None:
+    def __init__(self, endpoint: str, *, timeout: float = 30.0, reset_timeout: float | None = None) -> None:
         if not math.isfinite(timeout) or timeout <= 0:
             raise ValueError("timeout must be finite and positive")
+        if reset_timeout is not None and (not math.isfinite(reset_timeout) or reset_timeout <= 0):
+            raise ValueError("reset_timeout must be finite and positive")
         self.endpoint = endpoint
         self.timeout = timeout
+        self.reset_timeout = reset_timeout
         self.channel = grpc.insecure_channel(endpoint, options=CHANNEL_OPTIONS)
         self.stub = rpc.RemoteSimStub(self.channel)
         self._lock = threading.Lock()
@@ -58,11 +61,11 @@ class Client:
         if self.closed or self.failed:
             raise RemoteError("CLIENT_UNUSABLE", "restart server, reconnect, and reset")
 
-    def _call(self, method: Any, request: Any, *, write: bool = False) -> Any:
+    def _call(self, method: Any, request: Any, *, write: bool = False, timeout: float | None = None) -> Any:
         self._ensure_usable()
         check_size(request)
         try:
-            return method(request, timeout=self.timeout, wait_for_ready=False)
+            return method(request, timeout=self.timeout if timeout is None else timeout, wait_for_ready=False)
         except grpc.RpcError as exc:
             code = exc.code()
             known_rejection = code in {
@@ -112,6 +115,7 @@ class Client:
                     seed=seed,
                 ),
                 write=True,
+                timeout=self.reset_timeout,
             )
             return self._accept(reply, reset=True)
 

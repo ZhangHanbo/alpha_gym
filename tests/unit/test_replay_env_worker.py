@@ -104,6 +104,25 @@ def test_worker_round_trip_has_one_native_step_and_camera_does_not_step(monkeypa
     assert not worker.is_alive() and env.closed
 
 
+def test_autolife_unreachable_worker_reports_ssh_setup(monkeypatch):
+    from alpha_gym.remote.client import RemoteError
+
+    def unavailable(env_id, *, task, endpoint, reset_timeout):
+        assert (env_id, task, endpoint, reset_timeout) == (
+            "playground.autolife",
+            "free_play",
+            "127.0.0.1:55053",
+            300.0,
+        )
+        raise RemoteError("UNAVAILABLE", "timed out before receiving SETTINGS frame")
+
+    monkeypatch.setattr(replay_env_worker, "make_env", unavailable)
+    with pytest.raises(RuntimeError, match=r"127\.0\.0\.1:55053.*SSH tunnel.*--keep-alive"):
+        replay_env_worker.EnvSession(
+            "playground.autolife", "free_play", {"options": {"endpoint": "127.0.0.1:55053"}}
+        )
+
+
 def test_autolife_camera_can_retry_without_reset_or_blocking_control(monkeypatch):
     from alpha_gym.remote.client import RemoteError
 

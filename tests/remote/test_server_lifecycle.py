@@ -1,0 +1,138 @@
+from concurrent.futures import Future, ThreadPoolExecutor, TimeoutError
+from contextlib import contextmanager
+from threading import Event
+
+import numpy as np
+import pytest
+
+grpc = pytest.importorskip("grpc")
+
+from alpha_gym.remote import Client, RemoteError, connect
+from alpha_gym.remote import remote_sim_pb2 as pb
+from alpha_gym.remote.codec import Record
+from alpha_gym.remote.server import serve
+
+
+class Provider:
+    def __init__(self):
+        self.control_step = 0
+        self.closed = False
+
+    def describe(self):
+        return {"action": {"contract": "test", "frame": "joint", "dim": 1}, "capabilities": {"test": True}}
+
+    def reset(self, seed):
+        self.control_step = 0
+        return {"seed": seed}
+
+    def validate_action(self, values, contract, frame):
+        assert values.shape == (1,) and contract == "test" and frame == "joint"
+
+    def step(self, values, contract, frame):
+        self.control_step += 1
+        return {"result": Record("StepResult", {"terminated": True, "truncated": False})}
+
+    def clock(self):
+        return self.control_step, self.control_step, self.control_step * 0.1
+
+    def close(self):
+        self.closed = True
+
+
+@contextmanager
+def running_server(**options):
+    provider = Provider()
+    ready = Future()
+    stop = Event()
+    with ThreadPoolExecutor(max_workers=1) as executor:
+        stopped = executor.submit(
+            serve,
+            lambda: provider,
+            "127.0.0.1:0",
+            ready=lambda port, boot_id: ready.set_result((port, boot_id)),
+            stop=stop,
+            **options,
+        )
+        try:
+            port, boot_id = ready.result(timeout=5)
+            yield f"127.0.0.1:{port}", boot_id, provider, stopped
+        finally:
+            stop.set()
+            stopped.result(timeout=5)
+
+
+def test_close_shuts_down_default_server():
+    with running_server() as (endpoint, _, provider, stopped):
+        with Client(endpoint) as client:
+            assert client.descriptor["capabilities"] == {"test": True}
+            client.reset()
+        stopped.result(timeout=5)
+        assert provider.closed
+
+
+def test_reusable_close_releases_only_the_owned_episode():
+    with running_server(keep_alive=True) as (endpoint, boot_id, provider, stopped):
+        with Client(endpoint) as owner:
+            assert owner.descriptor["capabilities"] == {"test": True, "close_releases_episode": True}
+            owner.reset(seed=4)
+            first_episode = owner.episode_id
+            owner.step(np.array([0.0]), contract="test", frame="joint")
+            contender = Client(endpoint)
+            try:
+                with pytest.raises(RemoteError, match="EPISODE_MISMATCH"):
+                    contender.reset()
+                with pytest.raises(RemoteError, match="EPISODE_MISMATCH"):
+                    contender.close()
+            finally:
+                contender.channel.close()
+            assert provider.control_step == 1
+
+        assert not provider.closed and not stopped.done()
+        assert provider.control_step == 1
+        with Client(endpoint) as next_owner:
+            assert next_owner.boot_id == boot_id
+            assert next_owner.reset(seed=7) == {"seed": 7}
+            assert next_owner.episode_id != first_episode and next_owner.control_step == 0
+            with pytest.raises(grpc.RpcError, match="EPISODE_MISMATCH"):
+                next_owner.stub.Close(pb.CloseRequest(boot_id=boot_id, episode_id=first_episode), timeout=2)
+            next_owner.step(np.array([0.0]), contract="test", frame="joint")
+
+    assert provider.closed
+
+
+@pytest.fixture
+def delayed_reset(monkeypatch):
+    entered, release = Event(), Event()
+    reset = Provider.reset
+
+    def wait_for_release(provider, seed):
+        entered.set()
+        if not release.wait(timeout=5):
+            raise RuntimeError("Test did not release the pending Reset")
+        return {"observation": reset(provider, seed)}
+
+    monkeypatch.setattr(Provider, "reset", wait_for_release)
+    yield entered, release
+    release.set()
+
+
+def test_reset_can_outlast_the_regular_rpc_deadline(delayed_reset):
+    entered, release = delayed_reset
+    with running_server() as (endpoint, _, _, _):
+        with connect(endpoint, timeout=0.25, reset_timeout=3.0) as runtime:
+            with ThreadPoolExecutor(max_workers=1) as executor:
+                result = executor.submit(runtime.reset, seed=7)
+                try:
+                    assert entered.wait(timeout=1)
+                    with pytest.raises(TimeoutError):
+                        result.result(timeout=0.4)
+                finally:
+                    release.set()
+                assert result.result(timeout=1) == {"seed": 7}
+            assert runtime.client.timeout == 0.25
+
+
+@pytest.mark.parametrize("timeout", [0, -1, float("inf"), float("nan")])
+def test_reset_timeout_must_be_positive_and_finite(timeout):
+    with pytest.raises(ValueError, match="reset_timeout must be finite and positive"):
+        Client("unused", reset_timeout=timeout)

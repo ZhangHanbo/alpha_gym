@@ -210,7 +210,9 @@ class EngineDouble:
 
 
 @contextmanager
-def _loopback(monkeypatch, *, task=None, bad_tick=False, missing_velocity=False, camera="none"):
+def _loopback(
+    monkeypatch, *, task=None, bad_tick=False, missing_velocity=False, camera="none", keep_alive=False
+):
     ready = threading.Event()
     stop = threading.Event()
     shared = {}
@@ -250,7 +252,7 @@ def _loopback(monkeypatch, *, task=None, bad_tick=False, missing_velocity=False,
 
     def run():
         try:
-            serve(factory, "127.0.0.1:0", ready=report, stop=stop)
+            serve(factory, "127.0.0.1:0", ready=report, stop=stop, keep_alive=keep_alive)
         except Exception as exc:
             shared["error"] = exc
             ready.set()
@@ -516,7 +518,7 @@ def test_mobile_push_dashboard_converts_keyboard_to_native_targets(monkeypatch):
     from tools.replay_sim import LiveManager
 
     _mock_camera(monkeypatch, "topdown")
-    with _loopback(monkeypatch, camera="topdown") as shared:
+    with _loopback(monkeypatch, camera="topdown", keep_alive=True) as shared:
         runtime = EnvRuntime(
             Path(__file__).resolve().parents[2],
             remote_python=sys.executable,
@@ -551,6 +553,7 @@ def test_mobile_push_dashboard_converts_keyboard_to_native_targets(monkeypatch):
             )["id"]
             ready = settled(session)
             assert ready["state"] == "ready", ready
+            assert ready["remoteReusable"] is True
             assert ready["camera"] == "topdown_rgb"
             assert manager.frame(session).startswith(b"\xff\xd8")
             assert len(ready["holdAction"]) == 2 * JOINT_COUNT
@@ -569,5 +572,13 @@ def test_mobile_push_dashboard_converts_keyboard_to_native_targets(monkeypatch):
             assert settled(session)["episode"]["controlStep"] == 0
             assert engine.ticks == 2
             manager.delete(session)
+
+            next_session = manager.create("playground.autolife", task_id="free_play")["id"]
+            reopened = settled(next_session)
+            assert reopened["state"] == "ready", reopened
+            assert reopened["remoteReusable"] is True
+            assert reopened["episode"]["controlStep"] == 0
+            assert manager.frame(next_session).startswith(b"\xff\xd8")
+            manager.delete(next_session)
         finally:
             manager.close()

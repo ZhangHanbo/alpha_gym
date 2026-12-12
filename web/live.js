@@ -24,7 +24,6 @@
   const evaluateButton = document.querySelector("#evaluate-simulation");
   const statusText = document.querySelector("#simulator-status");
   const remoteNote = document.querySelector("#simulator-remote-note");
-  remoteNote.textContent = "Stop closes this episode and its dedicated simulator service. Start a new worker to connect again.";
   const viewport = document.querySelector("#live-viewport");
   const cameraField = document.querySelector("#camera-field");
   const cameraSelect = document.querySelector("#simulator-camera");
@@ -213,12 +212,29 @@
     }
   }
 
+  function updateRemoteNote() {
+    remoteNote.hidden = !selectedProfile?.remote;
+    if (remoteNote.hidden) {
+      return;
+    }
+    let detail = "Stop closes the remote episode.";
+    if (session?.remoteReusable === true) {
+      detail = "Stop ends this episode. Select Start to reuse the same simulator worker.";
+    } else if (session && !["starting", "error"].includes(session.state)) {
+      detail = "Stop closes this episode and its dedicated simulator service. Start a new worker to connect again.";
+    }
+    if (remoteNote.textContent !== detail) {
+      remoteNote.textContent = detail;
+    }
+  }
+
   function updateControls() {
     const occupied = starting || stopping || Boolean(session && session.state !== "error");
     const ready = session?.state === "ready";
     const ended = session?.state === "ended";
     const shared = Boolean(selectedProfile?.shared);
     const requiresTask = shared || tasks.length > 0;
+    updateRemoteNote();
     taskDetail.hidden = occupied || !taskSelect.value;
     robotSelect.disabled = occupied || profiles.length === 0;
     profileSelect.disabled = occupied || !selectedProfile;
@@ -425,7 +441,6 @@
     taskSearchField.hidden = tasks.length < 2 && !tasks.some((task) => task.fields?.some(
       (field) => field.choices?.length > 7,
     ));
-    remoteNote.hidden = !selectedProfile?.remote;
     filterTasks();
     updateKeyMap();
   }
@@ -624,16 +639,23 @@
     updateControls();
   }
 
-  function applySession(next) {
+  async function applySession(next) {
+    const remote = selectedProfile?.remote;
+    const startingPhase = remote ? !session || session.state === "starting" : frameVersion === 0;
+    const startupError = next.state === "error" && startingPhase;
     session = next;
+    const state = next.state === "busy" && moving ? "ready" : next.state;
+    const detail = next.error || stateMessages[state];
+    if (startupError && remote) {
+      await stopSimulation(detail);
+      return;
+    }
     const missingCamera = selectedProfile?.shared && next.state === "ready" && !next.camera;
     const canRetryCamera = missingCamera && next.camera === null && next.cameras?.length > 0;
     if (next.state === "ended" || next.state === "error") {
       clearMotion();
     }
-    const state = next.state === "busy" && moving ? "ready" : next.state;
-    const detail = next.error || stateMessages[state];
-    if (next.state === "error" && frameVersion === 0) {
+    if (startupError) {
       showStartupFailure(detail);
     } else {
       showStatus(detail, next.state === "error");
@@ -732,7 +754,7 @@
     try {
       const next = await request(sessionUrl(session.id));
       if (version === statusVersion) {
-        applySession(next);
+        await applySession(next);
         scheduleStatus();
       }
     } catch (error) {
@@ -781,7 +803,7 @@
         await releaseSession(next);
         return;
       }
-      applySession(next);
+      await applySession(next);
       scheduleStatus();
     } catch (error) {
       if (version === sessionVersion) {
@@ -811,7 +833,7 @@
     }
   }
 
-  async function stopSimulation() {
+  async function stopSimulation(startupError = "") {
     clearMotion();
     if (!session && !starting) {
       return;
@@ -831,7 +853,13 @@
       return;
     }
     await releaseSession(previous);
-    if (!session) {
+    if (startupError) {
+      if (session) {
+        showPlaceholder("Couldn’t start the simulation", startupError);
+      } else {
+        showStartupFailure(startupError);
+      }
+    } else if (!session) {
       showRuntimeStatus();
     }
     stopping = false;
@@ -852,7 +880,7 @@
     try {
       const next = await request(`${sessionUrl(session.id)}/command`, { method: "POST", body });
       if (version === sessionVersion) {
-        applySession(next);
+        await applySession(next);
       }
     } catch (error) {
       if (version === sessionVersion) {
@@ -908,7 +936,7 @@
     updateControls();
   });
   startButton.addEventListener("click", startSimulation);
-  stopButton.addEventListener("click", stopSimulation);
+  stopButton.addEventListener("click", () => stopSimulation());
   resetButton.addEventListener("click", () => {
     clearMotion();
     for (const input of nativeInputs) {

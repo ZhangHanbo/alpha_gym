@@ -17,8 +17,8 @@ from .client import Client, RemoteError
 
 
 class RemoteRuntimeV2:
-    def __init__(self, endpoint: str, *, timeout: float = 30.0) -> None:
-        self.client = Client(endpoint, timeout=timeout)
+    def __init__(self, endpoint: str, *, timeout: float = 30.0, reset_timeout: float | None = None) -> None:
+        self.client = Client(endpoint, timeout=timeout, reset_timeout=reset_timeout)
 
     @property
     def robot_names(self) -> tuple[str, ...]:
@@ -75,5 +75,5 @@ class RemoteRuntimeV2:
         self.client.__exit__(exc_type, exc, tb)
 
 
-def connect(endpoint: str, *, timeout: float = 30.0) -> RemoteRuntimeV2:
-    return RemoteRuntimeV2(endpoint, timeout=timeout)
+def connect(endpoint: str, *, timeout: float = 30.0, reset_timeout: float | None = None) -> RemoteRuntimeV2:
+    return RemoteRuntimeV2(endpoint, timeout=timeout, reset_timeout=reset_timeout)

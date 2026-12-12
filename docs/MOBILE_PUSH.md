@@ -34,7 +34,7 @@ bash tools/mobilepush/launch.sh "$prefix" --config mobile-push.yaml \
 
 On a host with the prebuilt wheel installed, the `alpha-gym-isaac-mobile-push` command accepts the same service arguments.
 
-Set `OMNI_KIT_ACCEPT_EULA=YES` after accepting the Isaac license. The service listens on localhost. To reach it from another machine, forward the port with `ssh -N -L 50051:127.0.0.1:50051 <isaac-host>`. One server owns one task instance and one active episode. `Close` shuts down that server. The horizon is an operational step limit. The v1 archive leaves the formal experiment budgets and repeat seeds unset.
+Set `OMNI_KIT_ACCEPT_EULA=YES` after accepting the Isaac license. The service listens on localhost. To reach it from another machine, forward the port with `ssh -N -L 50051:127.0.0.1:50051 <isaac-host>`. One server owns one task instance and one active episode. By default, `Close` shuts down the server. Use `--keep-alive` for a dashboard worker so **Stop** releases the current episode and **Start** resets the same case. On Windows, pass `-KeepAlive` to `launch_windows.ps1`. A fresh episode can take several minutes because Isaac reloads the scene. The horizon is an operational step limit. The v1 archive leaves the formal experiment budgets and repeat seeds unset.
 
 Start with `--camera` for synchronized `base_0_rgb` frames, or `--topdown-camera` for the static overhead `topdown_rgb` view.
 
