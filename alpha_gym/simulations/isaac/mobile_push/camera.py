@@ -15,12 +15,6 @@ class MobilePushFrameUnavailable(RuntimeError):
     """The RGB sensor produced no valid frame for the requested simulation time."""
 
 
-def _render_replicator_frame() -> None:
-    from omni.replicator.core import orchestrator
-
-    orchestrator.step(rt_subframes=1, pause_timeline=True, delta_time=0.0, wait_for_render=True)
-
-
 class MobilePushCamera:
     def __init__(self, driver: Any, robot_origin: list[float], *, topdown: bool = False) -> None:
         from isaacsim.sensors.camera import Camera
@@ -66,12 +60,19 @@ class MobilePushCamera:
                 self.camera.set_clipping_range(4.0, 30.0)
             self.camera.initialize()
 
+    def _render_replicator_frame(self) -> None:
+        from omni.replicator.core import orchestrator
+
+        # Replicator writes scheduling attributes on the render product's USD graph.
+        with self.sim.editing_usd():
+            orchestrator.step(rt_subframes=1, pause_timeline=True, delta_time=0.0, wait_for_render=True)
+
     def capture(self, native_time: float) -> dict[str, Any]:
         generation = self.camera.generation
         ordinary_frames = repeat(self.sim.render, 16)
         # A camera callback can have fresh timing while its RGB readback is empty.
         # Explicitly request Replicator capture with the timeline held in place.
-        synchronized_frames = repeat(_render_replicator_frame, 4)
+        synchronized_frames = repeat(self._render_replicator_frame, 4)
         for render in chain(ordinary_frames, synchronized_frames):
             render()
             if self.camera.generation - generation < 3:

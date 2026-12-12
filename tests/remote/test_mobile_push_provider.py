@@ -476,8 +476,28 @@ def test_mobile_push_camera_uses_bounded_replicator_fallback_after_missing_rgb(m
 
     view = camera.MobilePushCamera.__new__(camera.MobilePushCamera)
     view.camera = sensor
-    view.sim = SimpleNamespace(render=lambda: render("ordinary"))
-    monkeypatch.setattr(camera, "_render_replicator_frame", lambda: render("replicator"))
+    editing = False
+
+    @contextmanager
+    def editing_usd():
+        nonlocal editing
+        editing = True
+        try:
+            yield
+        finally:
+            editing = False
+
+    def replicator_step(*, rt_subframes, pause_timeline, delta_time, wait_for_render):
+        assert editing
+        assert (rt_subframes, pause_timeline, delta_time, wait_for_render) == (1, True, 0.0, True)
+        render("replicator")
+
+    view.sim = SimpleNamespace(render=lambda: render("ordinary"), editing_usd=editing_usd)
+    monkeypatch.setitem(
+        sys.modules,
+        "omni.replicator.core",
+        SimpleNamespace(orchestrator=SimpleNamespace(step=replicator_step)),
+    )
     if available in {"stale", "empty"}:
         with pytest.raises(camera.MobilePushFrameUnavailable, match="native physics time"):
             view.capture(2.0)
