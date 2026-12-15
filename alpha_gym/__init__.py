@@ -2,6 +2,8 @@
 
 from importlib.metadata import PackageNotFoundError, version
 
+from alpha_gym.catalog import list_benchmarks, list_instances
+from alpha_gym.core import ActionSpec, Case, Env, Observation, migrate_case, resolve_case
 from alpha_gym.envs import (
     EnvCapabilities,
     StepRejectedError,
@@ -21,6 +23,14 @@ except PackageNotFoundError:
     __version__ = "0.0.0+unknown"
 
 __all__ = [
+    "list_benchmarks",
+    "list_instances",
+    "resolve_case",
+    "migrate_case",
+    "ActionSpec",
+    "Env",
+    "Case",
+    "Observation",
     "__version__",
     "attach_station",
     "EnvCapabilities",

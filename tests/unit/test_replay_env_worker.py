@@ -335,3 +335,31 @@ def test_uncertain_remote_step_requests_a_new_client(monkeypatch):
         assert len(env.steps) == 1
     finally:
         session.close()
+
+
+@pytest.mark.parametrize(
+    ("profile", "task", "native_id", "expected"),
+    [
+        ("autolife", "free_play", "playground.autolife", {"reset_timeout": 300.0}),
+        ("behavior_1k", "assembling_gift_baskets", "benchmark.behavior_1k", {}),
+    ],
+)
+def test_portable_remote_case_keeps_adapter_specific_options(monkeypatch, profile, task, native_id, expected):
+    from alpha_gym.dashboard.catalog import resolve
+
+    case = resolve(profile, task, {})
+    endpoint = "127.0.0.1:55053"
+    captured = {}
+
+    def launch(selected, **runtime):
+        assert selected.record() == case.record()
+        captured.update(runtime)
+        return _FakeEnv()
+
+    monkeypatch.setattr(replay_env_worker, "make_env", launch)
+    config = {"case": case.record(), "options": {"endpoint": endpoint}, "seed": case.seed}
+    session = replay_env_worker.EnvSession(native_id, task, config)
+    try:
+        assert captured == {"endpoint": endpoint, **expected}
+    finally:
+        session.close()

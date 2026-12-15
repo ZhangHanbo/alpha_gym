@@ -4,8 +4,9 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 
-from alpha_gym import list_tasks, make_env
-from alpha_gym.envs import _robocasa365 as wrapper
+from alpha_gym import list_instances, list_tasks, make_env, preflight
+from alpha_gym.benchmarks.robocasa365 import adapter as wrapper
+from alpha_gym.benchmarks.robocasa365 import dataset_horizon, kitchen_pairs, scenario_seed
 
 
 class FakeKitchen:
@@ -14,7 +15,14 @@ class FakeKitchen:
             data=SimpleNamespace(qpos=np.zeros(2), qvel=np.zeros(2)),
             model=SimpleNamespace(body_pos=np.zeros(3), body_quat=np.ones(4), geom_size=np.ones(3)),
         )
-        self.unwrapped = SimpleNamespace(env=SimpleNamespace(sim=sim, control_freq=20))
+        self.unwrapped = SimpleNamespace(
+            env=SimpleNamespace(
+                sim=sim, control_freq=20, layout_id=11, style_id=11, obj_instance_split="pretrain"
+            )
+        )
+        self.unwrapped.observation_space = {
+            "annotation.human.task_description": SimpleNamespace(max_length=256, characters="a.")
+        }
         self.actions = []
         self.closed = False
 
@@ -36,16 +44,17 @@ class FakeKitchen:
         self.closed = True
 
 
-def test_robocasa365_uses_native_registry_codec_observations_and_score(monkeypatch):
+@pytest.fixture
+def kitchen(monkeypatch):
     kitchen = FakeKitchen()
     registry = SimpleNamespace(
-        ATOMIC_TASK_DATASETS={"OpenDrawer": {"horizon": 2}},
+        ATOMIC_TASK_DATASETS={"OpenDrawer": {"horizon": 750}},
         COMPOSITE_TASK_DATASETS={},
         TASK_SET_REGISTRY={"target50": ("OpenDrawer",)},
     )
 
-    def gym_make(task, *, split, camera_depths):
-        assert (task, split, camera_depths) == ("robocasa/OpenDrawer", "pretrain", True)
+    def gym_make(task, **options):
+        kitchen.request = task, options
         return kitchen
 
     import_table = {
@@ -53,7 +62,12 @@ def test_robocasa365_uses_native_registry_codec_observations_and_score(monkeypat
         "robocasa": SimpleNamespace(),
         "robosuite": SimpleNamespace(),
         "mujoco": SimpleNamespace(__version__=wrapper.MUJOCO_VERSION),
-        "gymnasium": SimpleNamespace(make=gym_make, __version__="test"),
+        "gymnasium": SimpleNamespace(
+            make=gym_make,
+            spec=lambda task: task,
+            spaces=SimpleNamespace(Box=SimpleNamespace, Text=SimpleNamespace),
+            __version__="test",
+        ),
         "robocasa.wrappers.gym_wrapper": SimpleNamespace(),
         "robocasa.utils.env_utils": SimpleNamespace(convert_action=lambda action: tuple(action)),
         "robosuite.utils.camera_utils": SimpleNamespace(
@@ -64,9 +78,34 @@ def test_robocasa365_uses_native_registry_codec_observations_and_score(monkeypat
     }
     monkeypatch.setattr(wrapper, "import_module", import_table.__getitem__)
     monkeypatch.setattr(wrapper, "_checkout", lambda _module, revision, _requested: {"commit": revision})
-    assert list_tasks("benchmark.robocasa365", task_set="target50") == ["OpenDrawer"]
+    kitchen.registry = registry
+    return kitchen
 
+
+def test_preflight_checks_registry_but_never_creates_a_kitchen(kitchen):
+    result = preflight("robocasa365/v1", task="OpenDrawer", split="pretrain", instance=0)
+    assert result["checked"] == "native_case" and result["horizon"] == 750
+    assert not hasattr(kitchen, "request")
+    kitchen.registry.ATOMIC_TASK_DATASETS["OpenDrawer"]["horizon"] = 1
+    with pytest.raises(ValueError, match="horizon"):
+        preflight("robocasa365/v1", task="OpenDrawer", split="pretrain", instance=0)
+
+
+def test_missing_assets_include_recovery_instructions(kitchen):
+    def missing_assets(*, seed):
+        raise ValueError("Probabilities contain NaN")
+
+    kitchen.reset = missing_assets
+    with make_env("robocasa365", task="OpenDrawer", split="pretrain") as env:
+        with pytest.raises(RuntimeError, match="AIGen"):
+            env.reset()
+
+
+def test_robocasa365_uses_native_registry_codec_observations_and_score(kitchen):
     with make_env("benchmark.robocasa365", task="OpenDrawer", split="pretrain") as env:
+        assert kitchen.request == ("robocasa/OpenDrawer", {"split": "pretrain", "camera_depths": True})
+        assert kitchen.unwrapped.observation_space["state.base_position"].high == np.inf
+        assert kitchen.unwrapped.observation_space["annotation.human.task_description"].charset == "a.-/"
         assert env.action_spec.shape == (12,)
         observation, info = env.reset(seed=11)
         assert env.capabilities.robot_state and env.capabilities.mobile_control
@@ -235,3 +274,114 @@ def test_robocasa_navigation_ranges_are_lazy_with_private_self_hits_masked(monke
     env.step(np.zeros(12))
     env.navigation_frames()
     assert len(measurements) == 8
+
+
+def test_offline_catalog_keeps_dataset_and_exploration_tasks_separate(monkeypatch):
+    monkeypatch.setattr(wrapper, "import_module", lambda name: pytest.fail(f"Imported {name}"))
+    all_tasks = list_tasks("robocasa365")
+    dataset = list_tasks("robocasa365/v1")
+    assert len(set(all_tasks)) == len(all_tasks) == 365
+    assert len(list_tasks("robocasa365", category="atomic")) == 65
+    assert len(list_tasks("robocasa365", category="composite")) == 300
+    assert len(set(dataset)) == len(dataset) == 317
+    assert set(dataset) == set(list_tasks("benchmark.robocasa365", task_set="all_tasks"))
+    assert set(dataset) == {task for task in all_tasks if dataset_horizon(task) is not None}
+    target = set(list_tasks("robocasa365", task_set="target50"))
+    pretrain = set(list_tasks("robocasa365", task_set="pretrain300"))
+    assert len(target) == 50 and len(pretrain) == 300 and len(target & pretrain) == 34
+    assert set(dataset) - target - pretrain == {"PlaceOnDishRack"}
+    groups = [
+        set(list_tasks("robocasa365", task_set=name))
+        for name in ("atomic_seen", "composite_seen", "composite_unseen")
+    ]
+    assert [len(group) for group in groups] == [18, 16, 16]
+    assert target == set.union(*groups)
+    assert list_instances("robocasa365", task="AddToSoupPot") == []
+    assert list_instances("robocasa365/v1", task="OpenDrawer", split="target") == list(range(50))
+    with pytest.raises(ValueError, match="task set"):
+        list_tasks("robocasa365", task_set="unknown")
+
+
+def test_kitchen_pairs_apply_native_split_and_task_exclusions():
+    assert kitchen_pairs("OpenDrawer", "target") == tuple((i, i) for i in range(1, 11))
+    assert len(kitchen_pairs("OpenDrawer", "pretrain")) == 2500
+    assert len(kitchen_pairs("AddIceCubes", "pretrain")) == 48 * 50
+    assert all(i not in {21, 27} for i, _ in kitchen_pairs("AddIceCubes", "pretrain"))
+    assert kitchen_pairs("PlaceOnDishRack", "target") == ((1, 1), (3, 3), (4, 4), (6, 6), (9, 9))
+    for task in list_tasks("robocasa365"):
+        for split in ("pretrain", "target"):
+            assert kitchen_pairs(task, split)
+
+
+def test_scenarios_have_stable_seeds_across_splits():
+    assert scenario_seed("OpenDrawer", "pretrain", 0) == 3727359410
+    assert scenario_seed("OpenDrawer", "pretrain", 49) == 2221886829
+    assert scenario_seed("OpenDrawer", "target", 0) == 1866168366
+    for invalid in (-1, 50, True, 1.0, "0"):
+        with pytest.raises(ValueError, match="integer"):
+            scenario_seed("OpenDrawer", "pretrain", invalid)
+    with pytest.raises(ValueError, match="Exploration-only"):
+        scenario_seed("AddToSoupPot", "target", 0)
+    with pytest.raises(ValueError, match="split"):
+        scenario_seed("OpenDrawer", "train", 0)
+    with pytest.raises(ValueError, match="Unknown"):
+        kitchen_pairs("Missing", "target")
+
+
+@pytest.mark.parametrize(
+    "task, split, options",
+    [
+        ("OpenDrawer", "target", {"layout_id": 1, "style_id": 2}),
+        ("OpenDrawer", "target", {"layout_id": 1}),
+        ("OpenDrawer", "pretrain", {"layout_id": 12, "style_id": 12, "instance": 0}),
+        ("OpenDrawer", "target", {"layout_id": True, "style_id": 1}),
+        ("AddIceCubes", "pretrain", {"layout_id": 21, "style_id": 30}),
+        ("PlaceOnDishRack", "target", {"layout_id": 2, "style_id": 2}),
+    ],
+)
+def test_bad_kitchens_rejected_before_runtime(task, split, options):
+    with pytest.raises(ValueError, match="kitchen|layout_id"):
+        wrapper.make(task=task, split=split, **options)
+
+
+def test_frozen_case_rejects_seed_override_and_reports_actual_kitchen(kitchen):
+    with make_env("robocasa365/v1", task="OpenDrawer", split="pretrain", instance=0) as env:
+        _, info = env.reset()
+        assert (info["instance"], info["seed"]) == (0, 3727359410)
+        assert (info["layout_id"], info["style_id"]) == (11, 11)
+        assert env.reset()[1]["reset_sha256"] == info["reset_sha256"]
+        with pytest.raises(ValueError, match="seed"):
+            env.reset(seed=123)
+
+
+def test_custom_kitchen_pins_scene_and_preserves_object_split(kitchen):
+    kitchen.unwrapped.env.style_id = 18
+    with make_env(
+        "robocasa365", task="OpenDrawer", split="pretrain", layout_id=11, style_id=18, seed=29
+    ) as env:
+        assert kitchen.request == (
+            "robocasa/OpenDrawer",
+            {
+                "split": None,
+                "obj_instance_split": "pretrain",
+                "layout_and_style_ids": [(11, 18)],
+                "camera_depths": True,
+            },
+        )
+        _, info = env.reset()
+        assert info["seed"] == 29 and info["instance"] is None
+        kitchen.unwrapped.env.style_id = 12
+        with pytest.raises(RuntimeError, match="kitchen"):
+            env.reset()
+
+
+def test_exploration_stops_at_diagnostic_cap_without_reporting_success(kitchen):
+    kitchen.step = lambda action: (kitchen.raw, 0, False, False, {"success": False})
+    with make_env("robocasa365", task="AddToSoupPot", split="pretrain", seed=0, cameras=()) as env:
+        _, info = env.reset()
+        assert info["exploration_only"] and info["horizon"] == 1000
+        for index in range(1000):
+            _, _, terminated, truncated, result = env.step([0] * 12)
+            assert truncated == (index == 999)
+            assert not terminated and not result["success"]
+            assert result["exploration_only"]

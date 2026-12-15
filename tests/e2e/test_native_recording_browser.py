@@ -42,25 +42,35 @@ def test_franka_browser_reconnect_record_and_playback(tmp_path):
 
 def _record_and_play(browser, port, recording_root):
     page = browser.new_page()
+    launches = []
+
+    def count_launches(request):
+        if request.method == "POST" and request.url.endswith("/api/live/sessions"):
+            launches.append(request.post_data_json)
+
+    page.on("request", count_launches)
     page.set_default_timeout(25_000)
     page.goto(f"http://127.0.0.1:{port}/")
-    page.get_by_role("button", name="Record a take").click()
-    page.get_by_label("Environment", exact=True).select_option("playground.franka")
-    page.get_by_label("Task", exact=True).select_option("free_play")
+    page.get_by_role("button", name="Simulator").click()
+    page.locator('[data-profile="dual_franka"]').click()
+    page.locator('[data-task="free_play"]').click()
     page.get_by_label("Scene seed", exact=True).fill("17")
-    _assert_visible_before_scrolling(page, "view-task")
-    page.get_by_role("button", name="View the task").click()
+    _assert_visible_before_scrolling(page, "start-simulation")
+    page.get_by_role("button", name="Load task").click()
     start = page.get_by_role("button", name="Start recording", exact=True)
     playwright.expect(start).to_be_enabled()
     assert not recording_root.exists()
     _assert_visible_before_scrolling(page, "live-viewport", "record-start", "agent-send")
+    frame = _frame_bytes(page)
     start.click()
     status = page.locator("#live-recording-status")
     playwright.expect(status).to_have_text("Recording · 0 steps")
+    take = next(recording_root.iterdir())
+    assert (take / "frames" / "00000001.jpg").read_bytes() == frame
     page.reload()
     playwright.expect(status).to_have_text("Recording · 0 steps")
     page.get_by_role("button", name="Recordings", exact=True).click()
-    page.get_by_role("button", name="Record a take", exact=True).click()
+    page.get_by_role("button", name="Simulator", exact=True).click()
     playwright.expect(status).to_have_text("Recording · 0 steps")
     editor = page.locator("#native-panel")
     playwright.expect(editor).to_be_visible()
@@ -70,23 +80,52 @@ def _record_and_play(browser, port, recording_root):
     playwright.expect(status).to_have_text("Recording · 1 step")
     _assert_visible_before_scrolling(page, "live-viewport", "record-save", "stop-simulation")
     _reject_delayed_move(browser, page, status)
+    recorded = (take / "steps.jsonl").read_bytes()
+    page.locator("#native-apply").click()
+    playwright.expect(page.locator("#live-episode-result")).to_contain_text("Step 2")
+    assert (take / "steps.jsonl").read_bytes() == recorded
+    playwright.expect(page.get_by_role("button", name="Reset & record")).to_be_enabled()
     writes = []
     page.on("request", lambda request: writes.append(request.url) if request.method != "GET" else None)
-    page.get_by_role("button", name="Open take", exact=True).click()
+    page.get_by_role("button", name="View recording", exact=True).click()
     playwright.expect(page.locator("#take-position")).to_have_text("Initial state")
     page.wait_for_function("document.querySelector('#recorded-frame').naturalWidth > 0")
     first_frame = page.locator("#recorded-frame").get_attribute("src")
     page.get_by_role("button", name="Play", exact=True).click()
     playwright.expect(page.locator("#take-position")).to_have_text("Step 1 of 1")
+    playwright.expect(page.locator("#take-source")).to_have_text("Native action")
     page.wait_for_function("document.querySelector('#recorded-frame').naturalWidth > 0")
     assert first_frame != page.locator("#recorded-frame").get_attribute("src")
     page.locator("#take-step").press("Home")
     playwright.expect(page.locator("#recorded-frame")).to_have_attribute("src", first_frame)
     playwright.expect(page.locator("#take-list button")).to_have_count(1)
     playwright.expect(page.locator("#take-playback button")).to_have_count(1)
-    playwright.expect(page.locator("#recordings-view a[download]")).to_have_count(0)
+    playwright.expect(page.locator("#recordings-view a[download]")).to_have_count(1)
     assert len(list(recording_root.iterdir())) == 1
     assert not writes
+    with page.expect_download() as trajectory:
+        page.get_by_role("link", name="Download trajectory").click()
+    assert trajectory.value.path().read_bytes() == recorded
+    page.get_by_role("button", name="Simulator", exact=True).click()
+    page.get_by_role("button", name="Reset & record").click()
+    playwright.expect(status).to_have_text("Recording · 0 steps")
+    (second,) = set(recording_root.iterdir()) - {take}
+    assert (second / "frames" / "00000001.jpg").read_bytes() == _frame_bytes(page)
+    page.locator("#record-save").click()
+    playwright.expect(status).to_have_text("Saved · 0 steps")
+    playwright.expect(page.get_by_role("button", name="Reset & record")).to_be_enabled()
+    page.locator("#stop-simulation").click()
+    playwright.expect(page.locator("#start-simulation")).to_be_enabled()
+    assert len(launches) == 1
+    assert not {"preview", "record"}.intersection(launches[0])
+
+
+def _frame_bytes(page):
+    return bytes(
+        page.locator("#live-frame").evaluate(
+            "async image => Array.from(new Uint8Array(await (await fetch(image.src)).arrayBuffer()))"
+        )
+    )
 
 
 def _assert_visible_before_scrolling(page, *ids):
@@ -109,7 +148,7 @@ def _reject_delayed_move(browser, page, status):
         other.locator("#native-panel summary").click()
         with other.expect_request("**/command"):
             other.locator("#native-apply").click()
-        page.get_by_role("button", name="Save take", exact=True).click()
+        page.get_by_role("button", name="Save recording", exact=True).click()
         playwright.expect(status).to_have_text("Saved · 1 step")
         assert len(held) == 1
         with other.expect_response("**/command") as response:

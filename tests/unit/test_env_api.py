@@ -152,6 +152,15 @@ def test_catalog_keeps_native_benchmarks_opt_in():
     from alpha_gym.benchmarks import list_tasks as legacy_list_tasks
 
     assert set(list_envs()) == {
+        "dual_franka",
+        "dual_flexiv",
+        "autolife",
+        "libero_classic",
+        "libero_pro",
+        "robocasa365",
+        "behavior_1k",
+    }
+    assert set(list_envs(legacy=True)) == {
         "playground.franka",
         "playground.flexiv",
         "playground.autolife",

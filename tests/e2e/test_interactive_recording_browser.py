@@ -65,17 +65,10 @@ def _serve_page(route):
     path = urlsplit(route.request.url).path
     if path == "/":
         route.fulfill(path=WEB_ROOT / "index.html")
-    elif path in {
-        "/live.js",
-        "/live_transport.js",
-        "/camera_view.js",
-        "/case_setup.js",
-        "/replay.js",
-        "/session_controls.js",
-    }:
+    elif path.endswith(".js") and (WEB_ROOT / path[1:]).is_file():
         route.fulfill(path=WEB_ROOT / path[1:], content_type="text/javascript")
-    elif path == "/replay.css":
-        route.fulfill(path=WEB_ROOT / path[1:])
+    elif path.startswith("/styles/") and path.endswith(".css"):
+        route.fulfill(path=WEB_ROOT / path[1:], content_type="text/css")
     elif path == "/api/dashboard":
         route.fulfill(json={"apiVersion": 2, "build": "test", "runtime": {}})
     elif path == "/api/outputs":
@@ -96,10 +89,12 @@ def test_agent_takeover_and_saved_camera_playback(browser):
         "id": "session",
         "profile": PROFILE["id"],
         "taskId": "free_play",
-        "workspace": "record",
+        "recordingAvailable": True,
         "state": "ready",
-        "preview": True,
-        "previewReady": True,
+        "recordingReady": True,
+        "step": 0,
+        "episodeId": "demo-0",
+        "controlToken": "alpha",
         "frameVersion": 1,
         "frameStep": 0,
         "camera": "topdown",
@@ -113,6 +108,7 @@ def test_agent_takeover_and_saved_camera_playback(browser):
     }
     detail = {
         **TAKE,
+        "markers": [{"step": 1, "source": "agent"}, {"step": 3, "source": "keyboard"}],
         "frames": [
             {
                 "step": step,
@@ -139,13 +135,12 @@ def test_agent_takeover_and_saved_camera_playback(browser):
                 state["viewer"]["view"] = view
                 state["frameVersion"] += 1
         elif action == "reset":
-            state.update(preview=True, previewReady=True, recording=None, frameStep=0)
+            state.update(recordingReady=True, recording=None, frameStep=0, step=0, episodeId="demo-reset")
             state["frameVersion"] += 1
         elif action == "record_begin":
             assert body["frameVersion"] == state["frameVersion"]
             state.update(
-                preview=False,
-                previewReady=False,
+                recordingReady=False,
                 recording={"id": "demo", "state": "recording", "steps": 0},
             )
         if action == "agent_instruction" or (action == "record_begin" and "instruction" in body):
@@ -168,9 +163,9 @@ def test_agent_takeover_and_saved_camera_playback(browser):
         elif action == "agent_takeover":
             state["agent"]["state"] = "pausing"
         elif action == "move":
-            state["episode"]["controlStep"] = 3
+            state["episode"]["controlStep"] = state["step"] = 3
         elif action == "record_save":
-            state["recording"].update(state="saved", steps=3)
+            state.update(recording=None, lastRecording=TAKE)
         return state
 
     def dispatch(route):
@@ -195,8 +190,9 @@ def test_agent_takeover_and_saved_camera_playback(browser):
                 state.update(
                     profile=MANUAL_PROFILE["id"],
                     state="ready",
-                    preview=True,
-                    previewReady=True,
+                    recordingReady=True,
+                    step=0,
+                    lastRecording=None,
                     recording=None,
                     frameStep=0,
                     agentSkills=[],
@@ -222,7 +218,7 @@ def test_agent_takeover_and_saved_camera_playback(browser):
                     state["state"] = "ready"
                 route.fulfill(json=state)
         elif path == "/api/recordings/takes":
-            saved = (state["recording"] or {}).get("state") == "saved"
+            saved = bool(state.get("lastRecording"))
             route.fulfill(json={"takes": [TAKE] if saved else []})
         elif path == "/api/recordings/takes/demo":
             route.fulfill(json=detail)
@@ -242,39 +238,33 @@ def test_agent_takeover_and_saved_camera_playback(browser):
         page.on("pageerror", lambda error: errors.append(str(error)))
         page.route("**/*", dispatch)
         page.goto("http://127.0.0.1:8001/")
-        page.get_by_role("button", name="Live control").click()
-        robot = page.get_by_label("Robot", exact=True)
-        environment = page.get_by_label("Environment", exact=True)
-        start = page.get_by_role("button", name="Start", exact=True)
-        view_task = page.get_by_role("button", name="View the task", exact=True)
+        page.get_by_role("button", name="Simulator", exact=True).click()
+        environment = page.locator('#environment-list [aria-pressed="true"]')
+        examples = page.get_by_label("ManiSkill example", exact=True)
+        view_task = page.get_by_role("button", name="Load task", exact=True)
         start_take = page.get_by_role("button", name="Start recording", exact=True)
         instruction = page.get_by_label("Agent instruction")
         run_instruction = page.get_by_role("button", name="Run instruction")
-        playwright.expect(environment).to_have_value(PROFILE["id"])
-        playwright.expect(start).to_be_enabled()
-        playwright.expect(view_task).to_be_hidden()
+        playwright.expect(environment).to_have_attribute("data-profile", PROFILE["id"])
+        playwright.expect(page.locator(".page-header button")).to_have_count(2)
+        playwright.expect(page.locator("#record-tab, #view-task")).to_have_count(0)
+        playwright.expect(view_task).to_be_enabled()
         playwright.expect(start_take).to_be_hidden()
+        playwright.expect(instruction).to_be_editable()
+        examples.select_option(EXISTING_PROFILE["id"])
+        playwright.expect(examples).to_have_value(EXISTING_PROFILE["id"])
         playwright.expect(instruction).to_be_hidden()
-        robot.select_option("panda")
-        playwright.expect(environment).to_have_value(EXISTING_PROFILE["id"])
-
-        page.get_by_role("button", name="Record a take").click()
-        playwright.expect(environment).to_have_value(PROFILE["id"])
-        playwright.expect(environment.locator('option[value="tabletop"]')).to_have_count(0)
-        playwright.expect(start).to_be_hidden()
-        playwright.expect(view_task).to_be_enabled()
-        playwright.expect(start_take).to_be_disabled()
-        environment.select_option(MANUAL_PROFILE["id"])
+        page.locator('[data-profile="playground.flexiv"]').click()
         playwright.expect(view_task).to_be_enabled()
         playwright.expect(instruction).to_be_hidden()
-        environment.select_option(PROFILE["id"])
+        page.locator('[data-profile="playground.autolife"]').click()
         playwright.expect(instruction).to_be_editable()
         instruction.fill("Move forward 5 cm.")
         playwright.expect(run_instruction).to_be_disabled()
         assert not commands
 
         view_task.click()
-        assert commands[0]["preview"] is True
+        assert "preview" not in commands[0]
         assert "record" not in commands[0]
         assert commands[0]["profile"] == PROFILE["id"]
         playwright.expect(instruction).to_have_value("Move forward 5 cm.")
@@ -284,7 +274,6 @@ def test_agent_takeover_and_saved_camera_playback(browser):
         page.get_by_role("button", name="Retry camera").click()
         playwright.expect(run_instruction).to_be_enabled()
         viewport = page.locator("#live-viewport")
-        viewport.press("w")
         assert not any(entry.get("action") == "move" for entry in commands)
         box = viewport.bounding_box()
         x, y = box["x"] + box["width"] / 2, box["y"] + box["height"] / 2
@@ -329,6 +318,9 @@ def test_agent_takeover_and_saved_camera_playback(browser):
         assert record_begin == {
             "action": "record_begin",
             "frameVersion": frame_versions[-1],
+            "episodeId": "demo-0",
+            "expectedStep": 0,
+            "controlToken": "alpha",
             "instruction": "Move forward 5 cm.",
         }
         playwright.expect(page.locator("#agent-status")).to_contain_text("Executing trajectory")
@@ -351,8 +343,8 @@ def test_agent_takeover_and_saved_camera_playback(browser):
             viewport.focus()
             page.keyboard.down("w")
         page.keyboard.up("w")
-        page.get_by_role("button", name="Save take").click()
-        page.get_by_role("button", name="Open take").click()
+        page.get_by_role("button", name="Save recording").click()
+        page.get_by_role("button", name="View recording").click()
         playwright.expect(page.locator("#take-position")).to_have_text("Initial state")
         page.wait_for_function("document.querySelector('#recorded-frame').naturalWidth > 0")
         position = page.locator("#take-position")
@@ -360,9 +352,14 @@ def test_agent_takeover_and_saved_camera_playback(browser):
         player.get_by_role("button", name="Play", exact=True).click()
         player.get_by_role("button", name="Pause", exact=True).click()
         playwright.expect(position).to_have_text("Initial state")
+        playwright.expect(page.locator("#take-source")).to_be_hidden()
+        playwright.expect(page.locator("#take-markers span")).to_have_count(2)
+        page.locator("#take-step").press("ArrowRight")
+        playwright.expect(page.locator("#take-source")).to_have_text("Agent")
         player.get_by_label("Camera", exact=True).select_option("front")
         page.locator("#take-step").press("End")
         playwright.expect(position).to_have_text("Step 3 of 3 · Camera at step 2")
+        playwright.expect(page.locator("#take-source")).to_have_text("Keyboard")
         player.get_by_label("Camera", exact=True).select_option("wrist")
         playwright.expect(position).to_have_text("Step 3 of 3")
         playwright.expect(page.locator("#take-time")).to_have_text("1.5 / 1.5 s")
@@ -377,10 +374,10 @@ def test_agent_takeover_and_saved_camera_playback(browser):
         playwright.expect(position).to_have_text("Initial state")
         first_take_command_count = len(commands)
 
-        page.get_by_role("button", name="Record a take").click()
+        page.get_by_role("button", name="Simulator", exact=True).click()
         playwright.expect(page.locator("#live-recording-status")).to_have_text("Saved · 3 steps")
         page.get_by_role("button", name="Stop", exact=True).click()
-        environment.select_option(MANUAL_PROFILE["id"])
+        page.locator('[data-profile="playground.flexiv"]').click()
         playwright.expect(instruction).to_be_hidden()
         view_task.click()
         playwright.expect(start_take).to_be_enabled()
@@ -411,13 +408,19 @@ def test_agent_takeover_and_saved_camera_playback(browser):
         touch.send("Emulation.setTouchEmulationEnabled", {"enabled": False})
         page.get_by_role("button", name="Reset view").click()
         start_take.click()
-        assert commands[-1] == {"action": "record_begin", "frameVersion": state["frameVersion"]}
+        assert commands[-1] == {
+            "action": "record_begin",
+            "frameVersion": state["frameVersion"],
+            "episodeId": "demo-0",
+            "expectedStep": 0,
+            "controlToken": "alpha",
+        }
         playwright.expect(page.locator("#live-recording-status")).to_have_text("Recording · 0 steps")
         page.get_by_role("button", name="Reset", exact=True).click()
         playwright.expect(start_take).to_be_enabled()
-        page.get_by_role("button", name="Edit setup").click()
+        page.get_by_role("button", name="Stop", exact=True).click()
         playwright.expect(view_task).to_be_enabled()
-        playwright.expect(environment).to_have_value(MANUAL_PROFILE["id"])
+        playwright.expect(environment).to_have_attribute("data-profile", MANUAL_PROFILE["id"])
         assert [entry.get("action") for entry in commands[first_take_command_count:]] == [
             None,
             "record_begin",
@@ -451,9 +454,8 @@ def test_recording_reconnect_and_navigation_preserve_the_session(browser):
         "id": "existing",
         "profile": MANUAL_PROFILE["id"],
         "taskId": "free_play",
-        "workspace": "record",
+        "recordingAvailable": True,
         "state": "ready",
-        "preview": False,
         "frameVersion": 1,
         "frameStep": 2,
         "frameAgeSeconds": 7,
@@ -506,12 +508,14 @@ def test_recording_reconnect_and_navigation_preserve_the_session(browser):
     page.route("**/*", dispatch)
     page.on("pageerror", lambda error: errors.append(str(error)))
     page.goto("http://frontend-review.invalid/")
-    recording_tab = page.get_by_role("button", name="Record a take")
+    recording_tab = page.get_by_role("button", name="Simulator", exact=True)
     status = page.locator("#simulator-status")
     viewport = page.locator("#live-viewport")
     camera = page.locator("#live-frame")
     playwright.expect(recording_tab).to_have_attribute("aria-pressed", "true")
-    playwright.expect(page.get_by_label("Environment", exact=True)).to_have_value(MANUAL_PROFILE["id"])
+    playwright.expect(page.locator('#environment-list [aria-pressed="true"]')).to_have_attribute(
+        "data-profile", MANUAL_PROFILE["id"]
+    )
     playwright.expect(camera).to_be_visible()
     playwright.expect(page.locator("#live-frame-age")).to_have_text("Frame 7 s old")
     playwright.expect(page.locator("#live-recording-status")).to_have_text("Recording · 2 steps")
@@ -559,7 +563,7 @@ def test_control_revision_native_fields_and_remote_recovery(browser):
         "id": "shared",
         "profile": PROFILE["id"],
         "taskId": "free_play",
-        "workspace": "record",
+        "recordingAvailable": True,
         "controlToken": "take-1",
         "state": "ready",
         "frameVersion": 1,
@@ -609,7 +613,8 @@ def test_control_revision_native_fields_and_remote_recovery(browser):
             else:
                 state.update(
                     controlToken="closed",
-                    recording={"id": "take-1", "state": "partial", "steps": 3},
+                    recording=None,
+                    lastRecording={"id": "take-1", "state": "partial", "steps": 3},
                     state="ended",
                     recovery="reconnect",
                     episode={"controlStep": 3, "resetRequired": True},
@@ -658,7 +663,7 @@ def test_control_revision_native_fields_and_remote_recovery(browser):
         playwright.expect(page.locator("#reconnect-worker")).to_be_visible()
         playwright.expect(page.locator("#session-diagnostics")).to_contain_text("230 ms")
         page.locator("#stop-simulation").click()
-        playwright.expect(page.locator("#view-task")).to_be_enabled()
+        playwright.expect(page.locator("#start-simulation")).to_be_enabled()
         assert release_calls == ["delete", "draining", "done"]
         assert len(commands) == 2
 
@@ -680,7 +685,7 @@ def test_mobile_push_recheck_binds_displayed_layout_without_manual_fields(browse
             probes.append(url.query)
             runtime = (
                 {"state": "ready", "workerCase": worker}
-                if url.query == "refresh=1"
+                if parse_qs(url.query).get("refresh") == ["1"]
                 else {"state": "unavailable", "error": "Worker unavailable"}
             )
             task = {"id": "mobile_push", "label": "MobilePush", "fields": []}
@@ -695,9 +700,9 @@ def test_mobile_push_recheck_binds_displayed_layout_without_manual_fields(browse
     with browser.new_page() as page:
         page.route("**/*", dispatch)
         page.goto("http://frontend-review.invalid/")
-        page.get_by_role("button", name="Record a take").click()
-        page.get_by_label("Task", exact=True).select_option("mobile_push")
-        preview = page.get_by_role("button", name="View the task")
+        page.get_by_role("button", name="Simulator", exact=True).click()
+        page.locator('[data-task="mobile_push"]').click()
+        preview = page.get_by_role("button", name="Load task")
         playwright.expect(preview).to_be_disabled()
         playwright.expect(page.locator("#camera-message")).to_have_text("Simulator unavailable")
         page.get_by_role("button", name="Recheck worker").click()
@@ -707,12 +712,163 @@ def test_mobile_push_recheck_binds_displayed_layout_without_manual_fields(browse
         assert worker["archiveSha256"] not in page.locator("body").inner_text()
         with page.expect_response("**/api/live/sessions"):
             preview.click()
-        assert probes == ["", "refresh=1"]
+        assert probes == ["catalog=1", "catalog=1&refresh=1"]
         assert launches == [
             {
                 "profile": PROFILE["id"],
                 "taskId": "mobile_push",
                 "options": {"instance_id": "room_a", "archive_sha256": worker["archiveSha256"]},
-                "preview": True,
             }
         ]
+
+
+@pytest.mark.parametrize("interrupt", ["none", "switch_tab", "camera_error", "new_owner"])
+def test_reset_and_run_waits_for_the_displayed_episode(browser, interrupt):
+    """Only a displayed step zero from the requested reset can promote the draft."""
+    commands = []
+    held_frames = []
+    session = {
+        "id": "shared",
+        "profile": PROFILE["id"],
+        "taskId": "free_play",
+        "episodeId": "first",
+        "step": 4,
+        "state": "ready",
+        "frameVersion": 5,
+        "frameStep": 4,
+        "camera": "topdown",
+        "cameras": ["topdown"],
+        "controlToken": "previous",
+        "agentSkills": ["run_trajectory"],
+        "agent": {"state": "idle", "owner": "manual", "available": True},
+        "recordingAvailable": True,
+        "recordingReady": False,
+        "recordingNeedsReset": True,
+    }
+
+    def dispatch(route):
+        url = urlsplit(route.request.url)
+        if _serve_page(route):
+            return
+        if url.path == "/api/live/profiles":
+            route.fulfill(json={"profiles": [PROFILE]})
+        elif url.path == "/api/recordings/takes":
+            route.fulfill(json={"takes": []})
+        elif url.path.endswith("/frame.jpg"):
+            if parse_qs(url.query)["version"] == ["6"]:
+                held_frames.append(route)
+            else:
+                route.fulfill(body=PIXEL, content_type="image/png")
+        elif url.path == "/api/live/session":
+            route.fulfill(json=session)
+        elif url.path == "/api/live/sessions/shared/command":
+            command = route.request.post_data_json
+            commands.append(command)
+            if command.get("reset"):
+                session.update(state="busy", frameVersion=0, controlToken="requested")
+            elif command["action"] == "camera_retry":
+                session.update(frameVersion=7)
+            else:
+                session.update(recording=TAKE | {"state": "recording"}, recordingReady=False)
+            route.fulfill(json=session)
+        elif url.path == "/api/live/sessions/shared":
+            if session["state"] == "busy":
+                session.update(
+                    state="ready",
+                    episodeId="second",
+                    frameStep=0,
+                    frameVersion=6,
+                    controlToken="unexpected" if interrupt == "new_owner" else "requested",
+                    step=0,
+                    recordingNeedsReset=False,
+                    recordingReady=True,
+                )
+            route.fulfill(json=session)
+        else:
+            route.fulfill(status=404)
+
+    with browser.new_page() as page:
+        page.route("**/*", dispatch)
+        page.goto("http://frontend-review.invalid/")
+        page.get_by_label("Agent instruction").fill("Move forward.")
+        with page.expect_request("**/frame.jpg?version=6"):
+            page.get_by_role("button", name="Reset & run").click()
+        assert len(commands) == 1 and commands[0] == {
+            "action": "record_begin",
+            "reset": True,
+            "expectedStep": 4,
+            "controlToken": "previous",
+            "episodeId": "first",
+            "frameVersion": 5,
+            "instruction": "Move forward.",
+        }
+        playwright.expect(page.locator("#agent-send")).to_be_disabled()
+        if interrupt == "switch_tab":
+            page.locator("#recordings-tab").click()
+        if interrupt == "camera_error":
+            held_frames[0].fulfill(status=503)
+            page.get_by_role("button", name="Retry camera").click()
+        else:
+            held_frames[0].fulfill(body=PIXEL, content_type="image/png")
+        if interrupt == "none":
+            playwright.expect(page.locator("#record-save")).to_be_visible()
+            assert commands[1:] == [
+                {
+                    "action": "record_begin",
+                    "frameVersion": 6,
+                    "controlToken": "requested",
+                    "episodeId": "second",
+                    "expectedStep": 0,
+                    "instruction": "Move forward.",
+                }
+            ]
+        else:
+            if interrupt == "switch_tab":
+                page.locator("#live-tab").click()
+            playwright.expect(page.get_by_role("button", name="Start recording")).to_be_enabled()
+            assert [cmd for cmd in commands if cmd["action"] != "camera_retry"] == commands[:1]
+            playwright.expect(page.get_by_label("Agent instruction")).to_have_value("Move forward.")
+
+
+def test_busy_launch_returns_to_same_selection_without_motion(browser):
+    calls = []
+    session = {
+        "id": "busy",
+        "profile": PROFILE["id"],
+        "taskId": "free_play",
+        "state": "error",
+        "error": "Busy. GPU has insufficient memory. Existing jobs kept.",
+    }
+
+    def dispatch(route):
+        path = urlsplit(route.request.url).path
+        if _serve_page(route):
+            return
+        if path == "/api/live/session":
+            route.fulfill(status=204)
+        elif path == "/api/live/profiles":
+            route.fulfill(json={"profiles": [dict(PROFILE, remote=True)]})
+        elif path == "/api/recordings/takes":
+            route.fulfill(json={"takes": []})
+        elif path.startswith("/api/live/sessions"):
+            calls.append((route.request.method, path))
+            if route.request.method == "DELETE":
+                route.fulfill(status=204)
+            else:
+                route.fulfill(json=session)
+        else:
+            route.fulfill(status=404)
+
+    with browser.new_page() as page:
+        page.route("**/*", dispatch)
+        page.goto("http://frontend-review.invalid/")
+        load = page.get_by_role("button", name="Load task")
+        load.click(timeout=5000)
+        playwright.expect(page.locator("#session-phase")).to_have_text("Busy")
+        playwright.expect(page.locator("#camera-message")).to_have_text("Simulator busy")
+        playwright.expect(page.locator("#camera-detail")).to_contain_text("Existing jobs kept.")
+        playwright.expect(page.locator("#record-start")).to_be_hidden()
+        page.get_by_role("button", name="Stop").click()
+        playwright.expect(load).to_be_enabled()
+        playwright.expect(page.locator("#session-case")).to_contain_text("Free play")
+        assert calls == [("POST", "/api/live/sessions"), ("DELETE", "/api/live/sessions/busy")]

@@ -12,6 +12,8 @@ import numpy as np
 import alpha_gym
 from alpha_gym.benchmarks import list_tasks, make
 from alpha_gym.control.schema import TRAJECTORY_SCHEMA
+from alpha_gym.dashboard.server import STATIC_ASSETS, ReplayServer
+from alpha_gym.evaluation.qualification import verify
 from alpha_gym.recording.export import load_episode
 from alpha_gym.recording.verify import verify_take
 from alpha_gym.simulations.obs_utils import backend_qpos
@@ -32,7 +34,16 @@ for name in (
 
 assert TRAJECTORY_SCHEMA["properties"]["waypoints"]["maxItems"] > 0
 assert callable(verify_take) and callable(load_episode)
-for tool in ("alpha-gym-verify", "alpha-gym-export"):
+assert importlib.util.find_spec("tools") is None
+assert verify()["qualification"]["resets"] == 1320
+for tool in (
+    "alpha-gym-verify",
+    "alpha-gym-export",
+    "alpha-gym-dashboard",
+    "alpha-gym-franka-eval",
+    "alpha-gym-benchmark",
+    "alpha-gym-index-mobile",
+):
     run([Path(sys.executable).with_name(tool), "--help"], check=True)
 catalog = run(
     [Path(sys.executable).with_name("alpha-gym-rollout"), "--list-envs"],
@@ -40,8 +51,23 @@ catalog = run(
     capture_output=True,
 )
 assert json.loads(catalog.stdout) == list(alpha_gym.list_envs())
-assert "benchmark.libero_pro" in alpha_gym.list_envs()
-assert "benchmark.behavior_1k" in alpha_gym.list_envs()
+assert len(alpha_gym.list_benchmarks()) == 5
+for name, count in {
+    "libero_classic": 130,
+    "libero_pro": 160,
+    "behavior_1k": 100,
+    "robocasa365": 365,
+    "franka_dual_pnp_compose/v1": 24,
+}.items():
+    tasks = alpha_gym.list_tasks(name)
+    assert len(tasks) == count
+    item = alpha_gym.resolve_case(name, task=tasks[0])
+    assert alpha_gym.Case.from_record(item.record()) == item
+with ReplayServer(0) as dashboard:
+    assert set(dashboard.assets) == {name for name, _ in STATIC_ASSETS.values()}
+    assert b"Load task" in dashboard.assets["index.html"][1]
+    assert dashboard.assets["styles/simulator.css"][1]
+    assert dashboard.assets["simulator.js"][1]
 assert "free_play" in alpha_gym.list_tasks("playground.franka")
 with alpha_gym.make_env("playground.franka", task="free_play") as shared:
     _, info = shared.reset(seed=42)

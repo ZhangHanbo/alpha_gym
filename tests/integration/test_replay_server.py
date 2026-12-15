@@ -190,11 +190,11 @@ class ReplayServerTest(unittest.TestCase):
         (self.outputs / "alias.mp4").symlink_to(outside)
         (self.outputs / "alias").symlink_to(self.root, target_is_directory=True)
         (self.outputs / "notes.txt").write_text("notes")
-        (self.root / "web" / "live.js").symlink_to(outside)
+        (self.root / "web" / "simulator.js").symlink_to(outside)
 
         self.assertEqual(self.request("GET", "/")[2], b"<title>Replay</title>")
         for route in (
-            "/live.js",
+            "/simulator.js",
             "/outside.mp4",
             "/api/recording?path=notes.txt",
             "/api/recording?path=alias.mp4",

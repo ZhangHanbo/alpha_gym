@@ -57,7 +57,7 @@ def fake_probe(_runtime, kind, _candidates, *_options):
 
 def test_catalog_contains_all_registered_presets_and_cases(runtime):
     profiles = {profile["id"]: profile for profile in runtime.profiles()}
-    assert list(profiles) == list_envs()
+    assert list(profiles) == list_envs(legacy=True)
     assert all(profile["shared"] for profile in profiles.values())
     assert all(profile["runtime"]["error"] is None for profile in profiles.values())
     assert profiles[ROBOCASA]["tasks"][0]["label"] == "Open Drawer"
@@ -248,7 +248,7 @@ def test_launch_uses_the_selected_interpreter_and_exact_options(runtime):
         assert process.command[:-1] == [
             sys.executable,
             "-m",
-            "tools.replay_env_worker",
+            "tools.worker",
             str(child.fileno()),
             LIBERO,
             "libero_10_task/9",
@@ -272,3 +272,26 @@ def test_failed_probe_blocks_launch_until_recheck(runtime, monkeypatch):
     monkeypatch.setattr(EnvRuntime, "_probe", fake_probe)
     runtime.profiles(refresh=True)
     assert runtime.validate(AUTOLIFE, "free_play", {})["options"]["endpoint"]
+
+
+def test_remote_case_runtime_checks_configuration_without_claiming_a_connection(monkeypatch, tmp_path):
+    probes = []
+
+    def probe(self, kind, candidates, *options):
+        probes.append(kind)
+        return fake_probe(self, kind, candidates, *options)
+
+    monkeypatch.setattr(EnvRuntime, "_probe", probe)
+    profile = tmp_path / "managed.json"
+    runtime = EnvRuntime(ROOT, managed_profile=str(profile), autolife_endpoint="", behavior_endpoint="")
+    assert runtime.check_runtime("behavior_1k")["state"] == "unavailable"
+    with pytest.raises(LiveError, match="managed-profile") as error:
+        runtime.validate("autolife", "free_play", {})
+    assert error.value.status == 503
+    profile.write_text(json.dumps({"behavior": {"python": "simulator-python"}}))
+    assert runtime.check_runtime("autolife")["state"] == "unavailable"
+    assert runtime.check_runtime("behavior_1k")["state"] == "configured"
+    assert runtime.check_runtime("dual_franka")["state"] == "ready"
+    endpoint = EnvRuntime(ROOT, autolife_endpoint="127.0.0.1:55053")
+    assert endpoint.check_runtime("autolife")["state"] == "configured"
+    assert probes == ["remote", "pybullet", "remote"]

@@ -45,6 +45,10 @@ def test_exact_actions_markers_and_camera_at_confirmed_step(tmp_path, monkeypatc
     take.frame(_jpeg("green"), camera="overhead")
     assert take.finish("save") == {"id": TAKE_ID, "state": "saved", "steps": 2, "reason": "save"}
 
+    assert replay_take.playback_take(tmp_path, TAKE_ID)["markers"] == [
+        {"step": 1, "source": "agent"},
+        {"step": 2, "source": "keyboard"},
+    ]
     result = replay_take.load_take(tmp_path, TAKE_ID)
     assert result["identity"]["instanceId"] == "free_play"
     assert result["initial"]["proprioception"]["qpos"] == [0, 0, 0]
@@ -73,6 +77,7 @@ def test_recover_dangling_intent_after_worker_exit(tmp_path):
         stream.write(b'{"kind":"result","step":2')
     active = replay_take.load_take(tmp_path, TAKE_ID, active_ids={TAKE_ID})
     assert active["state"] == "recording"
+    assert replay_take.playback_take(tmp_path, TAKE_ID)["markers"] == [{"step": 1, "source": "native"}]
     recovered = replay_take.list_takes(tmp_path)[0]
     assert (recovered["state"], recovered["reason"], recovered["steps"]) == ("partial", "interrupted", 1)
     detail = replay_take.load_take(tmp_path, TAKE_ID)

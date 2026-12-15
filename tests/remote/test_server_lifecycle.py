@@ -33,6 +33,9 @@ class Provider:
         self.control_step += 1
         return {"result": Record("StepResult", {"terminated": True, "truncated": False})}
 
+    def render(self, camera):
+        raise AssertionError("This provider has no cameras")
+
     def clock(self):
         return self.control_step, self.control_step, self.control_step * 0.1
 
@@ -43,7 +46,7 @@ class Provider:
 @contextmanager
 def running_server(**options):
     provider = Provider()
-    ready = Future()
+    ready: Future[tuple[int, str]] = Future()
     stop = Event()
     with ThreadPoolExecutor(max_workers=1) as executor:
         stopped = executor.submit(
@@ -279,3 +282,29 @@ def test_busy_rejection_is_certified_before_dispatch(delayed_reset):
         finally:
             owner.close()
             contender.close()
+
+
+def test_managed_service_only_retires_own_idle_launch(monkeypatch, tmp_path):
+    import json
+
+    run = tmp_path / "owned"
+    run.mkdir()
+    config = run / "start.json"
+    identity = {"release": "version", "owner": "profile"}
+    config.write_text(json.dumps({"identity": identity}))
+    monkeypatch.setenv("ALPHA_GYM_MANAGED_RUN", str(config))
+    with running_server(keep_alive=True) as (endpoint, boot_id, provider, stopped):
+        with Client(endpoint) as owner:
+            assert owner.descriptor["managed"] == identity
+            owner.reset()
+            probe = Client(endpoint)
+            try:
+                assert probe.descriptor["episode_busy"]
+            finally:
+                probe.channel.close()
+            (run / "retire").write_text("owned")
+            owner.step(np.array([0.0]), contract="test", frame="joint")
+            assert not provider.closed
+            assert json.loads((run / "status.json").read_text())["boot"] == boot_id
+        stopped.result(timeout=5)
+        assert provider.closed

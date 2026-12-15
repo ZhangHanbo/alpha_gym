@@ -4,26 +4,26 @@ For playback alone, run `python3 -m tools.replay_server` from the repository roo
 
 ```bash
 uv sync --locked --extra pybullet
-.venv/bin/python -m tools.replay_server
+.venv/bin/alpha-gym-dashboard
 ```
 
-Open [the local dashboard](http://127.0.0.1:8000/). See [runtime setup](ENVIRONMENTS.md#live-control-dashboard) for independent LIBERO-Pro and RoboCasa365 interpreters, RemoteSim endpoints and the optional MobilePush archive. The [support table](../README.md) lists which presets accept instructions. The six older simulations are available in **Live control**.
+Open [the local dashboard](http://127.0.0.1:8000/). See [runtime setup](ENVIRONMENTS.md#live-control-dashboard) for independent LIBERO Classic, LIBERO-Pro and RoboCasa365 interpreters, RemoteSim endpoints and the optional MobilePush archive. Qualified Franka and Autolife presets offer instructions. Other shared cases support manual recording. The six older simulation profiles offer manual controls only.
 
 ## Capture a take
 
-1. Open **Record a take**, select a case and choose **View the task**. Drag to pan and scroll to zoom. **Retry camera** keeps the same scene. **Edit setup** returns to the selectors. A preview or camera change contributes zero motion ticks.
-2. Once the frame appears, choose **Start recording** for manual control or **Run instruction** to include an agent request. Both preserve the displayed scene and frame at step zero. Use the camera for keyboard focus. Unedited native fields follow the measured hold. Edited values retain their source step. Use **Fill hold action** to discard edits before **Apply one step**.
-3. For an agent run, check the measured error at each required waypoint. An intermediate `pass_through` point shapes a path, and a following explicit hold extends settling time. An infeasible trajectory can be rejected before motion. A missed required target stops execution. Tracking, the agent's answer and native task success are separate results.
-4. **Pause** interrupts at a tick boundary. **Take over** allows manual input. **Resume goal** continues the remaining resolved targets using the latest measured state. If interrupted before the model supplied a trajectory, resuming can request a plan. **Send correction** requests a fresh plan. Manual and agent steps share the same timeline.
-5. **Save take** closes the recording and blocks further movement in that workspace. Reset, Stop and native episode end also finalize it. Run MobilePush's optional diagnostic after saving, since the diagnostic can advance physics.
+1. In **Simulator**, choose **Playground** or **Benchmark**, select a task and configure its instance. You can draft a supported agent instruction now. Select **Load task** once. **Stop** releases the session and returns to the selectors.
+2. After the first frame appears, drag to pan or scroll to zoom. **Retry camera** requests a new image of the same scene. Camera gestures and selections do not advance the episode. Click the camera for keyboard focus, or expand **Native action** and choose **Apply one step**. Unedited fields follow the measured hold. **Fill hold action** discards edits. Free control creates no recording.
+3. At step zero, **Start recording** captures the displayed camera image and initial state. **Run instruction** starts recording and sends the draft to the agent. After any movement or a previous save, **Reset & record** and **Reset & run** restore the selected case first. The browser must display the new step-zero frame before recording. If interrupted before confirmation, review the scene and start again.
+4. **Pause** interrupts the agent at a tick boundary. **Take over** allows manual input. **Resume goal** continues the remaining targets from the latest measurement. **Send correction** requests a fresh plan. Check measured waypoint errors separately from the agent reply and native episode result in **Episode details**. All confirmed steps share one timeline.
+5. **Save recording** finishes the take and keeps the scene open for free control. Later steps leave the saved trajectory unchanged. **Reset**, **Stop** and native episode end also finalize an active take. Run the optional MobilePush goal check after a final native hold and save, since the diagnostic can advance physics.
 
-The default planner uses the host's signed-in Codex CLI with `gpt-6.1-terra` at `xhigh` effort. Configure it with `--codex`, `--agent-model` and `--agent-effort`. It may see privileged simulation geometry. Use [strict policy evaluation](BATCH_EVALUATION.md) for policy comparisons.
+The default planner uses the host's signed-in Codex CLI with `gpt-6.1-terra` at `xhigh` effort. Configure it with `--codex`, `--agent-model` and `--agent-effort`. It may see privileged simulation geometry. Use the [benchmark evaluators](BENCHMARKS.md) for policy comparisons.
 
 ## Play a recording
 
-In **Recordings**, select a saved take to start playback. Use **Pause** or **Play** and drag the slider to a step. With multiple cameras, **As recorded** follows the original camera switches. Choose a camera to stay on that view. If the nearest earlier image is shown, the player labels its actual step.
+In **Recordings**, select a saved take to start playback. Use **Pause** or **Play** and drag the slider to a step. The strip below the slider shows changes between **Agent**, **Keyboard** and **Native action**. The label follows the chosen step even if the nearest image is older. With multiple cameras, **As recorded** follows the original camera switches. Choose a camera to stay on that view. If the nearest earlier image is shown, the player labels its actual step.
 
-**Open take** in the recording workspace opens the saved first frame, ready to play. **Videos** lists standalone MP4s under `outputs/`. Use **Choose folder** to browse elsewhere or **Open MP4** for a single file. Playback reads saved media and needs no running simulator.
+**View recording** in Simulator opens the most recently saved take at its first frame. **Download trajectory** saves the recorded step journal as JSONL. **Videos** lists standalone MP4s under `outputs/`. Use **Choose folder** to browse elsewhere or **Open MP4** for a single file. Playback reads saved media and needs no running simulator.
 
 ## Work with a take from the command line
 
@@ -57,7 +57,7 @@ alpha-gym-export take.zip dataset --dataset --camera task_topdown
 alpha-gym-export interrupted.zip prefix.npz --allow-partial
 ```
 
-Choose a camera present in the take. Each row pairs the **before** state with the requested action and its **after** outcome. Row 0 therefore uses the preview for action 1. Read NPZ with `numpy.load(path, allow_pickle=False)`. The JSON `metadata` string includes `stateFields`, `actionSpec`, `identity`, `partial` and `timeBasis`. Time comes from simulation time, control period or request wall time, in that order. The exported `qpos` contains flattened native proprioception and can include more than joint positions.
+Choose a camera present in the take. Each row pairs the **before** state with the requested action and its **after** outcome. Row 0 contains the initial state for action 1. Read NPZ with `numpy.load(path, allow_pickle=False)`. The JSON `metadata` string includes `stateFields`, `actionSpec`, `identity`, `partial` and `timeBasis`. Time comes from simulation time, control period or request wall time, in that order. The exported `qpos` contains flattened native proprioception and can include more than joint positions.
 
 - `step`, `source`, `run_id`, `instruction`, `requested_at` and `confirmed_at` preserve the command history.
 - `applied_available`, `applied_json` and `outcome_json` preserve optional controller receipts and native results. Consistent complete traces also expose `applied_action` and, where available, `motor_command`.
@@ -68,14 +68,17 @@ Choose a camera present in the take. Each row pairs the **before** state with th
 
 Compare the confirmed step with the displayed camera step. A late JPEG can lag a healthy simulation. The dashboard reports the age of the latest frame and the worker's latest elapsed milliseconds from tick dispatch to state or JPEG. Those timings exclude browser delivery. Check the worker's configured case, reuse mode and lease before starting a remote task.
 
-Use **Recheck worker** to retry the [managed SSH forward](ENVIRONMENTS.md#autolife-over-ssh) and read the worker configuration. MobilePush automatically uses the connected layout when there is no local archive. The dashboard obtains the archive SHA-256 automatically. After an ambiguous write the session retains its confirmed prefix and records the uncertain attempt. **Reconnect worker** starts a fresh episode and never resends the uncertain action. Restart a dedicated or faulted host as needed. Allow release to finish before another launch.
+For an [on-demand worker](REMOTE_WORKERS.md), **Configured** means the server has a launch profile. Select **Load task** to request the worker. If SSH fails, choose **Stop**, check the connection, then retry. With a prestarted worker, select the matching layout. The dashboard obtains the archive SHA-256 from the index. After an ambiguous write the session retains its confirmed prefix and records the uncertain attempt. **Reconnect worker** starts a fresh episode and never resends the uncertain action. Restart a dedicated or faulted host as needed. Allow release to finish before another launch.
 
 ## Live API v2
 
 The server snapshots web assets at startup. Restart the server and reload older tabs together. Check `GET /api/dashboard` for `apiVersion` and the build ID.
 
+- `POST /api/live/sessions` accepts `profile`, `taskId` and the selected `options`. It creates a single worker and resets once. Omit the legacy `preview` and `record` flags. The older flags and `record_start` remain available for existing clients.
 - Shared sessions return `controlToken` and `step`. For `POST /api/live/sessions/{id}/command`, include the latest token for motion, reset, agent actions, save, direct record start and evaluation. Both `move` and `native` also require `expectedStep` equal to the displayed step. A stale request returns HTTP 409. Refresh status and review the state before sending a new command.
-- Camera operations leave motion ownership unchanged. `record_begin` needs the displayed preview's `frameVersion` and accepts an optional `instruction`. The worker confirms the initial image before the agent starts.
+- For `record_begin`, include `episodeId`, `controlToken`, `expectedStep`, the displayed `frameVersion` and optionally `instruction`. At step zero require `recordingReady` and `frameStep == 0`. The worker writes the exact cached image before agent execution.
+- If `recordingNeedsReset` is true, first send `record_begin` with `reset: true` and the current binding. This resets only. Wait for the same session and returned token, a new episode ID, step zero and a newer frame. Display the image, then send `record_begin` again with the fresh binding and desired instruction, omitting `reset`. Abandon the attempt if the owner changes or the frame fails. Never retry motion automatically.
+- `recording` identifies an active journal. `record_save` finalizes it, clears the active binding and publishes `lastRecording`. Further instructions during a take use `agent_instruction`. Use `reset` to restart the same worker and `DELETE /api/live/sessions/{id}` to release it.
 - `GET /api/live/session` returns the session, HTTP 200 with `{"releasing":true}` while a remote session drains, or HTTP 204 when idle.
 - `GET /api/recordings/takes` lists takes. `GET /api/recordings/takes/{id}` returns the camera timeline for playback.
 

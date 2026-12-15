@@ -1,0 +1,1054 @@
+[
+  {
+    "id": "assembling_gift_baskets",
+    "label": "Assembling Gift Baskets",
+    "instruction": "Place one candle, one butter cookie, one piece of Swiss cheese, and one bow from the table into each of the four wicker baskets on the floor in the living room.",
+    "scene": "house_double_floor_lower",
+    "rooms": [
+      "living_room"
+    ],
+    "train_start": 0
+  },
+  {
+    "id": "attach_a_camera_to_a_tripod",
+    "label": "Attach a Camera to a Tripod",
+    "instruction": "Attach the digital camera to the camera tripod in the bedroom.",
+    "scene": "house_double_floor_upper",
+    "rooms": [
+      "bedroom"
+    ],
+    "train_start": 0
+  },
+  {
+    "id": "boxing_books_up_for_storage",
+    "label": "Boxing Books Up for Storage",
+    "instruction": "Put all six books from the bookcases in the living room into the box on the living room floor.",
+    "scene": "house_double_floor_upper",
+    "rooms": [
+      "living_room"
+    ],
+    "train_start": 0
+  },
+  {
+    "id": "boxing_food_after_dinner",
+    "label": "Boxing Food After Dinner",
+    "instruction": "Boxing Food After Dinner",
+    "scene": "house_single_floor",
+    "rooms": [
+      "dining_room",
+      "kitchen"
+    ],
+    "train_start": 1
+  },
+  {
+    "id": "bringing_in_wood",
+    "label": "Bringing in Wood",
+    "instruction": "Bring the three plywood sheets from the garden into the corridor and place them on the floor there.",
+    "scene": "house_double_floor_lower",
+    "rooms": [
+      "garden",
+      "corridor"
+    ],
+    "train_start": 0
+  },
+  {
+    "id": "bringing_paper_to_recycling",
+    "label": "Bringing Paper To Recycling",
+    "instruction": "Bringing Paper To Recycling",
+    "scene": "house_double_floor_lower",
+    "rooms": [
+      "kitchen",
+      "garden"
+    ],
+    "train_start": 1
+  },
+  {
+    "id": "bringing_water",
+    "label": "Bringing Water",
+    "instruction": "Retrieve the two bottles from the refrigerator in the kitchen, bring them to the living room, and place both on the coffee table. Make sure the refrigerator is closed when you finish.",
+    "scene": "house_single_floor",
+    "rooms": [
+      "living_room",
+      "kitchen"
+    ],
+    "train_start": 0
+  },
+  {
+    "id": "can_meat",
+    "label": "Can Meat",
+    "instruction": "Open the kitchen cabinet, take out the two hinged jars, open them, place exactly two cooked bratwursts from the chopping board on the countertop into each jar, then close both jars, put them back inside the cabinet, and close the cabinet.",
+    "scene": "house_single_floor",
+    "rooms": [
+      "kitchen"
+    ],
+    "train_start": 0
+  },
+  {
+    "id": "canning_food",
+    "label": "Canning Food",
+    "instruction": "In the kitchen, open the refrigerator and the cabinet. Take the steak and the pineapple out of the refrigerator and take two bowls from the cabinet. On the chopping board on the countertop, use the carving knife to dice the steak and to dice the pineapple. Put only the diced steak into one bowl and only the diced pineapple into the other bowl - do not mix them. Place both bowls back inside the cabinet, then close the refrigerator and close the cabinet.",
+    "scene": "house_single_floor",
+    "rooms": [
+      "kitchen"
+    ],
+    "train_start": 0
+  },
+  {
+    "id": "carrying_in_groceries",
+    "label": "Carrying in Groceries",
+    "instruction": "Take the sack of groceries out of the car trunk in the garage, bring it to the kitchen, and put both the tomato and the carton of milk into the refrigerator in the kitchen. When you're done, close the car trunk and make sure the refrigerator in the kitchen is closed.",
+    "scene": "house_double_floor_lower",
+    "rooms": [
+      "kitchen",
+      "garage"
+    ],
+    "train_start": 0
+  },
+  {
+    "id": "carrying_out_garden_furniture",
+    "label": "Carrying Out Garden Furniture",
+    "instruction": "Carrying Out Garden Furniture",
+    "scene": "house_single_floor",
+    "rooms": [
+      "corridor",
+      "dining_room",
+      "entryway",
+      "garden",
+      "kitchen",
+      "living_room"
+    ],
+    "train_start": 1
+  },
+  {
+    "id": "chop_an_onion",
+    "label": "Chop an Onion",
+    "instruction": "In the kitchen, take the Vidalia onion out of the sink, dice it on the chopping board with the paring knife, put the diced onion into the bowl on the countertop, then place both the paring knife and the chopping board into the sink.",
+    "scene": "house_double_floor_lower",
+    "rooms": [
+      "kitchen"
+    ],
+    "train_start": 0
+  },
+  {
+    "id": "chopping_wood",
+    "label": "Chopping Wood",
+    "instruction": "Chop the four logs on the driveway in the garden into eight half logs using the axe and the chopping block.",
+    "scene": "house_double_floor_lower",
+    "rooms": [
+      "garden"
+    ],
+    "train_start": 0
+  },
+  {
+    "id": "clean_a_keyboard",
+    "label": "Clean A Keyboard",
+    "instruction": "Clean A Keyboard",
+    "scene": "office_cubicles_right",
+    "rooms": [
+      "private_office"
+    ],
+    "train_start": 1
+  },
+  {
+    "id": "clean_a_patio",
+    "label": "Clean a Patio",
+    "instruction": "Pick up the broom in the garden and sweep the mud off the patio floor until the floor is no longer covered in mud.",
+    "scene": "house_double_floor_lower",
+    "rooms": [
+      "garden"
+    ],
+    "train_start": 0
+  },
+  {
+    "id": "clean_a_trumpet",
+    "label": "Clean a Trumpet",
+    "instruction": "In the bedroom, pick up the scrub brush from the desk and scrub the cornet (trumpet) on the desk until it's no longer covered in dust.",
+    "scene": "house_double_floor_upper",
+    "rooms": [
+      "bedroom"
+    ],
+    "train_start": 0
+  },
+  {
+    "id": "clean_boxing_gloves",
+    "label": "Clean Boxing Gloves",
+    "instruction": "Wash the two dusty boxing gloves from the countertop in the utility room in the washer until they are no longer covered with dust.",
+    "scene": "house_single_floor",
+    "rooms": [
+      "utility_room"
+    ],
+    "train_start": 0
+  },
+  {
+    "id": "clean_up_broken_glass",
+    "label": "Clean Up Broken Glass",
+    "instruction": "Clean Up Broken Glass",
+    "scene": "restaurant_diner",
+    "rooms": [
+      "corridor",
+      "dining_room"
+    ],
+    "train_start": 1
+  },
+  {
+    "id": "clean_up_your_desk",
+    "label": "Clean Up Your Desk",
+    "instruction": "In the child's room, clean up the desk: put both folders and both paperback books into the bookcase; put the pencil and both pens into the pencil case and leave the case on the desk; take the stapler out of the bookcase and place it on the desk; move the laptop from the bed onto the desk and close it.",
+    "scene": "house_single_floor",
+    "rooms": [
+      "childs_room"
+    ],
+    "train_start": 0
+  },
+  {
+    "id": "clean_your_rusty_garden_tools",
+    "label": "Clean Your Rusty Garden Tools",
+    "instruction": "Clean Your Rusty Garden Tools",
+    "scene": "house_single_floor",
+    "rooms": [
+      "garden"
+    ],
+    "train_start": 1
+  },
+  {
+    "id": "cleaning_up_branches_and_twigs",
+    "label": "Cleaning Up Branches And Twigs",
+    "instruction": "Cleaning Up Branches And Twigs",
+    "scene": "house_double_floor_lower",
+    "rooms": [
+      "garden"
+    ],
+    "train_start": 1
+  },
+  {
+    "id": "cleaning_up_plates_and_food",
+    "label": "Cleaning Up Plates and Food",
+    "instruction": "From the breakfast table in the kitchen, move both pizzas - keeping each on its plate - into the same refrigerator, put both bowls into one sink, and make sure the refrigerator is closed.",
+    "scene": "house_double_floor_lower",
+    "rooms": [
+      "kitchen"
+    ],
+    "train_start": 0
+  },
+  {
+    "id": "clearing_food_from_table_into_fridge",
+    "label": "Clearing Food from Table into Fridge",
+    "instruction": "Pack the half chicken and the half apple pie from the plates on the breakfast table into the two tupperware containers from the countertop, then put both tupperware containers inside the refrigerator in the kitchen and make sure the refrigerator is closed at the end.",
+    "scene": "house_double_floor_lower",
+    "rooms": [
+      "kitchen"
+    ],
+    "train_start": 0
+  },
+  {
+    "id": "collecting_aluminum_cans",
+    "label": "Collecting Aluminum Cans",
+    "instruction": "Collecting Aluminum Cans",
+    "scene": "hotel_suite_large",
+    "rooms": [
+      "bedroom"
+    ],
+    "train_start": 1
+  },
+  {
+    "id": "collecting_childrens_toys",
+    "label": "Collecting Children's Toys",
+    "instruction": "Pick up the two dice from the bed, the two teddy bears from the floor, and the two board games (one from the desk and one from the bed), and place them all inside the same bookcase in the child's room.",
+    "scene": "house_single_floor",
+    "rooms": [
+      "childs_room"
+    ],
+    "train_start": 0
+  },
+  {
+    "id": "composting_waste",
+    "label": "Composting Waste",
+    "instruction": "Composting Waste",
+    "scene": "Rs_int",
+    "rooms": [
+      "entryway",
+      "kitchen",
+      "living_room"
+    ],
+    "train_start": 1
+  },
+  {
+    "id": "cook_a_brisket",
+    "label": "Cook A Brisket",
+    "instruction": "Cook A Brisket",
+    "scene": "house_double_floor_lower",
+    "rooms": [
+      "kitchen"
+    ],
+    "train_start": 1
+  },
+  {
+    "id": "cook_a_frozen_pie",
+    "label": "Cook A Frozen Pie",
+    "instruction": "Cook A Frozen Pie",
+    "scene": "restaurant_diner",
+    "rooms": [
+      "kitchen"
+    ],
+    "train_start": 1
+  },
+  {
+    "id": "cook_bacon",
+    "label": "Cook Bacon",
+    "instruction": "Take the tray with six slices of bacon out of the refrigerator in the kitchen, cook all six slices in the frying pan on the stove until they're cooked, and make sure the refrigerator is closed when you're done.",
+    "scene": "house_single_floor",
+    "rooms": [
+      "kitchen"
+    ],
+    "train_start": 0
+  },
+  {
+    "id": "cook_broccolini",
+    "label": "Cook Broccolini",
+    "instruction": "Cook Broccolini",
+    "scene": "restaurant_diner",
+    "rooms": [
+      "kitchen"
+    ],
+    "train_start": 1
+  },
+  {
+    "id": "cook_brussels_sprouts",
+    "label": "Cook Brussels Sprouts",
+    "instruction": "Cook Brussels Sprouts",
+    "scene": "restaurant_diner",
+    "rooms": [
+      "bar",
+      "corridor",
+      "kitchen"
+    ],
+    "train_start": 1
+  },
+  {
+    "id": "cook_cabbage",
+    "label": "Cook Cabbage",
+    "instruction": "From the kitchen refrigerator, take the cabbage and the chili, dice them on the chopping board with the knife, cook the diced cabbage and diced chili in the frying pan on the stove, and leave the cooked, diced cabbage and cooked, diced chili in the frying pan.",
+    "scene": "house_single_floor",
+    "rooms": [
+      "kitchen"
+    ],
+    "train_start": 0
+  },
+  {
+    "id": "cook_hot_dogs",
+    "label": "Cook Hot Dogs",
+    "instruction": "Take the two hot dogs out of the refrigerator in the kitchen and cook them in the microwave until both are cooked.",
+    "scene": "house_single_floor",
+    "rooms": [
+      "kitchen"
+    ],
+    "train_start": 0
+  },
+  {
+    "id": "dispose_of_batteries",
+    "label": "Dispose Of Batteries",
+    "instruction": "Dispose Of Batteries",
+    "scene": "office_cubicles_right",
+    "rooms": [
+      "copy_room",
+      "corridor",
+      "private_office",
+      "shared_office"
+    ],
+    "train_start": 1
+  },
+  {
+    "id": "dispose_of_glass",
+    "label": "Dispose Of Glass",
+    "instruction": "Dispose Of Glass",
+    "scene": "hotel_suite_large",
+    "rooms": [
+      "bathroom",
+      "bedroom"
+    ],
+    "train_start": 1
+  },
+  {
+    "id": "freeze_fruit",
+    "label": "Freeze Fruit",
+    "instruction": "Freeze Fruit",
+    "scene": "house_single_floor",
+    "rooms": [
+      "kitchen"
+    ],
+    "train_start": 1
+  },
+  {
+    "id": "freeze_pies",
+    "label": "Freeze Pies",
+    "instruction": "In the kitchen, take the two apple pies from the plates on the countertop, put each pie into a separate tupperware container taken from the cabinet, place both tupperwares inside the refrigerator, close the refrigerator, and leave them until the pies are frozen.",
+    "scene": "house_single_floor",
+    "rooms": [
+      "kitchen"
+    ],
+    "train_start": 0
+  },
+  {
+    "id": "getting_organized_for_work",
+    "label": "Getting Organized For Work",
+    "instruction": "In the bedroom, organize the workspace by keeping the computer under the desk, ensuring the monitor is on the desk, placing the keyboard on the desk next to the monitor, placing the mouse on the desk next to the keyboard, moving the folder from the swivel chair onto the desk next to the mouse, stacking the notebook on top of the folder with the pen on top of the notebook, and positioning the swivel chair next to the desk.",
+    "scene": "house_double_floor_upper",
+    "rooms": [
+      "bedroom"
+    ],
+    "train_start": 0
+  },
+  {
+    "id": "halve_an_egg",
+    "label": "Halve An Egg",
+    "instruction": "Halve An Egg",
+    "scene": "house_single_floor",
+    "rooms": [
+      "kitchen"
+    ],
+    "train_start": 1
+  },
+  {
+    "id": "hanging_pictures",
+    "label": "Hanging Pictures",
+    "instruction": "Pick up the poster from the kitchen countertop and hang it on one of the wall nails in the kitchen.",
+    "scene": "house_double_floor_lower",
+    "rooms": [
+      "kitchen"
+    ],
+    "train_start": 0
+  },
+  {
+    "id": "hiding_Easter_eggs",
+    "label": "Hiding Easter Eggs",
+    "instruction": "Take the three Easter eggs out of the wicker basket on the lawn in the garden, then place them on the lawn next to a single tree (choose any tree) so that all three eggs are next to the same tree and none are left in the basket.",
+    "scene": "house_double_floor_lower",
+    "rooms": [
+      "garden"
+    ],
+    "train_start": 0
+  },
+  {
+    "id": "installing_a_fax_machine",
+    "label": "Installing A Fax Machine",
+    "instruction": "Installing A Fax Machine",
+    "scene": "office_cubicles_right",
+    "rooms": [
+      "corridor",
+      "shared_office"
+    ],
+    "train_start": 1
+  },
+  {
+    "id": "installing_a_modem",
+    "label": "Installing A Modem",
+    "instruction": "Installing A Modem",
+    "scene": "Rs_int",
+    "rooms": [
+      "bedroom",
+      "entryway",
+      "kitchen",
+      "living_room"
+    ],
+    "train_start": 1
+  },
+  {
+    "id": "installing_a_scanner",
+    "label": "Installing A Scanner",
+    "instruction": "Installing A Scanner",
+    "scene": "office_cubicles_right",
+    "rooms": [
+      "private_office"
+    ],
+    "train_start": 1
+  },
+  {
+    "id": "installing_smoke_detectors",
+    "label": "Installing Smoke Detectors",
+    "instruction": "Installing Smoke Detectors",
+    "scene": "house_double_floor_lower",
+    "rooms": [
+      "living_room",
+      "kitchen",
+      "garden"
+    ],
+    "train_start": 1
+  },
+  {
+    "id": "laying_tile_floors",
+    "label": "Laying Tile Floors",
+    "instruction": "Laying Tile Floors",
+    "scene": "office_cubicles_right",
+    "rooms": [
+      "bathroom",
+      "corridor"
+    ],
+    "train_start": 1
+  },
+  {
+    "id": "loading_the_car",
+    "label": "Loading The Car",
+    "instruction": "Put the digital camera from the living room table into the container on the living room floor. Then take the container and the tennis racket to the garage, place both in the car trunk, and close it.",
+    "scene": "house_double_floor_lower",
+    "rooms": [
+      "living_room",
+      "garage"
+    ],
+    "train_start": 0
+  },
+  {
+    "id": "make_cabinet_doors",
+    "label": "Make Cabinet Doors",
+    "instruction": "Make Cabinet Doors",
+    "scene": "Rs_int",
+    "rooms": [
+      "bedroom",
+      "entryway",
+      "kitchen",
+      "living_room"
+    ],
+    "train_start": 1
+  },
+  {
+    "id": "make_gift_bags_for_baby_showers",
+    "label": "Make Gift Bags For Baby Showers",
+    "instruction": "Make Gift Bags For Baby Showers",
+    "scene": "Rs_int",
+    "rooms": [
+      "living_room"
+    ],
+    "train_start": 1
+  },
+  {
+    "id": "make_microwave_popcorn",
+    "label": "Make Microwave Popcorn",
+    "instruction": "In the kitchen, take the popcorn bag from the countertop, put it into the microwave, and heat it until the popcorn is cooked so the cooked popcorn ends up inside the bag.",
+    "scene": "house_double_floor_lower",
+    "rooms": [
+      "kitchen"
+    ],
+    "train_start": 0
+  },
+  {
+    "id": "make_pizza",
+    "label": "Make Pizza",
+    "instruction": "Make a pizza on the cookie sheet in the kitchen: take the grated cheese, the four pieces of pepperoni, and the two mushrooms from their tupperware containers in the refrigerator; chop the Vidalia onion on the chopping board with the knife, and also chop the two whole mushrooms in half; top the pizza dough that's already on the cookie sheet with the cheese, pepperoni, halved mushrooms, and chopped onion; bake it in the oven until it becomes a pizza, and leave the finished pizza on the cookie sheet.",
+    "scene": "house_double_floor_lower",
+    "rooms": [
+      "kitchen"
+    ],
+    "train_start": 0
+  },
+  {
+    "id": "make_rose_centerpieces",
+    "label": "Make Rose Centerpieces",
+    "instruction": "Make Rose Centerpieces",
+    "scene": "house_double_floor_lower",
+    "rooms": [
+      "living_room"
+    ],
+    "train_start": 1
+  },
+  {
+    "id": "moving_boxes_to_storage",
+    "label": "Moving Boxes To Storage",
+    "instruction": "Move the two storage containers from the living room to the garage. In the garage, place one container on the floor and stack the other container on top of it (either order is fine).",
+    "scene": "house_double_floor_lower",
+    "rooms": [
+      "living_room",
+      "garage"
+    ],
+    "train_start": 0
+  },
+  {
+    "id": "organizing_art_supplies",
+    "label": "Organizing Art Supplies",
+    "instruction": "Organizing Art Supplies",
+    "scene": "house_double_floor_upper",
+    "rooms": [
+      "bedroom"
+    ],
+    "train_start": 1
+  },
+  {
+    "id": "organizing_school_stuff",
+    "label": "Organizing School Stuff",
+    "instruction": "Organizing School Stuff",
+    "scene": "house_single_floor",
+    "rooms": [
+      "bedroom"
+    ],
+    "train_start": 1
+  },
+  {
+    "id": "outfit_a_basic_toolbox",
+    "label": "Outfit A Basic Toolbox",
+    "instruction": "In the utility room, put the drill, pliers, flashlight, Allen wrench, and screwdriver from the tabletop into the toolbox, keep the toolbox on the tabletop, and close the toolbox.",
+    "scene": "house_single_floor",
+    "rooms": [
+      "utility_room"
+    ],
+    "train_start": 0
+  },
+  {
+    "id": "packing_meal_for_delivery",
+    "label": "Packing Meal For Delivery",
+    "instruction": "Packing Meal For Delivery",
+    "scene": "restaurant_diner",
+    "rooms": [
+      "kitchen"
+    ],
+    "train_start": 1
+  },
+  {
+    "id": "picking_up_toys",
+    "label": "Picking Up Toys",
+    "instruction": "Put all the toys in the child's room - the three board games (two on the bed and one on the table), the two jigsaw puzzles on the table, and the tennis ball on the table - inside the toy box on the table in the child's room.",
+    "scene": "house_single_floor",
+    "rooms": [
+      "childs_room"
+    ],
+    "train_start": 0
+  },
+  {
+    "id": "picking_up_trash",
+    "label": "Picking Up Trash",
+    "instruction": "Put the three cans of soda from the living room inside the trash can in the kitchen.",
+    "scene": "house_double_floor_lower",
+    "rooms": [
+      "kitchen",
+      "living_room"
+    ],
+    "train_start": 0
+  },
+  {
+    "id": "polishing_shoes",
+    "label": "Polishing Shoes",
+    "instruction": "Polishing Shoes",
+    "scene": "hotel_suite_large",
+    "rooms": [
+      "bedroom"
+    ],
+    "train_start": 1
+  },
+  {
+    "id": "preparing_lunch_box",
+    "label": "Preparing Lunch Box",
+    "instruction": "Put both apple halves, the club sandwich, and the chocolate chip cookie from the chopping board on the kitchen countertop into the packing box on the countertop. Then take the bottle of tea out of the refrigerator, put it into the same box, and close the refrigerator when you're done.",
+    "scene": "house_single_floor",
+    "rooms": [
+      "kitchen"
+    ],
+    "train_start": 0
+  },
+  {
+    "id": "put_together_a_basic_pruning_kit",
+    "label": "Put Together A Basic Pruning Kit",
+    "instruction": "Put Together A Basic Pruning Kit",
+    "scene": "house_double_floor_lower",
+    "rooms": [
+      "garage"
+    ],
+    "train_start": 1
+  },
+  {
+    "id": "putting_away_Halloween_decorations",
+    "label": "Putting Away Halloween Decorations",
+    "instruction": "Place each of the two pumpkins and all three candles from the living room inside a cabinet in the living room (use any cabinet), then make sure every cabinet is closed, and position the cauldron so it is next to a table in the living room.",
+    "scene": "house_double_floor_lower",
+    "rooms": [
+      "living_room"
+    ],
+    "train_start": 0
+  },
+  {
+    "id": "putting_away_toys",
+    "label": "Putting Away Toys",
+    "instruction": "Putting Away Toys",
+    "scene": "house_single_floor",
+    "rooms": [
+      "dining_room",
+      "living_room"
+    ],
+    "train_start": 1
+  },
+  {
+    "id": "putting_dirty_dishes_in_sink",
+    "label": "Putting Dirty Dishes In Sink",
+    "instruction": "Putting Dirty Dishes In Sink",
+    "scene": "restaurant_diner",
+    "rooms": [
+      "kitchen",
+      "dining_room"
+    ],
+    "train_start": 1
+  },
+  {
+    "id": "putting_dishes_away_after_cleaning",
+    "label": "Putting Dishes Away After Cleaning",
+    "instruction": "In the kitchen, gather all eight plates from the two countertops, place them all inside a single cabinet (either one), and make sure all cabinets are closed when you're done.",
+    "scene": "house_single_floor",
+    "rooms": [
+      "kitchen"
+    ],
+    "train_start": 0
+  },
+  {
+    "id": "putting_shoes_on_rack",
+    "label": "Putting Shoes On Rack",
+    "instruction": "Pick up the two gym shoes and the two sandals from the corridor floor and place them onto the hallstand (shoe rack) in the corridor, making sure they are on the rack and not on the floor. Arrange them so the two gym shoes are next to each other and the two sandals are next to each other.",
+    "scene": "house_double_floor_lower",
+    "rooms": [
+      "corridor"
+    ],
+    "train_start": 0
+  },
+  {
+    "id": "putting_up_Christmas_decorations_inside",
+    "label": "Putting Up Christmas Decorations Inside",
+    "instruction": "In the living room, take the wreath, three candy canes, and two pillar candles out of the wicker basket. Place the wreath and two of the candy canes on the same living-room sofa. Put the remaining candy cane on top of a dining-room table. Put both pillar candles together on top of one dining-room table (they can share the same table). Finally, place all three gift boxes under or right next to the Christmas tree in the living room.",
+    "scene": "house_single_floor",
+    "rooms": [
+      "kitchen",
+      "living_room"
+    ],
+    "train_start": 0
+  },
+  {
+    "id": "re_shelving_library_books",
+    "label": "Re Shelving Library Books",
+    "instruction": "Re Shelving Library Books",
+    "scene": "house_double_floor_upper",
+    "rooms": [
+      "living_room"
+    ],
+    "train_start": 1
+  },
+  {
+    "id": "rearrange_your_room",
+    "label": "Rearrange Your Room",
+    "instruction": "Rearrange Your Room",
+    "scene": "hotel_suite_large",
+    "rooms": [
+      "bedroom",
+      "bathroom"
+    ],
+    "train_start": 1
+  },
+  {
+    "id": "rearranging_kitchen_furniture",
+    "label": "Rearranging Kitchen Furniture",
+    "instruction": "Move the toaster, food processor, and French press from the kitchen countertop into the same kitchen cabinet, and make sure that cabinet is closed at the end.",
+    "scene": "house_double_floor_lower",
+    "rooms": [
+      "kitchen"
+    ],
+    "train_start": 0
+  },
+  {
+    "id": "scrubbing_bathroom_floor",
+    "label": "Scrubbing Bathroom Floor",
+    "instruction": "Scrubbing Bathroom Floor",
+    "scene": "house_single_floor",
+    "rooms": [
+      "bathroom"
+    ],
+    "train_start": 1
+  },
+  {
+    "id": "set_up_a_coffee_station_in_your_kitchen",
+    "label": "Set Up A Coffee Station In Your Kitchen",
+    "instruction": "Set up a coffee station on the kitchen countertop: keep the coffee maker on the countertop, move the bottle of coffee from the kitchen shelf to the counter next to the coffee maker, place a paper coffee filter on top of the coffee maker, put the saucer next to the coffee maker with the coffee cup on the saucer, and place the electric kettle next to the coffee maker.",
+    "scene": "house_single_floor",
+    "rooms": [
+      "kitchen"
+    ],
+    "train_start": 0
+  },
+  {
+    "id": "setting_mousetraps",
+    "label": "Setting Mousetraps",
+    "instruction": "Take the four mousetraps from the cabinet in the bathroom and place them on the bathroom floor. Make sure all four end up on the same floor surface, and ensure that at least two of them are either under or directly next to the same bathroom sink.",
+    "scene": "house_double_floor_upper",
+    "rooms": [
+      "bathroom"
+    ],
+    "train_start": 0
+  },
+  {
+    "id": "setting_the_fire",
+    "label": "Setting The Fire",
+    "instruction": "In the living room, place the newspaper from the table into the wood fireplace, then put both pieces of firewood from the floor on top of the newspaper. Use the cigar lighter to ignite any one of the items so that the whole pile catches fire, and then turn the lighter off.",
+    "scene": "house_double_floor_lower",
+    "rooms": [
+      "living_room"
+    ],
+    "train_start": 0
+  },
+  {
+    "id": "setting_the_table",
+    "label": "Setting The Table",
+    "instruction": "Setting The Table",
+    "scene": "house_single_floor",
+    "rooms": [
+      "dining_room",
+      "kitchen"
+    ],
+    "train_start": 1
+  },
+  {
+    "id": "setup_a_bar_for_a_cocktail_party",
+    "label": "Setup A Bar For A Cocktail Party",
+    "instruction": "Setup A Bar For A Cocktail Party",
+    "scene": "restaurant_diner",
+    "rooms": [
+      "bar"
+    ],
+    "train_start": 1
+  },
+  {
+    "id": "slicing_vegetables",
+    "label": "Slicing Vegetables",
+    "instruction": "From the refrigerator in the kitchen, take out the two bell peppers, the two beets, and the zucchini. Then, on either chopping board on the countertop, use the parer to dice all of them so that only diced bell pepper, diced beet, and diced zucchini remain. Make sure the refrigerator is closed when you finish.",
+    "scene": "house_single_floor",
+    "rooms": [
+      "kitchen"
+    ],
+    "train_start": 0
+  },
+  {
+    "id": "sorting_books_on_shelf",
+    "label": "Sorting Books On Shelf",
+    "instruction": "Sorting Books On Shelf",
+    "scene": "house_double_floor_upper",
+    "rooms": [
+      "living_room"
+    ],
+    "train_start": 1
+  },
+  {
+    "id": "sorting_bottles_cans_and_paper",
+    "label": "Sorting Bottles Cans And Paper",
+    "instruction": "Sorting Bottles Cans And Paper",
+    "scene": "house_double_floor_lower",
+    "rooms": [
+      "kitchen"
+    ],
+    "train_start": 1
+  },
+  {
+    "id": "sorting_household_items",
+    "label": "Sorting Household Items",
+    "instruction": "From the two baskets on the bedroom floor, take out the items and organize them in the bathroom: place both detergent bottles under the bathroom sink next to each other; put the box of sanitary napkins on the bathroom shelf; set the soap dispenser on the sink; make sure the cup remains on the sink; put both the toothpaste tube and the toothbrush inside the cup.",
+    "scene": "house_single_floor",
+    "rooms": [
+      "bedroom",
+      "bathroom"
+    ],
+    "train_start": 0
+  },
+  {
+    "id": "sorting_vegetables",
+    "label": "Sorting Vegetables",
+    "instruction": "Sort the vegetables from the two wicker baskets on the kitchen floor into the mixing bowls on the kitchen countertop: put all three bok choy and all three Vidalia onions together into one mixing bowl; put both leeks and both broccoli together into a second mixing bowl; and put all three sweet corn into a third mixing bowl.",
+    "scene": "house_single_floor",
+    "rooms": [
+      "kitchen"
+    ],
+    "train_start": 0
+  },
+  {
+    "id": "spraying_for_bugs",
+    "label": "Spraying For Bugs",
+    "instruction": "Pick up the pesticide atomizer in the garden and spray insectifuge to fully cover both potted plants in the garden.",
+    "scene": "house_double_floor_lower",
+    "rooms": [
+      "garden"
+    ],
+    "train_start": 0
+  },
+  {
+    "id": "spraying_fruit_trees",
+    "label": "Spraying Fruit Trees",
+    "instruction": "In the garden, pick up the pesticide atomizer on the floor and spray pesticide onto both trees until each tree trunk is fully covered.",
+    "scene": "house_double_floor_lower",
+    "rooms": [
+      "garden"
+    ],
+    "train_start": 0
+  },
+  {
+    "id": "stacking_wood",
+    "label": "Stacking Wood",
+    "instruction": "Stacking Wood",
+    "scene": "house_single_floor",
+    "rooms": [
+      "garden"
+    ],
+    "train_start": 1
+  },
+  {
+    "id": "store_batteries",
+    "label": "Store Batteries",
+    "instruction": "Store Batteries",
+    "scene": "Rs_int",
+    "rooms": [
+      "bedroom",
+      "entryway",
+      "kitchen",
+      "living_room"
+    ],
+    "train_start": 1
+  },
+  {
+    "id": "store_honey",
+    "label": "Store Honey",
+    "instruction": "Store Honey",
+    "scene": "Rs_int",
+    "rooms": [
+      "bedroom",
+      "entryway",
+      "kitchen",
+      "living_room"
+    ],
+    "train_start": 1
+  },
+  {
+    "id": "store_produce",
+    "label": "Store Produce",
+    "instruction": "Store Produce",
+    "scene": "restaurant_diner",
+    "rooms": [
+      "kitchen"
+    ],
+    "train_start": 1
+  },
+  {
+    "id": "storing_food",
+    "label": "Storing Food",
+    "instruction": "Put away all the food on the kitchen countertop by storing it inside the kitchen cabinets: move the two boxes of oatmeal, two bags of chips, two bottles of olive oil, and two jars of sugar from the countertop into the kitchen cabinets (each item can go into either cabinet).",
+    "scene": "house_single_floor",
+    "rooms": [
+      "kitchen"
+    ],
+    "train_start": 0
+  },
+  {
+    "id": "sweeping_garage",
+    "label": "Sweeping Garage",
+    "instruction": "Sweeping Garage",
+    "scene": "house_double_floor_lower",
+    "rooms": [
+      "garage"
+    ],
+    "train_start": 1
+  },
+  {
+    "id": "thawing_frozen_food",
+    "label": "Thawing Frozen Food",
+    "instruction": "Thawing Frozen Food",
+    "scene": "house_double_floor_lower",
+    "rooms": [
+      "kitchen"
+    ],
+    "train_start": 1
+  },
+  {
+    "id": "tidying_bathroom",
+    "label": "Tidying Bathroom",
+    "instruction": "Tidying Bathroom",
+    "scene": "hotel_suite_large",
+    "rooms": [
+      "bathroom"
+    ],
+    "train_start": 1
+  },
+  {
+    "id": "tidying_bedroom",
+    "label": "Tidying Bedroom",
+    "instruction": "In the bedroom, move the book from the bed onto either nightstand, and place the two sandals side by side next to the bed.",
+    "scene": "house_single_floor",
+    "rooms": [
+      "bedroom"
+    ],
+    "train_start": 0
+  },
+  {
+    "id": "tidying_living_room",
+    "label": "Tidying Living Room",
+    "instruction": "Tidying Living Room",
+    "scene": "house_double_floor_upper",
+    "rooms": [
+      "living_room"
+    ],
+    "train_start": 1
+  },
+  {
+    "id": "turning_on_radio",
+    "label": "Turning On Radio",
+    "instruction": "Turn on the radio receiver that's on the table in the living room.",
+    "scene": "house_double_floor_lower",
+    "rooms": [
+      "living_room"
+    ],
+    "train_start": 0
+  },
+  {
+    "id": "turning_out_all_lights_before_sleep",
+    "label": "Turning Out All Lights Before Sleep",
+    "instruction": "Turning Out All Lights Before Sleep",
+    "scene": "house_single_floor",
+    "rooms": [
+      "corridor",
+      "utility_room",
+      "childs_room",
+      "dining_room",
+      "bedroom",
+      "kitchen",
+      "living_room",
+      "bathroom"
+    ],
+    "train_start": 1
+  },
+  {
+    "id": "unloading_the_car",
+    "label": "Unloading The Car",
+    "instruction": "Unloading The Car",
+    "scene": "house_double_floor_lower",
+    "rooms": [
+      "garage",
+      "living_room"
+    ],
+    "train_start": 1
+  },
+  {
+    "id": "vacuuming_floors",
+    "label": "Vacuuming Floors",
+    "instruction": "Vacuuming Floors",
+    "scene": "house_double_floor_upper",
+    "rooms": [
+      "bedroom"
+    ],
+    "train_start": 1
+  },
+  {
+    "id": "wash_a_baseball_cap",
+    "label": "Wash A Baseball Cap",
+    "instruction": "Wash the two baseball caps on the countertop in the utility room using the washer until they are no longer dirty.",
+    "scene": "house_single_floor",
+    "rooms": [
+      "utility_room"
+    ],
+    "train_start": 0
+  },
+  {
+    "id": "wash_dog_toys",
+    "label": "Wash Dog Toys",
+    "instruction": "In the utility room, take the two teddy toys, the tennis ball, and the softball out of the cabinet and wash them in the washer so that both teddies are free of dirt and dust, the tennis ball has no debris, and the softball has no dirt.",
+    "scene": "house_single_floor",
+    "rooms": [
+      "utility_room"
+    ],
+    "train_start": 0
+  }
+]

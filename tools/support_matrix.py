@@ -4,7 +4,8 @@ import argparse
 from pathlib import Path
 
 from alpha_gym import list_envs, list_tasks
-from alpha_gym.envs.catalog import BEHAVIOR, CLASSIC_LIBERO, DISPLAY, LIBERO, ROBOCASA, agent_capability
+from alpha_gym.catalog import ALIASES, COMPOSE, EXTERNAL
+from alpha_gym.catalog.native import DISPLAY
 
 README = Path(__file__).resolve().parents[1] / "README.md"
 START = "<!-- alpha-gym:environments -->"
@@ -12,24 +13,25 @@ END = "<!-- alpha-gym:end -->"
 
 
 def table():
-    yield "| 环境 ID | 机器人 | 任务 | 指令录制 |"
-    yield "|---|---|---|---|"
-    for env_id in list_envs():
-        if env_id in (CLASSIC_LIBERO, LIBERO, ROBOCASA):
-            tasks = []
-            summary = "由独立运行环境发现"
-        elif env_id == BEHAVIOR:
-            tasks = []
-            summary = f"{len(list_tasks(env_id))} 个官方任务"
+    yield "| Environment | Robot | Playground | Benchmark |"
+    yield "| --- | --- | --- | --- |"
+    for name in list_envs():
+        robot = DISPLAY[ALIASES[name]][2].split(" (")[0]
+        if name == "dual_franka":
+            presets = f"Free play, block transfer, {len(list_tasks(name)) - 2} historical programs"
+            protocol = f"`{COMPOSE}` · {len(list_tasks(COMPOSE))} programs"
+        elif name in EXTERNAL:
+            presets = {
+                "libero_pro": "Seeded reset",
+                "robocasa365": "Custom kitchens and 48 exploration tasks",
+                "behavior_1k": "Train and public development",
+            }.get(name, "—")
+            benchmark = EXTERNAL[name]
+            protocol = f"`{benchmark}` · {len(list_tasks(benchmark))} tasks"
         else:
-            tasks = list_tasks(env_id)
-            summary = "、".join(f"`{task}`" for task in tasks)
-        agents = []
-        for task in tasks:
-            if capability := agent_capability(env_id, task):
-                mode = capability.get("when", {}).get("value")
-                agents.append(f"`{task}`" + (f" ({mode})" if mode else ""))
-        yield f"| `{env_id}` | {DISPLAY[env_id][2]} | {summary} | {'、'.join(agents) or '仅手动'} |"
+            presets = ", ".join(t.replace("_", " ") for t in list_tasks(name))
+            protocol = "—"
+        yield f"| `{name}` | {robot} | {presets} | {protocol} |"
 
 
 def main():

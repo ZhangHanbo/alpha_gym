@@ -1,0 +1,9 @@
+recursive-include web *.js *.css *.html
+include docs/API.md docs/ARCHITECTURE.md docs/BATCH_EVALUATION.md docs/BENCHMARKS.md docs/CLI.md
+include docs/CONTROL_AND_EVALUATION_CONTRACT.md docs/ENVIRONMENTS.md docs/EXTERNAL_EVALUATION.md
+include docs/FRANKA_BENCHMARK.md docs/LIBERO.md docs/MIGRATION.md docs/MOBILE_PUSH.md
+include docs/RECORDING.md docs/REMOTE_WORKERS.md docs/REPORT.md docs/ROBOCASA.md docs/SETUP.md docs/THIRD_PARTY.md
+include tools/__init__.py tools/libero_catalog.py tools/libero_install.sh tools/index_remote_cases.py
+include tools/generate_robocasa365_catalog.py tools/support_matrix.py
+include tools/libero_classic/install.sh tools/libero_classic/requirements.txt
+include tools/libero_pro/install.sh tools/libero_pro/requirements.txt

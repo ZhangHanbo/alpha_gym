@@ -18,7 +18,7 @@ pytestmark = pytest.mark.skipif(
 def test_libero_pro_native_reset_step_and_rgbd():
     env_id = "benchmark.libero_pro"
     tasks = list_tasks(env_id)
-    assert len(tasks) == 80
+    assert len(tasks) == 160
     assert "libero_goal_swap/0" in tasks and "libero_10_task/9" in tasks
     with make_env(
         env_id,

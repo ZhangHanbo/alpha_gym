@@ -1,10 +1,12 @@
 import pickle
+from hashlib import sha256
 from types import SimpleNamespace
 from zipfile import ZipFile
 
 import numpy as np
 import pytest
 
+from alpha_gym import catalog
 from alpha_gym.envs import _libero_pro as libero_pro
 from alpha_gym.envs import list_tasks, make_env
 
@@ -52,7 +54,9 @@ class NativeEpisode:
 @pytest.fixture
 def backend(monkeypatch, tmp_path):
     bddl = tmp_path / "task.bddl"
-    bddl.touch()
+    bddl.write_bytes(b"task")
+    archive = tmp_path / "task.pruned_init"
+    archive.write_bytes(b"archive")
     suite = SimpleNamespace(n_tasks=10, get_task_bddl_file_path=lambda index: bddl)
     native = NativeEpisode()
     construction = []
@@ -61,10 +65,10 @@ def backend(monkeypatch, tmp_path):
 
     def make_native(path, horizon):
         construction.append((path, horizon))
-        return native, {"libero_revision": "libero-pin", "robosuite_revision": "robosuite-pin"}
+        return native
 
-    def saved_state(task_suite, index, instance):
-        loads.append((task_suite, index, instance))
+    def saved_state(path, instance):
+        loads.append((path, instance))
         return np.array([0.25, 0.75])
 
     def render_frame(env, camera, width, height, depth):
@@ -73,6 +77,19 @@ def backend(monkeypatch, tmp_path):
         return {"rgb": np.zeros((height, width, 3), dtype=np.uint8)}
 
     monkeypatch.setattr(libero_pro, "_catalog", lambda: dict.fromkeys(libero_pro._HORIZONS, lambda: suite))
+    monkeypatch.setattr(
+        catalog,
+        "task_entry",
+        lambda name, task: {
+            "label": NativeEpisode.language_instruction,
+            "revision": libero_pro.REVISION,
+            "robosuite_revision": libero_pro.ROBOSUITE_REVISION,
+            "horizon": 300,
+            "bddl_sha256": sha256(b"task").hexdigest(),
+            "states_sha256": sha256(b"archive").hexdigest(),
+        },
+    )
+    monkeypatch.setattr(libero_pro, "_state_path", lambda task_suite, index: archive)
     monkeypatch.setattr(libero_pro, "_make_native", make_native)
     monkeypatch.setattr(libero_pro, "_native_reset", lambda env: env.reset())
     monkeypatch.setattr(libero_pro, "_saved_state", saved_state)
@@ -81,6 +98,7 @@ def backend(monkeypatch, tmp_path):
         native=native,
         suite=suite,
         bddl=bddl,
+        archive=archive,
         construction=construction,
         loads=loads,
         frames=frames,
@@ -89,7 +107,7 @@ def backend(monkeypatch, tmp_path):
 
 def test_native_task_discovery_does_not_create_world_or_load_instances(backend):
     tasks = list_tasks(ENV_ID)
-    assert len(tasks) == len(set(tasks)) == 80
+    assert len(tasks) == len(set(tasks)) == 160
     expected = [f"libero_goal_swap/{index}" for index in range(10)]
     assert list_tasks(ENV_ID, suite="libero_goal_swap") == expected
     assert not backend.construction and not backend.loads
@@ -113,10 +131,13 @@ def test_saved_instance_seed_and_native_actions_are_independent(backend):
     with make_env(ENV_ID, task=TASK, instance=3) as env:
         observation, info = env.reset(seed=51)
         assert backend.construction == [(backend.bddl, 300)]
-        assert backend.loads == [(backend.suite, 0, 3)]
+        assert backend.loads == [(backend.archive, 3)]
         assert info["control_step"] == 0
         assert info["seed"] == 51 and info["instance"] == 3
-        assert info["libero_revision"] == "libero-pin" and info["robosuite_revision"] == "robosuite-pin"
+        assert (
+            info["libero_revision"] == libero_pro.REVISION
+            and info["robosuite_revision"] == libero_pro.ROBOSUITE_REVISION
+        )
         assert info["init_mode"] == "saved" and info["success"] is False
         assert observation["instruction"] == native.language_instruction
         assert observation["cameras"] == {} and not backend.frames
@@ -181,6 +202,7 @@ def test_native_success_takes_precedence_on_last_allowed_step(backend, success):
     ("task", "options", "message"),
     [
         ("libero_spatial/0", {"instance": 0}, "Unknown LIBERO-Pro task"),
+        ("libero_goal_swap/00", {"instance": 0}, "Unknown LIBERO-Pro task"),
         ("libero_goal_swap/10", {"instance": 0}, "Suite indices"),
         (TASK, {}, "explicit nonnegative integer instance"),
         (TASK, {"init_mode": "seeded", "instance": 0}, "cannot select a saved instance"),
@@ -191,3 +213,27 @@ def test_invalid_cases_fail_before_building_the_native_world(backend, task, opti
     with pytest.raises(ValueError, match=message):
         make_env(ENV_ID, task=task, **options)
     assert not backend.construction
+
+
+@pytest.mark.parametrize("asset,match", [("bddl", "bddl_sha256"), ("archive", "states_sha256")])
+def test_reject_changed_inputs_before_loading_world_or_state(backend, asset, match):
+    getattr(backend, asset).write_bytes(b"modified")
+    with pytest.raises(ValueError, match=match):
+        libero_pro.preflight(task=TASK, instance=0)
+    assert not backend.construction and not backend.loads
+
+
+def test_native_instruction_drift_closes_unpublished_case(backend):
+    backend.native.language_instruction = "Different task"
+    with pytest.raises(ValueError, match="instruction differs"):
+        make_env(ENV_ID, task=TASK, instance=0)
+    assert backend.native.closed
+
+
+def test_catalog_uses_perturbed_goal_instead_of_filename(backend):
+    tasks = libero_pro._task_descriptions()
+    assert tasks["libero_goal_task/0"] == "open the bottom drawer of the cabinet"
+    assert tasks["libero_goal_swap/0"] == "open the middle layer of the drawer"
+    assert tasks["libero_object_task/0"] == "pick the cream cheese and place it in the basket"
+    assert "libero_object_object/9" in tasks and "libero_10_lan/0" in tasks
+    assert not backend.construction and not backend.loads

@@ -3,12 +3,14 @@
 from __future__ import annotations
 
 import math
+import os
 import queue
 import threading
 import uuid
 from collections.abc import Callable
 from concurrent.futures import Future, ThreadPoolExecutor, TimeoutError
 from dataclasses import dataclass
+from pathlib import Path
 from time import monotonic
 from typing import Any, Protocol
 
@@ -134,7 +136,11 @@ class _Service(rpc.RemoteSimServicer):
             return pb.DescribeReply(
                 protocol_major=PROTOCOL_MAJOR,
                 boot_id=self.boot_id,
-                descriptor=encode(self.descriptor),
+                descriptor=encode(
+                    {**self.descriptor, "episode_busy": bool(self.episode_id)}
+                    if "managed" in self.descriptor
+                    else self.descriptor
+                ),
             )
         self._require(request.boot_id == self.boot_id, "BOOT_MISMATCH: restart and reconnect")
         if self.lease_deadline is not None and monotonic() >= self.lease_deadline:
@@ -243,6 +249,12 @@ def serve(
     pool = ThreadPoolExecutor(max_workers=4, thread_name_prefix="sim-rpc")
     try:
         service = _Service(provider, keep_alive=keep_alive, lease_seconds=lease_seconds)
+        managed = None
+        if config := os.environ.get("ALPHA_GYM_MANAGED_RUN"):
+            from .managed_runtime import WorkerStatus
+
+            managed = WorkerStatus(Path(config))
+            service.descriptor = {**service.descriptor, "managed": managed.identity}
         server = grpc.server(pool, options=CHANNEL_OPTIONS, maximum_concurrent_rpcs=4)
         rpc.add_RemoteSimServicer_to_server(service, server)
         port = server.add_insecure_port(endpoint)
@@ -252,6 +264,10 @@ def serve(
         if ready:
             ready(port, service.boot_id)
         while not service.closed and not (stop and stop.is_set()):
+            if managed is not None:
+                managed.update(service, port)
+                if service.closed:
+                    break
             try:
                 job = service.pending.get(timeout=0.1)
             except queue.Empty:

@@ -11,6 +11,8 @@ from typing import Any, BinaryIO
 
 import numpy as np
 
+from alpha_gym.core.cases import Case as PortableCase
+
 from .cases import Case
 from .rollout import ObservationMode, Policy, run_rollout, transient_failure
 
@@ -49,7 +51,7 @@ def _resume(stream: BinaryIO, fingerprint: str) -> dict[int, dict]:
         latest[row["index"]] = row
 
 
-def _attempt(case: Case, policy: Policy, mode: ObservationMode, max_steps: int) -> dict:
+def _attempt(case: Case | PortableCase, policy: Policy, mode: ObservationMode, max_steps: int) -> dict:
     # Never retry a policy exception, a known controller rejection or a native
     # outcome. A transport retry always opens a new episode.
     policy_failed = True
@@ -82,7 +84,7 @@ def _attempt(case: Case, policy: Policy, mode: ObservationMode, max_steps: int) 
 
 
 def run_batch(
-    cases: Sequence[Case],
+    cases: Sequence[Case | PortableCase],
     policy: Policy,
     *,
     policy_id: str,

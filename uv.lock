@@ -35,7 +35,7 @@ wheels = [
 
 [[package]]
 name = "alpha-gym"
-version = "0.6.0"
+version = "1.0.0"
 source = { editable = "." }
 dependencies = [
     { name = "numpy" },
@@ -155,8 +155,8 @@ requires-dist = [
     { name = "opencv-python-headless", marker = "extra == 'video'", specifier = ">=4.8,<5" },
     { name = "pillow", specifier = ">=10" },
     { name = "protobuf", marker = "extra == 'remote'", specifier = ">=6.31.1,<7" },
-    { name = "pyarrow", marker = "extra == 'all'", specifier = ">=15" },
-    { name = "pyarrow", marker = "extra == 'data'", specifier = ">=15" },
+    { name = "pyarrow", marker = "extra == 'all'", specifier = ">=15,<26" },
+    { name = "pyarrow", marker = "extra == 'data'", specifier = ">=15,<26" },
     { name = "pybullet", marker = "extra == 'pybullet'", specifier = "==3.2.7" },
     { name = "pymeshlab", marker = "extra == 'all'", specifier = ">=2023.12,<2025" },
     { name = "pymeshlab", marker = "extra == 'asset-build'", specifier = ">=2023.12,<2025" },

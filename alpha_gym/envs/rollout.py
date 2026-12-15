@@ -8,13 +8,16 @@ from copy import deepcopy
 from dataclasses import asdict, dataclass, replace
 from typing import Any, Literal, TextIO
 
-from . import (
+from alpha_gym.core.cases import Case as PortableCase
+from alpha_gym.core.contracts import (
     ActionSpec,
+    Info,
+    Observation,
     StepRejectedError,
     StepUncertainError,
     reset_identity,
 )
-from ._contract import Info, Observation
+
 from .cases import Case as Case
 
 Policy = Callable[[Observation, Info, ActionSpec], Any]
@@ -24,7 +27,7 @@ StopReason = Literal["native_end", "step_limit", "step_rejected", "step_uncertai
 
 @dataclass(frozen=True)
 class RolloutResult:
-    case: Case
+    case: Case | PortableCase
     action_contract: str
     action_frame: str
     steps: int
@@ -55,7 +58,7 @@ def transient_failure(error: BaseException) -> bool:
 
 
 def run_rollout(
-    case: Case, policy: Policy, *, max_steps: int, mode: ObservationMode = "diagnostic"
+    case: Case | PortableCase, policy: Policy, *, max_steps: int, mode: ObservationMode = "diagnostic"
 ) -> RolloutResult:
     """Run one reset, keeping authoritative scoring data separate from policy input.
 

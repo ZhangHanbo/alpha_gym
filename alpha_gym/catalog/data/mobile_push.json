@@ -1,0 +1,16 @@
+{
+  "sha256": "529404c4c6896a6cb5425ff83e9160194dd48d97e93032238a19e92b7e3aacb3",
+  "instances": [
+    {
+      "id": "same_room_house_upper_living_room_0_setup_a",
+      "group": "same_room",
+      "label": "House Upper Living Room 0 · Setup A"
+    },
+    {
+      "id": "cross_room_pomaria_1_kitchen_living_setup_a",
+      "group": "cross_room",
+      "label": "Pomaria 1 Kitchen Living · Setup A"
+    }
+  ],
+  "complete": false
+}

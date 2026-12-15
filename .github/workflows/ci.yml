@@ -78,7 +78,8 @@ jobs:
       - run: .venv/bin/python -m playwright install --with-deps chromium
       - run: |
           ALPHA_GYM_REQUIRE_BROWSER=1 .venv/bin/python -m pytest -q \
-            tests/e2e/test_interactive_recording_browser.py tests/e2e/test_native_recording_browser.py
+            tests/e2e/test_interactive_recording_browser.py tests/e2e/test_native_recording_browser.py \
+            tests/e2e/test_catalog_browser.py
 
   windows-wheel:
     runs-on: windows-2022

@@ -376,16 +376,19 @@ def test_measured_mobile_control_preserves_native_gRPC_ticks(episode, behavior_e
     assert audit.resets == [{0: 0}, {0: 0}]
 
 
-def test_behavior_dashboard_worker_matches_case_and_keeps_terminal_cameras(episode, behavior_endpoint):
+def test_behavior_dashboard_worker_matches_case_and_keeps_terminal_cameras(
+    episode, behavior_endpoint, tmp_path
+):
     from tools.replay_env_catalog import EnvRuntime
     from tools.replay_sim import LiveError, LiveManager
+    from tools.replay_take import load_take
 
     endpoint, thread = behavior_endpoint
     _, audit = episode
     runtime = EnvRuntime(
         Path(__file__).resolve().parents[2], remote_python=sys.executable, behavior_endpoint=endpoint
     )
-    manager = LiveManager(env_runtime=runtime)
+    manager = LiveManager(env_runtime=runtime, recording_root=tmp_path)
 
     def settled(session):
         deadline = monotonic() + 15
@@ -403,11 +406,13 @@ def test_behavior_dashboard_worker_matches_case_and_keeps_terminal_cameras(episo
         assert error.value.status == 409
         assert not audit.resets
 
-        session = manager.create(profile, task_id=CASE.task, options={"split": CASE.split, "instance": 10})[
-            "id"
-        ]
+        session = manager.create(
+            "behavior_1k", task_id=CASE.task, options={"split": CASE.split, "instance": 10}
+        )["id"]
         ready = settled(session)
         assert ready["state"] == "ready", ready
+        assert ready["viewer"]["mode"] == "onboard" and ready["recordingReady"]
+        assert ready["recording"] is None and len(audit.resets) == 1
         assert len(ready["holdAction"]) == 23
         assert ready["holdAction"][14] == ready["holdAction"][22] == 1
         manager.command(
@@ -440,7 +445,25 @@ def test_behavior_dashboard_worker_matches_case_and_keeps_terminal_cameras(episo
         assert viewed["state"] == "ended" and viewed["camera"] == "left_wrist"
         assert viewed["episode"]["controlStep"] == 1 and len(audit.actions) == 1
         manager.command(session, {"action": "reset", "controlToken": ended["controlToken"]})
-        assert settled(session)["episode"]["controlStep"] == 0
+        fresh = settled(session)
+        assert fresh["episode"]["controlStep"] == fresh["frameStep"] == 0
+        assert fresh["episodeId"] != ready["episodeId"]
+        assert not list(tmp_path.iterdir()) and len(audit.resets) == 2
+        displayed = manager.frame(session, version=fresh["frameVersion"])
+        manager.command(
+            session,
+            {
+                "action": "record_begin",
+                "controlToken": fresh["controlToken"],
+                "episodeId": fresh["episodeId"],
+                "frameVersion": fresh["frameVersion"],
+                "expectedStep": 0,
+            },
+        )
+        recording = settled(session)
+        take_id = recording["recording"]["id"]
+        assert (tmp_path / take_id / "frames" / "00000001.jpg").read_bytes() == displayed
+        assert recording["episodeId"] == fresh["episodeId"] and len(audit.resets) == 2
         values = np.linspace(-0.5, 0.5, 23, dtype=np.float32)
         manager.command(
             session,
@@ -451,8 +474,14 @@ def test_behavior_dashboard_worker_matches_case_and_keeps_terminal_cameras(episo
                 "values": values.tolist(),
             },
         )
-        assert settled(session)["state"] == "ended"
+        ended = settled(session)
+        assert ended["state"] == "ended" and ended["recording"] is None
+        assert ended["lastRecording"]["id"] == take_id and ended["lastRecording"]["reason"] == "terminated"
         np.testing.assert_array_equal(audit.actions[-1], values[None])
+        take = load_take(tmp_path, take_id)
+        assert take["steps"] == 1 and take["timeline"][0]["source"] == "native"
+        assert take["identity"]["case"]["instance"] == 10
+        assert [frame["step"] for frame in take["frames"]] == [0, 1]
         manager.delete(session)
         thread.join(timeout=5)
         assert not thread.is_alive()

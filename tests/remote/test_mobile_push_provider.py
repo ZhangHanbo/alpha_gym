@@ -513,9 +513,10 @@ def test_mobile_push_camera_uses_bounded_replicator_fallback_after_missing_rgb(m
         )
 
 
-def test_mobile_push_dashboard_converts_keyboard_to_native_targets(monkeypatch):
+def test_mobile_push_dashboard_converts_keyboard_to_native_targets(monkeypatch, tmp_path):
     from tools.replay_env_catalog import EnvRuntime
     from tools.replay_sim import LiveError, LiveManager
+    from tools.replay_take import load_take
 
     _mock_camera(monkeypatch, "topdown")
     with _loopback(monkeypatch, camera="topdown", keep_alive=True) as shared:
@@ -524,7 +525,7 @@ def test_mobile_push_dashboard_converts_keyboard_to_native_targets(monkeypatch):
             remote_python=sys.executable,
             autolife_endpoint=shared["endpoint"],
         )
-        manager = LiveManager(env_runtime=runtime)
+        manager = LiveManager(env_runtime=runtime, recording_root=tmp_path)
 
         def settled(session):
             deadline = monotonic() + 15
@@ -550,6 +551,8 @@ def test_mobile_push_dashboard_converts_keyboard_to_native_targets(monkeypatch):
             assert ready["state"] == "ready", ready
             assert ready["remoteReusable"] is True
             assert ready["camera"] == "topdown_rgb"
+            assert ready["viewer"]["mode"] == "fixed" and ready["recordingReady"]
+            assert ready["recording"] is None and not list(tmp_path.iterdir())
             assert manager.frame(session).startswith(b"\xff\xd8")
             assert len(ready["holdAction"]) == 2 * JOINT_COUNT
             assert ready["episode"]["success"] is None
@@ -578,14 +581,54 @@ def test_mobile_push_dashboard_converts_keyboard_to_native_targets(monkeypatch):
             manager.command(session, {"action": "reset", "controlToken": ended["controlToken"]})
             assert settled(session)["episode"]["controlStep"] == 0
             assert engine.ticks == 2
+            assert not list(tmp_path.iterdir())
             manager.delete(session)
+            deadline = monotonic() + 10
+            while manager.releasing and monotonic() < deadline:
+                sleep(0.02)
+            assert not manager.releasing
 
-            next_session = manager.create("playground.autolife", task_id="free_play")["id"]
+            next_session = manager.create("autolife", task_id="free_play")["id"]
             reopened = settled(next_session)
             assert reopened["state"] == "ready", reopened
             assert reopened["remoteReusable"] is True
             assert reopened["episode"]["controlStep"] == 0
             assert manager.frame(next_session).startswith(b"\xff\xd8")
+
+            def send(status, action, **fields):
+                manager.command(
+                    next_session,
+                    {
+                        "action": action,
+                        "controlToken": status["controlToken"],
+                        "expectedStep": status["step"],
+                        "episodeId": status["episodeId"],
+                        "frameVersion": status["frameVersion"],
+                        **fields,
+                    },
+                )
+                return settled(next_session)
+
+            moved = send(reopened, "move", forward=1)
+            assert moved["recordingNeedsReset"] and engine.ticks == 3
+            fresh = send(moved, "record_begin", reset=True)
+            assert fresh["episodeId"] != moved["episodeId"] and fresh["step"] == fresh["frameStep"] == 0
+            assert fresh["recordingReady"] and not list(tmp_path.iterdir())
+            displayed = manager.frame(next_session, version=fresh["frameVersion"])
+            recording = send(fresh, "record_begin")
+            assert recording["episodeId"] == fresh["episodeId"]
+            assert shared["engine"] is engine and engine.ticks == 3
+            take_id = recording["recording"]["id"]
+            assert (tmp_path / take_id / "frames" / "00000001.jpg").read_bytes() == displayed
+            captured = send(recording, "move", forward=1)
+            saved = send(captured, "record_save")
+            assert saved["recording"] is None and saved["lastRecording"]["id"] == take_id
+            assert saved["step"] == 1 and engine.ticks == 4
+            final = send(saved, "native", values=saved["holdAction"])
+            assert final["state"] == "ended" and engine.ticks == 5
+            take = load_take(tmp_path, take_id)
+            assert take["identity"]["case"]["env_id"] == "autolife"
+            assert take["steps"] == 1 and take["timeline"][0]["source"] == "keyboard"
             manager.delete(next_session)
         finally:
             manager.close()

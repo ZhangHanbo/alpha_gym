@@ -3,13 +3,13 @@
     "left": {
       "joints": 8,
       "links": 9,
-      "source": "C:\\Users\\yibo\\Documents\\openpi ui\\control_panel\\static\\assets\\flexiv\\flexiv_Rizon4_kinematics.urdf",
+      "source": "flexiv_Rizon4_kinematics.urdf",
       "source_sha256": "B7E03302AB362E7AC1DB9D666C6585CA3906670EAA7E944D1F545C30929D04FC"
     },
     "right": {
       "joints": 8,
       "links": 9,
-      "source": "C:\\Users\\yibo\\Documents\\openpi ui\\control_panel\\static\\assets\\flexiv\\flexiv_Rizon4R_kinematics.urdf",
+      "source": "flexiv_Rizon4R_kinematics.urdf",
       "source_sha256": "40EFA19FC4414179FD0E598A15F2901DC7AD9B14C3620598C3E380CAA4766FB4"
     }
   },
@@ -473,9 +473,9 @@
         -0.11546074599027634,
         -3.236294787711813e-08
       ],
-      "mtl": "C:\\Users\\yibo\\Documents\\blender动画制作\\urdf_exports\\r1_dual_flexiv_umi3\\meshes\\grippers\\left_gripper_base.mtl",
+      "mtl": "left_gripper_base.mtl",
       "mtl_sha256": "67A2D280764F4757C01557892AD80528A50FBB794BE1F5789F7ED820AC1C71AF",
-      "obj": "C:\\Users\\yibo\\Documents\\blender动画制作\\urdf_exports\\r1_dual_flexiv_umi3\\meshes\\grippers\\left_gripper_base.obj",
+      "obj": "left_gripper_base.obj",
       "sha256": "985919017EEF96BDE0575EE13B3B191D3202ABD53173E1586A1998D58F772BE8",
       "source_object_count": 108,
       "triangles": 1332827,
@@ -492,9 +492,9 @@
         -0.019000038504600525,
         -0.01351836882531643
       ],
-      "mtl": "C:\\Users\\yibo\\Documents\\blender动画制作\\urdf_exports\\r1_dual_flexiv_umi3\\meshes\\grippers\\left_gripper_moving_finger.mtl",
+      "mtl": "left_gripper_moving_finger.mtl",
       "mtl_sha256": "B1F4B707543905184D0D5C190D00CCA9D52C4F93ADAF3E71D0DBF1BDBE554561",
-      "obj": "C:\\Users\\yibo\\Documents\\blender动画制作\\urdf_exports\\r1_dual_flexiv_umi3\\meshes\\grippers\\left_gripper_moving_finger.obj",
+      "obj": "left_gripper_moving_finger.obj",
       "sha256": "3185CACB8B16178959FCEFD2EAF653C5CA139C8A740FD46F7DC4091D66C0431B",
       "source_object_count": 15,
       "triangles": 158650,
@@ -511,9 +511,9 @@
         -0.7096710801124573,
         -0.07092103362083435
       ],
-      "mtl": "C:\\Users\\yibo\\Documents\\blender动画制作\\urdf_exports\\r1_dual_flexiv_umi3\\meshes\\r1\\r1_rack.mtl",
+      "mtl": "r1_rack.mtl",
       "mtl_sha256": "D4CDAE111563929C85FC597C3FCEB73F44CE0483EF8EAFCC3383C9AA0F01945D",
-      "obj": "C:\\Users\\yibo\\Documents\\blender动画制作\\urdf_exports\\r1_dual_flexiv_umi3\\meshes\\r1\\r1_rack.obj",
+      "obj": "r1_rack.obj",
       "sha256": "79FE862694688143960BEB8AF4B4E95600FA9E63788F64DACD163649A6CE49B6",
       "source_object_count": 77,
       "triangles": 1055350,
@@ -530,9 +530,9 @@
         -0.032000016421079636,
         1.544884931092838e-08
       ],
-      "mtl": "C:\\Users\\yibo\\Documents\\blender动画制作\\urdf_exports\\r1_dual_flexiv_umi3\\meshes\\grippers\\right_gripper_base.mtl",
+      "mtl": "right_gripper_base.mtl",
       "mtl_sha256": "67A2D280764F4757C01557892AD80528A50FBB794BE1F5789F7ED820AC1C71AF",
-      "obj": "C:\\Users\\yibo\\Documents\\blender动画制作\\urdf_exports\\r1_dual_flexiv_umi3\\meshes\\grippers\\right_gripper_base.obj",
+      "obj": "right_gripper_base.obj",
       "sha256": "D6720F4A274AF21A303BD1E5A2A6CC32E33F53987C99A31059F1846A28CD96A7",
       "source_object_count": 108,
       "triangles": 1332827,
@@ -549,9 +549,9 @@
         -0.01900009997189045,
         -0.02276647835969925
       ],
-      "mtl": "C:\\Users\\yibo\\Documents\\blender动画制作\\urdf_exports\\r1_dual_flexiv_umi3\\meshes\\grippers\\right_gripper_moving_finger.mtl",
+      "mtl": "right_gripper_moving_finger.mtl",
       "mtl_sha256": "B1F4B707543905184D0D5C190D00CCA9D52C4F93ADAF3E71D0DBF1BDBE554561",
-      "obj": "C:\\Users\\yibo\\Documents\\blender动画制作\\urdf_exports\\r1_dual_flexiv_umi3\\meshes\\grippers\\right_gripper_moving_finger.obj",
+      "obj": "right_gripper_moving_finger.obj",
       "sha256": "64AED616823EE2A564F6F93931726BAC523734275F196AA0EBB7D859413B3294",
       "source_object_count": 15,
       "triangles": 158650,
@@ -607,7 +607,7 @@
     -1.1299999952316284
   ],
   "schema": "umi3.r1_dual_flexiv_umi3.visual_lod.v1",
-  "source_blend": "C:\\Users\\yibo\\Documents\\blender动画制作\\final_blender_files\\07_UMI3_WearableData_To_DualArm_SoftFinger_WristCamera_Room_Workcell.blend",
+  "source_blend": "07_UMI3_WearableData_To_DualArm_SoftFinger_WristCamera_Room_Workcell.blend",
   "source_blend_sha256": "1AFE8AB59F2086064BC8366BE61F441BABD7BAFAC70C3AC03A736F23EC81918A",
   "source_manifest_schema": "umi3.r1_dual_flexiv_umi3.urdf_export.v1",
   "source_manifest_sha256": "de904672404f3a3cbd7e5896fbe3d639ef90788616efce46d6424b3c5d426d1b",

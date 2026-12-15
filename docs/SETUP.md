@@ -1,13 +1,15 @@
 # Setup
 
+For the public catalog, task selection and runtime launchers, begin with [Install and run](ENVIRONMENTS.md). This guide covers advanced host provisioning.
+
 ## One wheel for Ubuntu and Windows
 
-Build with `uv build --wheel`. The resulting `alpha_gym-0.6.0-py3-none-any.whl`
+Build with `uv build --wheel`. The resulting `alpha_gym-1.0.0-py3-none-any.whl`
 installs on Ubuntu and Windows. Choose extras for the machine's role.
 
 | Machine | Install or provision | Launch or connect |
 |---|---|---|
-| Policy machine, Ubuntu or Windows | `python -m pip install 'dist/alpha_gym-0.6.0-py3-none-any.whl[remote]'` | `alpha_gym.remote.Client(endpoint)` or `alpha_gym.remote.connect(endpoint)` |
+| Policy machine, Ubuntu or Windows | `python -m pip install 'dist/alpha_gym-1.0.0-py3-none-any.whl[remote]'` | `alpha_gym.remote.Client(endpoint)` or `alpha_gym.remote.connect(endpoint)` |
 | PyBullet host, Ubuntu | Install the same wheel with `[pybullet,remote]` | `alpha-gym-pybullet --port 50051` |
 | Isaac Franka host, Windows | `tools/isaac/install_windows.ps1` or the wheel with `[isaac-render]` in a configured Isaac environment | `tools/isaac/launch_windows.ps1` |
 | MobilePush host, native Ubuntu with glibc 2.35 or newer | `tools/mobilepush/install.sh` | `tools/mobilepush/launch.sh` with the environment prefix and task config |
@@ -151,9 +153,9 @@ packages. Select the extras in each environment:
 ```bash
 uv build --wheel
 # PyBullet server
-pip install 'dist/alpha_gym-0.6.0-py3-none-any.whl[pybullet,remote]'
+pip install 'dist/alpha_gym-1.0.0-py3-none-any.whl[pybullet,remote]'
 # Remote client
-pip install 'dist/alpha_gym-0.6.0-py3-none-any.whl[remote]'
+pip install 'dist/alpha_gym-1.0.0-py3-none-any.whl[remote]'
 ```
 
 The low-level `alpha_gym.remote.Client` exposes `descriptor`, `reset(seed=...)`,
@@ -260,7 +262,7 @@ For wheel distribution, use the Alpha Gym wheel with `isaac-render`:
 ```bash
 uv build --wheel
 # In the separate Isaac Python 3.11 environment:
-pip install 'dist/alpha_gym-0.6.0-py3-none-any.whl[isaac-render]'
+pip install 'dist/alpha_gym-1.0.0-py3-none-any.whl[isaac-render]'
 ```
 
 From the repository root in Windows PowerShell:

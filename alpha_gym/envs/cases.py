@@ -7,34 +7,14 @@ from copy import deepcopy
 from dataclasses import dataclass, field
 from typing import Any
 
+from alpha_gym.core.cases import Case as PortableCase
+from alpha_gym.core.options import RECORDING_OPTIONS as RECORDING_OPTIONS
+from alpha_gym.core.options import RUNTIME_OPTIONS as RUNTIME_OPTIONS
+
 from . import Env, make_env
 from .catalog import AUTOLIFE, BEHAVIOR
 
 CASE_SCHEMA = "alpha_gym_case/v1"
-RUNTIME_OPTIONS = frozenset(
-    {"endpoint", "timeout", "reset_timeout", "source_root", "config_root", "robosuite_root"}
-)
-RECORDING_OPTIONS = frozenset(
-    {
-        "control_mode",
-        "direction",
-        "task_id",
-        "replica_index",
-        "instance",
-        "instance_id",
-        "archive_sha256",
-        "split",
-        "init_mode",
-        "horizon",
-        "max_episode_steps",
-        "cameras",
-        "camera_depths",
-        "image_size",
-        "camera_height",
-        "camera_width",
-        "seed",
-    }
-)
 
 
 @dataclass(frozen=True)
@@ -68,8 +48,12 @@ class Case:
         }
 
     @classmethod
-    def from_record(cls, record: Mapping[str, Any], *, runtime_options: dict | None = None) -> Case:
+    def from_record(
+        cls, record: Mapping[str, Any], *, runtime_options: dict | None = None
+    ) -> Case | PortableCase:
         """Read a portable case in a batch, optionally binding the local simulator."""
+        if isinstance(record, Mapping) and record.get("schema") == "alpha_gym_case/v2":
+            return PortableCase.from_record(record, runtime_options=runtime_options)
         if not isinstance(record, Mapping) or record.get("schema", CASE_SCHEMA) != CASE_SCHEMA:
             raise ValueError(f"Expected a {CASE_SCHEMA} case")
         if record.keys() - {"schema", "env_id", "task_id", "options", "seed"}:
@@ -86,7 +70,9 @@ class Case:
         return cls(env_id, record["task_id"], {**deepcopy(options), **overrides}, record.get("seed"))
 
     @classmethod
-    def from_recording(cls, identity: Mapping[str, Any], *, runtime_options: dict | None = None) -> Case:
+    def from_recording(
+        cls, identity: Mapping[str, Any], *, runtime_options: dict | None = None
+    ) -> Case | PortableCase:
         """Recreate the recorded reset without trusting a take to choose paths or endpoints."""
         return cls.from_record(cls.recording_request(identity), runtime_options=runtime_options)
 
@@ -102,6 +88,24 @@ class Case:
             reset.get("env_id", env_id) != env_id or reset.get("task_id", task_id) != task_id
         ):
             raise ValueError("The verified reset identity disagrees with the recorded case")
+        if identity.get("case", {}).get("schema") == "alpha_gym_case/v2":
+            case = PortableCase.from_record(identity["case"])
+            if (case.env_id, case.task_id, case.manifest_sha256) != (
+                env_id,
+                task_id,
+                reset.get("manifest_sha256"),
+            ):
+                raise ValueError("Recorded case does not match the verified v2 reset")
+            for key, value in {
+                "protocol_id": case.protocol_id,
+                "replica_index": case.instance,
+                "instance": case.instance,
+                "split": case.split,
+                "seed": case.seed,
+            }.items():
+                if key in reset and (value is not None or key == "split") and reset[key] != value:
+                    raise ValueError(f"Recorded case disagrees with reset {key}")
+            return case.record()
         options = dict(options)
         launch_seed = options.pop("seed", identity.get("seed"))
         if env_id == AUTOLIFE:
