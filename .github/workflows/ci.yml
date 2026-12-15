@@ -21,6 +21,7 @@ jobs:
       - run: .venv/bin/ruff check alpha_gym tests tools .github/scripts
       - run: .venv/bin/ruff format --check alpha_gym tests tools .github/scripts
       - run: .venv/bin/mypy alpha_gym
+      - run: .venv/bin/python -m tools.support_matrix --check
       - run: .venv/bin/pytest -q -m "not gpu"
       - run: uv build
       - name: Wheel-only smoke test
@@ -64,6 +65,20 @@ jobs:
           uv venv temp/isaac-wheel
           uv pip install --python temp/isaac-wheel/bin/python "$wheel[isaac-integration]"
           temp/isaac-wheel/bin/python -I .github/scripts/isaac_wheel_smoke.py
+
+  dashboard-browser:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.11"
+      - run: uv sync --frozen --extra dev
+      - run: uv pip install --python .venv/bin/python "playwright==1.66.0"
+      - run: .venv/bin/python -m playwright install --with-deps chromium
+      - run: |
+          ALPHA_GYM_REQUIRE_BROWSER=1 .venv/bin/python -m pytest -q \
+            tests/e2e/test_interactive_recording_browser.py tests/e2e/test_native_recording_browser.py
 
   windows-wheel:
     runs-on: windows-2022

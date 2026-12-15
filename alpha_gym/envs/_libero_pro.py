@@ -6,13 +6,14 @@ import os
 import pickle
 import subprocess
 from collections.abc import Iterator, Sequence
+from importlib import import_module
 from pathlib import Path
 from typing import Any
 from zipfile import ZipFile
 
 import numpy as np
 
-from ._contract import ActionSpec, Frame, Info, Observation, Transition
+from ._contract import ActionSpec, EnvCapabilities, Frame, Info, Observation, Transition
 
 _FAMILY_HORIZONS = {"goal": 300, "object": 280, "spatial": 220, "10": 520}
 _HORIZONS = {
@@ -170,7 +171,7 @@ def _native_reset(env: Any) -> dict[str, Any]:
     return env.env.reset()
 
 
-def _render_frame(env: Any, camera: str, width: int, height: int, with_depth: bool) -> Frame:
+def _offscreen_context(env: Any) -> Any:
     from robosuite.utils.binding_utils import MjRenderContextOffscreen
 
     sim = env.sim
@@ -178,6 +179,12 @@ def _render_frame(env: Any, camera: str, width: int, height: int, with_depth: bo
         context = MjRenderContextOffscreen(sim, device_id=env.env.render_gpu_device_id)
         context.vopt.geomgroup[0] = int(env.env.render_collision_mesh)
         context.vopt.geomgroup[1] = int(env.env.render_visual_mesh)
+    return sim._render_context_offscreen
+
+
+def _render_frame(env: Any, camera: str, width: int, height: int, with_depth: bool) -> Frame:
+    sim = env.sim
+    _offscreen_context(env)
     image = sim.render(camera_name=camera, width=width, height=height, depth=with_depth)
     rgb, depth = image if with_depth else (image, None)
     camera_id = sim.model.camera_name2id(camera)
@@ -203,6 +210,61 @@ def _render_frame(env: Any, camera: str, width: int, height: int, with_depth: bo
         if isinstance(array, np.ndarray):
             array.setflags(write=False)
     return frame
+
+
+def _render_overhead(env: Any, pan_x: float, pan_y: float, zoom: float) -> Frame:
+    from robosuite.utils.binding_utils import _MjSim_render_lock
+
+    mujoco = import_module("mujoco")
+    width, height = 640, 480
+    sim = env.sim
+    model = sim.model
+    camera_id = model.camera_name2id("birdview")
+    eye = np.array(sim.data.cam_xpos[camera_id], dtype=float, copy=True)
+    table_z = (
+        sim.data.site_xpos[model.site_name2id("table_top"), 2] if "table_top" in model.site_names else 0.0
+    )
+    distance = eye[2] - table_z
+    base_fov = float(model.cam_fovy[camera_id])
+    half_height = distance * np.tan(np.deg2rad(base_fov) / 2)
+    eye[:2] += (pan_x * half_height * width / height, pan_y * half_height)
+    camera = mujoco.MjvCamera()
+    camera.type = mujoco.mjtCamera.mjCAMERA_FREE
+    camera.azimuth = 90.0
+    camera.elevation = -90.0
+    camera.distance = distance
+    camera.lookat[:] = (eye[0], eye[1], table_z)
+    tangent = half_height / distance / zoom
+    with _MjSim_render_lock:
+        context = _offscreen_context(env)
+        context.gl_ctx.make_current()
+        if width > context.con.offWidth or height > context.con.offHeight:
+            context.update_offscreen_size(
+                max(width, context.con.offWidth), max(height, context.con.offHeight)
+            )
+        mujoco.mjv_updateScene(
+            model._model,
+            sim.data._data,
+            context.vopt,
+            context.pert,
+            camera,
+            mujoco.mjtCatBit.mjCAT_ALL,
+            context.scn,
+        )
+        # Zoom the spectator frustum at a safe altitude. The named camera
+        # model and robosuite's camera object remain untouched.
+        for lens in context.scn.camera:
+            lens.frustum_top = lens.frustum_near * tangent
+            lens.frustum_bottom = -lens.frustum_top
+        mujoco.mjr_render(mujoco.MjrRect(0, 0, width, height), context.scn, context.con)
+        rgb = np.ascontiguousarray(context.read_pixels(width, height)[::-1])
+    focal = height / (2 * tangent)
+    intrinsics = np.array(((focal, 0, width / 2), (0, focal, height / 2), (0, 0, 1)))
+    extrinsics = np.diag((1.0, -1.0, -1.0, 1.0))
+    extrinsics[:3, 3] = eye
+    for array in (rgb, intrinsics, extrinsics):
+        array.setflags(write=False)
+    return {"rgb": rgb, "intrinsics": intrinsics, "extrinsics": extrinsics, "frame": "world"}
 
 
 class _LiberoPro:
@@ -232,6 +294,7 @@ class _LiberoPro:
         self._provenance = provenance
         self._frames: dict[str, Frame] = {}
         self._control_step = 0
+        self._sim_time_origin = 0.0
 
     @property
     def action_spec(self) -> ActionSpec:
@@ -256,12 +319,14 @@ class _LiberoPro:
             self._native.set_init_state(self._state.copy())
         for _ in range(_SETTLE_STEPS):
             raw, _, _, _ = self._native.step(np.zeros(7))
+        self._sim_time_origin = float(self._native.sim.data.time)
         self._control_step = 0
         self._frames.clear()
         return self._observation(raw), {
             **self._provenance,
             "success": bool(self._native.check_success()),
             "control_step": 0,
+            "sim_time": 0.0,
             "horizon": self._horizon,
             "instance": self._instance,
             "init_mode": "saved" if self._instance is not None else "seeded",
@@ -285,6 +350,7 @@ class _LiberoPro:
                 **self._provenance,
                 "success": success,
                 "control_step": self._control_step,
+                "sim_time": float(self._native.sim.data.time) - self._sim_time_origin,
             },
         )
 
@@ -298,6 +364,18 @@ class _LiberoPro:
                 self._camera_depths,
             )
         return dict(self._frames[camera])
+
+    @property
+    def viewer_camera(self) -> bool:
+        model = getattr(self._native.sim, "model", None)
+        return "birdview" in getattr(model, "camera_names", ())
+
+    @property
+    def capabilities(self) -> EnvCapabilities:
+        return EnvCapabilities(viewer_camera=self.viewer_camera)
+
+    def render_view(self, pan_x: float, pan_y: float, zoom: float) -> Frame:
+        return _render_overhead(self._native, pan_x, pan_y, zoom)
 
     def close(self) -> None:
         self._native.close()

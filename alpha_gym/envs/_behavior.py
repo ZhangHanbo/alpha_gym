@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from copy import deepcopy
+
 import numpy as np
 
 from alpha_gym.simulations.isaac.behavior_challenge import (
@@ -19,8 +21,10 @@ from alpha_gym.simulations.isaac.behavior_challenge import (
     native_action,
     validate_seed,
 )
+from alpha_gym.simulations.isaac.behavior_challenge.mobile import MOBILE_CONTRACT, encode_action
 
-from ._contract import ActionSpec
+from ._contract import ActionSpec, EnvCapabilities
+from ._remote import propagate_step_error, reset_provenance
 
 
 def list_tasks(**options) -> list[str]:
@@ -41,6 +45,7 @@ class BehaviorEnv:
 
         self._client = Client(endpoint, timeout=timeout)
         self._frames: dict[str, dict] = {}
+        self._mobile_sample: dict | None = None
         try:
             descriptor = self._client.descriptor
             expected = {
@@ -64,25 +69,72 @@ class BehaviorEnv:
                 tuple(action["units"]),
             ) != (ACTION_CONTRACT, ACTION_DIM, ACTION_FRAME, "float32", ACTION_COMPONENTS, ACTION_UNITS):
                 raise ValueError("BEHAVIOR-1K server action contract differs from the stock R1Pro layout")
+            self._mobile_spec = descriptor.get("mobile_control")
+            if self._mobile_spec is not None and self._mobile_spec.get("contract") != MOBILE_CONTRACT:
+                raise ValueError("BEHAVIOR-1K server mobile control contract is unsupported")
         except Exception:
             self._client.channel.close()
             raise
 
     def _observation(self, observation: dict) -> dict:
+        sample = observation.get("r1pro_control_sample")
+        if self._mobile_spec is not None and not isinstance(sample, dict):
+            raise ValueError("BEHAVIOR-1K omitted the declared measured R1Pro control sample")
+        self._mobile_sample = sample
         self._frames = {name: dict(frame) for name, frame in observation["cameras"].items()}
-        return observation
+        return {key: value for key, value in observation.items() if key != "r1pro_control_sample"}
+
+    @property
+    def mobile_control_spec(self) -> dict | None:
+        return deepcopy(self._mobile_spec)
+
+    @property
+    def capabilities(self) -> EnvCapabilities:
+        available = (
+            self._mobile_spec is not None
+            and self._mobile_sample is not None
+            and not self._client.failed
+            and not self._client.closed
+        )
+        return EnvCapabilities(robot_state=available, mobile_control=available)
+
+    def _control_sample(self) -> tuple[dict, dict]:
+        if self._mobile_spec is None:
+            raise NotImplementedError("Start the stock BEHAVIOR-1K server with --mobile-control")
+        if self._mobile_sample is None or self._client.failed or self._client.closed:
+            raise RuntimeError("BEHAVIOR-1K needs an active measured control sample")
+        return self._mobile_spec, self._mobile_sample
+
+    def robot_state(self, name: str) -> dict:
+        _, sample = self._control_sample()
+        if name not in sample["states"]:
+            raise ValueError(f"Unknown stock BEHAVIOR-1K robot link {name!r}")
+        return deepcopy(sample["states"][name])
+
+    def encode_mobile_action(self, **command) -> np.ndarray:
+        spec, sample = self._control_sample()
+        return encode_action(spec, sample, **command)
 
     def reset(self, *, seed: int | None = None) -> tuple[dict, dict]:
         validate_seed(seed)
         self._frames.clear()
+        self._mobile_sample = None
         payload = self._client.reset(seed=0)
-        return self._observation(payload["observation"]), payload["info"]
+        return self._observation(payload["observation"]), {
+            **reset_provenance(self._client),
+            **payload["info"],
+        }
 
     def step(self, action: np.ndarray) -> tuple[dict, float, bool, bool, dict]:
+        from alpha_gym.remote import RemoteError
         from alpha_gym.remote.mapping import from_wire
 
         values = native_action(action)
-        payload = self._client.step(values, contract=ACTION_CONTRACT, frame=ACTION_FRAME)
+        try:
+            payload = self._client.step(values, contract=ACTION_CONTRACT, frame=ACTION_FRAME)
+        except RemoteError as error:
+            propagate_step_error(error)
+            raise
         result = from_wire(payload["result"])
         return (
             self._observation(result.observation),
@@ -101,6 +153,7 @@ class BehaviorEnv:
 
     def close(self) -> None:
         self._frames.clear()
+        self._mobile_sample = None
         if self._client.episode_id:
             self._client.close()
         elif not self._client.closed:

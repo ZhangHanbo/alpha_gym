@@ -428,6 +428,9 @@ class AirHandoverController:
                 orientation_tolerance_rad=0.15,
                 fixed_joint_servo=True,
                 exhaustive_ik=True,
+                # Keep the wrist aligned during descent. Independent joint
+                # saturation sweeps a fingertip through the presented cube.
+                synchronize_joints=True,
                 joint_rate_scale=0.35,
             )
         self.context.reason(

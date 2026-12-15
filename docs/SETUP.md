@@ -205,6 +205,14 @@ wall time can be slower. This script uses the `pybullet`, `remote` and `video`
 extras plus system ffmpeg / ffprobe. A loopback run validates the process and
 network boundary.
 
+RemoteSim servers started with `keep_alive=True` advertise `episode_lease_seconds`
+in `Describe`. A matching client opts in at reset and renews its episode while
+connected. On disconnect, the lease expires after 60 seconds by default. A new
+client can then reset the same worker, and the previous episode ID cannot move
+it. If the worker observes a disconnect while completing a write, it revokes
+that episode when the write settles. A provider fault still requires a worker
+restart. Older clients and servers keep their original close and reset behavior.
+
 To regenerate checked-in protobuf code, use the pinned code generator:
 
 ```bash
@@ -213,8 +221,8 @@ uv run --frozen --extra remote-codegen python -m tools.remote.generate_proto
 
 ## Isaac Franka integration (Windows service, WSL client)
 
-The Isaac integration targets Isaac Sim 5.1.0 / Python 3.11 and exposes the same
-five RPCs. It runs CPU PhysX and RTX RGB-D rendering on native Windows; WSL runs
+The Isaac integration targets Isaac Sim 5.1.0 / Python 3.11 and uses RemoteSim.
+It runs CPU PhysX and RTX RGB-D rendering on native Windows; WSL runs
 the client. Single and dual Franka diagnostic scenes contain a falling cube and
 a fixed camera. They are separate from the task benchmark and the
 OmniGibson/BEHAVIOR task lifecycle. See the

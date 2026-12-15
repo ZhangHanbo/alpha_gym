@@ -13,12 +13,12 @@ from alpha_gym.benchmarks.franka_dual_pnp.programs import MoveBlockTask
 from alpha_gym.benchmarks.franka_dual_pnp_compose.dataset import _implementation_contract
 from alpha_gym.benchmarks.franka_dual_pnp_compose.format import read_jsonl, sha256_file
 from alpha_gym.benchmarks.franka_dual_pnp_compose.npz import CachedNpzArchive
-from alpha_gym.benchmarks.franka_dual_pnp_compose.render import _scene_from_row
 from alpha_gym.benchmarks.franka_dual_pnp_compose.rollout import (
     ROLLOUT_RECIPE,
     _sample_initial_configuration,
     composition_sim_config,
 )
+from alpha_gym.benchmarks.franka_dual_pnp_compose.scene import scene_from_row
 from alpha_gym.simulations.runtime_v2 import ActionCommand
 
 
@@ -38,7 +38,7 @@ def replay_episode_commands(root: Path, episode: dict[str, Any]) -> dict[str, An
     path = root / episode["trajectory"]
     if sha256_file(path) != episode["trajectory_sha256"]:
         raise ValueError("trajectory bytes changed before replay")
-    scene = _scene_from_row(episode)
+    scene = scene_from_row(episode)
     trajectory = CachedNpzArchive(path)
     required = {
         "task_boundary_step",

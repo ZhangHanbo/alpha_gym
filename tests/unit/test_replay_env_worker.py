@@ -273,3 +273,65 @@ def test_behavior_absolute_axes_and_gripper_calibration():
     )
     controls.accept(moved)
     assert controls.hold(proprio, spec)[14] == -1
+
+
+def test_autolife_arm_selector_excludes_opposite_side():
+    spec = ActionSpec(AUTOLIFE, (2 * len(DOF_NAMES),), "float64", "joint")
+    controls = NativeControls(spec.contract)
+    named = {entry["id"]: entry.get("arm") for entry in controls.describe()["joints"]}
+    assert named["Joint_Left_Gripper"] == "left"
+    assert named["Joint_Right_Elbow"] == "right"
+    assert named["Joint_Neck_Roll"] is None
+    with pytest.raises(CommandError, match="selected arm"):
+        controls.move(
+            {"joint": "Joint_Right_Elbow", "direction": 1, "arm": "left"},
+            {"qpos": np.zeros(len(DOF_NAMES))},
+            spec,
+        )
+
+
+def test_robocasa_uses_the_native_encoder_for_axis_and_diagonal_commands(monkeypatch):
+    from alpha_gym.control.native import ROBOCASA
+
+    class Kitchen(_FakeEnv):
+        action_spec = ActionSpec(ROBOCASA, (12,), "float32", "joint")
+        mobile_control_spec = {"base_step_m": 0.012, "base_yaw_step_rad": 0.02}
+
+        def encode_mobile_action(self, *, base_delta):
+            self.delta = base_delta
+            return np.r_[np.zeros(7), [0.4, 0.45, -0.2], 0, 1]
+
+    kitchen = Kitchen()
+    monkeypatch.setattr(replay_env_worker, "make_env", lambda *args, **kwargs: kitchen)
+    session = replay_env_worker.EnvSession("benchmark.robocasa365", "OpenDrawer", {})
+    try:
+        session.command({"action": "move", "forward": 1, "strafe": 1, "turn": -1})
+        expected = 0.012 / np.sqrt(2)
+        np.testing.assert_allclose(kitchen.delta, [expected, expected, -0.02])
+        np.testing.assert_allclose(kitchen.steps[0][7:], [0.4, 0.45, -0.2, 0, 1])
+    finally:
+        session.close()
+
+
+def test_uncertain_remote_step_requests_a_new_client(monkeypatch):
+    class RemoteFixture(_FakeEnv):
+        def reset(self, *, seed):
+            obs, info = super().reset(seed=seed)
+            return obs, {**info, "boot_id": "station", "remote_lease_seconds": 60, "remote_reusable": True}
+
+        def step(self, action):
+            self.steps.append(action.copy())
+            raise TimeoutError("deadline expired")
+
+    env = RemoteFixture()
+    monkeypatch.setattr(replay_env_worker, "make_env", lambda *args, **kwargs: env)
+    session = replay_env_worker.EnvSession("benchmark.behavior_1k", "clean", {})
+    try:
+        with pytest.raises(CommandError, match="reconnect"):
+            session.command({"action": "native", "values": [0.0] * 7})
+        assert session.metadata()["recovery"] == "reconnect"
+        with pytest.raises(CommandError, match="reconnect"):
+            session.command({"action": "reset"})
+        assert len(env.steps) == 1
+    finally:
+        session.close()

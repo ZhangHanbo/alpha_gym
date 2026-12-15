@@ -46,6 +46,9 @@ class FakeLiveManager:
         session.update(state="ready", frameVersion=1)
         return session
 
+    def current(self):
+        return self.session
+
     def frame(self, session_id):
         return b"jpeg data" if self.status(session_id)["frameVersion"] else None
 
@@ -122,6 +125,31 @@ class ReplayServerTest(unittest.TestCase):
         )
         self.assertEqual(self.request("GET", "/api/outputs?path=missing")[0], 404)
 
+    def test_saved_take_plays_without_actions_or_verification(self):
+        take_id = "a" * 32
+        root = self.server.recording_root / take_id
+        root.mkdir(parents=True)
+        manifest = {
+            "schema": "alpha_gym.interactive_take.v1",
+            "id": take_id,
+            "identity": {},
+            "state": "saved",
+            "steps": 1,
+            "createdAt": "2026-12-13T00:00:00Z",
+        }
+        (root / "manifest.json").write_text(json.dumps(manifest))
+        frame = {"step": 1, "camera": "rgb", "path": "frames/00000001.jpg"}
+        (root / "frames.jsonl").write_text(json.dumps(frame) + "\n")
+        target = f"/api/recordings/takes/{take_id}"
+        status, _, body = self.request("GET", target)
+        self.assertEqual(status, 200)
+        saved = json.loads(body)
+        self.assertEqual(saved["frames"][0]["step"], 1)
+        self.assertNotIn("series", saved)
+        self.assertNotIn("timeline", saved)
+        self.assertEqual(self.request("POST", target + "/verify", payload={})[0], 404)
+        self.assertEqual(self.request("GET", target + "/episode.npz")[0], 404)
+
     def test_mp4_head_and_seek_ranges(self):
         self.outputs.mkdir()
         (self.outputs / "clip.MP4").write_bytes(b"0123456789")
@@ -145,6 +173,15 @@ class ReplayServerTest(unittest.TestCase):
                 self.assertEqual(int(headers["Content-Length"]), len(expected))
         status, headers, body = self.request("GET", target, headers={"Range": "bytes=10-"})
         self.assertEqual((status, headers["Content-Range"], body), (416, "bytes */10", b""))
+
+    def test_dashboard_assets_are_bound_to_the_running_server(self):
+        status, _, body = self.request("GET", "/api/dashboard")
+        self.assertEqual(status, 200)
+        build = json.loads(body)
+        self.assertEqual(build["apiVersion"], 2)
+        (self.root / "web" / "index.html").write_text("<title>Different build</title>")
+        self.assertEqual(self.request("GET", "/")[2], b"<title>Replay</title>")
+        self.assertEqual(json.loads(self.request("GET", "/api/dashboard")[2])["build"], build["build"])
 
     def test_static_and_recording_access_stay_inside_roots(self):
         self.outputs.mkdir()
@@ -179,6 +216,7 @@ class ReplayServerTest(unittest.TestCase):
     def test_live_routes_and_same_origin_writes(self):
         sessions = "/api/live/sessions"
         session = sessions + "/sample"
+        self.assertEqual(self.request("GET", "/api/live/session")[0], 204)
         status, _, body = self.request("GET", "/api/live/profiles")
         self.assertEqual((status, json.loads(body)), (200, {"profiles": self.manager.profiles()}))
         self.assertEqual(

@@ -15,6 +15,9 @@ dependencies = [
 
 [project.scripts]
 alpha-gym-eval = "alpha_gym.benchmarks.evaluation.runner:main"
+alpha-gym-rollout = "alpha_gym.envs.rollout:cli"
+alpha-gym-verify = "alpha_gym.recording.verify:cli"
+alpha-gym-export = "alpha_gym.recording.export:main"
 alpha-gym-build-flexiv-lod = "alpha_gym.asset_pipeline.flexiv_lod:main"
 alpha-gym-flexiv-rearrange = "alpha_gym.benchmarks.flexiv_rearrange.runner:main"
 alpha-gym-franka-dual-pnp-video = "alpha_gym.benchmarks.franka_dual_pnp.acceptance_video:main"
@@ -65,7 +68,7 @@ namespaces = false
 "alpha_gym.simulations.isaac.mobile_push" = ["data/*.yaml"]
 "alpha_gym.simulations.maniskill_replay" = ["uplook_scenes/*.json"]
 alpha_gym = [
-    "py.typed", "assets/provenance.yaml",
+    "control/trajectory.json", "py.typed", "assets/provenance.yaml",
     "assets/textures/*.png", "scenes/library/*.yaml",
     "assets/r1_dual_flexiv_umi3_lod_v1/**/*",
     "benchmarks/flexiv_rearrange/assets/*.srdf",

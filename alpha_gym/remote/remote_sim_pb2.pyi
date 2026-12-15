@@ -96,14 +96,16 @@ class DescribeReply(_message.Message):
     def __init__(self, protocol_major: _Optional[int] = ..., boot_id: _Optional[str] = ..., descriptor: _Optional[_Union[Value, _Mapping]] = ...) -> None: ...
 
 class ResetRequest(_message.Message):
-    __slots__ = ("boot_id", "expected_episode_id", "seed")
+    __slots__ = ("boot_id", "expected_episode_id", "seed", "lease_enabled")
     BOOT_ID_FIELD_NUMBER: _ClassVar[int]
     EXPECTED_EPISODE_ID_FIELD_NUMBER: _ClassVar[int]
     SEED_FIELD_NUMBER: _ClassVar[int]
+    LEASE_ENABLED_FIELD_NUMBER: _ClassVar[int]
     boot_id: str
     expected_episode_id: str
     seed: int
-    def __init__(self, boot_id: _Optional[str] = ..., expected_episode_id: _Optional[str] = ..., seed: _Optional[int] = ...) -> None: ...
+    lease_enabled: bool
+    def __init__(self, boot_id: _Optional[str] = ..., expected_episode_id: _Optional[str] = ..., seed: _Optional[int] = ..., lease_enabled: bool = ...) -> None: ...
 
 class StepRequest(_message.Message):
     __slots__ = ("boot_id", "episode_id", "expected_step", "command")
@@ -154,5 +156,17 @@ class Reply(_message.Message):
     def __init__(self, boot_id: _Optional[str] = ..., episode_id: _Optional[str] = ..., control_step: _Optional[int] = ..., physics_step: _Optional[int] = ..., sim_time: _Optional[float] = ..., payload: _Optional[_Union[Value, _Mapping]] = ...) -> None: ...
 
 class CloseReply(_message.Message):
+    __slots__ = ()
+    def __init__(self) -> None: ...
+
+class RenewLeaseRequest(_message.Message):
+    __slots__ = ("boot_id", "episode_id")
+    BOOT_ID_FIELD_NUMBER: _ClassVar[int]
+    EPISODE_ID_FIELD_NUMBER: _ClassVar[int]
+    boot_id: str
+    episode_id: str
+    def __init__(self, boot_id: _Optional[str] = ..., episode_id: _Optional[str] = ...) -> None: ...
+
+class RenewLeaseReply(_message.Message):
     __slots__ = ()
     def __init__(self) -> None: ...

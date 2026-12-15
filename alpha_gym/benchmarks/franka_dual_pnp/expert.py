@@ -58,6 +58,7 @@ class ClosedLoopDualFrankaExpert:
         *,
         frame_callback: FrameCallback | None = None,
         handover_strategy: str = "air",
+        execute_tick: Callable | None = None,
     ) -> None:
         if handover_strategy not in {"air", "table"}:
             raise ValueError("handover_strategy must be 'air' or 'table'")
@@ -74,6 +75,7 @@ class ClosedLoopDualFrankaExpert:
             task_getter=lambda: self.task,
             object_pose=self.object_pose,
             handover_strategy=handover_strategy,
+            execute_tick=execute_tick,
         )
 
         self.placement_controller = PlacementController(env, self.motion, self)

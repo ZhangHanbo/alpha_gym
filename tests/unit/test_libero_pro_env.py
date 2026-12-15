@@ -22,6 +22,7 @@ class NativeEpisode:
         self.resets = 0
         self.closed = False
         self.success = False
+        self.sim = SimpleNamespace(data=SimpleNamespace(time=0.0))
 
     def seed(self, seed):
         self.seeds.append(seed)
@@ -29,6 +30,7 @@ class NativeEpisode:
     def reset(self):
         self.resets += 1
         self.success = False
+        self.sim.data.time = 0.0
 
     def set_init_state(self, state):
         self.states.append(state.copy())
@@ -36,6 +38,7 @@ class NativeEpisode:
 
     def step(self, action):
         self.actions.append(action.copy())
+        self.sim.data.time += 0.05
         raw = {"robot0_joint_vel": np.zeros(7), "object_positions": np.ones(3)}
         return raw, 1.25, self.success, {"native": True}
 
@@ -124,6 +127,7 @@ def test_saved_instance_seed_and_native_actions_are_independent(backend):
         _, reward, terminated, truncated, info = env.step(action)
         assert reward == 1.25 and not terminated and not truncated
         assert info["native"] and info["control_step"] == 1
+        assert info["sim_time"] == pytest.approx(0.05)
         np.testing.assert_array_equal(native.actions[-1], action)
 
         env.reset(seed=52)
@@ -145,6 +149,9 @@ def test_seeded_mode_and_optional_cameras_use_one_frame_per_tick(backend):
         camera_depths=True,
     ) as env:
         observation, info = env.reset(seed=1)
+        assert not env.capabilities.viewer_camera
+        backend.native.sim.model = SimpleNamespace(camera_names=("birdview",))
+        assert env.capabilities.viewer_camera
         assert not backend.loads and not backend.native.states
         assert info["init_mode"] == "seeded" and info["instance"] is None
         assert set(observation["cameras"]) == {"robot0_eye_in_hand"}

@@ -14,7 +14,7 @@ body {
 }
 
 .shell {
-  width: min(72rem, calc(100% - 3rem));
+  width: min(84rem, calc(100% - 3rem));
   margin-inline: auto;
 }
 
@@ -29,7 +29,7 @@ body {
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 1rem;
-  padding-block: 1.25rem;
+  padding-block: 0.875rem;
 }
 
 .view-switch {
@@ -148,10 +148,10 @@ button:focus-visible,
 
 .workspace {
   display: grid;
-  grid-template-columns: minmax(15rem, 24%) minmax(0, 1fr);
+  grid-template-columns: minmax(20rem, 30%) minmax(0, 1fr);
   align-items: start;
-  gap: 1.25rem;
-  padding-block: 1.75rem;
+  gap: 1rem;
+  padding-block: 1rem;
 }
 
 .panel {
@@ -188,6 +188,24 @@ button:focus-visible,
 .file-browser > .panel-bar,
 .folder-path {
   border-bottom: 1px solid #dce3ee;
+}
+
+.file-browser .panel-bar:not(:first-child) {
+  border-top: 1px solid #dce3ee;
+}
+
+#take-list {
+  max-height: min(30rem, 43dvh);
+}
+
+.file-entry.take-entry {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.take-entry-caption {
+  color: #4f5d77;
+  font-size: 0.75rem;
 }
 
 .file-actions {
@@ -290,20 +308,8 @@ button.file-entry:hover,
   font-weight: 650;
 }
 
-.document-icon,
 .play-icon {
   flex: none;
-  width: 0.875rem;
-  height: 1rem;
-  margin-inline: 0.125rem;
-}
-
-.document-icon {
-  border: 1.5px solid currentColor;
-  border-radius: 0.125rem;
-}
-
-.play-icon {
   width: 0;
   height: 0;
   margin-inline: 0.25rem 0.125rem;
@@ -390,7 +396,8 @@ button.file-entry:hover,
 }
 
 video,
-.live-viewport img {
+.live-viewport img,
+.recorded-frame {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -444,10 +451,20 @@ video,
   outline-offset: 2px;
 }
 
-.simulator-field + .simulator-field,
-#simulator-launch-fields:not([hidden]),
-#simulator-launch-fields + .simulator-field:not([hidden]) {
-  margin-top: 0.75rem;
+.simulator-controls,
+#simulator-launch-fields:not([hidden]) {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+#simulator-launch-fields,
+#task-search-field,
+.simulator-task-field,
+.simulator-field:only-child,
+#manual-controls .simulator-field:has(+ [hidden]),
+#manual-controls [hidden] + .simulator-field {
+  grid-column: 1 / -1;
 }
 
 .simulator-field {
@@ -500,6 +517,11 @@ video,
   font-size: 0.875rem;
 }
 
+.camera-choice label {
+  flex: none;
+  white-space: nowrap;
+}
+
 .camera-choice select {
   min-height: 2rem;
   font-size: 0.875rem;
@@ -529,6 +551,91 @@ video,
 
 .simulator-status[data-error="true"] {
   color: #902b3c;
+}
+
+.agent-instruction {
+  display: grid;
+  gap: 0.375rem;
+}
+
+.agent-instruction label {
+  font-weight: 650;
+}
+
+.agent-instruction textarea {
+  width: 100%;
+  min-height: 3.75rem;
+  padding: 0.5rem 0.625rem;
+  border: 1px solid #cbd3e4;
+  border-radius: 0.375rem;
+  color: inherit;
+  font: inherit;
+  resize: vertical;
+}
+
+.agent-instruction textarea:disabled {
+  background: #f6f7fb;
+  color: #4f5d77;
+}
+
+.agent-instruction textarea:focus-visible,
+.take-playback input:focus-visible {
+  outline: 2px solid #353f91;
+  outline-offset: 2px;
+}
+
+.agent-instruction .simulator-actions {
+  margin-top: 0.125rem;
+}
+
+#agent-status[data-error="true"] {
+  color: #902b3c;
+}
+
+.take-playback {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.625rem;
+  padding: 1rem 1.125rem;
+  overflow-wrap: anywhere;
+}
+
+.take-playback-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.375rem 1rem;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+#take-play {
+  min-width: 5rem;
+  justify-content: center;
+}
+
+#take-position {
+  color: #4f5d77;
+}
+
+.take-playback-bar .camera-choice {
+  margin-left: auto;
+  padding: 0;
+}
+
+.take-playback-bar .camera-choice select {
+  width: auto;
+  max-width: min(16rem, 44vw);
+}
+
+.take-playback input[type="range"] {
+  width: 100%;
+  margin: 0;
+  accent-color: #353f91;
+}
+
+#recordings-view .viewport {
+  max-height: min(48rem, 60dvh);
 }
 
 .keyboard-panel h3 {
@@ -581,6 +688,49 @@ kbd {
   cursor: pointer;
 }
 
+.live-viewport {
+  overflow: hidden;
+}
+
+.live-viewport[data-pan="true"] {
+  cursor: grab;
+  touch-action: none;
+}
+
+.live-viewport[data-dragging="true"] {
+  cursor: grabbing;
+}
+
+.live-viewport img {
+  user-select: none;
+}
+
+.viewer-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.75rem;
+  padding: 0.4rem 1.125rem;
+  border-top: 1px solid #dce3ee;
+  background: #f6f7fb;
+  font-size: 0.875rem;
+}
+
+.viewer-tools p {
+  margin: 0;
+}
+
+.viewer-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+
+.viewer-buttons button {
+  min-inline-size: 2.25rem;
+  min-block-size: 2.25rem;
+}
+
 .live-viewport .message-detail {
   max-inline-size: 42rem;
   overflow-wrap: anywhere;
@@ -605,6 +755,11 @@ kbd {
   font-size: 0.875rem;
   line-height: 1.5;
   overflow-wrap: anywhere;
+}
+
+#live-recording-heading {
+  margin: 0 0 0.625rem;
+  font-size: 1rem;
 }
 
 .live-task-header {
@@ -711,12 +866,211 @@ kbd {
   font-variant-numeric: tabular-nums;
 }
 
+/* Lock the setup into a case summary while the camera is active. */
+#live-view .simulator-panel {
+  grid-area: controls;
+}
+
+#live-view .player {
+  grid-area: camera;
+}
+
+#live-recording {
+  grid-area: recording;
+}
+
+#live-view {
+  grid-template-areas:
+    "session session"
+    "recording camera"
+    "controls camera";
+  grid-template-rows: auto auto 1fr;
+}
+
+#live-view[data-open="false"] {
+  grid-template-columns: minmax(23rem, 45%) minmax(0, 1fr);
+  grid-template-areas:
+    "session session"
+    "controls camera"
+    "controls recording";
+}
+
+#live-view[data-open="true"] .simulator-panel:has(#manual-controls[hidden]):has(#keyboard-panel[hidden]):has(#simulator-remote-note[hidden]) {
+  border: 0;
+}
+
+#live-view[data-open="false"] #live-viewport {
+  max-height: 15rem;
+}
+
+#dashboard-build {
+  margin: 0 0 1rem;
+  text-align: right;
+  font-size: 0.75rem;
+}
+
+.session-bar {
+  z-index: 3;
+  position: sticky;
+  top: 0.375rem;
+  grid-area: session;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 1rem;
+  padding: 0.75rem 1rem;
+  box-shadow: 0 0.25rem 1rem #222a440c;
+}
+
+.session-case {
+  display: flex;
+  align-items: center;
+  gap: 0.675rem;
+  flex: 1 1 18rem;
+  min-width: 0;
+  font-size: 0.9rem;
+}
+
+.session-case strong {
+  font-weight: 625;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+#session-phase {
+  padding: 0.25rem 0.55rem;
+  border-radius: 0.375rem;
+  background: #edf0fc;
+  color: #353f91;
+  font-size: 0.8125rem;
+  font-weight: 650;
+}
+
+#live-view[data-phase="Recording"] #session-phase {
+  background: #fff0f0;
+  color: #9c2f3a;
+}
+
+#live-view:is([data-phase="Live"], [data-phase="Saved"]) #session-phase {
+  background: #e3f5ed;
+  color: #165e46;
+}
+
+.session-bar .simulator-actions,
+.session-bar .simulator-status {
+  margin: 0;
+}
+
+.session-bar .simulator-status {
+  flex-basis: 100%;
+}
+
+.session-bar .simulator-status:empty {
+  display: none;
+}
+
+#agent-pause:not(:disabled),
+#record-save:not(:disabled) {
+  background: #353f91;
+  border-color: #353f91;
+  color: #fff;
+}
+
+#agent-pause:not(:disabled):hover,
+#record-save:not(:disabled):hover {
+  background: #293271;
+}
+
+#stop-simulation {
+  color: #902b3c;
+}
+
+#live-recording-status {
+  white-space: nowrap;
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.runtime-box {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.75rem 1rem;
+  border-top: 1px solid #dce3ee;
+  font-size: 0.875rem;
+  color: #4f5d77;
+}
+
+.runtime-box > p {
+  flex: 1 1 15rem;
+  margin: 0;
+}
+
+.runtime-box details {
+  flex-basis: 100%;
+}
+
+.runtime-box summary {
+  cursor: pointer;
+}
+
+#simulator-remote-note {
+  padding: 0.75rem 1rem;
+  border-top: 1px solid #dce3ee;
+  margin: 0;
+}
+
+#diagnostic-list {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.375rem 1.5rem;
+  margin: 0.75rem 0 0;
+  font-size: 0.875rem;
+}
+
+#diagnostic-list dt {
+  color: #4f5d77;
+}
+
+#diagnostic-list dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.native-action-fields small {
+  display: block;
+  margin-top: 0.25rem;
+  font-size: 0.75rem;
+  color: #4f5d77;
+}
+
+[data-stale="true"] {
+  color: #81500a;
+  font-weight: 600;
+}
+
+#live-viewport {
+  max-height: min(52rem, 57dvh);
+}
+
+#viewer-gestures {
+  color: #4f5d77;
+}
+
+.viewer-buttons {
+  margin-inline-start: auto;
+}
+
 .visually-hidden {
   position: absolute;
   width: 1px;
   height: 1px;
   margin: -1px;
   padding: 0;
+  border: 0;
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
@@ -726,61 +1080,169 @@ kbd {
   display: none;
 }
 
-@media (max-width: 52rem) {
-  .workspace {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 1rem;
+@media (max-width: 60rem) {
+  .shell {
+    width: calc(100% - 1.5rem);
   }
 
-  .file-list {
+  .workspace, #live-view[data-open="false"] {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.75rem;
+    padding-block: 0.75rem;
+  }
+
+  .file-list, #take-list {
     max-height: 13rem;
   }
+
+  #live-view,
+  #live-view[data-open="false"] {
+    grid-template-rows: auto;
+    grid-template-areas: "session" "controls" "recording" "camera";
+  }
+
+  #live-view[data-open="true"] {
+    grid-template-areas: "session" "feed" "recording" "controls";
+  }
+
+  #live-view[data-open="true"] .player {
+    display: contents;
+  }
+
+  #live-view[data-open="true"] .camera-feed {
+    grid-area: feed;
+    overflow: hidden;
+  }
+
+  #live-view[data-open="true"] .player > * {
+    min-width: 0;
+    border: 1px solid #dce3ee;
+    border-radius: 0.875rem;
+    background: #fff;
+  }
+
+  .session-bar {
+    padding: 0.625rem 0.75rem;
+    top: 0;
+  }
+
+  #live-viewport {
+    max-height: 38dvh;
+  }
 }
 
-@media (min-width: 36.01rem) and (max-width: 52rem) {
-  .simulator-controls {
+@media (max-width: 42rem) {
+  .header-content {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.75rem;
+    gap: 0.625rem;
+    padding-block: 0.625rem;
   }
 
-  .simulator-controls .simulator-field,
-  .simulator-actions,
-  .simulator-status,
-  .simulator-note,
-  #simulator-launch-fields:not([hidden]),
-  #simulator-launch-fields + .simulator-field:not([hidden]) {
-    margin-top: 0;
+  .header-content > div {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
   }
 
-  #simulator-launch-fields:not([hidden]) {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.75rem;
+  h1 {
+    font-size: 1rem;
+    letter-spacing: -0.02em;
   }
 
-  #task-search-field,
-  #simulator-launch-fields,
-  #simulator-remote-note,
-  .simulator-task-field,
-  .simulator-actions,
-  .simulator-status {
-    grid-column: 1 / -1;
-  }
-}
-
-@media (max-width: 36rem) {
-  .shell {
-    width: calc(100% - 2rem);
+  .wordmark {
+    margin: 0;
+    font-size: 0.8125rem;
   }
 
-  .workspace {
-    padding-block: 1rem;
+  .view-switch {
+    flex-wrap: nowrap;
   }
 
-  .simulator-controls :is(select, input),
-  .native-action-fields input {
+  .view-switch button {
+    flex: 1 1 auto;
+    font-size: 0.8125rem;
+    padding: 0.5rem 0.25rem;
+  }
+
+  .session-bar .simulator-actions {
+    gap: 0.25rem;
+  }
+
+  .session-case strong {
+    display: -webkit-box;
+    white-space: normal;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+  }
+
+  .session-bar .simulator-actions button {
+    font-size: 0.8125rem;
+    padding-inline: 0.5rem;
+  }
+
+  .session-case {
+    flex-basis: 100%;
+    gap: 0.375rem;
+    font-size: 0.8125rem;
+  }
+
+  .simulator-controls, .keyboard-panel, .native-panel, .live-task-panel,
+  .take-playback, .panel-heading, .viewer-tools {
+    padding: 0.75rem;
+  }
+
+  .viewer-buttons {
+    margin-inline: 0;
+    gap: 0;
+  }
+
+  .viewer-buttons button {
+    min-width: 2rem;
+    min-height: 2.5rem;
+    padding-inline: 0.4375rem;
+  }
+
+  #viewer-gestures {
+    display: none;
+  }
+
+  .viewer-tools {
+    padding-block: 0.25rem;
+  }
+
+  #live-recording {
+    padding-block: 0.625rem;
+  }
+
+  #live-recording-heading {
+    margin-bottom: 0.25rem;
+  }
+
+  #live-view[data-open="true"] #live-recording-heading:has(+ form:not([hidden])) {
+    display: none;
+  }
+
+  .simulator-controls :is(select, input), .native-action-fields input {
     min-height: 2.75rem;
     font-size: 1rem;
+  }
+
+  #live-view .panel-bar {
+    justify-content: flex-start;
+    padding-inline: 0.625rem;
+  }
+
+  #live-view .panel-bar .panel-heading {
+    min-height: 0;
+    padding: 0.5rem 0;
+  }
+
+  #live-view .joint-selection {
+    font-size: 0.75rem;
+    padding: 0.25rem 0;
+  }
+
+  #live-view .camera-choice {
+    padding: 0.25rem 0;
   }
 }

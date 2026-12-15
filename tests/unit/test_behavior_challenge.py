@@ -228,12 +228,34 @@ def test_preflight_reports_missing_assets_without_loading_isaac(tmp_path, monkey
 
 
 @pytest.fixture
-def behavior_endpoint(episode):
+def behavior_endpoint(episode, monkeypatch, request):
     pytest.importorskip("grpc")
     from alpha_gym.remote.server import serve
     from alpha_gym.simulations.isaac.behavior_challenge.serve import BehaviorProvider
 
     world, _ = episode
+    mobile_control = getattr(request, "param", False)
+    if mobile_control:
+        from alpha_gym.simulations.isaac.behavior_challenge import mobile
+
+        world.case = Case("bringing_water", "train", 0)
+        world.native_instance = 0
+        robot = world.evaluator.instance_eval_states[0].env_accessor.robot
+        robot.trunk_control_idx = np.arange(4)
+        robot.arm_control_idx = {arm: np.arange(4 + 7 * i, 11 + 7 * i) for i, arm in enumerate(mobile.ARMS)}
+        robot.gripper_control_idx = {
+            arm: np.arange(18 + 2 * i, 20 + 2 * i) for i, arm in enumerate(mobile.ARMS)
+        }
+        robot.n_dof = 22
+        robot.joint_lower_limits = np.r_[np.full(18, -2), np.zeros(4)]
+        robot.joint_upper_limits = np.r_[np.full(18, 2), np.full(4, 0.05)]
+        robot.get_joint_positions = lambda: np.r_[np.zeros(18), np.full(4, 0.05)]
+        robot.get_position_orientation = lambda: ([1, 2, 0], [0, 0, 2**-0.5, 2**-0.5])
+        robot.root_link = SimpleNamespace(get_position_orientation=robot.get_position_orientation)
+        robot.get_eef_pose = lambda arm: ([1.2, 2, 0.8], [0, 0, 0, 1])
+        robot.is_grasping = lambda arm: SimpleNamespace(name="FALSE" if arm == "left" else "TRUE")
+        monkeypatch.setattr(mobile, "_world_jacobian", lambda *_: np.eye(6, 7))
+        world.mobile_control_spec = mobile.mobile_spec(robot, world.control_dt)
     ready = Event()
     stop = Event()
     ports: list[int] = []
@@ -245,7 +267,7 @@ def behavior_endpoint(episode):
     thread = Thread(
         target=serve,
         args=(lambda: BehaviorProvider(world), "127.0.0.1:0"),
-        kwargs={"ready": on_ready, "stop": stop},
+        kwargs={"ready": on_ready, "stop": stop, "keep_alive": mobile_control},
         daemon=True,
     )
     thread.start()
@@ -283,6 +305,7 @@ def test_remote_provider_with_public_client(episode, behavior_endpoint):
         env = make_env("benchmark.behavior_1k", **CASE.identity(), endpoint=endpoint, timeout=2)
         assert env.action_spec.shape == (23,)
         observation, info = env.reset()
+        assert not env.capabilities.mobile_control and not env.capabilities.robot_state
         assert (info["control_step"], info["physics_step"], info["sim_time"]) == (0, 0, 0.0)
         assert info["reward_available"] is False
         assert set(observation) == {"instruction", "proprioception", "cameras"}
@@ -308,6 +331,51 @@ def test_remote_provider_with_public_client(episode, behavior_endpoint):
     assert audit.closes == ["environment", "engine"]
 
 
+@pytest.mark.parametrize("behavior_endpoint", [True], indirect=True)
+def test_measured_mobile_control_preserves_native_gRPC_ticks(episode, behavior_endpoint):
+    from alpha_gym.envs import make_env
+
+    world, audit = episode
+    endpoint, thread = behavior_endpoint
+    with make_env("benchmark.behavior_1k", **world.case.identity(), endpoint=endpoint, timeout=2) as env:
+        observation, info = env.reset()
+        assert env.capabilities.mobile_control and env.capabilities.robot_state
+        assert env.mobile_control_spec["contract"] == "mobile_cartesian_delta/v1"
+        assert info["control_step"] == 0
+        assert set(observation) == {"instruction", "proprioception", "cameras"}
+        assert observation["cameras"]["head"]["frame"] == "world"
+        np.testing.assert_allclose(env.render("head")["extrinsics"][:3, 3], [1, 4, 0], atol=1e-12)
+        base = env.robot_state("base")
+        assert base["position"] == [1, 2, 0] and base["yaw_rad"] == pytest.approx(np.pi / 2)
+        assert env.robot_state("right") == {
+            "ee_pose_wxyz": [1.2, 2, 0.8, 1, 0, 0, 0],
+            "frame": "world",
+            "gripper_width_m": 0.1,
+            "native_grasp": "held",
+        }
+        with pytest.raises(ValueError, match="native per-tick rate"):
+            env.encode_mobile_action(base_delta=[1, 0, 0])
+        with pytest.raises(ValueError, match="Cartesian limit"):
+            env.encode_mobile_action(arm="right", translation_m=[1, 0, 0])
+        action = env.encode_mobile_action(
+            arm="right", translation_m=[0.01, 0, 0], base_delta=[0.005, 0, 0], gripper_widths={"right": 0.02}
+        )
+        assert audit.actions == [] and world.clock() == (0, 0, 0)
+        assert action[0] == pytest.approx(0.2)
+        assert action[15] == pytest.approx(0.01 / (1 + 0.02**2))
+        assert action[14] == 1 and action[22] == pytest.approx(-0.6)
+        _, _, terminated, _, info = env.step(action)
+        assert terminated and info["success"] and info["control_step"] == 1
+        np.testing.assert_array_equal(audit.actions[0], action[None])
+    assert thread.is_alive() and audit.closes == []
+    with make_env("benchmark.behavior_1k", **world.case.identity(), endpoint=endpoint, timeout=2) as env:
+        _, reset_info = env.reset()
+        assert reset_info["native_instance"] == 0
+        assert env.robot_state("base") == base
+        assert world.clock() == (0, 0, 0)
+    assert audit.resets == [{0: 0}, {0: 0}]
+
+
 def test_behavior_dashboard_worker_matches_case_and_keeps_terminal_cameras(episode, behavior_endpoint):
     from tools.replay_env_catalog import EnvRuntime
     from tools.replay_sim import LiveError, LiveManager
@@ -330,13 +398,10 @@ def test_behavior_dashboard_worker_matches_case_and_keeps_terminal_cameras(episo
 
     try:
         profile = "benchmark.behavior_1k"
-        wrong = manager.create(profile, task_id=CASE.task, options={"split": CASE.split, "instance": 11})[
-            "id"
-        ]
-        failed = settled(wrong)
-        assert failed["state"] == "error" and "instance" in failed["error"]
+        with pytest.raises(LiveError, match="instance") as error:
+            manager.create(profile, task_id=CASE.task, options={"split": CASE.split, "instance": 11})
+        assert error.value.status == 409
         assert not audit.resets
-        manager.delete(wrong)
 
         session = manager.create(profile, task_id=CASE.task, options={"split": CASE.split, "instance": 10})[
             "id"
@@ -345,22 +410,47 @@ def test_behavior_dashboard_worker_matches_case_and_keeps_terminal_cameras(episo
         assert ready["state"] == "ready", ready
         assert len(ready["holdAction"]) == 23
         assert ready["holdAction"][14] == ready["holdAction"][22] == 1
-        manager.command(session, {"action": "move", "forward": 1, "arm": "left"})
+        manager.command(
+            session,
+            {
+                "action": "move",
+                "controlToken": ready["controlToken"],
+                "expectedStep": 0,
+                "forward": 1,
+                "arm": "left",
+            },
+        )
         ended = settled(session)
         assert ended["state"] == "ended" and ended["episode"]["success"] is True
         assert len(audit.actions) == 1 and audit.actions[0][0, 0] > 0
         assert audit.actions[0][0, 14] == audit.actions[0][0, 22] == 1
         with pytest.raises(LiveError) as conflict:
-            manager.command(session, {"action": "native", "values": ready["holdAction"]})
+            manager.command(
+                session,
+                {
+                    "action": "native",
+                    "controlToken": ended["controlToken"],
+                    "expectedStep": 1,
+                    "values": ready["holdAction"],
+                },
+            )
         assert conflict.value.status == 409
         manager.command(session, {"action": "camera", "camera": "left_wrist"})
         viewed = settled(session)
         assert viewed["state"] == "ended" and viewed["camera"] == "left_wrist"
         assert viewed["episode"]["controlStep"] == 1 and len(audit.actions) == 1
-        manager.command(session, {"action": "reset"})
+        manager.command(session, {"action": "reset", "controlToken": ended["controlToken"]})
         assert settled(session)["episode"]["controlStep"] == 0
         values = np.linspace(-0.5, 0.5, 23, dtype=np.float32)
-        manager.command(session, {"action": "native", "values": values.tolist()})
+        manager.command(
+            session,
+            {
+                "action": "native",
+                "controlToken": manager.status(session)["controlToken"],
+                "expectedStep": 0,
+                "values": values.tolist(),
+            },
+        )
         assert settled(session)["state"] == "ended"
         np.testing.assert_array_equal(audit.actions[-1], values[None])
         manager.delete(session)

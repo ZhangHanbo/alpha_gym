@@ -65,6 +65,8 @@ def main() -> None:
     parser.add_argument("--instance", type=int, help="native train ID or public-test index")
     parser.add_argument("--port", type=int, default=50051)
     parser.add_argument("--ready-file", type=Path)
+    parser.add_argument("--mobile-control", action="store_true", help="enable measured R1Pro mobile control")
+    parser.add_argument("--keep-alive", action="store_true", help="allow another reset after a client closes")
     inspections = parser.add_mutually_exclusive_group()
     inspections.add_argument(
         "--list-tasks", action="store_true", help="print task names without starting Isaac"
@@ -96,7 +98,9 @@ def main() -> None:
     stop = threading.Event()
 
     def factory() -> BehaviorProvider:
-        episode = open_episode(case, source_root=args.source_root, data_root=args.data_root)
+        episode = open_episode(
+            case, source_root=args.source_root, data_root=args.data_root, mobile_control=args.mobile_control
+        )
         # OmniGibson registers SIGINT while importing. Keep cleanup on the provider thread.
         for signum in (signal.SIGINT, signal.SIGTERM):
             signal.signal(signum, lambda *_: stop.set())
@@ -110,7 +114,7 @@ def main() -> None:
             temporary.replace(args.ready_file)
         print(json.dumps({"ready": True, **payload}), flush=True)
 
-    serve(factory, f"127.0.0.1:{args.port}", ready=ready, stop=stop)
+    serve(factory, f"127.0.0.1:{args.port}", ready=ready, stop=stop, keep_alive=args.keep_alive)
 
 
 if __name__ == "__main__":

@@ -24,7 +24,9 @@ message Value {
 message Action { Tensor values = 1; string contract = 2; string frame = 3; }
 message DescribeRequest { uint32 protocol_major = 1; }
 message DescribeReply { uint32 protocol_major = 1; string boot_id = 2; Value descriptor = 3; }
-message ResetRequest { string boot_id = 1; string expected_episode_id = 2; int64 seed = 3; }
+message ResetRequest {
+  string boot_id = 1; string expected_episode_id = 2; int64 seed = 3; bool lease_enabled = 4;
+}
 message StepRequest {
   string boot_id = 1; string episode_id = 2; uint64 expected_step = 3; Action command = 4;
 }
@@ -37,10 +39,13 @@ message Reply {
   uint64 physics_step = 4; double sim_time = 5; Value payload = 6;
 }
 message CloseReply {}
+message RenewLeaseRequest { string boot_id = 1; string episode_id = 2; }
+message RenewLeaseReply {}
 service RemoteSim {
   rpc Describe(DescribeRequest) returns (DescribeReply);
   rpc Reset(ResetRequest) returns (Reply);
   rpc Step(StepRequest) returns (Reply);
   rpc Render(RenderRequest) returns (Reply);
   rpc Close(CloseRequest) returns (CloseReply);
+  rpc RenewLease(RenewLeaseRequest) returns (RenewLeaseReply);
 }

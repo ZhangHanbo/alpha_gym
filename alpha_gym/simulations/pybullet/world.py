@@ -815,6 +815,20 @@ class DualFrankaWorld:
         depth_m = (far * near / denominator).astype(np.float32)
         return rgb, depth_m, depth_valid, view
 
+    def render_view(self, pan_x: float, pan_y: float, zoom: float) -> CameraFrame:
+        from alpha_gym.simulations.pybullet.viewer import render_overhead
+
+        return render_overhead(
+            self._render_raw,
+            table_center=self.config.table_center,
+            table_half_extents=self.config.table_half_extents,
+            pan_x=pan_x,
+            pan_y=pan_y,
+            zoom=zoom,
+            physics_step=self.physics_step,
+            control_step=self.control_step,
+        )
+
     def render(self, camera: str = "base_0_rgb") -> CameraFrame:
         eye, target, up, near, far = self._camera_parameters(camera)
         if camera == "base_0_rgb":

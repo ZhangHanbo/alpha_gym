@@ -1,6 +1,7 @@
 from concurrent.futures import Future, ThreadPoolExecutor, TimeoutError
 from contextlib import contextmanager
 from threading import Event
+from time import monotonic, sleep
 
 import numpy as np
 import pytest
@@ -100,6 +101,97 @@ def test_reusable_close_releases_only_the_owned_episode():
     assert provider.closed
 
 
+def test_keep_alive_lease_prevents_stealing_and_releases_an_abandoned_episode():
+    lease_seconds = 0.3
+    with running_server(keep_alive=True, lease_seconds=lease_seconds) as running:
+        endpoint, boot_id, provider, stopped = running
+        owner = Client(endpoint)
+        owner.reset(seed=4)
+        old_episode = owner.episode_id
+        assert owner.descriptor["episode_lease_seconds"] == lease_seconds
+        with Client(endpoint) as next_owner:
+            # A connected idle client renews the lease without stepping the world.
+            sleep(lease_seconds * 1.5)
+            with pytest.raises(RemoteError, match="holds the worker lease") as rejection:
+                next_owner.reset()
+            assert rejection.value.write_rejected
+            assert provider.control_step == 0
+
+            owner.channel.close()  # Simulate loss of transport without the Close RPC.
+            deadline = monotonic() + 3
+            while True:
+                try:
+                    assert next_owner.reset(seed=7) == {"seed": 7}
+                    break
+                except RemoteError as error:
+                    assert "holds the worker lease" in str(error) and monotonic() < deadline
+                    sleep(0.03)
+            assert not stopped.done() and next_owner.boot_id == boot_id
+            assert next_owner.episode_id != old_episode
+            with pytest.raises(grpc.RpcError, match="EPISODE_MISMATCH"):
+                next_owner.stub.RenewLease(pb.RenewLeaseRequest(boot_id=boot_id, episode_id=old_episode))
+            with pytest.raises(grpc.RpcError, match="EPISODE_MISMATCH"):
+                next_owner.stub.Reset(pb.ResetRequest(boot_id=boot_id, expected_episode_id=old_episode))
+            next_owner.step(np.zeros(1), contract="test", frame="joint")
+
+
+def test_keep_alive_preserves_legacy_reset_without_lease_negotiation():
+    with running_server(keep_alive=True, lease_seconds=0.05) as (endpoint, boot_id, _, _):
+        owner = Client(endpoint)
+        try:
+            reset = owner.stub.Reset(pb.ResetRequest(boot_id=boot_id, seed=5))
+            sleep(0.1)
+            with pytest.raises(grpc.RpcError, match="EPISODE_MISMATCH"):
+                owner.stub.Reset(pb.ResetRequest(boot_id=boot_id, seed=6))
+            owner.stub.Close(pb.CloseRequest(boot_id=boot_id, episode_id=reset.episode_id))
+        finally:
+            owner.channel.close()
+
+
+def test_ambiguous_write_releases_negotiated_lease_only_after_execution(monkeypatch):
+    entered, release = Event(), Event()
+    step = Provider.step
+
+    def delayed_step(provider, values, contract, frame):
+        entered.set()
+        assert release.wait(5)
+        return step(provider, values, contract, frame)
+
+    monkeypatch.setattr(Provider, "step", delayed_step)
+    with running_server(keep_alive=True) as (endpoint, boot_id, provider, _):
+        owner = Client(endpoint, timeout=0.15)
+        owner.reset()
+        old_episode = owner.episode_id
+        try:
+            with ThreadPoolExecutor(max_workers=1) as executor:
+                result = executor.submit(owner.step, np.zeros(1), contract="test", frame="joint")
+                try:
+                    assert entered.wait(2)
+                    with pytest.raises(RemoteError, match="DEADLINE_EXCEEDED") as uncertain:
+                        result.result(timeout=3)
+                    assert not uncertain.value.write_rejected and owner.failed
+                    with pytest.raises(grpc.RpcError, match="BUSY"):
+                        owner.stub.Reset(pb.ResetRequest(boot_id=boot_id, lease_enabled=True))
+                finally:
+                    release.set()
+            deadline = monotonic() + 3
+            while provider.control_step == 0 and monotonic() < deadline:
+                sleep(0.02)
+            assert provider.control_step == 1
+            while True:
+                try:
+                    owner.stub.Describe(pb.DescribeRequest(protocol_major=1), timeout=0.2)
+                    break
+                except grpc.RpcError as error:
+                    assert error.code() == grpc.StatusCode.RESOURCE_EXHAUSTED and monotonic() < deadline
+                    sleep(0.02)
+        finally:
+            owner.close()
+        with Client(endpoint) as fresh:
+            assert fresh.reset(seed=5) == {"seed": 5}
+            assert fresh.episode_id != old_episode and fresh.boot_id == boot_id
+
+
 @pytest.fixture
 def delayed_reset(monkeypatch):
     entered, release = Event(), Event()
@@ -136,3 +228,54 @@ def test_reset_can_outlast_the_regular_rpc_deadline(delayed_reset):
 def test_reset_timeout_must_be_positive_and_finite(timeout):
     with pytest.raises(ValueError, match="reset_timeout must be finite and positive"):
         Client("unused", reset_timeout=timeout)
+
+
+def test_reply_larger_than_client_receive_limit_is_an_uncertain_write(monkeypatch):
+    from alpha_gym.remote import client as transport
+
+    with running_server(keep_alive=True) as (endpoint, _, provider, _):
+        step = provider.step
+
+        def oversized(*args):
+            return {**step(*args), "state": np.zeros(2048)}
+
+        monkeypatch.setattr(provider, "step", oversized)
+        limits = tuple(
+            (key, 1000 if key == "grpc.max_receive_message_length" else value)
+            for key, value in transport.CHANNEL_OPTIONS
+        )
+        monkeypatch.setattr(transport, "CHANNEL_OPTIONS", limits)
+        with Client(endpoint) as client:
+            client.reset(seed=4)
+            with pytest.raises(RemoteError) as raised:
+                client.step(np.zeros(1), contract="test", frame="joint")
+            assert raised.value.code == "RESOURCE_EXHAUSTED"
+            assert not raised.value.write_rejected and client.failed
+            assert provider.control_step == 1 and client.control_step == 0
+            with pytest.raises(RemoteError, match="CLIENT_UNUSABLE"):
+                client.step(np.zeros(1), contract="test", frame="joint")
+
+
+def test_busy_rejection_is_certified_before_dispatch(delayed_reset):
+    entered, release = delayed_reset
+    with running_server(keep_alive=True) as (endpoint, _, provider, _):
+        owner = Client(endpoint)
+        contender = Client(endpoint)
+        try:
+            with ThreadPoolExecutor(max_workers=1) as executor:
+                resetting = executor.submit(owner.reset, seed=4)
+                try:
+                    assert entered.wait(2)
+                    with pytest.raises(RemoteError, match="BUSY") as rejection:
+                        contender.reset(seed=7)
+                    assert rejection.value.write_rejected
+                    assert not contender.failed
+                finally:
+                    release.set()
+                assert resetting.result(timeout=2)["observation"] == {"seed": 4}
+            owner.close()
+            assert contender.reset(seed=7)["observation"] == {"seed": 7}
+            assert provider.control_step == 0
+        finally:
+            owner.close()
+            contender.close()

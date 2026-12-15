@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import logging
 import math
 import os
 import platform
@@ -32,11 +33,14 @@ from . import (
     native_action,
     validate_seed,
 )
+from .mobile import measure as measure_mobile
+from .mobile import mobile_spec
 
 _TASK_CATALOG = Path("docs/challenge/task_data.json")
 _DATA_CATALOG = Path("2026-challenge-task-instances/metadata/B100_task_misc.csv")
 _DATA_DIRS = ("behavior-1k-assets", "omnigibson-robot-assets")
 _OPENGL_FROM_OPTICAL = np.diag([1, -1, -1])
+_LOG = logging.getLogger(__name__)
 _ACTION_SLICES = {
     "base": (0, 3),
     "trunk": (3, 7),
@@ -197,7 +201,9 @@ def inspect_preflight(*, source_root: Path, data_root: Path) -> dict:
     }
 
 
-def open_episode(case: Case, *, source_root: str | Path, data_root: str | Path) -> OfficialEpisode:
+def open_episode(
+    case: Case, *, source_root: str | Path, data_root: str | Path, mobile_control: bool = False
+) -> OfficialEpisode:
     source = Path(source_root).expanduser().resolve()
     data = Path(data_root).expanduser().resolve()
     _check_checkout(source)
@@ -254,8 +260,10 @@ def open_episode(case: Case, *, source_root: str | Path, data_root: str | Path) 
             utils=eval_utils,
             instruction=instruction,
             catalog_hash=hashlib.sha256(data_catalog.read_bytes()).hexdigest(),
+            mobile_control=mobile_control,
         )
     except Exception:
+        _LOG.exception("The native BEHAVIOR-1K evaluator could not start")
         if og.app is not None:
             og.shutdown()
         raise
@@ -275,6 +283,7 @@ class OfficialEpisode:
         utils: Any,
         instruction: str | None,
         catalog_hash: str,
+        mobile_control: bool = False,
     ) -> None:
         self.case = case
         self.native_instance = native_instance
@@ -307,12 +316,14 @@ class OfficialEpisode:
             or not math.isclose(self.substeps * self.physics_dt, self.control_dt, abs_tol=1e-7)
         ):
             raise RuntimeError("Invalid BEHAVIOR-1K native timeout or substep configuration")
+        self.mobile_control_spec = mobile_spec(robot, self.control_dt) if mobile_control else None
         self._origin = self._native_clock()
         self._steps = 0
         self._ready = False
         self._closed = False
 
     def describe(self) -> dict:
+        mobile = self.mobile_control_spec is not None
         return {
             "backend": "isaacsim",
             "scene": SCENE,
@@ -339,7 +350,12 @@ class OfficialEpisode:
             "substeps_per_control": self.substeps,
             "observation_cameras": CAMERAS,
             "cameras": {},
-            "capabilities": {"snapshot": False, "robot_state": "unsupported", "contacts": "unsupported"},
+            "capabilities": {
+                "snapshot": False,
+                "robot_state": "measured" if mobile else "unsupported",
+                "contacts": "native_grasp_state" if mobile else "unsupported",
+            },
+            **({"mobile_control": self.mobile_control_spec} if mobile else {}),
         }
 
     def _native_clock(self) -> tuple[int, float]:
@@ -351,7 +367,14 @@ class OfficialEpisode:
 
     def _observe(self) -> dict:
         state = self.evaluator.instance_eval_states[0]
-        return _observation(state.obs, self.camera_names, self.intrinsics, self.instruction)
+        observation = _observation(state.obs, self.camera_names, self.intrinsics, self.instruction)
+        if self.mobile_control_spec is not None:
+            sample = measure_mobile(state.env_accessor.robot)
+            for frame in observation["cameras"].values():
+                frame["extrinsics"] = sample["world_from_base"] @ frame["extrinsics"]
+                frame["frame"] = "world"
+            observation["r1pro_control_sample"] = sample
+        return observation
 
     def reset(self, seed: int | None = None) -> tuple[dict, dict]:
         if self._closed:

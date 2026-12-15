@@ -127,7 +127,7 @@ def _load_bc(ckpt: Path) -> Policy:
     a_mean = np.asarray(norm["action_mean"], dtype=np.float32)
     a_std = np.asarray(norm["action_std"], dtype=np.float32) + eps
 
-    from alpha_gym.baselines.train_bc import build_mlp
+    from alpha_gym.baselines.models import build_mlp
 
     model = build_mlp(in_dim, out_dim, hidden=int(blob.get("hidden", 256)))
     model.load_state_dict(blob["state_dict"])

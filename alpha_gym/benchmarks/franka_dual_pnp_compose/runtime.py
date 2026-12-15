@@ -156,9 +156,9 @@ class ProgramProgress:
             "ordered_coverage_complete": complete,
             "final_released_stable": final_stable,
             "covered_objects": [sorted(ids) for ids in self.covered],
-            "required_counts": self.required,
+            "required_counts": self.required.copy(),
             "maximum_unrequested_displacement_m": collateral,
-            "placement_events": self.events.copy(),
+            "placement_events": [event.copy() for event in self.events],
         }
 
 

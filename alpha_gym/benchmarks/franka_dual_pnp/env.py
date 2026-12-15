@@ -12,6 +12,7 @@ import numpy as np
 
 from alpha_gym.benchmarks.franka_dual_pnp.programs import MoveBlockTask
 from alpha_gym.benchmarks.franka_dual_pnp.scene import (
+    COLOR_NAMES,
     FrankaSceneSpec,
     make_scene_spec,
 )
@@ -87,6 +88,111 @@ class FrankaDualPnPEnv:
 
     def robot_state(self, name: str) -> RobotState:
         return self.world.robot_state(name)
+
+    def check_pose_path(
+        self, arm, position, orientation_wxyz=None, *, start_pose_wxyz=None, other_pose_wxyz=None
+    ):
+        """Check the straight joint segment between two IK configurations without stepping."""
+        if arm not in self.world.robots:
+            return {"feasible": False, "reason": "unknown_arm"}
+        robot = self.world.robots[arm]
+        initial = np.asarray(
+            robot.ee_pose_wxyz() if start_pose_wxyz is None else start_pose_wxyz, dtype=float
+        )
+        position = np.asarray(position, dtype=float)
+        orientation = initial[3:] if orientation_wxyz is None else np.asarray(orientation_wxyz, dtype=float)
+        if initial.shape != (7,) or position.shape != (3,) or orientation.shape != (4,):
+            raise ValueError("Expected a world pose with a WXYZ quaternion")
+        if not np.isfinite(np.r_[initial, position, orientation]).all() or not (
+            np.linalg.norm(initial[3:]) > 0 and np.linalg.norm(orientation) > 0
+        ):
+            raise ValueError("Expected a finite world pose with a nonzero WXYZ quaternion")
+        solution = robot.solve_ik(position, orientation / np.linalg.norm(orientation), local_only=True)
+        if not solution.valid:
+            return {"feasible": False, "reason": "inverse_kinematics_unavailable"}
+        start = {name: runtime.arm_qpos() for name, runtime in self.world.robots.items()}
+        if start_pose_wxyz is not None:
+            initial_solution = robot.solve_ik(
+                initial[:3], initial[3:] / np.linalg.norm(initial[3:]), local_only=True
+            )
+            if not initial_solution.valid:
+                return {"feasible": False, "reason": "start_inverse_kinematics_unavailable"}
+            start[arm] = initial_solution.qpos
+        if other_pose_wxyz is not None:
+            other_pose = np.asarray(other_pose_wxyz, dtype=float)
+            if (
+                other_pose.shape != (7,)
+                or not np.isfinite(other_pose).all()
+                or not np.linalg.norm(other_pose[3:])
+            ):
+                raise ValueError("Expected a finite idle-arm world pose with a nonzero WXYZ quaternion")
+            (other_arm,) = (name for name in start if name != arm)
+            other = self.world.robots[other_arm]
+            other_solution = other.solve_ik(
+                other_pose[:3],
+                other_pose[3:] / np.linalg.norm(other_pose[3:]),
+                local_only=True,
+            )
+            if not other_solution.valid:
+                return {"feasible": False, "reason": "idle_arm_inverse_kinematics_unavailable"}
+            start[other_arm] = other_solution.qpos
+        safe, findings = self.supervisor.trajectory_is_safe(start, {**start, arm: solution.qpos})
+        if not safe:
+            return {"feasible": False, "reason": findings[0].code if findings else "collision_risk"}
+        return {
+            "feasible": True,
+            "frame": "world",
+            "goal": position.tolist(),
+            "joint_target": solution.qpos.tolist(),
+        }
+
+    def reset_task_geometry(self):
+        """Read a transfer task before its first control tick."""
+        if self.task is None or not self.task.requires_handover or self.world.control_step:
+            raise ValueError("Reset transfer geometry is available only for a fresh cross-table task")
+        task = self.task
+        giver, receiver = ("left", "right") if task.source_id == 0 else ("right", "left")
+        return {
+            "object_name": task.object_name,
+            "object_pose_wxyz": self.world.entity_state(task.object_name).pose_wxyz.tolist(),
+            "object_size_m": 2 * self.scene.half_extents_m[task.physical_object_id],
+            "target_position": task.target_position.tolist(),
+            "giver": giver,
+            "receiver": receiver,
+        }
+
+    def simulation_geometry(self) -> dict[str, Any]:
+        """Select compact simulator state for geometric planning at the current tick."""
+        task = self.task
+        config = self.config
+        block_states = {
+            name: {
+                "poseWxyz": self.entity_state(name).pose_wxyz,
+                "sizeM": 2 * size,
+                "color": COLOR_NAMES[color],
+            }
+            for name, size, color in zip(
+                self.entity_names, self.scene.half_extents_m, self.scene.colors, strict=True
+            )
+        }
+        geometry: dict[str, Any] = {
+            "frame": "world",
+            "controlDtS": 1 / config.physics.control_hz,
+            "table": {
+                "centerXY": config.table_center[:2],
+                "halfExtentsXY": config.table_half_extents[:2],
+                "surfaceZM": config.table_center[2] + config.table_half_extents[2],
+            },
+            "objects": block_states,
+        }
+        if task is not None:
+            geometry["goal"] = {
+                "object": task.object_name,
+                "targetPositionM": task.target_position,
+                "targetToleranceM": task.target_tolerance_m,
+                "requiresHandover": task.requires_handover,
+            }
+        return geometry
 
     def entity_state(self, name: str) -> EntityState:
         return self.world.entity_state(name)
@@ -525,6 +631,9 @@ class FrankaDualPnPEnv:
 
     def render(self, camera: str = "base_0_rgb") -> CameraFrame:
         return self.world.render(camera)
+
+    def render_view(self, pan_x: float, pan_y: float, zoom: float) -> CameraFrame:
+        return self.world.render_view(pan_x, pan_y, zoom)
 
     def get_state(self) -> dict[str, Any]:
         return {

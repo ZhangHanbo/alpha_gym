@@ -9,7 +9,7 @@ import numpy as np
 
 from alpha_gym.benchmarks.franka_dual_pnp.env import EpisodeBoundaryError, FrankaDualPnPEnv
 from alpha_gym.benchmarks.franka_dual_pnp.errors import ExpertFailure
-from alpha_gym.simulations.controllers import cartesian_with_forces
+from alpha_gym.simulations.controllers import JointTarget, cartesian_with_forces, joint_command
 from alpha_gym.simulations.pybullet.action import (
     ArmCartesianAction,
     DualCartesianAction,
@@ -34,11 +34,13 @@ class PoseMotionController:
         object_pose: Callable,
         handover_strategy: str,
         config: MotionConfig | None = None,
+        execute_tick: Callable | None = None,
     ):
         self.env, self.capture, self.set_phase = env, capture, set_phase
         self.task_getter, self.object_pose = task_getter, object_pose
         self.handover_strategy = handover_strategy
         self.config = config or MotionConfig()
+        self.execute_tick = execute_tick
         self.forces = {name: env.config.gripper_force_n for name in env.robot_names}
         self.grasp_width_targets: dict[str, float] = {}
         self.width_requests = {name: robot.target_width_m for name, robot in env.world.robots.items()}
@@ -91,12 +93,24 @@ class PoseMotionController:
         return result
 
     def step_cartesian(self, command):
-        return self._check_result(self.env.step(cartesian_with_forces(command, self.forces)))
+        command = cartesian_with_forces(command, self.forces)
+        if self.execute_tick is None:
+            return self._check_result(self.env.step(command))
+        return self._check_result(self.execute_tick(command, {}, lambda: self.env.step(command)))
 
     def step_joint_targets(self, targets, widths, *, rate_scale=1.0):
-        return self._check_result(
-            self.env.step_joint_targets(targets, widths, rate_scale=rate_scale, forces=self.forces)
+        def apply_targets():
+            return self.env.step_joint_targets(targets, widths, rate_scale=rate_scale, forces=self.forces)
+
+        if self.execute_tick is None:
+            return self._check_result(apply_targets())
+        command = joint_command(
+            {
+                name: JointTarget("position", targets[name], widths[name], self.forces[name])
+                for name in self.env.robot_names
+            }
         )
+        return self._check_result(self.execute_tick(command, {"rate_scale": rate_scale}, apply_targets))
 
     def has_contact(self, name: str) -> bool:
         task = self.task_getter()

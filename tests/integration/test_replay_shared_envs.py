@@ -82,19 +82,35 @@ def test_shared_pybullet_lifecycle(dashboard, profile, task, options, dimension)
         assert viewed["frameVersion"] > ready["frameVersion"]
         assert viewed["episode"]["controlStep"] == 0
 
+        binding = {"controlToken": viewed["controlToken"], "expectedStep": viewed["step"]}
         values = viewed["holdAction"]
         assert len(values) == dimension
         assert (
-            dashboard("POST", f"{path}/command", {"action": "native", "values": [False] * dimension})[0]
+            dashboard(
+                "POST", f"{path}/command", {**binding, "action": "native", "values": [False] * dimension}
+            )[0]
             == 400
         )
-        assert dashboard("POST", f"{path}/command", {"action": "native", "values": values})[0] == 202
+        assert (
+            dashboard("POST", f"{path}/command", {**binding, "action": "native", "values": values})[0] == 202
+        )
         stepped = _settled(dashboard, path)
         assert stepped["episode"]["controlStep"] == 1
 
-        assert dashboard("POST", f"{path}/command", {"action": "reset"})[0] == 202
+        assert stepped["diagnostics"]["stateMs"] <= stepped["diagnostics"]["frameMs"]
+        assert (
+            dashboard(
+                "POST", f"{path}/command", {"action": "reset", "controlToken": stepped["controlToken"]}
+            )[0]
+            == 202
+        )
         reset = _settled(dashboard, path)
         assert reset["state"] == "ready"
+        assert reset["controlToken"] != stepped["controlToken"]
+        assert (
+            dashboard("POST", f"{path}/command", {**binding, "action": "native", "values": values})[0] == 409
+        )
+        assert _settled(dashboard, path)["step"] == 0
         assert reset["episode"]["controlStep"] == 0
         assert reset["task"].get("seed") == ready["task"].get("seed")
     finally:

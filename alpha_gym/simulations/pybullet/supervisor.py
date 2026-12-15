@@ -27,7 +27,12 @@ from alpha_gym.simulations.pybullet.action import (
 )
 from alpha_gym.simulations.pybullet.collision import CollisionFinding, CollisionMonitor
 from alpha_gym.simulations.pybullet.world import DualFrankaWorld
-from alpha_gym.simulations.runtime_v2 import ActionCommand, SafetyEvent
+from alpha_gym.simulations.runtime_v2 import (
+    ActionCommand,
+    RuntimeActionRejectedError,
+    RuntimeContractError,
+    SafetyEvent,
+)
 
 
 @dataclass(frozen=True)
@@ -298,20 +303,23 @@ class DualFrankaSupervisor:
         forces = {name: self.config.gripper_force_n for name in self.world.robot_names}
         if original.contract == CARTESIAN_DELTA_FORCE:
             if original.frame != "world" or original.values.shape != (16,):
-                raise ValueError("Cartesian force command must be world-frame shape (16,)")
+                raise RuntimeActionRejectedError("Cartesian force command must be world-frame shape (16,)")
             for i, name in enumerate(self.world.robot_names):
                 force = float(original.values[i * 8 + 7])
                 if not 0 <= force <= self.config.max_gripper_force_n:
-                    raise ValueError("gripper force outside configured limits")
+                    raise RuntimeActionRejectedError("gripper force outside configured limits")
                 forces[name] = force
             command = ActionCommand(
                 np.r_[original.values[:7], original.values[8:15]], ACTION_CONTRACT, "world"
             )
-        action = decode_action(
-            command,
-            max_translation_delta_m=self.config.max_translation_delta_m,
-            max_rotation_delta_rad=self.config.max_rotation_delta_rad,
-        )
+        try:
+            action = decode_action(
+                command,
+                max_translation_delta_m=self.config.max_translation_delta_m,
+                max_rotation_delta_rad=self.config.max_rotation_delta_rad,
+            )
+        except RuntimeContractError as error:
+            raise RuntimeActionRejectedError(str(error)) from error
         requested = (
             command.values.copy() if isinstance(command, ActionCommand) else np.asarray(command).copy()
         )
@@ -455,7 +463,10 @@ class DualFrankaSupervisor:
         """The shared native filter, with no actuator writes or physics steps."""
         if not np.isfinite(rate_scale) or not 0 < rate_scale <= 1:
             raise ValueError("joint rate scale must be in (0, 1]")
-        targets = decode_joint_command(command, maximum_force_n=self.config.max_gripper_force_n)
+        try:
+            targets = decode_joint_command(command, maximum_force_n=self.config.max_gripper_force_n)
+        except RuntimeContractError as error:
+            raise RuntimeActionRejectedError(str(error)) from error
         start = {name: robot.arm_qpos() for name, robot in self.world.robots.items()}
         widths = {name: robot.gripper_width() for name, robot in self.world.robots.items()}
         velocity_mode = command.contract == JOINT_VELOCITY

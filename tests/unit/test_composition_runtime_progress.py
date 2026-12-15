@@ -95,3 +95,19 @@ def test_any_color_accepts_alternative_member_but_rejects_collateral_and_held_ob
     observe(progress, states, 11)
     assert not progress.report()["success"]
     assert progress.report()["maximum_unrequested_displacement_m"] > 0.015
+
+
+def test_progress_report_cannot_rewrite_required_counts_or_placement_history():
+    scene = make_composition_scene(12)
+    program = ProgramSpec("test", (Clause("color", 0, 0), Clause("color", 2, 1)), "color")
+    progress = ProgramProgress(scene, program, PlacementCriteria())
+    states = states_for(scene)
+    put_clause(progress, states, 0)
+    observe(progress, states, 1)
+    report = progress.report()
+    report["required_counts"][1] = 0
+    report["placement_events"][0]["object_id"] = -1
+    actual = progress.report()
+    assert actual["required_counts"][1] > 0
+    assert actual["placement_events"][0]["object_id"] >= 0
+    assert not actual["success"]

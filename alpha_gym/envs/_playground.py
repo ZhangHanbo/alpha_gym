@@ -10,9 +10,17 @@ from typing import TYPE_CHECKING, Any, Literal, cast
 
 import numpy as np
 
-from alpha_gym.simulations.runtime_v2 import ActionCommand, CameraFrame, RuntimeContractError, SimRuntimeV2
+from alpha_gym.simulations.runtime_v2 import (
+    ActionCommand,
+    CameraFrame,
+    RuntimeActionRejectedError,
+    RuntimeContractError,
+    SimRuntimeV2,
+    StepResult,
+)
 
-from ._contract import ActionSpec, Frame, Info, Observation, Transition
+from ._contract import ActionSpec, EnvCapabilities, Frame, Info, Observation, StepRejectedError, Transition
+from ._remote import propagate_step_error, reset_provenance
 
 if TYPE_CHECKING:
     from alpha_gym.remote.runtime import RemoteRuntimeV2
@@ -20,6 +28,10 @@ if TYPE_CHECKING:
 
 Proprioception = dict[str, Any] | np.ndarray
 _OPENGL_FROM_OPTICAL = np.diag([1.0, -1.0, -1.0, 1.0])
+
+
+class _PlaygroundStepRejected(StepRejectedError, RuntimeContractError):
+    """Preserve the native runtime error contract for existing playground callers."""
 
 
 def _camera_frame(frame: CameraFrame, *, opengl: bool) -> Frame:
@@ -68,10 +80,18 @@ class _NativePlayground:
         instruction: str | None = None,
         runtime: SimRuntimeV2 | None = None,
         opengl_cameras: bool = True,
+        physics_hz: int | None = None,
+        reset_identity: Mapping[str, Any] | None = None,
+        configured_transfer: bool = False,
+        frozen_seed: bool = False,
     ) -> None:
         if type(seed) is not int or not 0 <= seed < 2**63:
             raise ValueError("seed must be a nonnegative integer below 2**63")
         self.action_spec = action_spec
+        self._physics_hz = physics_hz
+        self._physics_origin: int | float | None = None
+        self._reset_identity = dict(reset_identity or {})
+        self._configured_transfer = configured_transfer
         self.camera_names = camera_names
         self.default_camera = camera_names[0] if camera_names else None
         if "base_0_rgb" in camera_names:
@@ -86,6 +106,7 @@ class _NativePlayground:
                 raise ValueError(f"Unknown camera {name!r}; available: {camera_names}")
         self._build = build
         self._seed = seed
+        self._frozen_seed = frozen_seed
         self._seeded_scene = seeded_scene
         self._goal = goal
         self._instruction = instruction
@@ -112,13 +133,32 @@ class _NativePlayground:
             "cameras": {name: self._frame(runtime, name) for name in self._observation_cameras},
         }
 
-    @staticmethod
-    def _clock(raw: Observation) -> dict[str, int]:
+    def _measurements(self, raw: Observation, *, reset: bool = False) -> Info:
         state = raw.get("debug", raw)
-        return {key: int(state[key]) for key in ("control_step", "physics_step") if key in state}
+        info: Info = {key: int(state[key]) for key in ("control_step", "physics_step") if key in state}
+        step = info.get("physics_step")
+        if reset:
+            self._physics_origin = step
+        if step is not None and self._physics_origin is not None and self._physics_hz is not None:
+            info["sim_time"] = (step - self._physics_origin) / self._physics_hz
+        if "objects" in state:
+            info["object_poses"] = {
+                name: entity.pose_wxyz.copy() for name, entity in state["objects"].items()
+            }
+        return info
 
-    def _reset_info(self, raw: Observation) -> Info:
+    def _reset_info(self, runtime: SimRuntimeV2, raw: Observation) -> Info:
+        config = getattr(runtime, "config")
+        task_info = {}
+        if self._configured_transfer:
+            task = getattr(runtime, "task")
+            task_info = {"object_name": task.object_name, "target_position": task.target_position.tolist()}
         return {
+            **self._reset_identity,
+            **task_info,
+            "horizon": config.max_control_steps,
+            "control_dt": 1.0 / config.physics.control_hz,
+            "physics_dt": 1.0 / config.physics.sim_hz,
             "success": False if self._goal else None,
             "reward_available": self._goal,
             "seed_modifies_layout": self._seeded_scene,
@@ -126,6 +166,8 @@ class _NativePlayground:
 
     def reset(self, *, seed: int | None = None) -> tuple[Observation, Info]:
         selected = self._seed if seed is None else seed
+        if self._frozen_seed and selected != self._seed:
+            raise ValueError(f"This frozen composition replica requires seed {self._seed}")
         self._ready = False
         if self._seeded_scene and selected != self._seed:
             # PyBullet allows only one in-process GUI connection at a time.
@@ -137,7 +179,7 @@ class _NativePlayground:
         try:
             raw = runtime.reset(seed=selected)
             obs = self._observation(runtime, raw)
-            info = {**self._reset_info(raw), **self._clock(raw), "seed": selected}
+            info = {**self._reset_info(runtime, raw), **self._measurements(raw, reset=True), "seed": selected}
         except BaseException:
             if created:
                 runtime.close()
@@ -150,8 +192,14 @@ class _NativePlayground:
     def step(self, action: np.ndarray) -> Transition:
         runtime = self._ready_runtime()
         frame = cast(Literal["world", "base", "ee", "joint"], self.action_spec.frame)
-        result = runtime.step(ActionCommand(action, self.action_spec.contract, frame))
-        info = {**result.info, **self._clock(result.observation)}
+        try:
+            result = runtime.step(ActionCommand(action, self.action_spec.contract, frame))
+        except RuntimeActionRejectedError as error:
+            raise _PlaygroundStepRejected(str(error)) from error
+        return self._transition(runtime, result)
+
+    def _transition(self, runtime: SimRuntimeV2, result: StepResult) -> Transition:
+        info = {**result.info, **self._measurements(result.observation)}
         info["success"] = result.info.get("success") if self._goal else None
         if not self._goal:
             info["reward_available"] = False
@@ -175,6 +223,107 @@ class _NativePlayground:
 
     def render(self, camera: str) -> Frame:
         return self._frame(self._ready_runtime(), camera)
+
+    @property
+    def viewer_camera(self) -> bool:
+        return self._ready and callable(getattr(self._runtime, "render_view", None))
+
+    @property
+    def capabilities(self) -> EnvCapabilities:
+        runtime = self._ready_runtime()
+        return EnvCapabilities(
+            viewer_camera=self.viewer_camera,
+            robot_state=True,
+            simulation_geometry=callable(getattr(runtime, "simulation_geometry", None)),
+            pose_path=callable(getattr(runtime, "check_pose_path", None)),
+            reset_task_geometry=self._configured_transfer,
+            configured_transfer=self._configured_transfer,
+        )
+
+    def render_view(self, pan_x: float, pan_y: float, zoom: float) -> Frame:
+        render = getattr(self._ready_runtime(), "render_view")
+        return _camera_frame(render(pan_x, pan_y, zoom), opengl=True)
+
+    def robot_state(self, name: str) -> dict[str, Any]:
+        state = self._ready_runtime().robot_state(name)
+        return {
+            "qpos": state.qpos,
+            "qvel": state.qvel,
+            "ee_pose_wxyz": state.ee_pose_wxyz,
+            "gripper_width_m": state.gripper_width_m,
+            "frame": "world",
+        }
+
+    def simulation_geometry(self) -> dict[str, Any]:
+        read = getattr(self._ready_runtime(), "simulation_geometry", None)
+        return {} if read is None else read()
+
+    def check_pose_path(self, arm, position, orientation_wxyz, *, start_pose_wxyz=None, other_pose_wxyz=None):
+        check = getattr(self._ready_runtime(), "check_pose_path", None)
+        if check is None:
+            raise NotImplementedError("This native playground runtime has no pose-path check")
+        options = {} if other_pose_wxyz is None else {"other_pose_wxyz": other_pose_wxyz}
+        return check(arm, position, orientation_wxyz, start_pose_wxyz=start_pose_wxyz, **options)
+
+    def reset_task_geometry(self) -> dict[str, Any]:
+        read = getattr(self._ready_runtime(), "reset_task_geometry", None)
+        if read is None:
+            raise NotImplementedError("This native playground runtime has no reset task geometry")
+        return read()
+
+    def replay_transfer_tick(self, command: ActionCommand, *, rate_scale: float) -> Transition:
+        from alpha_gym.benchmarks.franka_dual_pnp.env import FrankaDualPnPEnv
+        from alpha_gym.simulations.controllers import (
+            CARTESIAN_DELTA_FORCE,
+            JOINT_POSITION,
+            decode_joint_command,
+        )
+
+        runtime = self._ready_runtime()
+        if not self._configured_transfer or not isinstance(runtime, FrankaDualPnPEnv):
+            raise StepRejectedError("Replay requires a configured Franka transfer.")
+        if command.contract == CARTESIAN_DELTA_FORCE and rate_scale == 1.0:
+            result = runtime.step(command)
+        elif command.contract == JOINT_POSITION and 0 < rate_scale <= 1:
+            targets = decode_joint_command(command, maximum_force_n=runtime.config.max_gripper_force_n)
+            result = runtime.step_joint_targets(
+                {name: item.values for name, item in targets.items()},
+                {name: item.width_m for name, item in targets.items()},
+                forces={name: item.force_n for name, item in targets.items()},
+                rate_scale=rate_scale,
+            )
+        else:
+            raise StepRejectedError("Invalid transfer command or joint rate.")
+        return self._transition(runtime, result)
+
+    def run_configured_transfer(self, execute_tick, report_phase):
+        from alpha_gym.benchmarks.franka_dual_pnp.env import FrankaDualPnPEnv
+        from alpha_gym.benchmarks.franka_dual_pnp.expert import ClosedLoopDualFrankaExpert
+
+        runtime = self._ready_runtime()
+        if not isinstance(runtime, FrankaDualPnPEnv) or runtime.task is None:
+            raise NotImplementedError("The existing task is not a configured Franka block transfer.")
+        if not runtime.task.requires_handover:
+            raise NotImplementedError("The existing task is not a configured Franka block transfer.")
+
+        def observe_tick(command, parameters, apply):
+            result = None
+
+            def transition():
+                nonlocal result
+                result = apply()
+                return self._transition(runtime, result)
+
+            execute_tick(command, parameters, transition)
+            assert result is not None
+            return result
+
+        expert = ClosedLoopDualFrankaExpert(
+            runtime,
+            execute_tick=observe_tick,
+            frame_callback=lambda phase, _detail, entered: report_phase(phase) if entered else None,
+        )
+        return expert.run(runtime.task)
 
     def close(self) -> None:
         self._ready = False
@@ -265,6 +414,9 @@ def _franka(
         seed=seed,
         seeded_scene=True,
         goal=goal,
+        physics_hz=config.physics.sim_hz,
+        configured_transfer=goal,
+        reset_identity={"direction": direction} if goal else None,
     )
 
 
@@ -286,6 +438,8 @@ def _composition(
     if control_mode not in {"position", "velocity"}:
         raise ValueError("Composition control_mode must be 'position' or 'velocity'")
     plan = get_composition_episode_plan(task_id, replica_index=replica_index)
+    if seed is not None and (type(seed) is not int or seed != plan.scene_seed):
+        raise ValueError(f"This frozen composition replica requires seed {plan.scene_seed}")
     config = composition_sim_config()
     if max_episode_steps is not None:
         config = replace(config, max_control_steps=max_episode_steps)
@@ -303,9 +457,12 @@ def _composition(
         action_spec=_franka_action_spec(control_mode),
         camera_names=DualFrankaWorld.CAMERA_NAMES,
         cameras=cameras,
-        seed=plan.scene_seed if seed is None else seed,
-        seeded_scene=True,
+        seed=plan.scene_seed,
+        seeded_scene=False,
+        frozen_seed=True,
         goal=True,
+        physics_hz=config.physics.sim_hz,
+        reset_identity={"program_id": task_id, "replica_index": replica_index, "split": plan.split},
     )
 
 
@@ -382,9 +539,14 @@ class _AutolifePlayground(_NativePlayground):
         )
 
     def _proprioception(self, raw: Observation) -> Proprioception:
+        self._base_position_xy = np.asarray(raw["base_pose_wxyz"][:2], dtype=np.float64)
         return {key: raw[key] for key in ("qpos", "qvel", "base_pose_wxyz", "wrist_poses_wxyz")}
 
-    def _reset_info(self, raw: Observation) -> Info:
+    @property
+    def capabilities(self) -> EnvCapabilities:
+        return replace(super().capabilities, simulation_geometry=True, terminal_evaluation=self._goal)
+
+    def _reset_info(self, runtime: SimRuntimeV2, raw: Observation) -> Info:
         descriptor = self._remote.client.descriptor
         limits = raw["action_limits"]
         position = np.asarray(limits["position"], dtype=np.float64)
@@ -397,20 +559,37 @@ class _AutolifePlayground(_NativePlayground):
             high=np.r_[position[:, 1], velocity],
         )
         return {
+            **reset_provenance(self._remote.client),
             "success": None,
             "seed_modifies_layout": False,
             "reward_available": False,
             "instance_id": raw["instance_id"],
             "archive_sha256": raw["archive_sha256"],
             "evaluation_ready": descriptor["evaluation_ready"],
-            "remote_reusable": descriptor.get("capabilities", {}).get("close_releases_episode") is True,
             "reset_audit": raw["reset_audit"],
         }
 
     def step(self, action: np.ndarray) -> Transition:
-        obs, reward, terminated, truncated, info = super().step(action)
+        from alpha_gym.remote import RemoteError
+
+        try:
+            obs, reward, terminated, truncated, info = super().step(action)
+        except RemoteError as error:
+            propagate_step_error(error)
+            raise
         info["reward_available"] = False
         return obs, reward, terminated, truncated, info
+
+    def simulation_geometry(self) -> dict[str, Any]:
+        """Read nearby entity roots already received with the latest native state."""
+        runtime = self._ready_runtime()
+        states = [runtime.entity_state(name) for name in runtime.entity_names]
+        states.sort(key=lambda state: float(np.linalg.norm(state.pose_wxyz[:2] - self._base_position_xy)))
+        return {
+            "frame": "world",
+            "controlDtS": self._remote.client.descriptor["control_dt"],
+            "objects": {state.name: {"poseWxyz": state.pose_wxyz} for state in states[:24]},
+        }
 
     def evaluate_terminal(self, *, archived_task: ArchivedTask, **kwargs: Any) -> dict[str, Any]:
         if not self._goal:

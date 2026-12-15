@@ -29,6 +29,8 @@ from typing import Any
 
 import numpy as np
 
+from .models import build_mlp as build_mlp
+
 CKPT_FORMAT_VERSION = 2
 
 
@@ -37,17 +39,6 @@ def _import_torch():
     import torch.nn as nn  # noqa: WPS433
 
     return torch, nn
-
-
-def build_mlp(in_dim: int, out_dim: int, hidden: int = 256):
-    torch, nn = _import_torch()
-    return nn.Sequential(
-        nn.Linear(in_dim, hidden),
-        nn.GELU(),
-        nn.Linear(hidden, hidden),
-        nn.GELU(),
-        nn.Linear(hidden, out_dim),
-    )
 
 
 TIME_SCALE = 100.0  # frame_index / TIME_SCALE appended as the last feature

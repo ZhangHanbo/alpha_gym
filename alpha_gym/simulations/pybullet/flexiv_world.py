@@ -14,7 +14,15 @@ from alpha_gym.scenes.spec import canonicalize_quat_wxyz, quat_xyzw_to_wxyz
 from alpha_gym.simulations.pybullet.flexiv import ARM_ORDER, R1DualFlexivModel
 from alpha_gym.simulations.pybullet.flexiv_config import DualFlexivConfig
 from alpha_gym.simulations.pybullet.flexiv_umi_action import compose_tcp_relative, decode_umi_action
-from alpha_gym.simulations.runtime_v2 import ActionCommand, CameraFrame, Contact, EntityState, StepResult
+from alpha_gym.simulations.runtime_v2 import (
+    ActionCommand,
+    CameraFrame,
+    Contact,
+    EntityState,
+    RuntimeActionRejectedError,
+    RuntimeContractError,
+    StepResult,
+)
 
 
 def _import_pybullet():
@@ -439,11 +447,14 @@ class DualFlexivWorld:
         }
 
     def step(self, command: ActionCommand) -> StepResult:
-        action = decode_umi_action(
-            command,
-            max_translation_delta_m=self.config.max_translation_delta_m,
-            max_rotation_delta_rad=self.config.max_rotation_delta_rad,
-        )
+        try:
+            action = decode_umi_action(
+                command,
+                max_translation_delta_m=self.config.max_translation_delta_m,
+                max_rotation_delta_rad=self.config.max_rotation_delta_rad,
+            )
+        except RuntimeContractError as error:
+            raise RuntimeActionRejectedError(str(error)) from error
         solutions = {}
         for name in ARM_ORDER:
             arm = self.robots[name]
@@ -690,6 +701,20 @@ class DualFlexivWorld:
         depth_buffer = np.asarray(depth_buffer, dtype=np.float64).reshape(height, width)
         depth_m = (far * near / (far - (far - near) * depth_buffer)).astype(np.float32)
         return rgb, depth_m, view
+
+    def render_view(self, pan_x: float, pan_y: float, zoom: float) -> CameraFrame:
+        from alpha_gym.simulations.pybullet.viewer import render_overhead
+
+        return render_overhead(
+            self._render_raw,
+            table_center=self.config.table_center,
+            table_half_extents=self.config.table_half_extents,
+            pan_x=pan_x,
+            pan_y=pan_y,
+            zoom=zoom,
+            physics_step=self.physics_step,
+            control_step=self.control_step,
+        )
 
     def render(self, camera: str = "base_0_rgb") -> CameraFrame:
         eye, target, up, near, far = self._camera_parameters(camera)

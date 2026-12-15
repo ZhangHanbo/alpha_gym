@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import math
 import threading
+import weakref
 from typing import Any
 
 import grpc
@@ -23,9 +24,10 @@ CHANNEL_OPTIONS = (
 
 
 class RemoteError(RuntimeError):
-    def __init__(self, code: str, detail: str) -> None:
+    def __init__(self, code: str, detail: str, *, write_rejected: bool = False) -> None:
         super().__init__(f"{code}: {detail}")
         self.code = code
+        self.write_rejected = write_rejected
 
 
 class Client:
@@ -40,6 +42,8 @@ class Client:
         self.channel = grpc.insecure_channel(endpoint, options=CHANNEL_OPTIONS)
         self.stub = rpc.RemoteSimStub(self.channel)
         self._lock = threading.Lock()
+        self._lease_stop = threading.Event()
+        self._lease_thread: threading.Thread | None = None
         self.closed = False
         self.failed = False
         self.episode_id = ""
@@ -53,13 +57,19 @@ class Client:
                 raise RemoteError("PROTOCOL_MISMATCH", "unsupported protocol version")
             self.boot_id = reply.boot_id
             self.descriptor = decode(reply.descriptor)
+            duration = self.descriptor.get("episode_lease_seconds")
+            self._lease_seconds = (
+                duration
+                if type(duration) in (float, int) and math.isfinite(duration) and duration > 0
+                else None
+            )
         except Exception:
             self.channel.close()
             raise
 
     def _ensure_usable(self) -> None:
         if self.closed or self.failed:
-            raise RemoteError("CLIENT_UNUSABLE", "restart server, reconnect, and reset")
+            raise RemoteError("CLIENT_UNUSABLE", "reconnect and reset; restart the server if it is faulted")
 
     def _call(self, method: Any, request: Any, *, write: bool = False, timeout: float | None = None) -> Any:
         self._ensure_usable()
@@ -71,13 +81,57 @@ class Client:
             known_rejection = code in {
                 grpc.StatusCode.INVALID_ARGUMENT,
                 grpc.StatusCode.FAILED_PRECONDITION,
-                grpc.StatusCode.ABORTED,
-                grpc.StatusCode.RESOURCE_EXHAUSTED,
-            }
+            } or (
+                code == grpc.StatusCode.RESOURCE_EXHAUSTED
+                and ("alpha-gym-dispatch", "rejected") in (exc.trailing_metadata() or ())
+            )
             if write and not known_rejection:
                 self.failed = True
                 self.payload = None
-            raise RemoteError(code.name, exc.details() or "RPC failed") from exc
+                self._lease_stop.set()
+            raise RemoteError(
+                code.name,
+                exc.details() or "RPC failed",
+                write_rejected=write and known_rejection,
+            ) from exc
+
+    @staticmethod
+    def _renew_while_open(reference, stopped: threading.Event, interval: float) -> None:
+        while not stopped.wait(interval):
+            client = reference()
+            if client is None:
+                return
+            try:
+                if client._lock.acquire(blocking=False):
+                    try:
+                        if stopped.is_set():
+                            return
+                        client._call(
+                            client.stub.RenewLease,
+                            pb.RenewLeaseRequest(boot_id=client.boot_id, episode_id=client.episode_id),
+                            timeout=min(client.timeout, interval, 2.0),
+                        )
+                    finally:
+                        client._lock.release()
+            except ValueError:
+                return  # The underlying transport was closed directly.
+            except RemoteError as error:
+                if error.code in {"FAILED_PRECONDITION", "UNIMPLEMENTED", "CLIENT_UNUSABLE"}:
+                    return
+            finally:
+                del client
+
+    def _start_lease(self) -> None:
+        if self._lease_seconds is None:
+            return
+        if self._lease_thread is None or not self._lease_thread.is_alive():
+            self._lease_thread = threading.Thread(
+                target=self._renew_while_open,
+                args=(weakref.ref(self), self._lease_stop, self._lease_seconds / 3),
+                name="remotesim-lease",
+                daemon=True,
+            )
+            self._lease_thread.start()
 
     def _accept(self, reply: pb.Reply, *, reset: bool = False) -> dict[str, Any]:
         try:
@@ -95,6 +149,7 @@ class Client:
         except Exception as exc:
             self.failed = True
             self.payload = None
+            self._lease_stop.set()
             raise RemoteError("INVALID_RESPONSE", str(exc)) from exc
         self.episode_id = reply.episode_id
         self.control_step = reply.control_step
@@ -113,11 +168,14 @@ class Client:
                     boot_id=self.boot_id,
                     expected_episode_id=self.episode_id,
                     seed=seed,
+                    lease_enabled=self._lease_seconds is not None,
                 ),
                 write=True,
                 timeout=self.reset_timeout,
             )
-            return self._accept(reply, reset=True)
+            payload = self._accept(reply, reset=True)
+            self._start_lease()
+            return payload
 
     def step(self, values: np.ndarray, *, contract: str, frame: str) -> dict[str, Any]:
         with self._lock:
@@ -169,6 +227,7 @@ class Client:
             return decode(reply.payload)
 
     def close(self) -> None:
+        self._lease_stop.set()
         with self._lock:
             if self.closed:
                 return

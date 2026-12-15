@@ -60,7 +60,7 @@ def profiles() -> list[dict]:
         ),
         (
             _COMPOSITION,
-            "Franka pick-and-place composition",
+            "Franka composition (guided Cartesian)",
             franka,
             [
                 {"id": plan.task_id, "label": plan.task_name_en, "group": _SPLIT_LABELS[plan.split]}

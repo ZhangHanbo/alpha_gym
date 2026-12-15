@@ -18,123 +18,29 @@ from tools.replay_runtime import SimulatorProcess, SimulatorRuntime
 FRANKA = "playground.franka"
 FLEXIV = "playground.flexiv"
 AUTOLIFE = "playground.autolife"
+CLASSIC_LIBERO = "benchmark.libero"
 LIBERO = "benchmark.libero_pro"
 BEHAVIOR = "benchmark.behavior_1k"
+ROBOCASA = "benchmark.robocasa365"
 
-_DISPLAY = {
-    FRANKA: ("Franka playground", "dual-franka", "Dual Franka Panda"),
-    FLEXIV: ("Flexiv playground", "dual-flexiv", "Dual Flexiv R1 + UMI3"),
-    AUTOLIFE: ("Autolife playground", "autolife", "Autolife"),
-    LIBERO: ("LIBERO-Pro", "libero-panda", "Franka Panda (LIBERO-Pro)"),
-    BEHAVIOR: ("BEHAVIOR-1K", "r1pro", "R1Pro"),
-}
-_PRESET_LABELS = {
-    "free_play": "Free play",
-    "block_transfer": "Block transfer",
-    "composition": "Pick-and-place composition",
-    "t08": "T08 rearrangement",
-    "mobile_push": "MobilePush",
-}
-_SPLIT_LABELS = {
-    "train": "Training",
-    "validation": "Validation",
-    "test_id": "In-distribution",
-    "test_composition": "Held-out compositions",
-    "test_paraphrase": "Paraphrases",
-    "test_semantic": "Semantic macros",
-    "test_visual": "Visual shift",
-}
+_PROFILE_IDS = (FRANKA, FLEXIV, AUTOLIFE, CLASSIC_LIBERO, LIBERO, BEHAVIOR, ROBOCASA)
 _PROBE_PREFIX = "alpha_gym.dashboard.catalog "
 _SETUP = {
     "catalog": "Install Alpha Gym in the repository .venv or in a configured runtime.",
     "pybullet": "Install alpha_gym[pybullet] or set --benchmark-python.",
+    "classic": "Set RIGO_SIM_LIBERO_ROOT, RIGO_SIM_LIBERO_CONFIG_ROOT and RIGO_SIM_LIBERO_PYTHON.",
     "libero": "Run tools/libero_pro/install.sh or set --libero-python to its printed launcher.",
     "remote": "Install alpha_gym[remote] or set --remote-python.",
+    "robocasa": "Set --robocasa-python to the pinned RoboCasa365 runtime in docs/ENVIRONMENTS.md.",
 }
 
 
-def _choice(identifier, label, **metadata):
-    return {"id": identifier, "label": label, **metadata}
-
-
-def _select(name, label, choices, *, default=None):
-    field = {"name": name, "label": label, "type": "select", "choices": choices, "required": True}
-    if default is not None:
-        field["default"] = default
-    return field
-
-
-def _integer(name, label, *, default=0, maximum=2**32 - 1, **metadata):
-    return {
-        "name": name,
-        "label": label,
-        "type": "integer",
-        "min": 0,
-        "max": maximum,
-        "default": default,
-        "required": True,
-        **metadata,
-    }
-
-
-def _text(name, label):
-    return {"name": name, "label": label, "type": "text", "required": True}
-
-
-def _fields(env_id, task_id, programs, archive):
-    if env_id == FRANKA and task_id in {"free_play", "block_transfer", "composition"}:
-        modes = [_choice("position", "Joint position"), _choice("velocity", "Joint velocity")]
-        if task_id == "composition":
-            return [
-                _select("task_id", "Composition program", programs, default="train_pair_00"),
-                _integer("replica_index", "Replica", maximum=49),
-                _select("control_mode", "Control mode", modes, default="position"),
-            ]
-        fields = [
-            _integer("seed", "Scene seed"),
-            _select(
-                "control_mode",
-                "Control mode",
-                [_choice("cartesian", "Cartesian"), *modes],
-                default="cartesian",
-            ),
-        ]
-        if task_id == "block_transfer":
-            fields.append(
-                _select(
-                    "direction",
-                    "Direction",
-                    [_choice("left_to_right", "Left to right"), _choice("right_to_left", "Right to left")],
-                    default="left_to_right",
-                )
-            )
-        return fields
-    if env_id == AUTOLIFE and task_id == "mobile_push":
-        if archive is not None:
-            return [_select("instance_id", "Archived task instance", archive["instances"])]
-        return [_text("instance_id", "Archived task instance"), _text("archive_sha256", "Archive SHA-256")]
-    if env_id == LIBERO:
-        return [
-            _select(
-                "init_mode",
-                "Initialization",
-                [_choice("saved", "Saved state"), _choice("seeded", "Seeded")],
-                default="saved",
-            ),
-            _integer("instance", "Saved instance", when={"field": "init_mode", "value": "saved"}),
-            _integer("seed", "Scene seed", when={"field": "init_mode", "value": "seeded"}),
-        ]
-    if env_id == BEHAVIOR:
-        return [
-            _select(
-                "split",
-                "Split",
-                [_choice("public_test", "Public test"), _choice("train", "Training")],
-                default="public_test",
-            ),
-            _integer("instance", "Instance"),
-        ]
-    return []
+def _runtime_environment(kind):
+    environment = SimulatorRuntime.worker_env()
+    if kind == "robocasa" and (roots := os.environ.get("ALPHA_GYM_ROBOCASA_PYTHONPATH")):
+        # The native pinned checkouts can be supplied by a launcher or by this scoped path.
+        environment["PYTHONPATH"] = roots
+    return environment
 
 
 def _read_fields(fields, requested):
@@ -163,16 +69,6 @@ def _read_fields(fields, requested):
     return values
 
 
-def _task(env_id, task_id, programs, archive, label=None):
-    if env_id == LIBERO:
-        suite, _, index = task_id.partition("/")
-        suite_name = suite.removeprefix("libero_").replace("10_", "long_").replace("_", " ").title()
-        task = _choice(task_id, label or f"{suite_name} {index}", group=suite_name)
-    else:
-        task = _choice(task_id, _PRESET_LABELS.get(task_id, task_id.replace("_", " ").capitalize()))
-    return {**task, "fields": _fields(env_id, task_id, programs, archive)}
-
-
 class EnvRuntime:
     """Route shared environments to separate local interpreters or remote clients."""
 
@@ -182,15 +78,19 @@ class EnvRuntime:
         *,
         benchmark_python=None,
         libero_python=None,
+        robocasa_python=None,
         remote_python=None,
         autolife_endpoint=None,
+        autolife_tunnel=None,
         behavior_endpoint=None,
         archive_config=None,
     ):
         self.repository = Path(repository).absolute()
         self.pybullet_python = self._configured(benchmark_python, "ALPHA_GYM_BENCHMARK_PYTHON")
         self.libero_python = self._configured(libero_python, "ALPHA_GYM_LIBERO_PYTHON")
+        self.robocasa_python = self._configured(robocasa_python, "ALPHA_GYM_ROBOCASA_PYTHON")
         self.remote_python = self._configured(remote_python, "ALPHA_GYM_REMOTE_PYTHON")
+        self.autolife_tunnel = autolife_tunnel
         self.endpoints = {
             AUTOLIFE: self._configured(autolife_endpoint, "ALPHA_GYM_AUTOLIFE_ENDPOINT"),
             BEHAVIOR: self._configured(behavior_endpoint, "ALPHA_GYM_BEHAVIOR_ENDPOINT"),
@@ -232,7 +132,7 @@ class EnvRuntime:
                 result = subprocess.run(
                     [python, "-m", "tools.replay_env_catalog", "--probe", kind, *options],
                     cwd=self.repository,
-                    env=SimulatorRuntime.worker_env(),
+                    env=_runtime_environment(kind),
                     stdin=subprocess.DEVNULL,
                     capture_output=True,
                     text=True,
@@ -254,31 +154,56 @@ class EnvRuntime:
         libero_launcher = self.repository / "outputs" / "libero-pro-runtime" / "alpha-gym-libero-python"
         base_python, catalog, catalog_error = self._probe(
             "catalog",
-            [*default, self.pybullet_python, self.remote_python, self.libero_python, libero_launcher],
+            [
+                *default,
+                self.pybullet_python,
+                self.remote_python,
+                self.libero_python,
+                libero_launcher,
+                self.robocasa_python,
+            ],
         )
         pybullet, _, pybullet_error = self._probe(
             "pybullet", default if self.pybullet_python is None else [self.pybullet_python]
         )
+        classic, classic_tasks, classic_error = self._probe("classic", [os.getenv("RIGO_SIM_LIBERO_PYTHON")])
         libero, libero_tasks, libero_error = self._probe(
             "libero", [libero_launcher, *default] if self.libero_python is None else [self.libero_python]
         )
         remote, _, remote_error = self._probe(
             "remote", default if self.remote_python is None else [self.remote_python]
         )
+        robocasa, robocasa_tasks, robocasa_error = self._probe(
+            "robocasa", default if self.robocasa_python is None else [self.robocasa_python]
+        )
         archive_error = None
         if self.archive_config is not None:
             _, self._archive, archive_error = self._probe("archive", [base_python], self.archive_config)
 
-        catalog = catalog or {"envs": dict.fromkeys(_DISPLAY, ()), "programs": []}
+        if catalog is None:
+            # Partial installations can still reach an upstream interpreter,
+            # but cannot safely launch cases without their option descriptors.
+            catalog = {"envs": dict.fromkeys(_PROFILE_IDS, ()), "tasks": {}, "display": {}}
+            classic_tasks = libero_tasks = robocasa_tasks = None
+        catalog["envs"][CLASSIC_LIBERO] = classic_tasks or []
         catalog["envs"][LIBERO] = libero_tasks or []
+        catalog["envs"][ROBOCASA] = robocasa_tasks or []
         self._interpreters = {
             FRANKA: pybullet,
             FLEXIV: pybullet,
             AUTOLIFE: remote,
+            CLASSIC_LIBERO: classic,
             LIBERO: libero,
             BEHAVIOR: remote,
+            ROBOCASA: robocasa,
         }
-        errors = {FRANKA: pybullet_error, FLEXIV: pybullet_error, LIBERO: libero_error}
+        errors = {
+            FRANKA: pybullet_error,
+            FLEXIV: pybullet_error,
+            CLASSIC_LIBERO: classic_error,
+            LIBERO: libero_error,
+            ROBOCASA: robocasa_error,
+        }
         for env_id, endpoint in self.endpoints.items():
             flag = env_id.removeprefix("playground.").removeprefix("benchmark.").removesuffix("_1k")
             errors[env_id] = (
@@ -289,20 +214,49 @@ class EnvRuntime:
 
         profiles = []
         for env_id, task_ids in catalog["envs"].items():
-            label, robot_id, robot_label = _DISPLAY.get(env_id, (env_id, env_id, env_id))
-            tasks = [
-                _task(
-                    env_id,
-                    task_id,
-                    catalog["programs"],
-                    self._archive,
-                    label=libero_tasks[task_id] if env_id == LIBERO else None,
-                )
-                for task_id in task_ids
-            ]
-            for task in tasks:
-                if env_id == AUTOLIFE and task["id"] == "mobile_push" and archive_error is not None:
-                    task["runtime"] = {"error": archive_error}
+            label, robot_id, robot_label = catalog["display"].get(env_id, (env_id, env_id, env_id))
+            tasks = []
+            for task_id in task_ids:
+                if env_id in (CLASSIC_LIBERO, LIBERO, ROBOCASA):
+                    task = deepcopy(catalog["tasks"][env_id]["*"])
+                    task.update(id=task_id, label=task_ids[task_id])
+                    if env_id in (CLASSIC_LIBERO, LIBERO):
+                        suite = task_id.partition("/")[0].removeprefix("libero_")
+                        task["group"] = suite.replace("10_", "long_").replace("_", " ").title()
+                else:
+                    task = catalog["tasks"][env_id][task_id]
+                if env_id == AUTOLIFE and task_id == "mobile_push":
+                    if self._archive is None:
+                        # A dedicated host already owns exactly one layout. Keep
+                        # the content hash and instance out of the operator form.
+                        task["fields"] = []
+                    if archive_error:
+                        task["runtime"] = {"error": archive_error}
+                    elif self._archive is not None:
+                        task.update(
+                            fields=[
+                                {**task["fields"][0], "type": "select", "choices": self._archive["instances"]}
+                            ],
+                            archiveSha256=self._archive["sha256"],
+                        )
+                tasks.append(task)
+            error = errors.get(env_id) or (catalog_error if not tasks else None)
+            state = "unavailable" if error else "ready"
+            detail = error or "Simulator runtime discovered."
+            case = None
+            if env_id in self.endpoints and not error:
+                tunnel = self.autolife_tunnel if env_id == AUTOLIFE else None
+                probe_error = tunnel.ensure() if tunnel is not None else None
+                if not probe_error:
+                    _, case, probe_error = self._probe("worker", [remote], self.endpoints[env_id], env_id)
+                if probe_error:
+                    state = "unavailable"
+                    error = "Worker unavailable. Check the SSH tunnel and simulator, then recheck."
+                    detail = probe_error
+                else:
+                    detail = "Connected to the simulator."
+                    if env_id == AUTOLIFE:
+                        self._bind_mobile_push(tasks, case)
             profile = {
                 "id": env_id,
                 "label": label,
@@ -310,21 +264,34 @@ class EnvRuntime:
                 "robot": {"id": robot_id, "label": robot_label},
                 "shared": True,
                 "tasks": tasks,
-                "runtime": {"error": errors.get(env_id) or (catalog_error if not tasks else None)},
+                "runtime": {"error": error, "state": state, "detail": detail, "workerCase": case},
             }
             if env_id in self.endpoints:
                 profile["remote"] = True
             profiles.append(profile)
         return profiles
 
-    def _catalog(self):
+    @staticmethod
+    def _bind_mobile_push(tasks, case):
+        task = next((item for item in tasks if item["id"] == "mobile_push"), None)
+        if task is None or task.get("runtime"):
+            return
+        instance, digest = case.get("instance"), case.get("archiveSha256")
+        if not isinstance(instance, str) or not instance or not re.fullmatch(r"[0-9a-f]{64}", digest or ""):
+            task["runtime"] = {"error": "This worker did not report a MobilePush layout and archive hash."}
+        elif task.get("archiveSha256") and task["archiveSha256"] != digest:
+            task["runtime"] = {"error": "The worker and local MobilePush archives differ. Check the setup."}
+        elif task["fields"]:
+            task["fields"][0]["default"] = instance
+
+    def _catalog(self, *, refresh=False):
         with self._lock:
-            if self._profiles is None:
+            if self._profiles is None or refresh:
                 self._profiles = self._build_profiles()
             return self._profiles
 
-    def profiles(self) -> list[dict]:
-        return deepcopy(self._catalog())
+    def profiles(self, *, refresh=False) -> list[dict]:
+        return deepcopy(self._catalog(refresh=refresh))
 
     def validate(self, profile, task_id, options) -> dict:
         from tools.replay_sim import LiveError
@@ -339,19 +306,53 @@ class EnvRuntime:
             raise LiveError(400, "Choose a task ID available in this environment.")
         if error := task.get("runtime", {}).get("error"):
             raise LiveError(503, error)
-        values = _read_fields(task["fields"], options)
+        fields = task["fields"]
+        worker = selected["runtime"]["workerCase"]
+        mobile_push = profile == AUTOLIFE and task_id == "mobile_push"
+        if mobile_push and not fields:
+            # Explicit API clients can still pin an expected identity. Never
+            # silently replace a stale client's requested scene with a new one.
+            fields = [
+                {"name": "instance_id", "label": "Instance", "type": "text", "default": worker["instance"]},
+                {
+                    "name": "archive_sha256",
+                    "label": "Archive SHA-256",
+                    "type": "text",
+                    "default": worker["archiveSha256"],
+                },
+            ]
+        values = _read_fields(fields, options)
         seed = values.pop("seed", None)
         archive_config = None
         if profile in self.endpoints:
             values["endpoint"] = self.endpoints[profile]
-        if profile == AUTOLIFE and task_id == "mobile_push":
+        if mobile_push:
             archive_config = self.archive_config
             if self._archive is not None:
                 values["archive_sha256"] = self._archive["sha256"]
             if not re.fullmatch(r"[0-9a-f]{64}", values["archive_sha256"]):
                 raise LiveError(400, "Archive SHA-256 must be a lowercase 64-character hexadecimal digest.")
+            for key, expected in (
+                ("instance_id", worker["instance"]),
+                ("archive_sha256", worker["archiveSha256"]),
+            ):
+                if values[key] != expected:
+                    raise LiveError(
+                        409,
+                        f"The worker's {key} differs from the selected MobilePush case. Recheck the worker.",
+                    )
         if profile == BEHAVIOR and values["split"] == "public_test" and values["instance"] >= 20:
             raise LiveError(400, "BEHAVIOR-1K public-test instance indices are 0 through 19.")
+        if profile == BEHAVIOR and worker and worker.get("taskId"):
+            if (task_id, values["split"], values["instance"]) != (
+                worker["taskId"],
+                worker["split"],
+                worker["instance"],
+            ):
+                raise LiveError(409, "The BEHAVIOR worker is configured for another task, split or instance.")
+        if profile == AUTOLIFE and self.autolife_tunnel is not None:
+            if reason := self.autolife_tunnel.ensure():
+                raise LiveError(503, reason)
         return {"options": values, "seed": seed, "archive_config": archive_config}
 
     def launch(self, _worker, arguments):
@@ -372,7 +373,8 @@ class EnvRuntime:
             task_id,
             json.dumps(options),
         ]
-        return SimulatorProcess(command, descriptor, self.repository, SimulatorRuntime.worker_env())
+        environment = _runtime_environment("robocasa" if profile == ROBOCASA else profile)
+        return SimulatorProcess(command, descriptor, self.repository, environment)
 
 
 def _probe_runtime(kind, options):
@@ -380,19 +382,48 @@ def _probe_runtime(kind, options):
 
     if kind == "catalog":
         from alpha_gym.benchmarks.franka_dual_pnp_compose.plans import build_task_definitions
+        from alpha_gym.envs.catalog import dashboard_catalog
 
-        return {
-            "envs": {env_id: [] if env_id == LIBERO else list_tasks(env_id) for env_id in list_envs()},
-            "programs": [
-                _choice(task.task_id, task.task_name_en, group=_SPLIT_LABELS[task.split])
-                for task in build_task_definitions()
-            ],
-        }
+        return dashboard_catalog(list_envs(), list_tasks, build_task_definitions())
+    if kind == "classic":
+        from alpha_gym.envs._libero import task_descriptions
+
+        return task_descriptions()
     if kind == "libero":
         from alpha_gym.envs._libero_pro import _task_descriptions
 
         return _task_descriptions()
+    if kind == "robocasa":
+        from alpha_gym.envs._robocasa365 import list_tasks, runtime_identity
+
+        runtime_identity()
+        return {task: re.sub(r"(?<=[a-z0-9])(?=[A-Z])", " ", task) for task in list_tasks()}
+    if kind == "worker":
+        from alpha_gym.remote import Client
+        from alpha_gym.simulations.isaac.autolife import ACTION_CONTRACT as autolife_contract
+        from alpha_gym.simulations.isaac.behavior_challenge import ACTION_CONTRACT as behavior_contract
+
+        endpoint, env_id = options
+        client = Client(endpoint, timeout=5)
+        try:
+            descriptor = client.descriptor
+            expected = autolife_contract if env_id == AUTOLIFE else behavior_contract
+            if descriptor.get("action", {}).get("contract") != expected:
+                raise ValueError(f"Worker at {endpoint} has a different robot action contract.")
+            return {
+                "scene": descriptor.get("scene"),
+                "taskId": descriptor.get("task_id", descriptor.get("task")),
+                "split": descriptor.get("split"),
+                "instance": descriptor.get("instance", descriptor.get("instance_id")),
+                "archiveSha256": descriptor.get("archive_sha256"),
+                "cameras": list(descriptor.get("cameras", {}))
+                or list(descriptor.get("observation_cameras", ())),
+            }
+        finally:
+            # Health checks never own or release the running simulator episode.
+            client.channel.close()
     if kind == "archive":
+        from alpha_gym.envs.catalog import choice as _choice
         from alpha_gym.simulations.isaac.mobile_push.config import load_paths
         from alpha_gym.simulations.isaac.mobile_push.runtime_tasks import ArchivedTaskCatalog
 

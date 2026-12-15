@@ -79,6 +79,21 @@ class CompositionSceneSpec:
         return hashlib.sha256(encoded.encode("utf-8")).hexdigest()
 
 
+def scene_from_row(row: dict) -> CompositionSceneSpec:
+    value = row["scene"]
+    return CompositionSceneSpec(
+        seed=int(value["seed"]),
+        legacy_colors=tuple(value["legacy_colors"]),
+        half_extents_m=tuple(value["half_extents_m"]),
+        initial_sources=tuple(value["initial_sources"]),
+        initial_positions=tuple(tuple(item) for item in value["initial_positions"]),
+        initial_yaws=tuple(value["initial_yaws"]),
+        semantic_object_ids=tuple(value["semantic_object_ids"]),
+        domain=value["domain"],
+        geometry_version=value["geometry_version"],
+    )
+
+
 def make_composition_scene(seed: int, *, domain: str = "id") -> CompositionSceneSpec:
     """Preserve the legacy discrete random stream and use new geometry RNG."""
 

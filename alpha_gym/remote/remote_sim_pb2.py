@@ -24,7 +24,7 @@ _sym_db = _symbol_database.Default()
 
 
 
-DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n!alpha_gym_remote/remote_sim.proto\x12\x13\x61lpha_gym.remote.v1\"4\n\x06Tensor\x12\r\n\x05\x64type\x18\x01 \x01(\t\x12\r\n\x05shape\x18\x02 \x03(\x04\x12\x0c\n\x04\x64\x61ta\x18\x03 \x01(\x0c\"D\n\x08Sequence\x12)\n\x05items\x18\x01 \x03(\x0b\x32\x1a.alpha_gym.remote.v1.Value\x12\r\n\x05tuple\x18\x02 \x01(\x08\"\x8e\x01\n\x07Mapping\x12\x38\n\x06\x66ields\x18\x01 \x03(\x0b\x32(.alpha_gym.remote.v1.Mapping.FieldsEntry\x1aI\n\x0b\x46ieldsEntry\x12\x0b\n\x03key\x18\x01 \x01(\t\x12)\n\x05value\x18\x02 \x01(\x0b\x32\x1a.alpha_gym.remote.v1.Value:\x02\x38\x01\"D\n\x06Record\x12\x0c\n\x04kind\x18\x01 \x01(\t\x12,\n\x06\x66ields\x18\x02 \x01(\x0b\x32\x1c.alpha_gym.remote.v1.Mapping\"\xbc\x02\n\x05Value\x12\x0e\n\x04null\x18\x01 \x01(\x08H\x00\x12\x11\n\x07\x62oolean\x18\x02 \x01(\x08H\x00\x12\x11\n\x07integer\x18\x03 \x01(\x12H\x00\x12\x12\n\x08unsigned\x18\x04 \x01(\x04H\x00\x12\x0e\n\x04real\x18\x05 \x01(\x01H\x00\x12\x0e\n\x04text\x18\x06 \x01(\tH\x00\x12-\n\x06tensor\x18\x07 \x01(\x0b\x32\x1b.alpha_gym.remote.v1.TensorH\x00\x12\x31\n\x08sequence\x18\x08 \x01(\x0b\x32\x1d.alpha_gym.remote.v1.SequenceH\x00\x12/\n\x07mapping\x18\t \x01(\x0b\x32\x1c.alpha_gym.remote.v1.MappingH\x00\x12-\n\x06record\x18\n \x01(\x0b\x32\x1b.alpha_gym.remote.v1.RecordH\x00\x42\x07\n\x05value\"V\n\x06\x41\x63tion\x12+\n\x06values\x18\x01 \x01(\x0b\x32\x1b.alpha_gym.remote.v1.Tensor\x12\x10\n\x08\x63ontract\x18\x02 \x01(\t\x12\r\n\x05\x66rame\x18\x03 \x01(\t\")\n\x0f\x44\x65scribeRequest\x12\x16\n\x0eprotocol_major\x18\x01 \x01(\r\"h\n\rDescribeReply\x12\x16\n\x0eprotocol_major\x18\x01 \x01(\r\x12\x0f\n\x07\x62oot_id\x18\x02 \x01(\t\x12.\n\ndescriptor\x18\x03 \x01(\x0b\x32\x1a.alpha_gym.remote.v1.Value\"J\n\x0cResetRequest\x12\x0f\n\x07\x62oot_id\x18\x01 \x01(\t\x12\x1b\n\x13\x65xpected_episode_id\x18\x02 \x01(\t\x12\x0c\n\x04seed\x18\x03 \x01(\x03\"w\n\x0bStepRequest\x12\x0f\n\x07\x62oot_id\x18\x01 \x01(\t\x12\x12\n\nepisode_id\x18\x02 \x01(\t\x12\x15\n\rexpected_step\x18\x03 \x01(\x04\x12,\n\x07\x63ommand\x18\x04 \x01(\x0b\x32\x1b.alpha_gym.remote.v1.Action\"[\n\rRenderRequest\x12\x0f\n\x07\x62oot_id\x18\x01 \x01(\t\x12\x12\n\nepisode_id\x18\x02 \x01(\t\x12\x15\n\rexpected_step\x18\x03 \x01(\x04\x12\x0e\n\x06\x63\x61mera\x18\x04 \x01(\t\"3\n\x0c\x43loseRequest\x12\x0f\n\x07\x62oot_id\x18\x01 \x01(\t\x12\x12\n\nepisode_id\x18\x02 \x01(\t\"\x97\x01\n\x05Reply\x12\x0f\n\x07\x62oot_id\x18\x01 \x01(\t\x12\x12\n\nepisode_id\x18\x02 \x01(\t\x12\x14\n\x0c\x63ontrol_step\x18\x03 \x01(\x04\x12\x14\n\x0cphysics_step\x18\x04 \x01(\x04\x12\x10\n\x08sim_time\x18\x05 \x01(\x01\x12+\n\x07payload\x18\x06 \x01(\x0b\x32\x1a.alpha_gym.remote.v1.Value\"\x0c\n\nCloseReply2\x86\x03\n\tRemoteSim\x12T\n\x08\x44\x65scribe\x12$.alpha_gym.remote.v1.DescribeRequest\x1a\".alpha_gym.remote.v1.DescribeReply\x12\x46\n\x05Reset\x12!.alpha_gym.remote.v1.ResetRequest\x1a\x1a.alpha_gym.remote.v1.Reply\x12\x44\n\x04Step\x12 .alpha_gym.remote.v1.StepRequest\x1a\x1a.alpha_gym.remote.v1.Reply\x12H\n\x06Render\x12\".alpha_gym.remote.v1.RenderRequest\x1a\x1a.alpha_gym.remote.v1.Reply\x12K\n\x05\x43lose\x12!.alpha_gym.remote.v1.CloseRequest\x1a\x1f.alpha_gym.remote.v1.CloseReplyb\x06proto3')
+DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n!alpha_gym_remote/remote_sim.proto\x12\x13\x61lpha_gym.remote.v1\"4\n\x06Tensor\x12\r\n\x05\x64type\x18\x01 \x01(\t\x12\r\n\x05shape\x18\x02 \x03(\x04\x12\x0c\n\x04\x64\x61ta\x18\x03 \x01(\x0c\"D\n\x08Sequence\x12)\n\x05items\x18\x01 \x03(\x0b\x32\x1a.alpha_gym.remote.v1.Value\x12\r\n\x05tuple\x18\x02 \x01(\x08\"\x8e\x01\n\x07Mapping\x12\x38\n\x06\x66ields\x18\x01 \x03(\x0b\x32(.alpha_gym.remote.v1.Mapping.FieldsEntry\x1aI\n\x0b\x46ieldsEntry\x12\x0b\n\x03key\x18\x01 \x01(\t\x12)\n\x05value\x18\x02 \x01(\x0b\x32\x1a.alpha_gym.remote.v1.Value:\x02\x38\x01\"D\n\x06Record\x12\x0c\n\x04kind\x18\x01 \x01(\t\x12,\n\x06\x66ields\x18\x02 \x01(\x0b\x32\x1c.alpha_gym.remote.v1.Mapping\"\xbc\x02\n\x05Value\x12\x0e\n\x04null\x18\x01 \x01(\x08H\x00\x12\x11\n\x07\x62oolean\x18\x02 \x01(\x08H\x00\x12\x11\n\x07integer\x18\x03 \x01(\x12H\x00\x12\x12\n\x08unsigned\x18\x04 \x01(\x04H\x00\x12\x0e\n\x04real\x18\x05 \x01(\x01H\x00\x12\x0e\n\x04text\x18\x06 \x01(\tH\x00\x12-\n\x06tensor\x18\x07 \x01(\x0b\x32\x1b.alpha_gym.remote.v1.TensorH\x00\x12\x31\n\x08sequence\x18\x08 \x01(\x0b\x32\x1d.alpha_gym.remote.v1.SequenceH\x00\x12/\n\x07mapping\x18\t \x01(\x0b\x32\x1c.alpha_gym.remote.v1.MappingH\x00\x12-\n\x06record\x18\n \x01(\x0b\x32\x1b.alpha_gym.remote.v1.RecordH\x00\x42\x07\n\x05value\"V\n\x06\x41\x63tion\x12+\n\x06values\x18\x01 \x01(\x0b\x32\x1b.alpha_gym.remote.v1.Tensor\x12\x10\n\x08\x63ontract\x18\x02 \x01(\t\x12\r\n\x05\x66rame\x18\x03 \x01(\t\")\n\x0f\x44\x65scribeRequest\x12\x16\n\x0eprotocol_major\x18\x01 \x01(\r\"h\n\rDescribeReply\x12\x16\n\x0eprotocol_major\x18\x01 \x01(\r\x12\x0f\n\x07\x62oot_id\x18\x02 \x01(\t\x12.\n\ndescriptor\x18\x03 \x01(\x0b\x32\x1a.alpha_gym.remote.v1.Value\"a\n\x0cResetRequest\x12\x0f\n\x07\x62oot_id\x18\x01 \x01(\t\x12\x1b\n\x13\x65xpected_episode_id\x18\x02 \x01(\t\x12\x0c\n\x04seed\x18\x03 \x01(\x03\x12\x15\n\rlease_enabled\x18\x04 \x01(\x08\"w\n\x0bStepRequest\x12\x0f\n\x07\x62oot_id\x18\x01 \x01(\t\x12\x12\n\nepisode_id\x18\x02 \x01(\t\x12\x15\n\rexpected_step\x18\x03 \x01(\x04\x12,\n\x07\x63ommand\x18\x04 \x01(\x0b\x32\x1b.alpha_gym.remote.v1.Action\"[\n\rRenderRequest\x12\x0f\n\x07\x62oot_id\x18\x01 \x01(\t\x12\x12\n\nepisode_id\x18\x02 \x01(\t\x12\x15\n\rexpected_step\x18\x03 \x01(\x04\x12\x0e\n\x06\x63\x61mera\x18\x04 \x01(\t\"3\n\x0c\x43loseRequest\x12\x0f\n\x07\x62oot_id\x18\x01 \x01(\t\x12\x12\n\nepisode_id\x18\x02 \x01(\t\"\x97\x01\n\x05Reply\x12\x0f\n\x07\x62oot_id\x18\x01 \x01(\t\x12\x12\n\nepisode_id\x18\x02 \x01(\t\x12\x14\n\x0c\x63ontrol_step\x18\x03 \x01(\x04\x12\x14\n\x0cphysics_step\x18\x04 \x01(\x04\x12\x10\n\x08sim_time\x18\x05 \x01(\x01\x12+\n\x07payload\x18\x06 \x01(\x0b\x32\x1a.alpha_gym.remote.v1.Value\"\x0c\n\nCloseReply\"8\n\x11RenewLeaseRequest\x12\x0f\n\x07\x62oot_id\x18\x01 \x01(\t\x12\x12\n\nepisode_id\x18\x02 \x01(\t\"\x11\n\x0fRenewLeaseReply2\xe2\x03\n\tRemoteSim\x12T\n\x08\x44\x65scribe\x12$.alpha_gym.remote.v1.DescribeRequest\x1a\".alpha_gym.remote.v1.DescribeReply\x12\x46\n\x05Reset\x12!.alpha_gym.remote.v1.ResetRequest\x1a\x1a.alpha_gym.remote.v1.Reply\x12\x44\n\x04Step\x12 .alpha_gym.remote.v1.StepRequest\x1a\x1a.alpha_gym.remote.v1.Reply\x12H\n\x06Render\x12\".alpha_gym.remote.v1.RenderRequest\x1a\x1a.alpha_gym.remote.v1.Reply\x12K\n\x05\x43lose\x12!.alpha_gym.remote.v1.CloseRequest\x1a\x1f.alpha_gym.remote.v1.CloseReply\x12Z\n\nRenewLease\x12&.alpha_gym.remote.v1.RenewLeaseRequest\x1a$.alpha_gym.remote.v1.RenewLeaseReplyb\x06proto3')
 
 _globals = globals()
 _builder.BuildMessageAndEnumDescriptors(DESCRIPTOR, _globals)
@@ -52,17 +52,21 @@ if not _descriptor._USE_C_DESCRIPTORS:
   _globals['_DESCRIBEREPLY']._serialized_start=847
   _globals['_DESCRIBEREPLY']._serialized_end=951
   _globals['_RESETREQUEST']._serialized_start=953
-  _globals['_RESETREQUEST']._serialized_end=1027
-  _globals['_STEPREQUEST']._serialized_start=1029
-  _globals['_STEPREQUEST']._serialized_end=1148
-  _globals['_RENDERREQUEST']._serialized_start=1150
-  _globals['_RENDERREQUEST']._serialized_end=1241
-  _globals['_CLOSEREQUEST']._serialized_start=1243
-  _globals['_CLOSEREQUEST']._serialized_end=1294
-  _globals['_REPLY']._serialized_start=1297
-  _globals['_REPLY']._serialized_end=1448
-  _globals['_CLOSEREPLY']._serialized_start=1450
-  _globals['_CLOSEREPLY']._serialized_end=1462
-  _globals['_REMOTESIM']._serialized_start=1465
-  _globals['_REMOTESIM']._serialized_end=1855
+  _globals['_RESETREQUEST']._serialized_end=1050
+  _globals['_STEPREQUEST']._serialized_start=1052
+  _globals['_STEPREQUEST']._serialized_end=1171
+  _globals['_RENDERREQUEST']._serialized_start=1173
+  _globals['_RENDERREQUEST']._serialized_end=1264
+  _globals['_CLOSEREQUEST']._serialized_start=1266
+  _globals['_CLOSEREQUEST']._serialized_end=1317
+  _globals['_REPLY']._serialized_start=1320
+  _globals['_REPLY']._serialized_end=1471
+  _globals['_CLOSEREPLY']._serialized_start=1473
+  _globals['_CLOSEREPLY']._serialized_end=1485
+  _globals['_RENEWLEASEREQUEST']._serialized_start=1487
+  _globals['_RENEWLEASEREQUEST']._serialized_end=1543
+  _globals['_RENEWLEASEREPLY']._serialized_start=1545
+  _globals['_RENEWLEASEREPLY']._serialized_end=1562
+  _globals['_REMOTESIM']._serialized_start=1565
+  _globals['_REMOTESIM']._serialized_end=2047
 # @@protoc_insertion_point(module_scope)

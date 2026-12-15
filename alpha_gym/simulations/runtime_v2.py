@@ -19,6 +19,10 @@ class RuntimeContractError(ValueError):
     """Raised when an action or observation violates its declared contract."""
 
 
+class RuntimeActionRejectedError(RuntimeContractError):
+    """The runtime rejected the command before applying any action."""
+
+
 class AmbiguousRobotError(RuntimeError):
     """Raised when a single-robot accessor is used for a multi-robot world."""
 

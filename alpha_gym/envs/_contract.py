@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from collections.abc import Mapping
+from copy import deepcopy
 from dataclasses import dataclass
 from typing import Any, Protocol
 
@@ -11,6 +13,82 @@ Observation = dict[str, Any]
 Info = dict[str, Any]
 Frame = dict[str, Any]
 Transition = tuple[Observation, float, bool, bool, Info]
+
+
+class StepRejectedError(ValueError):
+    """The attempted action did not advance the simulator."""
+
+    def __init__(self, message: str, *, reset_required: bool = False) -> None:
+        super().__init__(message)
+        self.reset_required = reset_required
+
+
+class StepUncertainError(RuntimeError):
+    """A transition could not be confirmed. Reset before submitting more actions."""
+
+
+@dataclass(frozen=True)
+class EnvCapabilities:
+    """Optional operations offered by the current reset configuration.
+
+    Individual operations can still require a particular episode state, such as
+    a fresh reset for reset geometry or a final hold for terminal evaluation.
+    """
+
+    viewer_camera: bool = False
+    robot_state: bool = False
+    simulation_geometry: bool = False
+    mobile_control: bool = False
+    navigation_frames: bool = False
+    pose_path: bool = False
+    reset_task_geometry: bool = False
+    configured_transfer: bool = False
+    terminal_evaluation: bool = False
+
+
+def reset_identity(info: Mapping[str, Any]) -> Info:
+    """Project reset metadata onto fields used to verify a case across runs."""
+
+    keys = (
+        "env_id",
+        "task_id",
+        "seed",
+        "direction",
+        "object_name",
+        "target_position",
+        "program_id",
+        "replica_index",
+        "instance",
+        "instance_id",
+        "native_instance",
+        "archive_sha256",
+        "checksums_sha256",
+        "native_task_id",
+        "init_mode",
+        "split",
+        "reset_audit",
+        "reset_sha256",
+        "backend",
+        "horizon",
+        "control_dt",
+        "physics_dt",
+        "revision",
+        "libero_revision",
+        "robosuite_revision",
+        "task_catalog_sha256",
+    )
+    identity = {key: deepcopy(info[key]) for key in keys if key in info}
+    if isinstance(audit := identity.get("reset_audit"), dict):
+        # An episode counter depends on worker lifetime, not on the resolved scene.
+        audit.pop("reset_index", None)
+    if isinstance(sources := info.get("identity"), Mapping):
+        identity["identity"] = {
+            name: {key: deepcopy(item) for key, item in value.items() if key != "source_root"}
+            if isinstance(value, Mapping)
+            else deepcopy(value)
+            for name, value in sources.items()
+        }
+    return identity
 
 
 @dataclass(frozen=True)
@@ -59,7 +137,7 @@ class ActionSpec:
 
 
 class EnvBackend(Protocol):
-    """The adapter boundary. Each backend owns its simulator and any transport."""
+    """The adapter boundary. Backends may additionally declare EnvCapabilities."""
 
     @property
     def action_spec(self) -> ActionSpec: ...
@@ -72,7 +150,9 @@ class EnvBackend(Protocol):
 
     def reset(self, *, seed: int | None = None) -> tuple[Observation, Info]: ...
 
-    def step(self, action: np.ndarray) -> Transition: ...
+    def step(self, action: np.ndarray) -> Transition:
+        """Advance one tick or raise StepRejectedError if the action was never applied."""
+        ...
 
     def render(self, camera: str) -> Frame: ...
 

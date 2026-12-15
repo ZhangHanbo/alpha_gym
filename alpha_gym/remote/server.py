@@ -1,13 +1,15 @@
-"""Five RPCs, one provider owned exclusively by the serve() calling thread."""
+"""One RemoteSim provider owned exclusively by the serve() calling thread."""
 
 from __future__ import annotations
 
+import math
 import queue
 import threading
 import uuid
 from collections.abc import Callable
 from concurrent.futures import Future, ThreadPoolExecutor, TimeoutError
 from dataclasses import dataclass
+from time import monotonic
 from typing import Any, Protocol
 
 import grpc
@@ -44,11 +46,13 @@ class Job:
 
 
 class _Service(rpc.RemoteSimServicer):
-    def __init__(self, provider: Provider, *, keep_alive: bool) -> None:
+    def __init__(self, provider: Provider, *, keep_alive: bool, lease_seconds: float) -> None:
         self.provider = provider
         self.keep_alive = keep_alive
         self.boot_id = uuid.uuid4().hex
         self.episode_id = ""
+        self.lease_seconds = lease_seconds
+        self.lease_deadline: float | None = None
         self.finished = False
         self.faulted = False
         self.closed = False
@@ -59,10 +63,13 @@ class _Service(rpc.RemoteSimServicer):
             self.descriptor = {
                 **self.descriptor,
                 "capabilities": {**self.descriptor.get("capabilities", {}), "close_releases_episode": True},
+                "episode_lease_seconds": lease_seconds,
             }
 
     def _dispatch(self, method: str, request: Any, context: Any) -> Any:
         if not self.busy.acquire(blocking=False):
+            # RESOURCE_EXHAUSTED can also be generated in transit after a committed step.
+            context.set_trailing_metadata((("alpha-gym-dispatch", "rejected"),))
             context.abort(grpc.StatusCode.RESOURCE_EXHAUSTED, "BUSY: only one operation at a time")
         job = Job(method, request, context, Future())
         self.pending.put_nowait(job)
@@ -89,6 +96,18 @@ class _Service(rpc.RemoteSimServicer):
 
     def Close(self, request: Any, context: Any) -> Any:
         return self._dispatch("Close", request, context)
+
+    def RenewLease(self, request: Any, context: Any) -> Any:
+        return self._dispatch("RenewLease", request, context)
+
+    def _release_episode(self) -> None:
+        self.episode_id = ""
+        self.finished = False
+        self.lease_deadline = None
+
+    def _renew_lease(self) -> None:
+        if self.lease_deadline is not None:
+            self.lease_deadline = monotonic() + self.lease_seconds
 
     def _require(self, condition: bool, message: str) -> None:
         if not condition:
@@ -118,26 +137,40 @@ class _Service(rpc.RemoteSimServicer):
                 descriptor=encode(self.descriptor),
             )
         self._require(request.boot_id == self.boot_id, "BOOT_MISMATCH: restart and reconnect")
+        if self.lease_deadline is not None and monotonic() >= self.lease_deadline:
+            self._release_episode()
         if method == "Close":
             self._require(request.episode_id == self.episode_id, "EPISODE_MISMATCH")
             if self.keep_alive:
-                self.episode_id = ""
-                self.finished = False
+                self._release_episode()
             else:
                 self.closed = True
             return pb.CloseReply()
         self._require(not self.faulted, "FAULTED: restart service")
         if method == "Reset":
-            self._require(request.expected_episode_id == self.episode_id, "EPISODE_MISMATCH")
+            if request.expected_episode_id != self.episode_id:
+                if self.lease_deadline is not None and not request.expected_episode_id:
+                    remaining = max(0.0, self.lease_deadline - monotonic())
+                    raise Rejected(
+                        grpc.StatusCode.FAILED_PRECONDITION,
+                        f"EPISODE_MISMATCH: a controller holds the worker lease for {remaining:.1f}s. "
+                        "Stop that session or retry after its lease expires.",
+                    )
+                self._require(False, "EPISODE_MISMATCH: reconnect and reset")
             if request.seed < 0:
                 raise Rejected(grpc.StatusCode.INVALID_ARGUMENT, "seed must be nonnegative")
             # From this boundary on, any exception can leave an uncertain world.
             payload = self.provider.reset(request.seed)
             self.episode_id = uuid.uuid4().hex
             self.finished = False
+            if self.keep_alive and request.lease_enabled:
+                self.lease_deadline = monotonic() + self.lease_seconds
             return self._reply(payload)
         self._require(bool(self.episode_id), "NOT_RESET")
         self._require(request.episode_id == self.episode_id, "EPISODE_MISMATCH")
+        if method == "RenewLease":
+            self._require(self.lease_deadline is not None, "LEASE_UNAVAILABLE")
+            return pb.RenewLeaseReply()
         self._require(request.expected_step == self.provider.clock()[0], "STEP_CONFLICT")
         if method == "Render":
             if request.camera not in self.descriptor["cameras"]:
@@ -170,7 +203,14 @@ class _Service(rpc.RemoteSimServicer):
                 raise Rejected(grpc.StatusCode.CANCELLED, "cancelled before execution")
             reply = self._execute(job)
             if job.method in {"Reset", "Step"} and not job.context.is_active():
-                self.faulted = True
+                if self.lease_deadline is not None:
+                    # The provider completed and its clock/receipt were checked. Fence
+                    # the uncertain caller and allow a new owner to reset the world.
+                    self._release_episode()
+                else:
+                    self.faulted = True
+            elif job.method in {"Reset", "Step", "Render", "RenewLease"}:
+                self._renew_lease()
             job.future.set_result(reply)
         except Rejected as exc:
             job.future.set_exception(exc)
@@ -189,16 +229,20 @@ def serve(
     stop: threading.Event | None = None,
     idle: Callable[[Provider], None] | None = None,
     keep_alive: bool = False,
+    lease_seconds: float = 60.0,
 ) -> None:
     """Run on the simulation thread, with an optional idle callback that cannot advance physics.
 
-    By default Close shuts down the server. With keep_alive it releases the episode for another Reset.
+    By default Close shuts down the server. With keep_alive, Close or a negotiated lease's
+    expiry releases the episode. RenewLease does not read or advance the provider.
     """
+    if not math.isfinite(lease_seconds) or lease_seconds <= 0:
+        raise ValueError("lease_seconds must be finite and positive")
     provider = factory()
     server = None
     pool = ThreadPoolExecutor(max_workers=4, thread_name_prefix="sim-rpc")
     try:
-        service = _Service(provider, keep_alive=keep_alive)
+        service = _Service(provider, keep_alive=keep_alive, lease_seconds=lease_seconds)
         server = grpc.server(pool, options=CHANNEL_OPTIONS, maximum_concurrent_rpcs=4)
         rpc.add_RemoteSimServicer_to_server(service, server)
         port = server.add_insecure_port(endpoint)

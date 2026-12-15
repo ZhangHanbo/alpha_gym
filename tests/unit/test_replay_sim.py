@@ -39,8 +39,9 @@ def _test_benchmark_worker(connection, profile, seed, control_mode, task_id):
 
 def _delayed_remote_worker(connection, profile, task_id, options, state, entered, release, closed):
     with connection:
-        if state == "busy":
+        if state in {"ready", "busy"}:
             connection.send(("ready", None, None))
+        if state == "busy":
             assert connection.recv() == {"action": "reset"}
         entered.set()
         assert release.wait(timeout=5)
@@ -55,6 +56,11 @@ def _failing_worker(connection, profile, seed, control_mode):
     if profile == "fetch":
         os.kill(os.getpid(), signal.SIGTERM)
     os._exit(23)
+
+
+def _disconnecting_worker(connection, profile, seed, control_mode):
+    connection.close()
+    sleep(5)
 
 
 def _wait_for_state(manager, session_id, state):
@@ -107,9 +113,13 @@ def test_live_worker_is_reaped_when_no_requests_arrive():
     try:
         manager.create("tabletop")
         deadline = monotonic() + 5
-        while manager._session is not None and monotonic() < deadline:
-            sleep(0.02)
-        manager.create("tabletop")
+        while True:
+            try:
+                manager.create("tabletop")
+                break
+            except LiveError as error:
+                assert error.status == 409 and monotonic() < deadline
+                sleep(0.02)
     finally:
         manager.close()
 
@@ -130,13 +140,14 @@ def test_live_remote_stop_drains_active_rpc_before_allowing_next_start(state):
     try:
         session_id = manager.create(profile["id"], task_id="free_play")["id"]
         if state == "busy":
-            _wait_for_state(manager, session_id, "ready")
-            manager.command(session_id, {"action": "reset"})
+            ready = _wait_for_state(manager, session_id, "ready")
+            manager.command(session_id, {"action": "reset", "controlToken": ready["controlToken"]})
         assert entered.wait(timeout=5)
         with ThreadPoolExecutor(max_workers=1) as executor:
             stopping = executor.submit(manager.delete, session_id)
             try:
                 stopping.result(timeout=1)
+                assert manager.releasing
                 with pytest.raises(LiveError, match="releasing") as conflict:
                     manager.create("tabletop")
                 assert conflict.value.status == 409
@@ -152,6 +163,43 @@ def test_live_remote_stop_drains_active_rpc_before_allowing_next_start(state):
             except LiveError as conflict:
                 assert conflict.status == 409 and monotonic() < deadline
                 sleep(0.01)
+    finally:
+        release.set()
+        manager.close()
+
+
+def test_ready_local_stop_keeps_session_requests_responsive_until_release(tmp_path):
+    context = get_context("spawn")
+    entered, release, closed = context.Event(), context.Event(), context.Event()
+    profile_id = "playground.franka"
+    runtime = SimpleNamespace(
+        profiles=lambda: [{"id": profile_id}],
+        validate=lambda *_: {},
+        launch=lambda _worker, args: context.Process(
+            target=_delayed_remote_worker,
+            args=(*args, "ready", entered, release, closed),
+        ),
+    )
+    manager = LiveManager(env_runtime=runtime, recording_root=tmp_path)
+    try:
+        session_id = manager.create(profile_id, task_id="free_play")["id"]
+        assert entered.wait(timeout=5)
+        _wait_for_state(manager, session_id, "ready")
+        with ThreadPoolExecutor(max_workers=2) as executor:
+            stopping = executor.submit(manager.delete, session_id)
+            try:
+                deadline = monotonic() + 2
+                while executor.submit(manager.current).result(timeout=0.5) is not None:
+                    assert monotonic() < deadline
+                    sleep(0.01)
+                assert not stopping.done()
+                with pytest.raises(LiveError, match="releasing"):
+                    manager.create("tabletop")
+            finally:
+                release.set()
+            stopping.result(timeout=5)
+        assert closed.is_set()
+        manager.create("tabletop")
     finally:
         release.set()
         manager.close()
@@ -243,6 +291,17 @@ def test_live_worker_reports_startup_failure(profile, expected):
         status = _wait_for_state(manager, session_id, "error")
         assert status["frameVersion"] == 0
         assert expected in status["error"]
+    finally:
+        manager.close()
+
+
+def test_live_worker_reports_closed_connection_while_process_is_alive():
+    manager = LiveManager(worker=_disconnecting_worker)
+    try:
+        session_id = manager.create("tabletop")["id"]
+        status = _wait_for_state(manager, session_id, "error")
+        assert "before the first camera frame: worker connection closed" in status["error"]
+        assert manager._session.process.is_alive()
     finally:
         manager.close()
 

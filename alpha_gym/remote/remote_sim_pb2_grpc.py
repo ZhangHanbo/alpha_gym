@@ -59,6 +59,11 @@ class RemoteSimStub(object):
                 request_serializer=alpha__gym__remote_dot_remote__sim__pb2.CloseRequest.SerializeToString,
                 response_deserializer=alpha__gym__remote_dot_remote__sim__pb2.CloseReply.FromString,
                 _registered_method=True)
+        self.RenewLease = channel.unary_unary(
+                '/alpha_gym.remote.v1.RemoteSim/RenewLease',
+                request_serializer=alpha__gym__remote_dot_remote__sim__pb2.RenewLeaseRequest.SerializeToString,
+                response_deserializer=alpha__gym__remote_dot_remote__sim__pb2.RenewLeaseReply.FromString,
+                _registered_method=True)
 
 
 class RemoteSimServicer(object):
@@ -94,6 +99,12 @@ class RemoteSimServicer(object):
         context.set_details('Method not implemented!')
         raise NotImplementedError('Method not implemented!')
 
+    def RenewLease(self, request, context):
+        """Missing associated documentation comment in .proto file."""
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
 
 def add_RemoteSimServicer_to_server(servicer, server):
     rpc_method_handlers = {
@@ -121,6 +132,11 @@ def add_RemoteSimServicer_to_server(servicer, server):
                     servicer.Close,
                     request_deserializer=alpha__gym__remote_dot_remote__sim__pb2.CloseRequest.FromString,
                     response_serializer=alpha__gym__remote_dot_remote__sim__pb2.CloseReply.SerializeToString,
+            ),
+            'RenewLease': grpc.unary_unary_rpc_method_handler(
+                    servicer.RenewLease,
+                    request_deserializer=alpha__gym__remote_dot_remote__sim__pb2.RenewLeaseRequest.FromString,
+                    response_serializer=alpha__gym__remote_dot_remote__sim__pb2.RenewLeaseReply.SerializeToString,
             ),
     }
     generic_handler = grpc.method_handlers_generic_handler(
@@ -258,6 +274,33 @@ class RemoteSim(object):
             '/alpha_gym.remote.v1.RemoteSim/Close',
             alpha__gym__remote_dot_remote__sim__pb2.CloseRequest.SerializeToString,
             alpha__gym__remote_dot_remote__sim__pb2.CloseReply.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def RenewLease(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/alpha_gym.remote.v1.RemoteSim/RenewLease',
+            alpha__gym__remote_dot_remote__sim__pb2.RenewLeaseRequest.SerializeToString,
+            alpha__gym__remote_dot_remote__sim__pb2.RenewLeaseReply.FromString,
             options,
             channel_credentials,
             insecure,

@@ -515,7 +515,7 @@ def test_mobile_push_camera_uses_bounded_replicator_fallback_after_missing_rgb(m
 
 def test_mobile_push_dashboard_converts_keyboard_to_native_targets(monkeypatch):
     from tools.replay_env_catalog import EnvRuntime
-    from tools.replay_sim import LiveManager
+    from tools.replay_sim import LiveError, LiveManager
 
     _mock_camera(monkeypatch, "topdown")
     with _loopback(monkeypatch, camera="topdown", keep_alive=True) as shared:
@@ -536,21 +536,16 @@ def test_mobile_push_dashboard_converts_keyboard_to_native_targets(monkeypatch):
             pytest.fail(f"Worker did not settle: {status}")
 
         try:
-            mismatch = manager.create(
-                "playground.autolife",
-                task_id="mobile_push",
-                options={"instance_id": "another_room", "archive_sha256": "1" * 64},
-            )["id"]
-            failed = settled(mismatch)
-            assert failed["state"] == "error" and "instance_id" in failed["error"]
+            with pytest.raises(LiveError, match="instance_id") as error:
+                manager.create(
+                    "playground.autolife",
+                    task_id="mobile_push",
+                    options={"instance_id": "another_room", "archive_sha256": "1" * 64},
+                )
+            assert error.value.status == 409
             assert shared["engine"].ticks == 0
-            manager.delete(mismatch)
 
-            session = manager.create(
-                "playground.autolife",
-                task_id="mobile_push",
-                options={"instance_id": "room_a", "archive_sha256": "1" * 64},
-            )["id"]
+            session = manager.create("playground.autolife", task_id="mobile_push")["id"]
             ready = settled(session)
             assert ready["state"] == "ready", ready
             assert ready["remoteReusable"] is True
@@ -559,16 +554,28 @@ def test_mobile_push_dashboard_converts_keyboard_to_native_targets(monkeypatch):
             assert len(ready["holdAction"]) == 2 * JOINT_COUNT
             assert ready["episode"]["success"] is None
             engine = shared["engine"]
-            manager.command(session, {"action": "move", "forward": 1})
+            manager.command(
+                session,
+                {"action": "move", "controlToken": ready["controlToken"], "expectedStep": 0, "forward": 1},
+            )
             stepped = settled(session)
             assert stepped["episode"]["controlStep"] == 1
+            assert stepped["remoteLeaseSeconds"] == ready["remoteLeaseSeconds"] == 60
             assert engine.ticks == 1
             assert engine.positions[0, 0] > 0
-            manager.command(session, {"action": "native", "values": stepped["holdAction"]})
+            manager.command(
+                session,
+                {
+                    "action": "native",
+                    "controlToken": stepped["controlToken"],
+                    "expectedStep": 1,
+                    "values": stepped["holdAction"],
+                },
+            )
             ended = settled(session)
             assert ended["state"] == "ended" and ended["episode"]["truncated"]
             assert engine.ticks == 2
-            manager.command(session, {"action": "reset"})
+            manager.command(session, {"action": "reset", "controlToken": ended["controlToken"]})
             assert settled(session)["episode"]["controlStep"] == 0
             assert engine.ticks == 2
             manager.delete(session)
@@ -582,3 +589,37 @@ def test_mobile_push_dashboard_converts_keyboard_to_native_targets(monkeypatch):
             manager.delete(next_session)
         finally:
             manager.close()
+
+
+@pytest.mark.parametrize("preset", ["free_play", "mobile_push"])
+def test_replay_take_ignores_worker_reset_counter_only(monkeypatch, tmp_path, preset):
+    from alpha_gym.recording.verify import verify_take
+    from tools.replay_env_worker import EnvSession
+    from tools.replay_take import export_take
+
+    with _loopback(monkeypatch, keep_alive=True) as shared:
+        runtime = {"endpoint": shared["endpoint"]}
+        options = {} if preset == "free_play" else {"instance_id": "room_a", "archive_sha256": "1" * 64}
+        take_id = "c" * 32
+        session = EnvSession(
+            "playground.autolife",
+            preset,
+            {
+                "options": {**runtime, **options},
+                "recording_identity": {"options": options},
+                "recording_root": str(tmp_path),
+                "initial_take_id": take_id,
+            },
+        )
+        try:
+            session.step({"action": "native", "values": session.metadata()["holdAction"]})
+            session.save_recording("saved")
+        finally:
+            session.close()
+        bundle = tmp_path / "take.zip"
+        export_take(tmp_path, take_id, bundle)
+        assert verify_take(bundle, runtime_options=runtime) == {
+            "matched": True,
+            "partial": False,
+            "verifiedSteps": 1,
+        }

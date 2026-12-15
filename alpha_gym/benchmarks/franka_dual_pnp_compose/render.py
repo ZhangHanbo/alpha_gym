@@ -19,24 +19,7 @@ from alpha_gym.benchmarks.franka_dual_pnp_compose.format import (
 )
 from alpha_gym.benchmarks.franka_dual_pnp_compose.npz import CachedNpzArchive
 from alpha_gym.benchmarks.franka_dual_pnp_compose.rollout import composition_sim_config
-from alpha_gym.benchmarks.franka_dual_pnp_compose.scene import (
-    CompositionSceneSpec,
-)
-
-
-def _scene_from_row(row: dict[str, Any]) -> CompositionSceneSpec:
-    value = row["scene"]
-    return CompositionSceneSpec(
-        seed=int(value["seed"]),
-        legacy_colors=tuple(value["legacy_colors"]),
-        half_extents_m=tuple(value["half_extents_m"]),
-        initial_sources=tuple(value["initial_sources"]),
-        initial_positions=tuple(tuple(item) for item in value["initial_positions"]),
-        initial_yaws=tuple(value["initial_yaws"]),
-        semantic_object_ids=tuple(value["semantic_object_ids"]),
-        domain=value["domain"],
-        geometry_version=value["geometry_version"],
-    )
+from alpha_gym.benchmarks.franka_dual_pnp_compose.scene import scene_from_row as _scene_from_row
 
 
 def restore_frame(env: FrankaDualPnPEnv, trajectory: Any, frame_index: int) -> None:

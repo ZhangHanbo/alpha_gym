@@ -8,7 +8,17 @@ import pytest
 
 from alpha_gym import list_envs, list_tasks
 from alpha_gym.benchmarks.franka_dual_pnp_compose.plans import build_task_definitions
-from tools.replay_env_catalog import AUTOLIFE, BEHAVIOR, FLEXIV, FRANKA, LIBERO, EnvRuntime, _probe_runtime
+from tools.replay_env_catalog import (
+    AUTOLIFE,
+    BEHAVIOR,
+    CLASSIC_LIBERO,
+    FLEXIV,
+    FRANKA,
+    LIBERO,
+    ROBOCASA,
+    EnvRuntime,
+    _probe_runtime,
+)
 from tools.replay_sim import LiveError
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -25,8 +35,16 @@ def runtime(monkeypatch):
 def fake_probe(_runtime, kind, _candidates, *_options):
     if kind == "catalog":
         data = _probe_runtime("catalog", ())
+    elif kind == "classic":
+        data = {"libero_spatial/0": "Place the bowl"}
     elif kind == "libero":
         data = {"libero_goal_swap/0": "Open the drawer", "libero_10_task/9": "Move the bowl to the tray"}
+    elif kind == "robocasa":
+        data = {"OpenDrawer": "Open Drawer"}
+    elif kind == "worker":
+        data = {"cameras": ["topdown_rgb"], "instance": 0}
+        if _options[-1] == AUTOLIFE:
+            data.update(instance="frozen_case", archiveSha256="a" * 64)
     elif kind == "archive":
         data = {
             "instances": [{"id": "frozen_case", "label": "Frozen case", "group": "Same room"}],
@@ -40,7 +58,10 @@ def fake_probe(_runtime, kind, _candidates, *_options):
 def test_catalog_contains_all_registered_presets_and_cases(runtime):
     profiles = {profile["id"]: profile for profile in runtime.profiles()}
     assert list(profiles) == list_envs()
-    assert all(profile["shared"] and profile["runtime"]["error"] is None for profile in profiles.values())
+    assert all(profile["shared"] for profile in profiles.values())
+    assert all(profile["runtime"]["error"] is None for profile in profiles.values())
+    assert profiles[ROBOCASA]["tasks"][0]["label"] == "Open Drawer"
+    assert profiles[AUTOLIFE]["runtime"]["state"] == "ready"
     for name in FRANKA, FLEXIV, AUTOLIFE, BEHAVIOR:
         assert [task["id"] for task in profiles[name]["tasks"]] == list_tasks(name)
     assert [task["group"] for task in profiles[LIBERO]["tasks"]] == ["Goal Swap", "Long Task"]
@@ -53,6 +74,14 @@ def test_catalog_contains_all_registered_presets_and_cases(runtime):
     assert replica_field["max"] == 49
     profiles[FRANKA]["tasks"].clear()
     assert runtime.profiles()[0]["tasks"]
+
+
+def test_recheck_probes_workers_without_discarding_the_launch_configuration(runtime):
+    assert runtime.profiles()[2]["runtime"]["workerCase"]["instance"] == "frozen_case"
+    profiles = {profile["id"]: profile for profile in runtime.profiles(refresh=True)}
+    assert profiles[AUTOLIFE]["runtime"]["state"] == "ready"
+    assert profiles[AUTOLIFE]["runtime"]["workerCase"]["cameras"] == ["topdown_rgb"]
+    assert profiles[FRANKA]["tasks"][0]["agent"]["when"]["value"] == "cartesian"
 
 
 @pytest.mark.parametrize(
@@ -74,8 +103,10 @@ def test_catalog_contains_all_registered_presets_and_cases(runtime):
         ),
         (FLEXIV, "t08", {}, {}, None),
         (AUTOLIFE, "free_play", {}, {"endpoint": "127.0.0.1:50051"}, None),
+        (CLASSIC_LIBERO, "libero_spatial/0", {"instance": 5}, {"instance": 5}, 0),
         (LIBERO, "libero_goal_swap/0", {"instance": 5}, {"init_mode": "saved", "instance": 5}, None),
         (LIBERO, "libero_goal_swap/0", {"init_mode": "seeded", "seed": 12}, {"init_mode": "seeded"}, 12),
+        (ROBOCASA, "OpenDrawer", {"split": "target", "seed": 7}, {"split": "target"}, 7),
         (
             BEHAVIOR,
             "turning_on_radio",
@@ -128,6 +159,42 @@ def test_missing_optional_runtimes_do_not_hide_other_catalogs(runtime, monkeypat
     assert profiles[BEHAVIOR]["runtime"]["error"] is None
     with pytest.raises(LiveError, match="Missing libero") as error:
         runtime.validate(LIBERO, "libero_goal_swap/0", {})
+    assert error.value.status == 503
+
+
+def test_mobile_push_binds_the_connected_layout_without_manual_input(runtime):
+    profile = next(item for item in runtime.profiles() if item["id"] == AUTOLIFE)
+    task = next(item for item in profile["tasks"] if item["id"] == "mobile_push")
+    assert task["fields"] == []
+    expected = {"instance_id": "frozen_case", "archive_sha256": "a" * 64}
+    assert runtime.validate(AUTOLIFE, "mobile_push", {})["options"] == {
+        **expected,
+        "endpoint": "127.0.0.1:50051",
+    }
+    for stale in ({"instance_id": "other"}, {"archive_sha256": "0" * 64}):
+        with pytest.raises(LiveError, match="Recheck") as error:
+            runtime.validate(AUTOLIFE, "mobile_push", {**expected, **stale})
+        assert error.value.status == 409
+
+
+def test_worker_recheck_recovers_a_missing_tunnel_without_affecting_local_tasks(runtime):
+    class Tunnel:
+        reason = "SSH connection failed"
+
+        def ensure(self):
+            return self.reason
+
+    runtime.autolife_tunnel = tunnel = Tunnel()
+    profiles = {profile["id"]: profile for profile in runtime.profiles()}
+    assert profiles[AUTOLIFE]["runtime"]["detail"] == tunnel.reason
+    assert profiles[AUTOLIFE]["runtime"]["workerCase"] is None
+    assert profiles[FRANKA]["runtime"]["state"] == "ready"
+    tunnel.reason = None
+    runtime.profiles(refresh=True)
+    assert runtime.validate(AUTOLIFE, "mobile_push", {})["options"]["instance_id"] == "frozen_case"
+    tunnel.reason = "SSH disconnected"
+    with pytest.raises(LiveError, match="SSH disconnected") as error:
+        runtime.validate(AUTOLIFE, "mobile_push", {})
     assert error.value.status == 503
 
 
@@ -188,3 +255,20 @@ def test_launch_uses_the_selected_interpreter_and_exact_options(runtime):
         ]
         assert json.loads(process.command[-1]) == config
         assert process.directory == ROOT
+
+
+def test_failed_probe_blocks_launch_until_recheck(runtime, monkeypatch):
+    def probe(self, kind, candidates, *options):
+        if kind == "worker":
+            return None, None, "Connection refused"
+        return fake_probe(self, kind, candidates, *options)
+
+    monkeypatch.setattr(EnvRuntime, "_probe", probe)
+    profiles = {profile["id"]: profile for profile in runtime.profiles(refresh=True)}
+    status = profiles[AUTOLIFE]["runtime"]
+    assert status["state"] == "unavailable" and status["error"] and "Connection refused" in status["detail"]
+    with pytest.raises(LiveError, match="recheck"):
+        runtime.validate(AUTOLIFE, "free_play", {})
+    monkeypatch.setattr(EnvRuntime, "_probe", fake_probe)
+    runtime.profiles(refresh=True)
+    assert runtime.validate(AUTOLIFE, "free_play", {})["options"]["endpoint"]

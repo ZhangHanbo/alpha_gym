@@ -11,6 +11,9 @@ import numpy as np
 
 import alpha_gym
 from alpha_gym.benchmarks import list_tasks, make
+from alpha_gym.control.schema import TRAJECTORY_SCHEMA
+from alpha_gym.recording.export import load_episode
+from alpha_gym.recording.verify import verify_take
 from alpha_gym.simulations.obs_utils import backend_qpos
 
 source_root = Path(__file__).resolve().parents[2]
@@ -27,9 +30,27 @@ for name in (
 ):
     assert importlib.util.find_spec(name) is None, name
 
+assert TRAJECTORY_SCHEMA["properties"]["waypoints"]["maxItems"] > 0
+assert callable(verify_take) and callable(load_episode)
+for tool in ("alpha-gym-verify", "alpha-gym-export"):
+    run([Path(sys.executable).with_name(tool), "--help"], check=True)
+catalog = run(
+    [Path(sys.executable).with_name("alpha-gym-rollout"), "--list-envs"],
+    check=True,
+    capture_output=True,
+)
+assert json.loads(catalog.stdout) == list(alpha_gym.list_envs())
 assert "benchmark.libero_pro" in alpha_gym.list_envs()
 assert "benchmark.behavior_1k" in alpha_gym.list_envs()
 assert "free_play" in alpha_gym.list_tasks("playground.franka")
+with alpha_gym.make_env("playground.franka", task="free_play") as shared:
+    _, info = shared.reset(seed=42)
+    assert info["control_step"] == 0
+    from alpha_gym.simulations.pybullet.action import hold_action
+
+    _, _, _, _, info = shared.step(hold_action().values)
+    assert info["control_step"] == 1
+    assert shared.render()["rgb"].std() > 1
 
 replay_package = "alpha_gym.simulations.maniskill_replay"
 scene = files(replay_package).joinpath("uplook_scenes", "demo_scene.json")

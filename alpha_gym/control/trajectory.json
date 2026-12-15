@@ -1,0 +1,174 @@
+{
+  "type": "object",
+  "properties": {
+    "waypoints": {
+      "type": "array",
+      "description": "Ordered end-of-segment targets. Omitted channels hold their previous target.",
+      "minItems": 1,
+      "maxItems": 32,
+      "items": {
+        "type": "object",
+        "properties": {
+          "ticks": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 180
+          },
+          "base": {
+            "type": "object",
+            "properties": {
+              "forward_m": {
+                "type": "number",
+                "description": "Forward metres in the segment-start base frame."
+              },
+              "left_m": {
+                "type": "number",
+                "description": "Leftward metres in the segment-start base frame."
+              },
+              "yaw_rad": {
+                "type": "number",
+                "description": "Relative yaw in radians, positive left."
+              }
+            },
+            "additionalProperties": false,
+            "minProperties": 1
+          },
+          "arms": {
+            "type": "object",
+            "properties": {
+              "left": {
+                "type": "object",
+                "properties": {
+                  "position_m": {
+                    "type": "array",
+                    "items": {
+                      "type": "number"
+                    },
+                    "minItems": 3,
+                    "maxItems": 3,
+                    "description": "Absolute Franka end-effector position in world metres."
+                  },
+                  "orientation_wxyz": {
+                    "type": "array",
+                    "items": {
+                      "type": "number"
+                    },
+                    "minItems": 4,
+                    "maxItems": 4,
+                    "description": "Absolute Franka end-effector orientation as w, x, y, z."
+                  },
+                  "joints_rad": {
+                    "type": "object",
+                    "description": "Named absolute joint positions in radians from trajectoryControls.",
+                    "additionalProperties": {
+                      "type": "number"
+                    },
+                    "minProperties": 1
+                  }
+                },
+                "additionalProperties": false,
+                "minProperties": 1
+              },
+              "right": {
+                "type": "object",
+                "properties": {
+                  "position_m": {
+                    "type": "array",
+                    "items": {
+                      "type": "number"
+                    },
+                    "minItems": 3,
+                    "maxItems": 3,
+                    "description": "Absolute Franka end-effector position in world metres."
+                  },
+                  "orientation_wxyz": {
+                    "type": "array",
+                    "items": {
+                      "type": "number"
+                    },
+                    "minItems": 4,
+                    "maxItems": 4,
+                    "description": "Absolute Franka end-effector orientation as w, x, y, z."
+                  },
+                  "joints_rad": {
+                    "type": "object",
+                    "description": "Named absolute joint positions in radians from trajectoryControls.",
+                    "additionalProperties": {
+                      "type": "number"
+                    },
+                    "minProperties": 1
+                  }
+                },
+                "additionalProperties": false,
+                "minProperties": 1
+              }
+            },
+            "additionalProperties": false,
+            "minProperties": 1
+          },
+          "grippers": {
+            "type": "object",
+            "properties": {
+              "left": {
+                "type": "object",
+                "properties": {
+                  "width_m": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 0.08,
+                    "description": "Absolute Franka opening in metres."
+                  },
+                  "joints_rad": {
+                    "type": "object",
+                    "description": "Named absolute joint positions in radians from trajectoryControls.",
+                    "additionalProperties": {
+                      "type": "number"
+                    },
+                    "minProperties": 1
+                  }
+                },
+                "additionalProperties": false,
+                "minProperties": 1
+              },
+              "right": {
+                "type": "object",
+                "properties": {
+                  "width_m": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 0.08,
+                    "description": "Absolute Franka opening in metres."
+                  },
+                  "joints_rad": {
+                    "type": "object",
+                    "description": "Named absolute joint positions in radians from trajectoryControls.",
+                    "additionalProperties": {
+                      "type": "number"
+                    },
+                    "minProperties": 1
+                  }
+                },
+                "additionalProperties": false,
+                "minProperties": 1
+              }
+            },
+            "additionalProperties": false,
+            "minProperties": 1
+          },
+          "pass_through": {
+            "type": "boolean",
+            "description": "For an intermediate interpolation cue only. All other targets must be reached."
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "ticks"
+        ]
+      }
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "waypoints"
+  ]
+}

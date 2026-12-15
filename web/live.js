@@ -1,17 +1,16 @@
+import { boundedView, equalView, fittedImageSize, cameraGestures, neutralView, viewTransform } from "./camera_view.js";
+import { request, StatusPoller } from "./live_transport.js";
+import { caseSetup, groupedOptions, selectHasValue } from "./case_setup.js";
+import { bindCommand, controlState, nativeEditor, keyboardControl, showDiagnostics, trackingFeedback } from "./session_controls.js";
+
 {
   const recordingsTab = document.querySelector("#recordings-tab");
   const liveTab = document.querySelector("#live-tab");
+  const recordTab = document.querySelector("#record-tab");
   const recordingsView = document.querySelector("#recordings-view");
   const liveView = document.querySelector("#live-view");
-  const robotSelect = document.querySelector("#simulator-robot");
-  const profileSelect = document.querySelector("#simulator-profile");
-  const taskSearchField = document.querySelector("#task-search-field");
-  const taskSearch = document.querySelector("#task-search");
-  const taskSelect = document.querySelector("#simulator-task");
-  const taskDetail = document.querySelector("#simulator-task-detail");
-  const taskLabel = document.querySelector("#simulator-task-label");
-  const taskId = document.querySelector("#simulator-task-id");
-  const launchFields = document.querySelector("#simulator-launch-fields");
+  const dashboardBuild = document.querySelector("#dashboard-build");
+  const simulatorHeading = document.querySelector("#simulator-heading");
   const legacyModeField = document.querySelector("#legacy-mode-field");
   const controlSelect = document.querySelector("#simulator-control-mode");
   const armField = document.querySelector("#arm-field");
@@ -19,6 +18,8 @@
   const jointField = document.querySelector("#joint-field");
   const jointSelect = document.querySelector("#simulator-joint");
   const startButton = document.querySelector("#start-simulation");
+  const viewTask = document.querySelector("#view-task");
+  const editSetup = document.querySelector("#edit-setup");
   const resetButton = document.querySelector("#reset-simulation");
   const stopButton = document.querySelector("#stop-simulation");
   const evaluateButton = document.querySelector("#evaluate-simulation");
@@ -48,21 +49,48 @@
   const liveTaskNotice = document.querySelector("#live-task-notice");
   const episodePanel = document.querySelector("#live-episode");
   const episodeResult = document.querySelector("#live-episode-result");
-  const nativePanel = document.querySelector("#native-panel");
-  const nativeForm = document.querySelector("#native-action-form");
-  const nativeContract = document.querySelector("#native-action-contract");
-  const nativeFields = document.querySelector("#native-action-fields");
-  const nativeApply = document.querySelector("#native-apply");
-  const nativeHold = document.querySelector("#native-hold");
+  const actionSummary = document.querySelector("#live-action-spec");
+  const nativeMetrics = document.querySelector("#live-native-metrics");
+  const catalog = caseSetup({
+    view: () => activeView, hasSession: () => Boolean(session), onStatus: showStatus,
+    onSetup: showSetupPlaceholder, onFailure: showStartupFailure, onChange: updateKeyMap, onControlChange: updateControls,
+  });
+  const editor = nativeEditor((values) => {
+    clearMotion();
+    sendCommand({ action: "native", values });
+  });
+  const setup = document.querySelector("#case-setup");
+  const manualControls = document.querySelector("#manual-controls");
+  const phaseLabel = document.querySelector("#session-phase");
+  const caseSummary = document.querySelector("#session-case");
+  const reconnectButton = document.querySelector("#reconnect-worker");
+  const runtimeBox = document.querySelector("#runtime-box");
+  const recordStart = document.querySelector("#record-start");
+  const recordSave = document.querySelector("#record-save");
+  const openTake = document.querySelector("#open-take");
+  const recordingPanel = document.querySelector("#live-recording");
+  const recordingStatus = document.querySelector("#live-recording-status");
+  const recordingError = document.querySelector("#recording-error");
+  const agentForm = document.querySelector("#agent-instruction-form");
+  const agentInstruction = document.querySelector("#agent-instruction");
+  const agentSend = document.querySelector("#agent-send");
+  const agentPause = document.querySelector("#agent-pause");
+  const agentTakeover = document.querySelector("#agent-takeover");
+  const agentResume = document.querySelector("#agent-resume");
+  const agentStatus = document.querySelector("#agent-status");
+  const currentInstruction = document.querySelector("#current-instruction");
+  const reuseInstruction = document.querySelector("#reuse-instruction");
+  const agentResult = document.querySelector("#agent-result");
+  const cameraStep = document.querySelector("#live-frame-step");
+  const cameraAge = document.querySelector("#live-frame-age");
+  const viewerTools = document.querySelector("#viewer-tools");
+  const viewerHelp = document.querySelector("#viewer-help");
+  const viewerButtons = document.querySelector("#viewer-buttons");
+  const viewerReset = document.querySelector("#viewer-reset");
+  const cameraRetry = document.querySelector("#camera-retry");
+  const workspaceTabs = { recordings: recordingsTab, live: liveTab, record: recordTab };
 
   const liveApi = "/api/live";
-  const baseKeys = new Set(["w", "s", "a", "d"]);
-  const strafeKeys = new Set(["q", "e"]);
-  const eeKeys = new Set(["arrowup", "arrowdown", "arrowleft", "arrowright", "r", "f"]);
-  const heldKeys = new Map();
-  const pendingPresses = new Map();
-  const motionInterval = 100;
-  const chordDelay = 24;
   const stateMessages = {
     starting: "Starting simulation…",
     ready: "Ready.",
@@ -70,17 +98,21 @@
     ended: "Episode ended. Reset to continue.",
     error: "The simulation stopped with an error.",
   };
-  const maniskillProfiles = new Set(["tabletop", "uplook", "fetch"]);
   const armLabels = { left: "Left arm", right: "Right arm" };
-  const categoryLabels = { playground: "Playgrounds", benchmark: "Benchmarks" };
-  let profiles = [];
-  let maniskillRuntime;
-  let benchmarkRuntime;
-  let loadingProfiles = false;
-  let selectedProfile;
-  let tasks = [];
-  let selectedTask;
-  let launchInputs = [];
+  const recordingActions = new Set(["record_begin", "record_save", "agent_instruction", "agent_pause", "agent_takeover", "agent_resume"]);
+  const viewLabels = { native: "Top-down camera", fixed: "Fixed top-down camera", onboard: "Onboard camera" };
+  const agentMessages = {
+    idle: "Manual control",
+    running: "Generating trajectory",
+    pausing: "Stopping after the current step",
+    paused: "Agent paused",
+    complete: "Agent run ended",
+    error: "Agent error",
+  };
+  const reconnecting = "Connection interrupted. Reconnecting to the same session…";
+
+  const statusPoll = new StatusPoller(receiveStatus, handleStatusFailure);
+  let activeView = "recordings";
   let arms = [];
   let joints = [];
   let jointChoices = [];
@@ -91,47 +123,52 @@
   let hasGripper = false;
   let preferredMode = "ee";
   let lastTaskState = "";
-  let lastNativeSpec = "";
-  let nativeInputs = [];
-  let nativeDefaultsPending = false;
+  let displayedStep;
+  let releasing = false;
   let session;
+  let sessionView;
   let sessionVersion = 0;
-  let statusVersion = 0;
+  let connectionFailures = 0;
+  let restoringSession = true;
+  let incompatibleDashboard = false;
+  let pauseWhenHidden = false;
   let frameVersion = 0;
-  let pollTimer;
-  let motionTimer;
-  let nextMotionAt = 0;
-  let pendingGripper;
+  let displayedVersion = 0;
+  let cameraLoad;
+  let cameraObjectUrl;
+  let retryCameraNeeded = false;
+  let viewerPose = { ...neutralView };
+  let requestedView;
+  let queuedView;
+  let sentView;
+  let viewerTimer;
+  let submittedDraft;
   let starting = false;
   let stopping = false;
   let sending = false;
   let moving = false;
   let selectedJoint = 1;
+  const { clearMotion, scheduleMotion } = keyboardControl({
+    viewport, escape: () => workspaceTabs[activeView].focus(), send: sendCommand,
+    bindings: () => ({
+      shared: catalog.profile?.shared, hasBase, hasStrafe, hasJoints, hasGripper, usingEndEffector: controlMode() === "ee",
+      arm: arms.length ? armSelect.value : null, joint: catalog.profile?.shared ? jointSelect.value : selectedJoint,
+      jointCount: jointChoices.length,
+    }),
+    listening: () => !connectionFailures && ["ready", "busy"].includes(session?.state) &&
+      session.agent?.owner !== "agent" && (activeView === "live" || session.recording?.state === "recording"),
+    enabled: () => !sending && controlState(session, activeView, !connectionFailures).canSend("move"),
+    selectJoint(digit) {
+      if (catalog.profile.shared) jointSelect.value = jointChoices[digit - 1].id;
+      else selectedJoint = digit;
+      updateControls();
+    },
+  });
 
-  async function request(path, { method = "GET", body, keepalive = false } = {}) {
-    let response;
-    try {
-      response = await fetch(path, {
-        method,
-        keepalive,
-        cache: "no-store",
-        headers: body ? { "Content-Type": "application/json" } : undefined,
-        body: body ? JSON.stringify(body) : undefined,
-      });
-    } catch {
-      throw new Error("Couldn’t reach the Alpha Gym server. Run python3 -m tools.replay_server from the repository, then reload this page.");
-    }
-    if (response.status === 204) {
-      return;
-    }
-    const result = await response.json().catch(() => ({}));
-    if (!response.ok) {
-      const error = new Error(result.error || `The simulation server returned HTTP ${response.status}.`);
-      error.status = response.status;
-      throw error;
-    }
-    return result;
-  }
+  const clearGesture = cameraGestures({
+    viewport, camera, enabled: canPanView, pose: () => viewerPose,
+    apply: changeViewerPose, repaint: paintViewerPose, beforeGesture: clearMotion,
+  });
 
   function sessionUrl(id) {
     return `${liveApi}/sessions/${encodeURIComponent(id)}`;
@@ -142,6 +179,13 @@
       statusText.textContent = message;
     }
     statusText.dataset.error = String(isError);
+  }
+
+  function showFrameAge(age) {
+    cameraAge.hidden = camera.hidden || !Number.isFinite(age);
+    cameraAge.textContent = cameraAge.hidden
+      ? ""
+      : `Frame ${age < 1 ? "less than 1" : Math.floor(age)} s old`;
   }
 
   function showPlaceholder(title, detail) {
@@ -156,48 +200,50 @@
 
   function showStartupFailure(detail) {
     showStatus("");
-    showPlaceholder("Couldn’t start the simulation", detail);
+    const title = activeView === "record" ? "Couldn’t load the task" : "Couldn’t start the simulation";
+    showPlaceholder(title, detail);
   }
 
   function resetCamera() {
     frameVersion = 0;
+    displayedVersion = 0;
+    cameraLoad?.abort();
+    cameraLoad = undefined;
+    if (cameraObjectUrl) {
+      URL.revokeObjectURL(cameraObjectUrl);
+      cameraObjectUrl = undefined;
+    }
+    retryCameraNeeded = false;
+    resetViewerState();
+    submittedDraft = undefined;
     camera.hidden = true;
     camera.removeAttribute("src");
+    displayedStep = undefined;
+    cameraStep.hidden = true;
+    showFrameAge();
+    recordingError.textContent = "";
     showLiveTask();
     showSessionTools();
-    showPlaceholder("Simulation stopped", "Start an environment to see its camera.");
+    showSetupPlaceholder();
+  }
+
+  function showSetupPlaceholder() {
+    if (catalog.problem) {
+      showPlaceholder("Simulator unavailable", catalog.problem);
+      return;
+    }
+    const detail = activeView === "record"
+      ? "Select View the task to load the scene."
+      : "Start an environment to see its camera.";
+    showPlaceholder(activeView === "record" ? "Preview your task" : "Simulation stopped", detail);
   }
 
   function controlMode() {
-    return selectedProfile?.shared ? session?.controls?.mode : controlSelect.value;
+    return catalog.profile?.shared ? session?.controls?.mode : controlSelect.value;
   }
 
   function keyboardAvailable() {
     return hasBase || hasStrafe || hasEndEffector || hasJoints || hasGripper;
-  }
-
-  function selectHasValue(select, value) {
-    return Array.from(select.options).some((option) => option.value === value);
-  }
-
-  function groupedOptions(items) {
-    const groups = new Map();
-    const options = [];
-    for (const item of items) {
-      const option = new Option(item.label || item.id, item.id);
-      if (!item.group) {
-        options.push(option);
-        continue;
-      }
-      if (!groups.has(item.group)) {
-        const group = document.createElement("optgroup");
-        group.label = item.group;
-        groups.set(item.group, group);
-        options.push(group);
-      }
-      groups.get(item.group).append(option);
-    }
-    return options;
   }
 
   function updateJointChoices() {
@@ -213,13 +259,14 @@
   }
 
   function updateRemoteNote() {
-    remoteNote.hidden = !selectedProfile?.remote;
+    remoteNote.hidden = !catalog.profile?.remote;
     if (remoteNote.hidden) {
       return;
     }
     let detail = "Stop closes the remote episode.";
     if (session?.remoteReusable === true) {
-      detail = "Stop ends this episode. Select Start to reuse the same simulator worker.";
+      const button = activeView === "record" ? "View the task" : "Start";
+      detail = `Stop ends this episode. Select ${button} to reuse the same simulator worker.`;
     } else if (session && !["starting", "error"].includes(session.state)) {
       detail = "Stop closes this episode and its dedicated simulator service. Start a new worker to connect again.";
     }
@@ -228,35 +275,81 @@
     }
   }
 
+  function updateFrameStatus() {
+    const step = session?.step ?? session?.episode?.controlStep;
+    cameraStep.hidden = camera.hidden || !Number.isInteger(displayedStep);
+    const lag = step - displayedStep;
+    if (!cameraStep.hidden) {
+      cameraStep.textContent = lag > 0
+        ? `Camera at step ${displayedStep} · ${lag} behind`
+        : `Camera at step ${displayedStep}`;
+      cameraStep.dataset.stale = String(lag > 0);
+    }
+    showDiagnostics(session, catalog.profile, camera.hidden ? undefined : displayedStep);
+  }
+
+  function updatePhase(recording) {
+    const opened = Boolean(session && session.state !== "error");
+    const phase = releasing ? "Releasing" : stopping ? "Stopping" : starting || session?.state === "starting" ? "Loading"
+      : !opened ? "Setup" : session.preview ? "Preview" : recording ? "Recording"
+      : session.recording?.state === "saved" ? "Saved" : session.state === "ended" ? "Ended" : "Live";
+    liveView.dataset.phase = phase;
+    liveView.dataset.open = String(opened);
+    phaseLabel.textContent = phase;
+    const label = [catalog.profile?.label, catalog.task?.label || catalog.task?.id, ...(opened ? catalog.summary : [])]
+      .filter(Boolean).join(" · ");
+    caseSummary.textContent = label;
+    caseSummary.title = label;
+    runtimeBox.hidden = opened;
+    // Keep locked fields in the accessibility tree for inspection on a resumed session.
+    setup.classList.toggle("visually-hidden", opened);
+    simulatorHeading.hidden = opened;
+    manualControls.hidden = !opened || session?.preview || (armField.hidden && jointField.hidden) ||
+      (activeView === "record" && !recording);
+    updateFrameStatus();
+  }
+
   function updateControls() {
-    const occupied = starting || stopping || Boolean(session && session.state !== "error");
-    const ready = session?.state === "ready";
-    const ended = session?.state === "ended";
-    const shared = Boolean(selectedProfile?.shared);
-    const requiresTask = shared || tasks.length > 0;
+    const occupied = starting || stopping || releasing || restoringSession || incompatibleDashboard ||
+      Boolean(session && session.state !== "error");
+    const connected = connectionFailures === 0;
+    const { ready, agentControls, agentMoving, recording, manualControl, reconnect, canSend } =
+      controlState(session, activeView, connected);
+    const shared = Boolean(catalog.profile?.shared);
+    const agent = session?.agent;
+    const oneMoreStep = agent?.state === "pausing";
+    const recordingView = activeView === "record";
+    const recordingPreview = recordingView && session?.preview;
+    const readyPreview = canRecordPreview();
     updateRemoteNote();
-    taskDetail.hidden = occupied || !taskSelect.value;
-    robotSelect.disabled = occupied || profiles.length === 0;
-    profileSelect.disabled = occupied || !selectedProfile;
-    taskSearch.disabled = occupied;
-    taskSelect.disabled = occupied || taskSelect.options.length < 2;
+    catalog.lock(occupied);
+    updatePhase(recording);
     controlSelect.disabled = occupied || shared || !hasEndEffector || !hasJoints;
     armSelect.disabled = starting || stopping || arms.length < 2;
     jointSelect.disabled = starting || stopping || jointChoices.length < 2;
-    updateLaunchFieldVisibility(occupied);
-    startButton.disabled = occupied || !selectedProfile || (requiresTask && !selectedTask) ||
-      (!shared && !controlSelect.value) || Boolean(runtimeError()) ||
-      launchInputs.some(({ input }) => !input.disabled && (!input.validity.valid || (input.required && !input.value.trim())));
-    resetButton.disabled = sending || !(ready || ended);
-    stopButton.disabled = stopping || !(starting || session);
-    evaluateButton.hidden = !session?.canEvaluate;
-    evaluateButton.disabled = sending || !ready;
-    cameraSelect.disabled = sending || !(ready || ended);
-    nativeApply.disabled = sending || !ready || nativeInputs.length === 0;
-    nativeHold.disabled = sending || !ready;
-    nativeHold.hidden = !Array.isArray(session?.holdAction) || session.holdAction.length !== nativeInputs.length;
-    const canFocus = (ready || session?.state === "busy") && keyboardAvailable();
-    viewport.tabIndex = canFocus ? 0 : -1;
+    startButton.hidden = recordingView || Boolean(session && session.state !== "error");
+    startButton.disabled = occupied || catalog.unavailable() || (!shared && !controlSelect.value);
+    viewTask.hidden = !recordingView || Boolean(session && session.state !== "error");
+    viewTask.disabled = startButton.disabled;
+    editSetup.hidden = !recordingView || recording || (!session && !starting);
+    editSetup.disabled = stopping;
+    recordStart.hidden = !recordingView || Boolean(session && !recordingPreview);
+    recordStart.disabled = !readyPreview;
+    recordSave.hidden = !recording;
+    recordSave.disabled = sending || stopping || !canSend("record_save");
+    openTake.hidden = recordingPreview || recording || !session?.recording?.id;
+    resetButton.hidden = reconnect || !session;
+    resetButton.disabled = sending || !canSend("reset");
+    stopButton.hidden = !(starting || session);
+    stopButton.disabled = stopping;
+    reconnectButton.hidden = !reconnect;
+    reconnectButton.disabled = sending || stopping;
+    evaluateButton.hidden = recordingPreview || !session?.canEvaluate;
+    evaluateButton.disabled = sending || !ready || agentControls || recording || recordingPreview;
+    cameraSelect.disabled = sending || !canSend("camera");
+    editor.allow(!sending && canSend("native"));
+    const canFocus = connected && manualControl && !agentControls && (ready || session?.state === "busy") && keyboardAvailable();
+    viewport.tabIndex = canFocus || canPanView() ? 0 : -1;
     jointLabel.hidden = !canFocus;
     let mode = "Keyboard control";
     if (controlMode() === "ee") {
@@ -266,10 +359,22 @@
     }
     const arm = arms.length ? armSelect.selectedOptions[0]?.textContent : "";
     jointLabel.textContent = arm ? `${arm} · ${mode}` : mode;
+    const canRunAgent = agent?.available && ((recording && (ready || agentMoving)) || readyPreview);
+    agentInstruction.disabled = Boolean(oneMoreStep || (recording && !agent?.available));
+    agentSend.disabled = !canRunAgent || agentInstruction.disabled || sending || !agentInstruction.value.trim();
+    agentSend.textContent = agentControls ? "Send correction" : "Run instruction";
+    agentPause.hidden = agent?.state !== "running" && agent?.state !== "pausing";
+    agentPause.disabled = !connected || sending || agent?.state !== "running";
+    agentTakeover.hidden = !agentControls;
+    agentTakeover.disabled = !connected || sending || !agentControls;
+    agentResume.hidden = agent?.state !== "paused" || agent?.canResume === false;
+    agentResume.disabled = sending || !recording || !ready || agentResume.hidden || !agent.instruction;
+    showViewerControls();
+    showRecording();
   }
 
   function updateKeyMap() {
-    const shared = selectedProfile?.shared;
+    const shared = catalog.profile?.shared;
     const capabilities = session?.controls;
     if (shared) {
       hasBase = Boolean(capabilities?.base);
@@ -278,18 +383,18 @@
       hasJoints = capabilities?.mode === "joint" && Boolean(capabilities.joints?.length);
       hasGripper = Boolean(capabilities?.gripper);
     } else {
-      hasBase = Boolean(selectedProfile?.base);
+      hasBase = Boolean(catalog.profile?.base);
       hasStrafe = false;
-      hasEndEffector = Boolean(selectedProfile?.ee);
-      hasJoints = Boolean(selectedProfile && selectedProfile.joint !== false);
-      hasGripper = Boolean(selectedProfile && selectedProfile.gripper !== false);
+      hasEndEffector = Boolean(catalog.profile?.ee);
+      hasJoints = Boolean(catalog.profile && catalog.profile.joint !== false);
+      hasGripper = Boolean(catalog.profile && catalog.profile.gripper !== false);
       const modes = { ee: hasEndEffector, joint: hasJoints };
       for (const option of controlSelect.options) {
         option.disabled = !modes[option.value];
       }
       controlSelect.value = modes[preferredMode] ? preferredMode : Object.keys(modes).find((mode) => modes[mode]) || "";
     }
-    const offeredArms = shared ? capabilities?.arms || [] : (selectedProfile?.arms || []).map((id) => ({ id, label: armLabels[id] }));
+    const offeredArms = shared ? capabilities?.arms || [] : (catalog.profile?.arms || []).map((id) => ({ id, label: armLabels[id] }));
     if (offeredArms.length !== arms.length || offeredArms.some((arm, index) => arm.id !== arms[index].id)) {
       const previous = armSelect.value;
       arms = offeredArms;
@@ -302,8 +407,8 @@
     updateJointChoices();
     armField.hidden = !arms.length;
     jointField.hidden = !shared || !hasJoints;
-    legacyModeField.hidden = Boolean(shared);
-    keyboardPanel.hidden = !keyboardAvailable();
+    legacyModeField.hidden = activeView === "record" || Boolean(shared);
+    keyboardPanel.hidden = !keyboardAvailable() || (activeView === "record" && session?.recording?.state !== "recording");
     const usingEndEffector = controlMode() === "ee";
     for (const row of jointKeys) {
       row.hidden = !hasJoints || usingEndEffector || (shared && !jointChoices.length);
@@ -322,174 +427,6 @@
     strafeKey.hidden = !hasStrafe;
     gripperKeyRow.hidden = !hasGripper;
     updateControls();
-  }
-
-  function robotFor(profile) {
-    return profile.robot || { id: profile.id, label: profile.label };
-  }
-
-  function runtimeError() {
-    if (!selectedProfile) {
-      return "";
-    }
-    if (selectedProfile.shared) {
-      return selectedProfile.runtime?.error || selectedTask?.runtime?.error || "";
-    }
-    const fallback = maniskillProfiles.has(selectedProfile.id) ? maniskillRuntime : benchmarkRuntime;
-    return (selectedProfile.runtime || fallback)?.error || "";
-  }
-
-  function showRuntimeStatus() {
-    const error = runtimeError();
-    showStatus(error, Boolean(error));
-  }
-
-  function searchText(value) {
-    return String(value || "").toLowerCase().replace(/[._/-]+/g, " ").trim();
-  }
-
-  function taskMatches(item) {
-    const haystack = searchText(`${item.id} ${item.label || ""} ${item.group || ""}`);
-    return searchText(taskSearch.value).split(/\s+/).every((word) => haystack.includes(word));
-  }
-
-  function fieldValue({ spec, input }) {
-    if (!input.value.trim()) {
-      return undefined;
-    }
-    return spec.type === "integer" ? input.valueAsNumber : input.value.trim();
-  }
-
-  function updateLaunchFieldVisibility(occupied) {
-    const values = new Map(launchInputs.map((entry) => [entry.spec.name, fieldValue(entry)]));
-    for (const { spec, field, input } of launchInputs) {
-      field.hidden = Boolean(spec.when && values.get(spec.when.field) !== spec.when.value);
-      input.disabled = occupied || field.hidden;
-    }
-  }
-
-  function showLaunchFields() {
-    const previous = new Map(launchInputs.map(({ spec, input }) => [spec.name, input.value]));
-    launchInputs = (selectedTask?.fields || []).map((spec, index) => {
-      const field = document.createElement("div");
-      field.className = "simulator-field";
-      const label = document.createElement("label");
-      label.textContent = spec.label;
-      const input = document.createElement(spec.type === "select" ? "select" : "input");
-      input.id = `launch-option-${index}`;
-      input.required = Boolean(spec.required);
-      label.htmlFor = input.id;
-      if (spec.type === "select") {
-        const matching = spec.choices.filter(taskMatches);
-        const choices = !taskMatches(selectedTask) && matching.length ? matching : spec.choices;
-        input.replaceChildren(...groupedOptions(choices));
-        const preferred = previous.get(spec.name) ?? spec.default;
-        if (preferred !== undefined && selectHasValue(input, String(preferred))) {
-          input.value = String(preferred);
-        }
-      } else {
-        input.type = spec.type === "integer" ? "number" : "text";
-        input.autocomplete = "off";
-        input.value = previous.get(spec.name) ?? spec.default ?? "";
-        if (spec.type === "integer") {
-          input.step = "1";
-          if (spec.min !== undefined) input.min = spec.min;
-          if (spec.max !== undefined) input.max = spec.max;
-        }
-      }
-      field.append(label, input);
-      return { spec, field, input };
-    });
-    launchFields.replaceChildren(...launchInputs.map(({ field }) => field));
-    launchFields.hidden = !launchInputs.length;
-  }
-
-  function updateTaskChoice() {
-    const nextTask = tasks.find((task) => task.id === taskSelect.value);
-    if (nextTask !== selectedTask) {
-      launchInputs = [];
-    }
-    selectedTask = nextTask;
-    taskLabel.textContent = selectedTask?.label !== selectedTask?.id ? (selectedTask?.label || "") : "";
-    taskId.textContent = selectedTask?.id || "";
-    showLaunchFields();
-    updateControls();
-    showRuntimeStatus();
-  }
-
-  function filterTasks() {
-    const previous = taskSelect.value;
-    const visible = tasks.filter((task) => taskMatches(task) || task.fields?.some(
-      (field) => field.choices?.some(taskMatches),
-    ));
-    const options = groupedOptions(visible);
-    const emptyLabel = tasks.length ? "No tasks match your search"
-      : selectedProfile?.shared ? "No tasks available" : "Free control";
-    taskSelect.replaceChildren(...(options.length ? options : [new Option(emptyLabel, "")]));
-    if (selectHasValue(taskSelect, previous)) {
-      taskSelect.value = previous;
-    }
-    updateTaskChoice();
-  }
-
-  function updateProfile() {
-    selectedProfile = profiles.find((profile) => profile.id === profileSelect.value);
-    tasks = selectedProfile?.tasks || [];
-    selectedTask = undefined;
-    launchInputs = [];
-    taskSearch.value = "";
-    taskSearchField.hidden = tasks.length < 2 && !tasks.some((task) => task.fields?.some(
-      (field) => field.choices?.length > 7,
-    ));
-    filterTasks();
-    updateKeyMap();
-  }
-
-  function updateRobot() {
-    const previous = profileSelect.value;
-    const available = profiles.filter((profile) => !robotSelect.value || robotFor(profile).id === robotSelect.value);
-    const entries = [...available.filter((profile) => profile.shared), ...available.filter((profile) => !profile.shared)];
-    profileSelect.replaceChildren(...groupedOptions(entries.map((profile) => ({
-      ...profile,
-      group: categoryLabels[profile.category] || "Existing Simulations",
-    }))));
-    if (selectHasValue(profileSelect, previous)) {
-      profileSelect.value = previous;
-    }
-    updateProfile();
-  }
-
-  async function loadProfiles() {
-    if (loadingProfiles || profiles.length > 0) {
-      return;
-    }
-    loadingProfiles = true;
-    showStatus("Loading environments…");
-    try {
-      const result = await request(`${liveApi}/profiles`);
-      if (!Array.isArray(result.profiles) || result.profiles.length === 0) {
-        throw new Error("No live environments were returned.");
-      }
-      profiles = result.profiles;
-      maniskillRuntime = result.runtime;
-      benchmarkRuntime = result.benchmarkRuntime;
-      const robots = new Map(profiles.map((profile) => {
-        const robot = robotFor(profile);
-        return [robot.id, robot];
-      }));
-      robotSelect.replaceChildren(new Option("All robots", ""), ...groupedOptions(robots.values()));
-      updateRobot();
-    } catch (error) {
-      robotSelect.replaceChildren(new Option("Robots unavailable", ""));
-      profileSelect.replaceChildren(new Option("Environments unavailable", ""));
-      taskSelect.replaceChildren(new Option("Tasks unavailable", ""));
-      showStartupFailure(error.status === 404
-        ? "Start the Alpha Gym server with python3 -m tools.replay_server to use live control."
-        : error.message);
-    } finally {
-      loadingProfiles = false;
-      updateControls();
-    }
   }
 
   function showLiveTask(task) {
@@ -538,12 +475,24 @@
     if (!episode) {
       return;
     }
+    const spec = session?.actionSpec;
+    actionSummary.hidden = !spec;
+    if (spec) {
+      actionSummary.textContent = [spec.contract, spec.frame, spec.dtype, spec.shape?.join(" × ")].filter(Boolean).join(" · ");
+    }
+    nativeMetrics.hidden = !episode.nativeMetrics;
+    if (episode.nativeMetrics) {
+      nativeMetrics.querySelector("pre").textContent = JSON.stringify(episode.nativeMetrics, null, 2);
+    }
     const status = [];
+    if (episode.resetRequired) {
+      status.push(session?.recovery === "reconnect" ? "Reconnect required" : "Reset required");
+    }
     if (episode.terminated) {
       status.push("Terminated");
     }
     if (episode.truncated) {
-      status.push("Time limit reached");
+      status.push("Truncated");
     }
     if (!status.length) {
       status.push("In progress");
@@ -551,7 +500,9 @@
     if (episode.success === true) {
       status.push("Succeeded");
     } else if (episode.success === false) {
-      status.push(episode.terminated || episode.truncated ? "Goal incomplete" : "Goal pending");
+      status.push(episode.terminated || episode.truncated || episode.resetRequired ? "Goal incomplete" : "Goal pending");
+    } else {
+      status.push("Unscored");
     }
     if (Number.isFinite(episode.reward)) {
       status.push(`Reward ${Number(episode.reward.toPrecision(4))}`);
@@ -584,50 +535,113 @@
     }
   }
 
-  function nativeInput(spec, index) {
-    const label = document.createElement("label");
-    const name = spec.components?.[index] || `Value ${index + 1}`;
-    const unit = spec.units?.[index];
-    label.textContent = unit && unit !== "1" ? `${name} (${unit})` : name;
-    const input = document.createElement("input");
-    input.type = "number";
-    input.step = "any";
-    input.required = true;
-    input.autocomplete = "off";
-    const low = spec.low?.[index];
-    const high = spec.high?.[index];
-    if (Number.isFinite(low) || Number.isFinite(high)) {
-      input.title = `Native range ${Number.isFinite(low) ? low : "−∞"} to ${Number.isFinite(high) ? high : "∞"}`;
+  function measuredResult(result) {
+    const feedback = [];
+    const observation = result?.observation;
+    const proprio = observation?.proprioception;
+    const meters = (value) => Number(value.toFixed(3));
+    const base = proprio?.base_pose_wxyz && proprio.qpos?.slice(0, 3);
+    if (base?.length === 3 && base.every(Number.isFinite)) {
+      const [x, y, yaw] = base;
+      feedback.push(`Base x ${meters(x)} m, y ${meters(y)} m, yaw ${Math.round(yaw * 180 / Math.PI)}°`);
     }
-    label.append(input);
-    nativeFields.append(label);
-    return input;
-  }
-
-  function showNativeEditor(spec) {
-    const count = spec?.shape?.length === 1 ? spec.shape[0] : 0;
-    nativePanel.hidden = count === 0;
-    const signature = count ? JSON.stringify(spec) : "";
-    if (signature !== lastNativeSpec) {
-      lastNativeSpec = signature;
-      nativeFields.replaceChildren();
-      nativeInputs = count ? Array.from({ length: count }, (_, index) => nativeInput(spec, index)) : [];
-      nativeContract.textContent = count ? [spec.contract, spec.frame, `${count} values`].filter(Boolean).join(" · ") : "";
-      nativePanel.open = count > 0 && !keyboardAvailable();
-      nativeDefaultsPending = count > 0;
-    }
-    if (nativeDefaultsPending && session?.state === "ready") {
-      fillNativeHold();
-      nativeDefaultsPending = false;
-    }
-  }
-
-  function fillNativeHold() {
-    const values = session?.holdAction;
-    if (values?.length === nativeInputs.length) {
-      for (const [index, input] of nativeInputs.entries()) {
-        input.value = values[index];
+    for (const name of ["left", "right"]) {
+      const state = observation?.robotStates?.[name] || proprio?.[name];
+      const xyz = state?.ee_pose_wxyz?.slice(0, 3);
+      if (xyz?.length === 3 && xyz.every(Number.isFinite)) {
+        const width = Number.isFinite(state.gripper_width_m) ? `, grip ${meters(state.gripper_width_m)} m` : "";
+        feedback.push(`${armLabels[name]} xyz ${xyz.map(meters).join(", ")} m${width}`);
       }
+    }
+    return feedback;
+  }
+
+  function showRecording() {
+    const take = session?.preview ? null : session?.recording;
+    const agent = session?.agent;
+    recordingStatus.hidden = activeView !== "record";
+    recordingPanel.hidden = activeView !== "record";
+    if (recordingPanel.hidden) {
+      return;
+    }
+    recordingStatus.hidden = !take;
+    if (take) {
+      const count = take.steps ?? 0;
+      const label = { recording: "Recording", saved: "Saved", partial: "Partial take" }[take.state] || take.state;
+      const description = `${label} · ${count} ${count === 1 ? "step" : "steps"}`;
+      if (recordingStatus.textContent !== description) {
+        recordingStatus.textContent = description;
+      }
+    }
+    const autolife = catalog.profile?.id === "playground.autolife";
+    const hasSkills = Array.isArray(session?.agentSkills)
+      ? session.agentSkills.length > 0
+      : Boolean(catalog.supportsAgent());
+    agentForm.hidden = agentSend.hidden = !hasSkills || Boolean(take && take.state !== "recording");
+    currentInstruction.hidden = !agent?.instruction || !take;
+    if (currentInstruction.textContent !== (agent?.instruction || "")) {
+      currentInstruction.textContent = agent?.instruction || "";
+    }
+    reuseInstruction.hidden = agentForm.hidden || currentInstruction.hidden || Boolean(agentInstruction.value) ||
+      agent?.owner === "agent";
+    document.querySelector("#live-recording-heading").textContent = take
+      ? (take.state === "recording" ? "Recording controls" : "Take details")
+      : session?.preview ? "Record this scene" : hasSkills ? "Draft an instruction" : "Manual recording";
+    if (hasSkills) {
+      agentInstruction.placeholder = autolife
+        ? "Move forward 5 cm, then turn left 10 degrees."
+        : catalog.task?.id === "block_transfer"
+          ? "Pick up the configured block and place it in the opposite target area."
+          : "Raise the left gripper 3 cm, then open it.";
+    }
+    let agentState = agentMessages[agent?.state];
+    const operation = agent?.operation;
+    if (agent?.state === "running") {
+      if (operation && operation !== "observe") {
+        agentState = "Executing trajectory";
+      } else if (agent.result?.status) {
+        agentState = "Reviewing trajectory result";
+      }
+    }
+    if (agent?.state === "complete" && typeof agent.completed === "boolean") {
+      agentState = agent.completed ? "Instruction complete" : "Instruction incomplete";
+    }
+    let agentDetails;
+    if (take?.state === "recording") {
+      agentDetails = [
+        hasSkills ? agentState : "Manual recording",
+        ["observe", "run_trajectory"].includes(operation) ? "" : operation?.replaceAll("_", " "),
+        agent?.error || agent?.message,
+      ];
+    } else if (take) {
+      agentDetails = [agent?.state === "complete" ? agentState : "", agent?.message ||
+        (take.state === "partial" ? "The confirmed steps are available in Recordings." : "Open the take to watch the recording.")];
+    } else if (session?.preview && displayedVersion) {
+      agentDetails = [agent?.error || (hasSkills
+        ? "Run an instruction to generate a trajectory from this scene."
+        : "Start recording to use the keyboard or native action editor.")];
+    } else if (!session && catalog.problem) {
+      agentDetails = [hasSkills ? "You can draft an instruction while the simulator is unavailable." : ""];
+    } else if (catalog.task) {
+      agentDetails = [session?.preview
+        ? "Waiting for the first camera frame."
+        : "View the task to load the scene before recording."];
+    } else {
+      agentDetails = [];
+    }
+    const status = agentDetails.filter(Boolean).join(" · ");
+    agentStatus.hidden = !status;
+    agentStatus.dataset.error = String(Boolean(agent?.error || agent?.state === "error"));
+    if (agentStatus.textContent !== status) {
+      agentStatus.textContent = status;
+    }
+    const result = agent?.result;
+    const feedback = [result?.summary || result?.message, ...trackingFeedback(result?.tracking), ...measuredResult(result)];
+    agentResult.dataset.stale = String(result?.tracking?.withinTolerance === false);
+    const summary = feedback.filter((entry) => entry && entry !== agent?.message).join(" · ");
+    agentResult.hidden = !summary;
+    if (agentResult.textContent !== summary) {
+      agentResult.textContent = summary;
     }
   }
 
@@ -635,22 +649,204 @@
     updateKeyMap();
     showCameras(session?.cameras || [], session?.camera);
     showEpisode(session?.episode);
-    showNativeEditor(session?.actionSpec);
+    const allowNative = activeView !== "record" || session?.recording?.state === "recording";
+    editor.update(session, allowNative, keyboardAvailable());
     updateControls();
   }
 
-  async function applySession(next) {
-    const remote = selectedProfile?.remote;
-    const startingPhase = remote ? !session || session.state === "starting" : frameVersion === 0;
-    const startupError = next.state === "error" && startingPhase;
-    session = next;
-    const state = next.state === "busy" && moving ? "ready" : next.state;
-    const detail = next.error || stateMessages[state];
-    if (startupError && remote) {
-      await stopSimulation(detail);
+  function canRecordPreview() {
+    return activeView === "record" && session?.preview && session?.previewReady &&
+      session.state === "ready" && !connectionFailures && !sending && !retryCameraNeeded && !requestedView &&
+      displayedVersion > 0 && displayedVersion === session.frameVersion;
+  }
+
+  function canPanView() {
+    return activeView === "record" && Boolean(viewLabels[session?.viewer?.mode]) &&
+      !camera.hidden && !stopping && !connectionFailures && session?.state !== "error";
+  }
+
+  function showViewerControls() {
+    const visible = activeView === "record" && Boolean(session) && session.state !== "error";
+    const label = viewLabels[session?.viewer?.mode] || "";
+    const canPan = canPanView();
+    viewerTools.hidden = !visible || (!label && !retryCameraNeeded);
+    viewerButtons.hidden = !canPan;
+    document.querySelector("#viewer-gestures").hidden = !canPan;
+    cameraRetry.hidden = !retryCameraNeeded;
+    cameraRetry.disabled = sending || stopping || connectionFailures > 0;
+    if (viewerHelp.textContent !== label) {
+      viewerHelp.textContent = label;
+    }
+    viewport.dataset.pan = String(canPan);
+  }
+
+  function resetViewerState() {
+    viewerPose = { ...neutralView };
+    requestedView = undefined;
+    queuedView = undefined;
+    sentView = undefined;
+    clearGesture();
+    clearTimeout(viewerTimer);
+    viewerTimer = undefined;
+    camera.style.transform = "";
+  }
+
+  function paintViewerPose() {
+    if (session?.viewer?.mode === "native" || camera.hidden) {
+      camera.style.transform = "";
       return;
     }
-    const missingCamera = selectedProfile?.shared && next.state === "ready" && !next.camera;
+    const size = fittedImageSize(viewport.getBoundingClientRect(), camera.naturalWidth, camera.naturalHeight);
+    camera.style.transform = viewTransform(viewerPose, size);
+  }
+
+  function changeViewerPose(pose) {
+    const next = boundedView(pose);
+    if (!canPanView() || equalView(next, viewerPose)) {
+      return;
+    }
+    viewerPose = next;
+    if (session.viewer.mode === "native") {
+      requestedView = next;
+      queuedView = next;
+      scheduleViewerPose();
+      updateControls();
+    } else {
+      paintViewerPose();
+    }
+  }
+
+  function scheduleViewerPose() {
+    if (queuedView && !sentView && viewerTimer === undefined) {
+      viewerTimer = setTimeout(sendViewerPose, 75);
+    }
+  }
+
+  async function beginPreviewRecording(instruction) {
+    if (!canRecordPreview()) {
+      return;
+    }
+    clearMotion();
+    const command = { action: "record_begin", frameVersion: displayedVersion };
+    if (instruction) {
+      command.instruction = instruction;
+      submittedDraft = instruction;
+    }
+    if (!(await sendCommand(command))) {
+      submittedDraft = undefined;
+    }
+  }
+
+  async function sendViewerPose() {
+    viewerTimer = undefined;
+    if (!queuedView || sentView || !canPanView()) {
+      return;
+    }
+    if (sending) {
+      scheduleViewerPose();
+      return;
+    }
+    const view = queuedView;
+    const version = sessionVersion;
+    const command = { view, frameVersion };
+    queuedView = undefined;
+    sentView = command;
+    const sent = await sendCommand({ action: "camera_view", ...view });
+    if (!sent && version === sessionVersion && sentView === command) {
+      sentView = undefined;
+      if (!queuedView) {
+        requestedView = undefined;
+        viewerPose = session?.viewer?.view || { ...neutralView };
+        updateControls();
+      }
+      scheduleViewerPose();
+    }
+  }
+
+  function showCameraRetry(detail) {
+    retryCameraNeeded = true;
+    if (camera.hidden) {
+      showPlaceholder("Camera preview unavailable", detail || "Select Retry camera to request a fresh frame.");
+    } else {
+      showStatus(detail || "The newest camera frame is unavailable. Select Retry camera.", true);
+    }
+    updateControls();
+  }
+
+  async function loadRecordingFrame(next) {
+    cameraLoad?.abort();
+    const controller = new AbortController();
+    cameraLoad = controller;
+    const isCurrent = () => cameraLoad === controller &&
+      sessionView === "record" && session?.id === next.id && frameVersion === next.frameVersion;
+    let objectUrl;
+    try {
+      const response = await fetch(`${sessionUrl(next.id)}/frame.jpg?version=${next.frameVersion}`, {
+        cache: "no-store",
+        signal: controller.signal,
+      });
+      if (!response.ok) {
+        throw new Error(response.status === 409 ? "The camera frame changed. Waiting for the next frame." : "");
+      }
+      objectUrl = URL.createObjectURL(await response.blob());
+      const image = new Image();
+      image.src = objectUrl;
+      await image.decode();
+      if (!isCurrent()) {
+        return;
+      }
+      const previous = cameraObjectUrl;
+      cameraObjectUrl = objectUrl;
+      objectUrl = undefined;
+      camera.src = cameraObjectUrl;
+      if (previous) {
+        URL.revokeObjectURL(previous);
+      }
+      displayedVersion = next.frameVersion;
+      if (equalView(requestedView, next.viewer?.view) && !queuedView) {
+        requestedView = undefined;
+      }
+      retryCameraNeeded = false;
+      camera.hidden = false;
+      showFrameAge(session.frameAgeSeconds);
+      placeholder.hidden = true;
+      displayedStep = next.frameStep;
+      paintViewerPose();
+      updateControls();
+    } catch (error) {
+      if (isCurrent() && !controller.signal.aborted) {
+        showCameraRetry(error.message);
+      }
+    } finally {
+      if (objectUrl) {
+        URL.revokeObjectURL(objectUrl);
+      }
+    }
+  }
+
+  function applySession(next) {
+    const startingPhase = !session || session.state === "starting";
+    const startupError = next.state === "error" && startingPhase;
+    const previousTake = session?.recording;
+    const previousCamera = session?.camera;
+    const previousMode = session?.viewer?.mode;
+    if (next.agent?.owner !== session?.agent?.owner || next.controlToken !== session?.controlToken) {
+      clearMotion();
+      editor.clear();
+    }
+    session = next;
+    if (next.recording && next.recording.state !== "recording" &&
+        (previousTake?.id !== next.recording.id || previousTake?.state !== next.recording.state)) {
+      document.dispatchEvent(new Event("refresh-takes"));
+    }
+    if (activeView === "recordings") {
+      return;
+    }
+    const state = next.state === "busy" && moving ? "ready" : next.state;
+    const detail = next.recovery === "reconnect"
+      ? "Reconnect to begin a new episode. The last command will not be repeated."
+      : next.error || (next.episode?.resetRequired ? "Reset required before moving again." : stateMessages[state]);
+    const missingCamera = catalog.profile?.shared && next.state === "ready" && !next.camera;
     const canRetryCamera = missingCamera && next.camera === null && next.cameras?.length > 0;
     if (next.state === "ended" || next.state === "error") {
       clearMotion();
@@ -662,16 +858,49 @@
     }
     if (next.frameVersion > frameVersion) {
       frameVersion = next.frameVersion;
-      if (!canRetryCamera) {
-        camera.src = `${sessionUrl(next.id)}/frame.jpg?v=${frameVersion}`;
+      if (activeView === "record") {
+        if (previousCamera !== next.camera || previousMode !== next.viewer?.mode) {
+          resetViewerState();
+        }
+        const applied = next.viewer?.view;
+        if (sentView && next.frameVersion > sentView.frameVersion && equalView(sentView.view, applied)) {
+          sentView = undefined;
+          if (equalView(queuedView, applied)) {
+            queuedView = undefined;
+          }
+          scheduleViewerPose();
+        }
+        if (next.viewer?.mode === "native" && !requestedView && next.viewer.view) {
+          viewerPose = next.viewer.view;
+        }
+        loadRecordingFrame(next);
+      } else if (!canRetryCamera) {
+        cameraAge.hidden = true;
+        camera.dataset.step = Number.isInteger(next.frameStep) ? String(next.frameStep) : "";
+        camera.src = `${sessionUrl(next.id)}/frame.jpg?version=${frameVersion}`;
       }
+    } else if (activeView !== "record" || displayedVersion === next.frameVersion) {
+      showFrameAge(next.frameAgeSeconds);
+    }
+    if (submittedDraft && next.recording?.state === "recording" && !next.preview) {
+      if (agentInstruction.value.trim() === submittedDraft) {
+        agentInstruction.value = "";
+      }
+      submittedDraft = undefined;
     }
     showLiveTask(next.task);
     showSessionTools();
-    if (missingCamera && (canRetryCamera || frameVersion === 0)) {
+    if (activeView === "record" && next.state === "ready" && (next.cameraError || frameVersion === 0)) {
+      if (next.cameraError) {
+        resetViewerState();
+      }
+      showCameraRetry(next.cameraError);
+    } else if (activeView !== "record" && missingCamera && (canRetryCamera || frameVersion === 0)) {
       if (canRetryCamera) {
         camera.hidden = true;
         camera.removeAttribute("src");
+        cameraStep.hidden = true;
+        showFrameAge();
       }
       const hint = canRetryCamera ? "Choose a camera to retry." : "Check the simulator’s camera setup.";
       const keyboardHint = keyboardAvailable() ? "You can click here to use the keyboard controls." : "";
@@ -680,141 +909,97 @@
   }
 
   function scheduleStatus() {
-    clearTimeout(pollTimer);
     if (!session || session.state === "error" || sending) {
+      statusPoll.cancel();
       return;
     }
     scheduleMotion();
-    const interval = session.state === "busy" ? 40 : session.state === "starting" ? 150 : 4000;
-    pollTimer = setTimeout(readStatus, interval);
+    const awaitingFinalFrame = session.step > displayedStep && session.frameAgeSeconds < 3 && !retryCameraNeeded;
+    const viewing = activeView === "record" && (requestedView || displayedVersion !== session.frameVersion || awaitingFinalFrame);
+    let interval = session.workspace === "record" ? 1500 : 4000;
+    if (connectionFailures) {
+      interval = Math.min(3000, 250 * (2 ** Math.min(connectionFailures - 1, 4)));
+    } else if (session.state === "busy") {
+      interval = 40;
+    } else if (session.state === "starting" || viewing || session.agent?.owner === "agent") {
+      interval = 150;
+    }
+    statusPoll.schedule(sessionUrl(session.id), interval);
   }
 
-  function clearMotion() {
-    heldKeys.clear();
-    pendingPresses.clear();
-    pendingGripper = undefined;
-    clearTimeout(motionTimer);
-    motionTimer = undefined;
-    nextMotionAt = 0;
-  }
-
-  function scheduleMotion() {
-    if (motionTimer !== undefined || sending || session?.state !== "ready" ||
-        document.activeElement !== viewport ||
-        !(heldKeys.size || pendingPresses.size || pendingGripper !== undefined)) {
+  function receiveStatus(next) {
+    if (!next?.id || next.id !== session?.id) {
+      handleStatusFailure(new Error("The dashboard returned an invalid session status."));
       return;
     }
-    motionTimer = setTimeout(sendMotion, Math.max(chordDelay, nextMotionAt - performance.now()));
+    connectionFailures = 0;
+    applySession(next);
+    pauseHiddenAgent();
+    scheduleStatus();
   }
 
-  function sendMotion() {
-    motionTimer = undefined;
-    if (sending || session?.state !== "ready" || document.activeElement !== viewport) {
+  function handleStatusFailure(error) {
+    clearMotion();
+    if (error.status === 404 || error.status === 410) {
+      session = undefined;
+      sessionView = undefined;
+      connectionFailures = 0;
+      pauseWhenHidden = false;
+      resetCamera();
+      showStatus("The previous simulator session has ended. Start a new episode.", true);
+      document.dispatchEvent(new Event("refresh-takes"));
       return;
     }
-
-    const keys = new Set([...heldKeys.values(), ...pendingPresses.values()]);
-    const hadPendingPresses = pendingPresses.size > 0;
-    const direction = (positive, negative) => Number(keys.has(positive)) - Number(keys.has(negative));
-    const command = { action: "move", forward: direction("w", "s"), turn: direction("a", "d") };
-    if (hasStrafe) {
-      command.strafe = direction("q", "e");
-    }
-    if (arms.length) {
-      command.arm = armSelect.value;
-    }
-    const vertical = direction("arrowup", "arrowdown");
-    if (controlMode() === "ee") {
-      const ee = [vertical, direction("arrowleft", "arrowright"), direction("r", "f")];
-      if (ee.some(Boolean)) {
-        command.ee = ee;
-      }
-    } else if (vertical && hasJoints) {
-      command.joint = selectedProfile.shared ? jointSelect.value : selectedJoint;
-      command.direction = vertical;
-    }
-    if (pendingGripper !== undefined) {
-      command.gripper = pendingGripper;
-    } else if (keys.has("[") !== keys.has("]")) {
-      command.gripper = keys.has("[");
-    }
-    pendingPresses.clear();
-    pendingGripper = undefined;
-
-    if (command.forward || command.turn || command.strafe || command.ee || command.joint || command.gripper !== undefined) {
-      nextMotionAt = performance.now() + motionInterval;
-      sendCommand(command);
-    } else if (hadPendingPresses) {
-      scheduleMotion();
-    }
+    connectionFailures += 1;
+    showStatus(reconnecting, true);
+    updateControls();
+    scheduleStatus();
   }
 
-  async function readStatus() {
-    const version = ++statusVersion;
-    try {
-      const next = await request(sessionUrl(session.id));
-      if (version === statusVersion) {
-        await applySession(next);
-        scheduleStatus();
-      }
-    } catch (error) {
-      if (version === statusVersion) {
-        const wasStarting = frameVersion === 0;
-        await stopSimulation();
-        if (!session) {
-          if (wasStarting) {
-            showStartupFailure(error.message);
-          } else {
-            showStatus(error.message, true);
-          }
-        }
-      }
-    }
-  }
-
-  async function startSimulation() {
-    if (startButton.disabled) {
+  async function startSimulation(preview = false) {
+    const launchButton = preview ? viewTask : startButton;
+    if (launchButton.disabled) {
       return;
     }
     if (session?.state === "error") {
       await stopSimulation();
-      if (startButton.disabled || liveView.hidden) {
+      if (session || launchButton.disabled || liveView.hidden) {
         return;
       }
     }
-    const body = { profile: profileSelect.value, taskId: taskSelect.value || undefined };
-    if (selectedProfile.shared) {
-      body.options = Object.fromEntries(launchInputs.flatMap((entry) => {
-        const value = fieldValue(entry);
-        return entry.input.disabled || value === undefined ? [] : [[entry.spec.name, value]];
-      }));
-    } else {
-      body.controlMode = controlSelect.value;
-    }
+    const body = catalog.launch(preview, controlSelect.value);
     const version = ++sessionVersion;
+    window.scrollTo(0, 0);
+    sessionView = activeView;
     starting = true;
     selectedJoint = 1;
     updateControls();
-    showStatus("Starting simulation…");
-    showPlaceholder("Starting simulation", "Waiting for the first camera frame.");
+    const message = preview ? "Loading the task" : "Starting simulation";
+    showStatus(`${message}…`);
+    showPlaceholder(message, "Waiting for the first camera frame.");
     try {
       const next = await request(`${liveApi}/sessions`, { method: "POST", body });
       if (version !== sessionVersion) {
         await releaseSession(next);
         return;
       }
-      await applySession(next);
+      applySession(next);
+      pauseHiddenAgent();
       scheduleStatus();
     } catch (error) {
       if (version === sessionVersion) {
+        sessionView = undefined;
         showStartupFailure(error.message);
+        if (error.status === 409 || !error.status) {
+          await restoreSession();
+        }
       }
     } finally {
       starting = false;
       if (stopping && version !== sessionVersion) {
         stopping = false;
         if (!session) {
-          showRuntimeStatus();
+          catalog.showRuntime();
         }
       }
       updateControls();
@@ -827,102 +1012,269 @@
     } catch (error) {
       if (error.status !== 404) {
         session = { ...previous, state: "error" };
+        sessionView = previous.workspace || (previous.viewer ? "record" : "live");
         showStatus("Couldn’t stop the simulator. Select Stop to retry.", true);
         showPlaceholder("Stop incomplete", "The session may still be active.");
       }
     }
   }
 
-  async function stopSimulation(startupError = "") {
+  async function waitForRelease() {
+    releasing = true;
+    showStatus("Releasing the simulator worker…");
+    updateControls();
+    try {
+      while (true) {
+        const current = await request(`${liveApi}/session`, { timeout: 4000 });
+        if (!current?.releasing) return current;
+        await new Promise((resolve) => setTimeout(resolve, 450));
+      }
+    } finally {
+      releasing = false;
+      updateControls();
+    }
+  }
+
+  async function stopSimulation() {
     clearMotion();
     if (!session && !starting) {
       return;
     }
     const previous = session;
     sessionVersion += 1;
-    statusVersion += 1;
-    clearTimeout(pollTimer);
+    statusPoll.cancel();
     session = undefined;
     sending = false;
     moving = false;
     stopping = true;
+    connectionFailures = 0;
+    pauseWhenHidden = false;
     resetCamera();
     showStatus("Stopping simulation…");
     updateControls();
     if (!previous) {
+      sessionView = undefined;
       return;
     }
     await releaseSession(previous);
-    if (startupError) {
-      if (session) {
-        showPlaceholder("Couldn’t start the simulation", startupError);
-      } else {
-        showStartupFailure(startupError);
+    if (previous.recording) {
+      document.dispatchEvent(new Event("refresh-takes"));
+    }
+    if (!session) {
+      sessionView = undefined;
+      if (catalog.profile?.remote) {
+        try {
+          const current = await waitForRelease();
+          if (current?.id) await restoreSession();
+        } catch (error) {
+          stopping = false;
+          updateControls();
+          showStatus(`Couldn’t confirm worker release. ${error.message}`, true);
+          return false;
+        }
       }
-    } else if (!session) {
-      showRuntimeStatus();
+      if (!session) catalog.showRuntime();
     }
     stopping = false;
     updateControls();
   }
 
-  async function sendCommand(body) {
-    const allowedAfterEnd = body.action === "reset" || body.action === "camera";
-    if (!session || sending || (session.state !== "ready" && !(allowedAfterEnd && session.state === "ended"))) {
-      return;
-    }
+  async function sendCommand(body, keepalive = false) {
+    const controls = controlState(session, activeView, !connectionFailures);
+    if (sending || !controls.canSend(body.action)) return false;
+    body = bindCommand(body, session);
     const version = sessionVersion;
-    statusVersion += 1;
-    clearTimeout(pollTimer);
+    statusPoll.cancel();
     sending = true;
     moving = body.action === "move";
+    if (recordingActions.has(body.action)) {
+      recordingError.textContent = "";
+    }
     updateControls();
     try {
-      const next = await request(`${sessionUrl(session.id)}/command`, { method: "POST", body });
+      const next = await request(`${sessionUrl(session.id)}/command`, { method: "POST", body, keepalive });
       if (version === sessionVersion) {
-        await applySession(next);
+        applySession(next);
+        return true;
       }
     } catch (error) {
       if (version === sessionVersion) {
         clearMotion();
+        if (!error.status || error.status === 404 || error.status === 410 || error.status >= 500) {
+          if (recordingActions.has(body.action) && !recordingPanel.hidden) {
+            recordingError.textContent = error.message;
+          }
+          handleStatusFailure(error);
+          return false;
+        }
         if (body.action === "camera" && session.camera) {
           cameraSelect.value = session.camera;
         }
-        showStatus(error.message, true);
+        if (error.status === 409) {
+          // Never replay a declined movement. Refresh the server revision before re-enabling input.
+          editor.clear();
+          if (body.action === "record_begin" || body.action === "reset" || body.action === "camera") {
+            displayedVersion = 0;
+            frameVersion = 0;
+          }
+          try {
+            const current = await request(sessionUrl(session.id));
+            if (version !== sessionVersion) return false;
+            applySession(current);
+          } catch (refreshError) {
+            if (version === sessionVersion) handleStatusFailure(refreshError);
+            return false;
+          }
+        } else if (body.action === "camera_retry") {
+          showCameraRetry(error.message);
+        }
+        if (recordingActions.has(body.action) && !recordingPanel.hidden) {
+          recordingError.textContent = error.message;
+        } else {
+          showStatus(error.message, true);
+        }
       }
     } finally {
       if (version === sessionVersion) {
         sending = false;
         updateControls();
+        pauseHiddenAgent();
         scheduleStatus();
       }
     }
+    return false;
   }
 
-  function showView(live) {
-    if (live === !liveView.hidden) {
+  function pauseHiddenAgent() {
+    if (!pauseWhenHidden || !session || sending || connectionFailures) {
       return;
     }
-    recordingsTab.setAttribute("aria-pressed", String(!live));
-    liveTab.setAttribute("aria-pressed", String(live));
-    recordingsView.hidden = live;
-    liveView.hidden = !live;
-    if (live) {
-      document.querySelector("#recording-video").pause();
-      loadProfiles();
-    } else {
-      stopSimulation();
+    if (session.agent?.state === "running") {
+      pauseWhenHidden = false;
+      sendCommand({ action: "agent_pause" }, true);
+    } else if (session.state !== "starting" && session.state !== "busy") {
+      pauseWhenHidden = false;
     }
   }
 
-  recordingsTab.addEventListener("click", () => showView(false));
-  liveTab.addEventListener("click", () => showView(true));
-  robotSelect.addEventListener("change", updateRobot);
-  profileSelect.addEventListener("change", updateProfile);
-  taskSearch.addEventListener("input", filterTasks);
-  taskSelect.addEventListener("change", updateTaskChoice);
-  launchFields.addEventListener("input", updateControls);
-  launchFields.addEventListener("change", updateControls);
+  function showView(view) {
+    if (view !== "recordings" && sessionView && view !== sessionView) {
+      showView(sessionView);
+      showStatus("Stop the current episode before opening the other control workspace.");
+      return;
+    }
+    if (view === activeView) {
+      return;
+    }
+    clearMotion();
+    if (activeView !== "recordings") {
+      catalog.remember();
+    }
+    activeView = view;
+    window.scrollTo(0, 0);
+    for (const [name, tab] of Object.entries(workspaceTabs)) {
+      tab.setAttribute("aria-pressed", String(name === view));
+    }
+    const playback = view === "recordings";
+    recordingsView.hidden = !playback;
+    liveView.hidden = playback;
+    if (playback) {
+      pauseWhenHidden = Boolean(session || sending || starting);
+      pauseHiddenAgent();
+      document.dispatchEvent(new Event("refresh-takes"));
+      return;
+    }
+    liveView.setAttribute("aria-label", view === "record" ? "Record a take" : "Live control");
+    simulatorHeading.textContent = view === "record" ? "Recording setup" : "Simulator";
+    document.querySelector("#recording-video").pause();
+    if (catalog.hasProfiles) {
+      catalog.show();
+    } else {
+      catalog.load();
+    }
+    if (session) {
+      if (!connectionFailures) {
+        applySession(session);
+      } else {
+        showStatus(reconnecting, true);
+      }
+      scheduleStatus();
+    } else if (!starting) {
+      resetCamera();
+    }
+    if (stopping) {
+      showStatus("Stopping simulation…");
+    }
+  }
+
+  async function restoreSession() {
+    restoringSession = true;
+    updateControls();
+    try {
+      let current = await request(`${liveApi}/session`, { timeout: 4000 });
+      if (current?.releasing) {
+        current = await waitForRelease();
+        if (!current?.id) catalog.showRuntime();
+      }
+      if (!current?.id) {
+        return;
+      }
+      sessionView = current.workspace === "record" ? "record" : "live";
+      preferredMode = ["ee", "joint"].includes(current.controlMode) ? current.controlMode : preferredMode;
+      catalog.select(sessionView, {
+        profile: current.profile,
+        task: current.taskId,
+        options: new Map(Object.entries(current.launchOptions || {}).map(([key, value]) => [key, String(value)])),
+      });
+      if (activeView !== sessionView) {
+        showView(sessionView);
+      } else if (!catalog.hasProfiles) {
+        catalog.load();
+      } else {
+        catalog.show();
+      }
+      await catalog.loading;
+      connectionFailures = 0;
+      applySession(current);
+      pauseHiddenAgent();
+      scheduleStatus();
+    } catch (error) {
+      if (error.status !== 404) {
+        showStatus(error.message, true);
+      }
+    } finally {
+      restoringSession = false;
+      updateControls();
+    }
+  }
+
+  async function initializeDashboard() {
+    try {
+      const dashboard = await request("/api/dashboard", { timeout: 4000 });
+      if (dashboard?.apiVersion !== 2) {
+        incompatibleDashboard = true;
+      } else {
+        const { agentModel, agentEffort } = dashboard.runtime || {};
+        dashboardBuild.textContent = [`Build ${dashboard.build}`, [agentModel, agentEffort].filter(Boolean).join(" · ")]
+          .filter(Boolean).join(" · ");
+        dashboardBuild.hidden = false;
+      }
+    } catch (error) {
+      incompatibleDashboard = error.status === 404;
+    }
+    if (incompatibleDashboard) {
+      dashboardBuild.textContent = "The dashboard and server versions differ. Restart the Alpha Gym dashboard server and reload.";
+      dashboardBuild.hidden = false;
+      restoringSession = false;
+      updateControls();
+      return;
+    }
+    await restoreSession();
+  }
+
+  for (const [view, tab] of Object.entries(workspaceTabs)) {
+    tab.addEventListener("click", () => showView(view));
+  }
   controlSelect.addEventListener("change", () => {
     preferredMode = controlSelect.value;
     updateKeyMap();
@@ -935,14 +1287,70 @@
     clearMotion();
     updateControls();
   });
-  startButton.addEventListener("click", startSimulation);
+  startButton.addEventListener("click", () => startSimulation());
+  viewTask.addEventListener("click", () => startSimulation(true));
+  editSetup.addEventListener("click", () => stopSimulation());
+  recordStart.addEventListener("click", () => beginPreviewRecording());
+  recordSave.addEventListener("click", () => {
+    clearMotion();
+    sendCommand({ action: "record_save" });
+  });
+  openTake.addEventListener("click", () => {
+    const id = session?.recording?.id;
+    if (id) {
+      showView("recordings");
+      document.dispatchEvent(new CustomEvent("open-take", { detail: id }));
+    }
+  });
+  reuseInstruction.addEventListener("click", () => {
+    if (session?.agent?.instruction) {
+      agentInstruction.value = session.agent.instruction;
+      agentInstruction.focus();
+      updateControls();
+    }
+  });
+  agentInstruction.addEventListener("input", updateControls);
+  agentForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const instruction = agentInstruction.value.trim();
+    if (!instruction || agentSend.disabled) {
+      return;
+    }
+    if (session?.preview) {
+      await beginPreviewRecording(instruction);
+      return;
+    }
+    clearMotion();
+    if (await sendCommand({ action: "agent_instruction", instruction })) {
+      agentInstruction.value = "";
+      updateControls();
+    }
+  });
+  for (const [button, action] of [[agentPause, "agent_pause"], [agentTakeover, "agent_takeover"], [agentResume, "agent_resume"]]) {
+    button.addEventListener("click", () => {
+      clearMotion();
+      sendCommand({ action });
+    });
+  }
+  reconnectButton.addEventListener("click", async () => {
+    const view = activeView;
+    if (await stopSimulation() === false || session || activeView !== view) return;
+    await catalog.load(true);
+    if (!session && activeView === view && !catalog.unavailable()) await startSimulation(view === "record");
+  });
   stopButton.addEventListener("click", () => stopSimulation());
   resetButton.addEventListener("click", () => {
     clearMotion();
-    for (const input of nativeInputs) {
-      input.value = "";
+    if (activeView === "record") {
+      cameraLoad?.abort();
+      displayedVersion = 0;
+      retryCameraNeeded = false;
+      resetViewerState();
+      camera.hidden = true;
+      cameraStep.hidden = true;
+      showPlaceholder("Resetting the task", "Waiting for the first camera frame.");
     }
-    nativeDefaultsPending = nativeInputs.length > 0;
+    editor.clear();
     sendCommand({ action: "reset" });
   });
   evaluateButton.addEventListener("click", () => {
@@ -951,27 +1359,48 @@
   });
   cameraSelect.addEventListener("change", () => {
     clearMotion();
+    if (activeView === "record") {
+      cameraLoad?.abort();
+      displayedVersion = 0;
+      resetViewerState();
+    }
     sendCommand({ action: "camera", camera: cameraSelect.value });
   });
-  nativeForm.addEventListener("submit", (event) => {
-    event.preventDefault();
-    const values = nativeInputs.map((input) => input.valueAsNumber);
-    if (values.length && values.every(Number.isFinite)) {
-      clearMotion();
-      sendCommand({ action: "native", values });
-    }
+  viewerReset.addEventListener("click", () => changeViewerPose(neutralView));
+  for (const button of viewerButtons.querySelectorAll("button[data-pan-x], button[data-pan-y], button[data-zoom]")) {
+    button.addEventListener("click", () => {
+      changeViewerPose({
+        panX: viewerPose.panX + Number(button.dataset.panX || 0) * 0.2 / viewerPose.zoom,
+        panY: viewerPose.panY + Number(button.dataset.panY || 0) * 0.2 / viewerPose.zoom,
+        zoom: viewerPose.zoom * Number(button.dataset.zoom || 1),
+      });
+    });
+  }
+  cameraRetry.addEventListener("click", () => {
+    clearMotion();
+    sendCommand({ action: "camera_retry" });
   });
-  nativeHold.addEventListener("click", fillNativeHold);
-
   camera.addEventListener("load", () => {
+    if (activeView === "record") {
+      paintViewerPose();
+      return;
+    }
     if (session && frameVersion > 0 && camera.hasAttribute("src")) {
       camera.hidden = false;
+      showFrameAge(session.frameAgeSeconds);
       placeholder.hidden = true;
+      displayedStep = camera.dataset.step ? Number(camera.dataset.step) : undefined;
+      updateFrameStatus();
     }
   });
   camera.addEventListener("error", () => {
+    if (activeView === "record") {
+      return;
+    }
     if (session && frameVersion > 0 && camera.hasAttribute("src")) {
       camera.hidden = true;
+      cameraStep.hidden = true;
+      showFrameAge();
       showPlaceholder("Camera frame unavailable", "Use Reset to request a fresh frame.");
     }
   });
@@ -982,69 +1411,19 @@
     }
   });
 
-  viewport.addEventListener("keydown", (event) => {
-    if (event.key === "Escape") {
-      event.preventDefault();
-      clearMotion();
-      liveTab.focus();
-      return;
-    }
-    if (!["ready", "busy"].includes(session?.state) || event.ctrlKey || event.metaKey || event.altKey) {
-      return;
-    }
-
-    const key = event.key.toLowerCase();
-    const usingEndEffector = controlMode() === "ee";
-    const gripperKey = hasGripper && (key === "[" || key === "]");
-    const digit = /^[1-7]$/.test(key) ? Number(key) : 0;
-    const shared = selectedProfile.shared;
-    const jointKey = hasJoints && !usingEndEffector && digit > 0 && (!shared || digit <= jointChoices.length);
-    const movementKey = (hasBase && baseKeys.has(key)) || (hasStrafe && strafeKeys.has(key)) || (usingEndEffector
-      ? eeKeys.has(key) : hasJoints && (!shared || jointSelect.value) && (key === "arrowup" || key === "arrowdown"));
-    if (!gripperKey && !jointKey && !movementKey) {
-      return;
-    }
-    event.preventDefault();
-    if (event.repeat) {
-      return;
-    }
-    if (jointKey) {
-      if (shared) {
-        jointSelect.value = jointChoices[digit - 1].id;
-      } else {
-        selectedJoint = digit;
-      }
-      updateControls();
-    } else if (gripperKey) {
-      pendingGripper = key === "[";
-      if (shared) {
-        heldKeys.set(event.code || key, key);
-      }
-    } else {
-      const keyId = event.code || key;
-      heldKeys.set(keyId, key);
-      pendingPresses.set(keyId, key);
-    }
-    scheduleMotion();
-  });
-
-  window.addEventListener("keyup", (event) => {
-    if (heldKeys.delete(event.code || event.key.toLowerCase())) {
-      scheduleMotion();
-    }
-  });
-  viewport.addEventListener("blur", clearMotion);
-  window.addEventListener("blur", clearMotion);
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) {
       clearMotion();
+      pauseWhenHidden = Boolean(session || sending || starting);
+      pauseHiddenAgent();
     }
   });
 
   window.addEventListener("pagehide", () => {
     clearMotion();
-    if (session) {
-      fetch(sessionUrl(session.id), { method: "DELETE", keepalive: true }).catch(() => {});
-    }
+    pauseWhenHidden = Boolean(session || sending || starting);
+    pauseHiddenAgent();
   });
+
+  initializeDashboard();
 }

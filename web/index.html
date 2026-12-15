@@ -6,8 +6,8 @@
     <title>Simulation workspace · alpha_gym</title>
     <link rel="icon" href="data:,">
     <link rel="stylesheet" href="replay.css">
-    <script src="replay.js" defer></script>
-    <script src="live.js" defer></script>
+    <script type="module" src="replay.js"></script>
+    <script type="module" src="live.js"></script>
   </head>
   <body>
     <header class="page-header">
@@ -17,29 +17,35 @@
           <h1>Simulation workspace</h1>
         </div>
         <nav class="view-switch" aria-label="Workspace views">
-          <button id="recordings-tab" type="button" aria-controls="recordings-view" aria-pressed="true">Recordings</button>
           <button id="live-tab" type="button" aria-controls="live-view" aria-pressed="false">Live control</button>
+          <button id="record-tab" type="button" aria-controls="live-view" aria-pressed="false">Record a take</button>
+          <button id="recordings-tab" type="button" aria-controls="recordings-view" aria-pressed="true">Recordings</button>
         </nav>
       </div>
     </header>
 
     <main class="shell">
       <section class="workspace" id="recordings-view" aria-label="Recordings">
-        <section class="panel file-browser" aria-labelledby="files-heading">
+        <section class="panel file-browser" aria-labelledby="takes-heading">
           <div class="panel-bar">
-            <h2 class="panel-heading" id="files-heading">Files</h2>
+            <h2 class="panel-heading" id="takes-heading">Saved takes</h2>
             <button class="utility-button" id="refresh-outputs" type="button">Refresh</button>
+          </div>
+          <p class="browser-message" id="take-browser-status" role="status">Loading takes…</p>
+          <ul class="file-list" id="take-list" aria-label="Recorded takes" hidden></ul>
+          <div class="panel-bar">
+            <h3 class="panel-heading">Videos</h3>
+            <button class="utility-button" id="open-recording" type="button">Open MP4</button>
+            <input id="recording-file" type="file" accept=".mp4,video/mp4" hidden>
           </div>
           <nav class="folder-path" id="folder-path" aria-label="Folder path" tabindex="-1" hidden>
             <ol id="folder-crumbs"></ol>
           </nav>
-          <p class="browser-message" id="browser-status" role="status">Opening outputs…</p>
+          <p class="browser-message" id="browser-status" role="status">Loading videos…</p>
           <ul class="file-list" id="file-list" aria-label="Folder contents" hidden></ul>
           <div class="file-actions">
-            <button class="utility-button" id="show-outputs" type="button">Outputs</button>
+            <button class="utility-button" id="show-outputs" type="button" hidden>Back to outputs</button>
             <button class="utility-button" id="open-folder" type="button">Choose folder</button>
-            <button class="utility-button" id="open-recording" type="button">Open recording</button>
-            <input id="recording-file" type="file" accept=".mp4,video/mp4" hidden>
             <input id="recording-folder" type="file" webkitdirectory hidden>
           </div>
         </section>
@@ -52,19 +58,56 @@
           <div class="viewport">
             <div class="message" id="player-message">
               <span class="camera-mark" aria-hidden="true"></span>
-              <p class="message-title" id="message-title">No recording open</p>
-              <p class="message-detail" id="message-detail">Select an MP4 from Files or open a recording.</p>
+              <p class="message-title" id="message-title">Choose a recording</p>
+              <p class="message-detail" id="message-detail">Select a saved take or open an MP4 to play it here.</p>
             </div>
             <video id="recording-video" aria-label="Simulation recording" controls playsinline preload="metadata" hidden></video>
+            <img class="recorded-frame" id="recorded-frame" alt="Recorded simulation camera" hidden>
           </div>
+          <section class="take-playback" id="take-playback" aria-label="Take playback" hidden>
+            <label class="visually-hidden" for="take-step">Take step</label>
+            <input id="take-step" type="range" min="0" max="0" value="0">
+            <div class="take-playback-bar">
+              <button class="open-button" id="take-play" type="button">Play</button>
+              <span id="take-time"></span>
+              <span id="take-position"></span>
+              <div class="camera-choice" id="take-camera-field">
+                <label for="take-camera">Camera</label>
+                <select id="take-camera"></select>
+              </div>
+            </div>
+          </section>
         </section>
         <p class="visually-hidden" id="playback-status" role="status"></p>
       </section>
 
       <section class="workspace" id="live-view" aria-label="Live control" hidden>
+        <div class="panel session-bar" id="session-bar">
+          <div class="session-case">
+            <span id="session-phase"></span>
+            <strong id="session-case"></strong>
+            <p class="live-task-progress" id="live-recording-status" role="status" hidden></p>
+          </div>
+          <div class="simulator-actions" role="group" aria-label="Session controls">
+            <button class="open-button" id="start-simulation" type="button" disabled>Start</button>
+            <button class="open-button" id="view-task" type="button" hidden disabled>View the task</button>
+            <button class="open-button secondary-button" id="agent-pause" type="button">Pause</button>
+            <button class="open-button secondary-button" id="agent-takeover" type="button">Take over</button>
+            <button class="open-button secondary-button" id="agent-resume" type="button" hidden>Resume goal</button>
+            <button class="open-button secondary-button" id="record-save" type="button" hidden>Save take</button>
+            <button class="utility-button" id="open-take" type="button" hidden>Open take</button>
+            <button class="open-button secondary-button" id="edit-setup" type="button" hidden>Edit setup</button>
+            <button class="open-button secondary-button" id="reset-simulation" type="button" disabled>Reset</button>
+            <button class="open-button secondary-button" id="stop-simulation" type="button" disabled>Stop</button>
+            <button class="open-button secondary-button" id="evaluate-simulation" type="button" hidden>Evaluate goal</button>
+            <button class="open-button" id="reconnect-worker" type="button" hidden>Reconnect worker</button>
+          </div>
+          <p id="simulator-status" class="simulator-status" role="status"></p>
+        </div>
+
         <section class="panel simulator-panel" aria-labelledby="simulator-heading">
           <h2 class="panel-heading" id="simulator-heading">Simulator</h2>
-          <div class="simulator-controls">
+          <div id="case-setup" class="simulator-controls">
             <div class="simulator-field">
               <label for="simulator-robot">Robot</label>
               <select id="simulator-robot" disabled>
@@ -99,6 +142,16 @@
                 <option value="joint" selected>Joints</option>
               </select>
             </div>
+          </div>
+          <div class="runtime-box" id="runtime-box">
+            <p class="simulator-note" id="simulator-runtime" hidden></p>
+            <details id="runtime-detail" hidden>
+              <summary>Technical detail</summary>
+              <p class="simulator-note"></p>
+            </details>
+            <button class="utility-button" id="refresh-runtimes" type="button">Recheck runtime</button>
+          </div>
+          <div class="simulator-controls" id="manual-controls" hidden>
             <div class="simulator-field" id="arm-field" hidden>
               <label for="simulator-arm">Active arm</label>
               <select id="simulator-arm" disabled></select>
@@ -107,14 +160,6 @@
               <label for="simulator-joint">Joint</label>
               <select id="simulator-joint" disabled></select>
             </div>
-            <div class="simulator-actions">
-              <button class="open-button" id="start-simulation" type="button" disabled>Start</button>
-              <button class="open-button secondary-button" id="reset-simulation" type="button" disabled>Reset</button>
-              <button class="open-button secondary-button" id="stop-simulation" type="button" disabled>Stop</button>
-              <button class="open-button secondary-button" id="evaluate-simulation" type="button" hidden>Evaluate goal</button>
-            </div>
-            <p id="simulator-status" class="simulator-status" role="status"></p>
-            <p id="simulator-remote-note" class="simulator-note" hidden>Stop closes the remote episode.</p>
           </div>
           <div class="keyboard-panel" id="keyboard-panel">
             <h3>Keyboard</h3>
@@ -132,24 +177,60 @@
             </dl>
             <p class="cartesian-note" id="cartesian-note" hidden>End-effector movement follows the robot’s base axes and holds its orientation.</p>
           </div>
+          <p id="simulator-remote-note" class="simulator-note" hidden>Stop closes the remote episode.</p>
+        </section>
+
+        <section class="panel live-task-panel" id="live-recording" aria-labelledby="live-recording-heading" hidden>
+          <h3 id="live-recording-heading">Recording</h3>
+          <form class="agent-instruction" id="agent-instruction-form" hidden>
+            <label for="agent-instruction">Agent instruction</label>
+            <textarea id="agent-instruction" rows="2" maxlength="3000" aria-describedby="agent-status" required></textarea>
+          </form>
+          <div class="simulator-actions" id="record-actions">
+            <button class="open-button" id="agent-send" type="submit" form="agent-instruction-form">Run instruction</button>
+            <button class="utility-button" id="reuse-instruction" type="button" hidden>Use previous instruction</button>
+            <button class="open-button secondary-button" id="record-start" type="button" hidden disabled>Start recording</button>
+          </div>
+          <p class="simulator-note" id="current-instruction" hidden></p>
+          <p class="simulator-note" id="agent-status" role="status" hidden></p>
+          <p class="simulator-note" id="agent-result" hidden></p>
+          <p class="simulator-status" id="recording-error" role="status" data-error="true"></p>
         </section>
 
         <section class="panel player" aria-labelledby="camera-heading">
-          <div class="panel-bar">
-            <h2 class="panel-heading" id="camera-heading">Live camera</h2>
-            <p class="joint-selection" id="joint-selection" hidden>Joint 1 selected</p>
-            <div class="camera-choice" id="camera-field" hidden>
-              <label for="simulator-camera">Camera</label>
-              <select id="simulator-camera"></select>
+          <div class="camera-feed">
+            <div class="panel-bar">
+              <h2 class="panel-heading" id="camera-heading">Live camera</h2>
+              <p class="joint-selection" id="joint-selection" hidden>Joint 1 selected</p>
+              <p class="joint-selection" id="live-frame-step" hidden></p>
+              <p class="joint-selection" id="live-frame-age" hidden></p>
+              <div class="camera-choice" id="camera-field" hidden>
+                <label for="simulator-camera">Camera</label>
+                <select id="simulator-camera"></select>
+              </div>
             </div>
-          </div>
-          <div class="viewport live-viewport" id="live-viewport" role="region" aria-label="Robot camera" aria-describedby="keyboard-help" tabindex="-1">
-            <div class="message" id="camera-placeholder" aria-live="polite" aria-atomic="true">
-              <span class="camera-mark" aria-hidden="true"></span>
-              <p class="message-title" id="camera-message">Simulation stopped</p>
-              <p class="message-detail" id="camera-detail">Start an environment to see its camera.</p>
+            <div class="viewer-tools" id="viewer-tools" hidden>
+              <p id="viewer-help"></p>
+              <p id="viewer-gestures">Drag to pan · Scroll to zoom</p>
+              <div class="viewer-buttons" id="viewer-buttons" role="group" aria-label="Camera viewpoint" hidden>
+                <button class="utility-button" type="button" data-pan-x="-1" aria-label="Pan camera left">←</button>
+                <button class="utility-button" type="button" data-pan-y="1" aria-label="Pan camera up">↑</button>
+                <button class="utility-button" type="button" data-pan-y="-1" aria-label="Pan camera down">↓</button>
+                <button class="utility-button" type="button" data-pan-x="1" aria-label="Pan camera right">→</button>
+                <button class="utility-button" type="button" data-zoom="0.8" aria-label="Zoom camera out">−</button>
+                <button class="utility-button" type="button" data-zoom="1.25" aria-label="Zoom camera in">+</button>
+                <button class="utility-button" id="viewer-reset" type="button">Reset view</button>
+              </div>
+              <button class="utility-button" id="camera-retry" type="button" hidden>Retry camera</button>
             </div>
-            <img id="live-frame" alt="Live view of the simulation" hidden>
+            <div class="viewport live-viewport" id="live-viewport" role="region" aria-label="Robot camera" aria-describedby="keyboard-help viewer-help" tabindex="-1">
+              <div class="message" id="camera-placeholder" aria-live="polite" aria-atomic="true">
+                <span class="camera-mark" aria-hidden="true"></span>
+                <p class="message-title" id="camera-message">Simulation stopped</p>
+                <p class="message-detail" id="camera-detail">Start an environment to see its camera.</p>
+              </div>
+              <img id="live-frame" alt="Live view of the simulation" draggable="false" hidden>
+            </div>
           </div>
           <section class="live-task-panel" id="live-task" aria-labelledby="live-task-heading" hidden>
             <div class="live-task-header">
@@ -163,14 +244,24 @@
           </section>
           <section class="live-task-panel" id="live-episode" aria-labelledby="live-episode-heading" hidden>
             <div class="live-task-header">
-              <h3 id="live-episode-heading">Episode</h3>
+              <h3 id="live-episode-heading">Native episode</h3>
               <p class="live-task-progress" id="live-episode-result" role="status"></p>
             </div>
+            <p id="live-action-spec" class="simulator-note" hidden></p>
+            <details id="live-native-metrics" hidden>
+              <summary>Native metrics</summary>
+              <pre></pre>
+            </details>
           </section>
+          <details class="native-panel" id="session-diagnostics" hidden>
+            <summary>Session diagnostics</summary>
+            <dl id="diagnostic-list"></dl>
+          </details>
           <details class="native-panel" id="native-panel" hidden>
             <summary>Native action</summary>
             <form id="native-action-form">
               <p id="native-action-contract" class="simulator-note"></p>
+              <p class="simulator-note" id="native-source" role="status"></p>
               <div id="native-action-fields" class="native-action-fields"></div>
               <div class="simulator-actions">
                 <button class="open-button" id="native-apply" type="submit" disabled>Apply one step</button>
@@ -180,6 +271,7 @@
           </details>
         </section>
       </section>
+      <footer class="simulator-note" id="dashboard-build" hidden></footer>
     </main>
   </body>
 </html>

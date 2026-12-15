@@ -74,7 +74,7 @@ def forward_kinematics(
 def prepare(root: Path, output: Path, count: int = 10) -> dict:
     import pybullet_data
 
-    from alpha_gym.benchmarks.franka_dual_pnp_compose.render import _scene_from_row
+    from alpha_gym.benchmarks.franka_dual_pnp_compose.scene import scene_from_row
 
     root, output = root.resolve(), output.resolve()
     if count <= 0 or output == root or root in output.parents:
@@ -116,7 +116,7 @@ def prepare(root: Path, output: Path, count: int = 10) -> dict:
         checksums = json.loads((shard / "manifest.json").read_text())["checksums"]
         if sha256(trajectory) != checksums[trajectory.relative_to(shard).as_posix()]:
             raise ValueError(f"trajectory checksum mismatch: {trajectory}")
-        scene = _scene_from_row(row)
+        scene = scene_from_row(row)
         if scene.sha256 != row["scene_sha256"]:
             raise ValueError("scene checksum mismatch")
         spec = scene.runtime_scene.to_scene_spec().to_dict()

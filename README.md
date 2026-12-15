@@ -1,13 +1,28 @@
 # alpha_gym
 
-当前维护 **双 Franka Panda** 和 **双 Flexiv R1＋UMI3** 两套 PyBullet 环境。
-任务规格、场景描述、Runtime V2、控制、数据和评测层保持分离。
+Alpha Gym 通过 `make_env()` 统一自研 playground 和外部 benchmark。用同一套接口执行策略、手动操作、录制演示和检查任务结果。各环境保留原生动作格式与成功条件。
+
+[快速上手与运行环境](docs/ENVIRONMENTS.md) · [录制与回放](docs/RECORDING.md) · [批量评测](docs/BATCH_EVALUATION.md) · [2026-12-14 验证范围](docs/RECORDING.md#validation-on-14-december-2026)
+
+<!-- alpha-gym:environments -->
+| 环境 ID | 机器人 | 任务 | 指令录制 |
+|---|---|---|---|
+| `playground.franka` | Dual Franka Panda | `free_play`、`block_transfer`、`composition` | `free_play` (cartesian)、`block_transfer` (cartesian) |
+| `playground.flexiv` | Dual Flexiv R1 + UMI3 | `free_play`、`t08` | 仅手动 |
+| `playground.autolife` | Autolife | `free_play`、`mobile_push` | `free_play`、`mobile_push` |
+| `benchmark.libero` | Franka Panda (LIBERO Classic) | 由独立运行环境发现 | 仅手动 |
+| `benchmark.libero_pro` | Franka Panda (LIBERO-Pro) | 由独立运行环境发现 | 仅手动 |
+| `benchmark.behavior_1k` | R1Pro | 100 个官方任务 | 仅手动 |
+| `benchmark.robocasa365` | PandaOmron | 由独立运行环境发现 | 仅手动 |
+<!-- alpha-gym:end -->
+
+所有共享环境均可手动录制。另有 6 个兼容场景保留在 **Existing simulations** 中。Franka 的引导式笛卡尔组合练习与原生关节控制的组合任务应分开评测。以上列表由 `python -m tools.support_matrix` 生成，具体可用任务取决于本地安装和远程 worker。
 
 2026-10-07 公平性修复引入明确的位置／速度电机命令与数据 v2；旧 test 集已用于开发。
 严格成功／安全门槛下，部分历史专家回归尚未通过，当前不能冻结为研究 benchmark。
 使用及兼容范围见 [控制与评测契约](docs/CONTROL_AND_EVALUATION_CONTRACT.md)。
 
-## 可运行范围
+## 原生 PyBullet 任务与历史注册表
 
 | 环境 | 注册任务 | 能力与入口 |
 |---|---|---|
@@ -15,7 +30,7 @@
 | 双 Franka composition | 同一双臂 runtime 的组合任务集 | 多步语言程序、轨迹生成、数据验证、状态重放；`franka_dual_pnp_compose` |
 | 双 Flexiv R1＋UMI3 | `long_horizon.flexiv_rearrange_v1` | T08 整理盘、碗和杯子并操作抽屉。`flexiv_rearrange` 使用 PDDLStream＋Fast Downward＋MPlib |
 
-默认注册表有两个任务，均使用 `pybullet`。`franka` embodiment 是双臂场景中的单臂组件，没有单臂任务入口。
+`alpha_gym.benchmarks.list_tasks()` 的历史注册表有两个任务，均使用 `pybullet`。`franka` embodiment 是双臂场景中的单臂组件，没有单臂任务入口。
 历史实验报告和已有数据保留；旧报告中的支持矩阵不代表当前代码范围。
 
 Isaac 的 CPU PhysX 动作执行和 RTX 渲染位于 `alpha_gym.simulations.isaac`，RPC 位于 `alpha_gym.remote`。
@@ -41,21 +56,18 @@ Ubuntu 和 Windows 使用同一个 `alpha_gym` wheel。策略端安装 `[remote]
 
 ## 环境接口
 
-面向 policy 和 agent 的统一入口是 `alpha_gym.make_env()`。Playground 包含 Franka、Flexiv 和 Autolife 的自由操作与任务预设。公开 benchmark 入口包含 LIBERO-Pro 和 BEHAVIOR-1K R1Pro。各环境共享 `reset`、`step`、`render` 和 `close`，动作格式由 `env.action_spec` 声明。参见 [环境与任务预设指南](docs/ENVIRONMENTS.md)。
+面向 policy 和 agent 的统一入口是 `alpha_gym.make_env()`。Playground 包含 Franka、Flexiv 和 Autolife 的自由操作与任务预设。公开 benchmark 入口包含 LIBERO-Pro、BEHAVIOR-1K R1Pro 和 RoboCasa365。各环境共享 `reset`、`step`、`render` 和 `close`，动作格式由 `env.action_spec` 声明。参见 [环境与任务预设指南](docs/ENVIRONMENTS.md)。
 
 ```python
-from alpha_gym.benchmarks import make
+from alpha_gym import make_env
 from alpha_gym.simulations.pybullet.action import hold_action
 
-spec, env = make("object_centric.franka_dual_pnp_v1", sim_kwargs_override={"seed": 0})
-try:
-    observation = env.reset(seed=0)
+with make_env("playground.franka", task="block_transfer") as env:
+    observation, info = env.reset(seed=0)
     observation, reward, terminated, truncated, info = env.step(hold_action().values)
-    left = env.runtime.robot_state("left")
-    right = env.runtime.robot_state("right")
-    rgb = env.render(camera="base_0_rgb")
-finally:
-    env.close()
+    left = env.robot_state("left")
+    right = env.robot_state("right")
+    rgb = env.render("base_0_rgb")["rgb"]
 ```
 
 `make_runtime` 返回原生 `SimRuntimeV2`；`make` 返回已有的 `SimBackend` 适配器。
@@ -77,13 +89,15 @@ uv run --frozen --extra learning python -m tools.validate_franka_dual_pnp_compos
   artifacts/composition_smoke --allow-partial
 ```
 
-通用评测可用 `alpha-gym-eval --tasks all --episodes 1 --policy zero` 做接口检查。
-零动作不代表任务专家；成功验收使用上述专用执行链。当前未声明的扰动会明确返回 unsupported。
+使用 `alpha-gym-rollout --list-envs` 查看统一接口支持的环境。指定环境、任务、参数和 Python policy 后，可以运行同一个原生回合并输出 JSON 报告。原有任务注册表的评测入口为 `alpha-gym-eval --tasks all --episodes 1 --policy zero`。任务成功验收使用上述专用执行链。
 
 ## 本地回放面板
 
 启动下面任一配置后，打开 [127.0.0.1:8000](http://127.0.0.1:8000/)。如果只需要 **Recordings**，在仓库根目录用 Python 3.10 或更新版本运行 `python3 -m tools.replay_server` 即可。
-**Recordings** 默认浏览 `outputs/`。可以使用 **Choose folder** 浏览 `output/`、`artifacts/` 或其他目录，也可以直接打开单个 MP4 文件。
+
+**Record a take** 中选择环境和任务，点击 **View the task** 预览初始场景，再选择 **Start recording** 手动录制，或在支持的任务中使用 **Run instruction**。点击 **Save take** 保存，再用 **Open take** 查看首帧。
+
+**Recordings** 仅用于播放，查看录像无需启动仿真器。点击已保存的录像即可播放，可暂停、拖动进度条定位到指定步骤。多相机录像默认按录制顺序切换视角，也可固定到某个相机。**Videos** 默认浏览 `outputs/`，可用 **Choose folder** 更换目录，或用 **Open MP4** 打开单个视频。验证原生动作和导出训练数据请使用[命令行工具](docs/RECORDING.md#work-with-a-take-from-the-command-line)。
 
 生成一段双 Franka 录像：
 
@@ -94,7 +108,7 @@ uv run --frozen --extra pybullet --extra video python -m tools.examples.franka_d
 
 任务执行失败时也会保存录像和轨迹，命令会返回退出码 `2`。
 
-**Live control** 可选择 `alpha_gym` 注册的 Franka、Flexiv 和 Autolife playground、LIBERO-Pro、BEHAVIOR-1K，以及原有的 PyBullet 和 ManiSkill 场景。面板显示任务指令、相机和原生回合结果，支持按机器人的动作契约使用键盘或直接提交动作向量。手动检查 T08 只需安装 `pybullet` extra。
+**Live control** 可选择 `alpha_gym` 注册的 Franka、Flexiv 和 Autolife playground、LIBERO-Pro、BEHAVIOR-1K、RoboCasa365，以及原有的 PyBullet 和 ManiSkill 场景。面板显示任务指令、相机和原生回合结果，支持按机器人的动作契约使用键盘或直接提交动作向量。手动检查 T08 只需安装 `pybullet` extra。
 
 ```bash
 uv sync --frozen --extra pybullet
@@ -102,7 +116,9 @@ uv sync --frozen --extra pybullet
 ```
 
 面板自动发现仓库的 `.venv`，也可以通过 `--benchmark-python` 或 `ALPHA_GYM_BENCHMARK_PYTHON` 指定 PyBullet 环境的 Python。
-LIBERO-Pro 使用独立的 Python launcher，Autolife 和 BEHAVIOR-1K 连接已经启动的 RemoteSim worker。参见 [面板配置与操作](docs/ENVIRONMENTS.md#live-control-dashboard)。
+LIBERO-Pro 使用独立的 Python launcher，Autolife 和 BEHAVIOR-1K 连接已经启动的 RemoteSim worker。参见[面板配置与操作](docs/ENVIRONMENTS.md#live-control-dashboard)。
+
+如需连接 Windows 上已启动的 Autolife worker，可让面板[管理 SSH 端口转发](docs/ENVIRONMENTS.md#autolife-over-ssh)。**Recheck worker** 会重新检查连接。未配置本地存档时，MobilePush 自动使用远端已加载的布局。面板自动校验存档，无需手动填写 SHA-256。
 
 ManiSkill 场景需要支持 SAPIEN Vulkan 渲染的 Linux 环境。Uplook 需要 YCB 资产，Fetch 需要 ReplicaCAD 资产；仅使用 Franka tabletop 时可跳过这两项下载。
 
