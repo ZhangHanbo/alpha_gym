@@ -9,6 +9,8 @@ uv sync --locked --extra pybullet
 
 Open [the local dashboard](http://127.0.0.1:8000/). See [runtime setup](ENVIRONMENTS.md#live-control-dashboard) for independent LIBERO Classic, LIBERO-Pro and RoboCasa365 interpreters, RemoteSim endpoints and the optional MobilePush archive. Qualified Franka and Autolife presets offer instructions. Other shared cases support manual recording. The six older simulation profiles offer manual controls only.
 
+The dashboard, bundle verifier and episode exporter match each intent to a receipt at the same contiguous step number. A rejected request leaves the step available. A blocked action with a native result is a confirmed tick. An uncertain or unfinished request ends a partial recording. It appears on the diagnostic timeline but cannot be replayed or exported as a measured action.
+
 ## Capture a take
 
 1. In **Simulator**, choose **Playground** or **Benchmark**, select a task and configure its instance. You can draft a supported agent instruction now. Select **Load task** once. **Stop** releases the session and returns to the selectors.

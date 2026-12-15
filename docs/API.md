@@ -9,6 +9,7 @@ Import the public surface with `import alpha_gym as gym`. The catalog and case o
 | `describe(name)` | Static name, embodiment, category and available protocols for an environment or protocol ID. |
 | `list_tasks(name, **filters)` | Ordered native IDs. Choose `suite`, `perturbation`, `family`, `split`, `task_set`, `category`, `scene`, `room` or `search` where applicable. Composition v1 defaults to eval. |
 | `list_instances(name, task=..., split=None)` | Native finite identifiers. An empty list means the preset uses a fixed scene or an operator-provided seed. For a programmed scenario the ID is a generator index. |
+| `iter_cases(name, *, task=None, task_options=None, scope="all", **options)` | Yield validated cases in native order. Use `scope="selected"` for one explicit or default reset per task. |
 | `resolve_case(name, task=..., instance=..., split=..., seed=..., **options)` | Validated, immutable `Case`. Omit unused fields. Protocol IDs reject exploratory settings. |
 | `Case.record()` and `Case.from_record(record)` | JSON-compatible identity and validated reconstruction. Mismatched manifest digests fail closed. |
 | `case.bind(**runtime)` | Copy with runtime endpoints, timeouts or paths attached. These fields never enter the portable record. |
@@ -17,6 +18,26 @@ Import the public surface with `import alpha_gym as gym`. The catalog and case o
 | `preflight(name, task=..., **options)` | Report the scope of the check, catalog or native case. This does not run a reset. |
 
 Use `from alpha_gym.catalog import rows, task_entry` to read detached descriptors. For example, `task_entry("libero_pro", "libero_goal_task/0")["label"]` reads the BDDL-derived instruction. For valid kitchen pairs use `alpha_gym.benchmarks.robocasa365.kitchen_pairs(task, split)`.
+
+## Ordered cases and complete cohorts
+
+Use `task` to choose one ID or `task_options` to filter the catalog. The iterator validates the selected reset even when expanding every initial state. Fixed and explicitly seeded resets without a finite population appear once.
+
+```python
+import alpha_gym as gym
+from alpha_gym.evaluation import cohorts
+
+selection = dict(task="libero_spatial/0", instance=17)
+one = list(gym.iter_cases("libero_classic", scope="selected", **selection))
+all_states = list(gym.iter_cases("libero_classic", scope="all", **selection))
+assert len(all_states) == 50 and one == [all_states[17]]
+planned = cohorts.plan("libero_classic/v1", suite="spatial")
+assert len(planned["cases"]) == 500
+```
+
+`cohorts.plan(protocol, **filters)` resolves an entire reporting population offline. Each plan entry extends a portable case record with `case_id` and, for Franka, `episode_id`. Export a bare portable record with `case.record()` when preparing diagnostic batches.
+
+`cohorts.evaluate(protocol, filters=..., policy=..., policy_name=..., policy_version=..., output=Path(...))` delegates to the [Franka](FRANKA_BENCHMARK.md) or [external](EXTERNAL_EVALUATION.md) evaluator. Supply `endpoint_provider` only for BEHAVIOR. The output directory receives `manifest.json` and `results.jsonl` using exclusive writes. The result retains `native_summary` and ordered `trials`. Only a complete, error-free and comparable run receives `official_sr`. An interruption leaves the original journal prefix intact.
 
 ## Episode loop
 

@@ -2,6 +2,7 @@
 
 import json
 
+from .journal import attempts, read_rows
 from .receipts import SCHEMA
 
 
@@ -20,44 +21,8 @@ def read_manifest(archive):
 
 def confirmed_steps(archive, manifest):
     """Yield only contiguous intent/result pairs. Never retry an unconfirmed intent."""
-    pending = None
-    confirmed = 0
-    closed = False
     with archive.open("steps.jsonl") as reader:
-        for raw in reader:
-            if not raw.endswith(b"\n"):
-                if manifest["state"] != "partial":
-                    raise ValueError("Incomplete row in a saved take.")
-                break
-            row = json.loads(raw)
-            kind = row["kind"]
-            if kind in {"reset", "trajectory"}:
-                continue
-            if kind == "finish":
-                closed = True
-                continue
-            if closed:
-                raise ValueError("Unexpected action after the end of the take.")
-            if kind == "intent":
-                if pending is not None or row["step"] != confirmed + 1:
-                    raise ValueError("The take has overlapping or non-contiguous step intents.")
-                pending = row
-                continue
-            if pending is None or row["step"] != pending["step"]:
-                raise ValueError("A step receipt does not match the take's intent.")
-            if kind == "result":
-                confirmed += 1
-                if confirmed > manifest["steps"]:
-                    raise ValueError("More confirmed steps than the manifest declares.")
-                yield pending, row
-            elif kind == "uncertain":
-                if manifest["state"] != "partial":
-                    raise ValueError("A saved take contains an uncertain step.")
-                closed = True
-            elif kind != "rejected":
-                raise ValueError(f"Unrecognized step receipt {kind!r}.")
-            pending = None
-    if pending and manifest["state"] != "partial":
-        raise ValueError("A saved take contains an unfinished step.")
-    if confirmed != manifest["steps"]:
-        raise ValueError("The take manifest does not match the confirmed step count.")
+        rows = read_rows(reader, partial=manifest["state"] == "partial")
+        for intent, receipt in attempts(rows, manifest):
+            if receipt is not None and receipt["kind"] == "result":
+                yield intent, receipt

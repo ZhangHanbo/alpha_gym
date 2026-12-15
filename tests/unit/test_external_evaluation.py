@@ -194,3 +194,80 @@ def test_keyboard_interrupt_leaves_attempt_record(monkeypatch, tmp_path):
     with pytest.raises(KeyboardInterrupt):
         scoring.evaluate(path, policy=abort, policy_name="fixture", policy_version="v1", output=out)
     assert [json.loads(line)["type"] for line in out.read_text().splitlines()] == ["run", "start"]
+
+
+def test_cohort_projection_preserves_native_failures_and_refuses_reordered_ledger(monkeypatch, tmp_path):
+    from alpha_gym.evaluation import cohorts
+
+    monkeypatch.setattr(Case, "open", lambda case: nullcontext(Simulator(case)))
+    filters = {"suite": "goal", "perturbation": "task"}
+    args = dict(filters=filters, policy=policy, policy_name="fixture", policy_version="v1", output=tmp_path)
+    projected = cohorts.evaluate(scoring.PRO, **args)
+    ledger = tmp_path / "results.jsonl"
+    lines = ledger.read_text().splitlines(keepends=True)
+    assert projected["native_summary"] == json.loads(lines[-1])
+    assert projected["native_summary"]["overall"]["errors"] == 10
+    assert "official_sr" not in projected
+    plan = cohorts.plan(scoring.PRO, **filters)
+    assert [r["case_id"] for r in projected["trials"]] == [c["case_id"] for c in plan["cases"]]
+    assert sum(r["completed"] for r in projected["trials"]) == 490
+    assert projected["trials"][0]["error_phase"] == "step"
+    with pytest.raises(FileExistsError):
+        cohorts.evaluate(scoring.PRO, **args)
+    lines[1], lines[3] = lines[3], lines[1]
+    ledger.write_text("".join(lines))
+    with pytest.raises(ValueError, match="receipt"):
+        cohorts._project(ledger, plan, projected["native_summary"])
+
+
+def test_cohort_interruption_keeps_unpaired_start_without_retries(monkeypatch, tmp_path):
+    from alpha_gym.evaluation import cohorts
+
+    def abort(*args):
+        raise KeyboardInterrupt
+
+    monkeypatch.setattr(Case, "open", lambda case: nullcontext(Simulator(case)))
+    with pytest.raises(KeyboardInterrupt):
+        cohorts.evaluate(
+            scoring.PRO,
+            filters={"suite": "10", "perturbation": "language"},
+            policy=abort,
+            policy_name="fixture",
+            policy_version="v1",
+            output=tmp_path,
+        )
+    records = [json.loads(line) for line in (tmp_path / "results.jsonl").read_text().splitlines()]
+    assert [r["type"] for r in records] == ["run", "start"]
+    assert (tmp_path / "manifest.json").is_file()
+
+
+def test_verify_reconstructs_external_groups_and_rejects_short_or_forged_runs(monkeypatch, tmp_path):
+    from alpha_gym.evaluation import cohorts
+
+    monkeypatch.setattr(Case, "open", lambda case: nullcontext(Simulator(case)))
+    args = dict(filters={"suite": "goal", "perturbation": "task"}, output=tmp_path)
+    report = cohorts.evaluate(scoring.PRO, policy=policy, policy_name="fixture", policy_version="v1", **args)
+    assert cohorts.verify(scoring.PRO, **args) == report
+    assert "official_sr" not in report
+    path = tmp_path / "results.jsonl"
+    original = path.read_text().splitlines(keepends=True)
+    for altered in (original[:-1], original + [original[-1]], original[:2] + original[4:]):
+        path.write_text("".join(altered))
+        with pytest.raises(ValueError):
+            cohorts.verify(scoring.PRO, **args)
+    for field in ("overall", "groups"):
+        forged = json.loads(original[-1])
+        scores = forged[field] if field == "overall" else forged[field]["suite"]["goal"]
+        scores.update(success_rate=1.0, errors=0)
+        path.write_text("".join(original[:-1]) + json.dumps(forged) + "\n")
+        with pytest.raises(ValueError, match="summary"):
+            cohorts.verify(scoring.PRO, **args)
+    path.write_text("".join(original))
+    with pytest.raises(ValueError, match="manifest"):
+        cohorts.verify(scoring.PRO, filters={"suite": "spatial", "perturbation": "task"}, output=tmp_path)
+    manifest = tmp_path / "manifest.json"
+    frozen = json.loads(manifest.read_text())
+    frozen["cases"].pop()
+    manifest.write_text(json.dumps(frozen))
+    with pytest.raises(ValueError, match="Manifest"):
+        cohorts.verify(scoring.PRO, **args)

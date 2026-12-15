@@ -132,3 +132,61 @@ def test_optional_video_from_captured_frames(tmp_path, monkeypatch):
     assert result["videoPath"].endswith("preview.mp4")
     assert (tmp_path / TAKE_ID / "preview.mp4").stat().st_size > 0
     assert not (tmp_path / TAKE_ID / ".preview-input.txt").exists()
+
+
+@pytest.mark.parametrize(
+    "events",
+    [
+        [("intent", 3), ("result", 3)],
+        [("intent", 1), ("result", 2)],
+        [("intent", 1), ("intent", 1)],
+        [("rejected", 1)],
+        [("intent", 1), ("result", 1), ("result", 1)],
+        [("intent", 1), ("uncertain", 1), ("intent", 1), ("result", 1)],
+        [("intent", True), ("result", True)],
+    ],
+)
+def test_directory_and_bundle_reject_the_same_invalid_sequences(tmp_path, events):
+    from zipfile import ZipFile
+
+    from alpha_gym.recording.bundle import confirmed_steps
+
+    _journal(tmp_path)
+    rows = [
+        {"kind": kind, "step": index, "timestamp": 0, "source": "keyboard", "action": {"values": []}}
+        for kind, index in events
+    ]
+    lines = "".join(json.dumps(row) + "\n" for row in rows)
+    (tmp_path / TAKE_ID / "steps.jsonl").write_text(lines)
+    with pytest.raises(ValueError):
+        replay_take.load_take(tmp_path, TAKE_ID)
+    with ZipFile(tmp_path / "bad.zip", "w") as archive:
+        archive.writestr("steps.jsonl", lines)
+    with ZipFile(tmp_path / "bad.zip") as archive, pytest.raises(ValueError):
+        list(confirmed_steps(archive, {"state": "partial", "steps": 1}))
+
+
+def test_unconfirmed_tail_is_visible_but_not_a_measured_step(tmp_path):
+    take = _journal(tmp_path)
+    action = {"values": [1, 2, 3]}
+    take.reject_step(take.before_step(action, source="keyboard"), "invalid")
+    take.after_step(take.before_step(action, source="agent"), after={}, outcome={"accepted": False})
+    take.before_step(action, source="keyboard")
+    take.finish("disconnected")
+    detail = replay_take.load_take(tmp_path, TAKE_ID)
+    assert [item["status"] for item in detail["timeline"]] == ["rejected", "blocked", "uncertain"]
+    assert detail["series"]["steps"] == [1]
+    assert replay_take.playback_take(tmp_path, TAKE_ID)["markers"] == [{"step": 1, "source": "agent"}]
+    with pytest.raises(FileNotFoundError):
+        replay_take.load_take_step(tmp_path, TAKE_ID, 2)
+
+
+def test_saved_journal_with_partial_bytes_fails_closed(tmp_path):
+    take = _journal(tmp_path)
+    take.after_step(take.before_step({"values": []}, source="agent"), after={}, outcome={})
+    take.finish("saved")
+    with (tmp_path / TAKE_ID / "steps.jsonl").open("ab") as stream:
+        stream.write(b'{"kind":"intent"')
+    with pytest.raises(ValueError, match="Incomplete row"):
+        replay_take.load_take(tmp_path, TAKE_ID)
+    assert replay_take.playback_take(tmp_path, TAKE_ID)["markers"] == []

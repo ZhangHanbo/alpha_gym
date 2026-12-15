@@ -7,11 +7,11 @@ import json
 from collections.abc import Sequence
 from importlib import import_module
 from pathlib import Path
-from typing import Any, TextIO, cast
+from typing import Any, Literal, TextIO, cast
 
 from alpha_gym.catalog import ALIASES, PLAYGROUNDS, PROTOCOLS, canonical_id, list_benchmarks, list_instances
 from alpha_gym.core.cases import Case as PortableCase
-from alpha_gym.core.cases import resolve_case
+from alpha_gym.core.cases import iter_cases, resolve_case
 from alpha_gym.core.options import RUNTIME_OPTIONS
 
 from . import list_envs, list_tasks
@@ -88,28 +88,12 @@ def _tasks(args: argparse.Namespace, settings: dict[str, Any]) -> list[str]:
 def _export(args: argparse.Namespace) -> list[str]:
     name = _environment(args.env)
     settings = _selection(args)
-    if args.task_options and args.task:
-        raise ValueError("Use --task or filter a collection with --task-options")
-    tasks = [args.task] if args.task else _tasks(args, settings)
-    if not tasks:
-        raise ValueError("No tasks match the requested filters")
     selected = any(key in settings for key in ("instance", "instance_id", "replica_index"))
-    lines = []
-    for task in tasks:
-        first = resolve_case(name, task=task, **settings)
-        if selected or first.instance is None:
-            lines.append(encode_result(first.record()))
-            continue
-        for instance in list_instances(name, task=first.task_id, split=first.split):
-            case = (
-                first
-                if instance == first.instance
-                else resolve_case(name, task=task, instance=instance, **settings)
-            )
-            lines.append(encode_result(case.record()))
-    if not lines:
-        raise ValueError("No cases match the requested filters")
-    return lines
+    scope: Literal["all", "selected"] = args.scope or ("selected" if selected else "all")
+    if settings.keys() & {"name", "task", "task_options", "scope"}:
+        raise ValueError("Use dedicated flags for task filters and export scope")
+    cases = iter_cases(name, task=args.task, task_options=args.task_options, scope=scope, **settings)
+    return [encode_result(case.record()) for case in cases]
 
 
 def _migrate(path: Path) -> list[str]:
@@ -185,6 +169,9 @@ def _parser() -> argparse.ArgumentParser:
     action.add_argument("--batch", type=Path, help="Read one portable case per line from a JSONL file")
     choices = [*list_envs(), *list_benchmarks(), *list_envs(legacy=True)]
     parser.add_argument("--env", choices=choices, help="Environment, alias or versioned benchmark")
+    parser.add_argument(
+        "--scope", choices=("selected", "all"), help="Export one reset per task or all instances"
+    )
     parser.add_argument("--split", help="Task or kitchen split")
     parser.add_argument("--instance", type=_instance, help="Integer instance or archive layout ID")
     parser.add_argument("--dry-run", action="store_true", help="Preview migration on stdout without writing")
@@ -215,6 +202,8 @@ def _parser() -> argparse.ArgumentParser:
 def _validate(parser: argparse.ArgumentParser, args: argparse.Namespace) -> None:
     if not args.batch and (args.resume or args.retries):
         parser.error("--resume and --retries are for batch evaluation only")
+    if args.scope and not args.export_cases:
+        parser.error("--scope requires --export-cases")
     if args.dry_run and not args.migrate:
         parser.error("--dry-run requires --migrate")
     if args.export_cases and args.export_cases != "-":

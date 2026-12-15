@@ -3,9 +3,9 @@
 from __future__ import annotations
 
 import json
-from collections.abc import Mapping
+from collections.abc import Iterator, Mapping
 from dataclasses import dataclass, field, replace
-from typing import Any
+from typing import Any, Literal
 
 from alpha_gym.catalog import (
     ALIASES,
@@ -14,6 +14,7 @@ from alpha_gym.catalog import (
     PROTOCOLS,
     canonical_id,
     list_instances,
+    list_tasks,
     manifest_digest,
     mobile_archive,
     task_entry,
@@ -21,6 +22,7 @@ from alpha_gym.catalog import (
 from alpha_gym.core.options import RECORDING_OPTIONS, RUNTIME_OPTIONS
 
 SCHEMA = "alpha_gym_case/v2"
+LEGACY_SCHEMA = "alpha_gym_case/v1"
 
 
 @dataclass(frozen=True)
@@ -54,10 +56,7 @@ class Case:
 
     @classmethod
     def from_record(cls, record: Mapping[str, Any], *, runtime_options: dict | None = None) -> Case:
-        if (
-            not isinstance(record, Mapping)
-            or record.get("schema", "alpha_gym_case/v1") == "alpha_gym_case/v1"
-        ):
+        if not isinstance(record, Mapping) or record.get("schema", LEGACY_SCHEMA) == LEGACY_SCHEMA:
             return migrate_case(record, runtime_options=runtime_options)
         if (
             record.get("schema") != SCHEMA
@@ -92,7 +91,7 @@ class Case:
         )
         if item.record() != record:
             raise ValueError("Case disagrees with its pinned catalog or resolved identity")
-        return item.bind(**(runtime_options or {}))
+        return item.bind(**runtime_bindings(runtime_options))
 
     def bind(self, **runtime: Any) -> Case:
         if runtime.keys() - RUNTIME_OPTIONS:
@@ -152,8 +151,7 @@ def resolve_case(
 
         if is_protocol_task(task.split("/", 1)[1]):
             name = COMPOSE
-    if seed is not None and (type(seed) is not int or not 0 <= seed < 2**32):
-        raise ValueError("Seed must be an unsigned 32-bit integer")
+    validate_seed(seed)
     if keys := options.keys() - RECORDING_OPTIONS:
         raise ValueError(f"Unknown or machine-local case option(s) {sorted(keys)}")
     protocol = COMPOSE if name == COMPOSE else EXTERNAL.get(env)
@@ -295,19 +293,83 @@ def resolve_case(
     )
 
 
-def migrate_case(record: Mapping[str, Any], *, runtime_options: dict | None = None) -> Case:
-    from alpha_gym.envs.cases import CASE_SCHEMA
+def iter_cases(
+    name: str,
+    *,
+    task: str | None = None,
+    task_options: Mapping[str, Any] | None = None,
+    scope: Literal["all", "selected"] = "all",
+    **options: Any,
+) -> Iterator[Case]:
+    """Resolve portable cases in catalog order without opening a simulator.
 
+    "selected" yields one explicit or default reset per task. "all" validates
+    any selection then expands the entire finite instance list. Seeded and
+    fixed resets without a finite population always yield a single case.
+    """
+    if scope not in ("selected", "all"):
+        raise ValueError("Case scope must be selected or all")
+    if task is not None and task_options:
+        raise ValueError("Choose a task or filter a collection with task_options")
+    filters = dict(task_options or {})
+    if "split" in filters and options.setdefault("split", filters["split"]) != filters["split"]:
+        raise ValueError("Conflicting split filters")
+    if "split" in options:
+        filters["split"] = options["split"]
+    tasks = [task] if task is not None else list_tasks(name, **filters)
+    if not tasks:
+        raise ValueError("No tasks match the requested filters")
+    for task_id in tasks:
+        first = resolve_case(name, task=task_id, **options)
+        if scope == "selected" or first.instance is None:
+            yield first
+            continue
+        split = options.get("split", first.split)
+        instances = list_instances(name, task=first.task_id, split=split)
+        if not instances:  # A recorded free-play reset can pin a layout.
+            yield first
+            continue
+        settings = {k: v for k, v in options.items() if k not in {"instance", "instance_id", "replica_index"}}
+        for instance in instances:
+            if instance == first.instance:
+                yield first
+            else:
+                yield resolve_case(name, task=task_id, instance=instance, **settings)
+
+
+def validate_seed(seed: int | None) -> None:
+    if seed is not None and (type(seed) is not int or not 0 <= seed < 2**32):
+        raise ValueError("Seed must be an unsigned 32-bit integer")
+
+
+def runtime_bindings(options: dict | None) -> dict:
+    if options is None:
+        return {}
+    if not isinstance(options, dict) or options.keys() - RUNTIME_OPTIONS:
+        raise ValueError("Only runtime connection and source checkout options can be overridden.")
+    return options
+
+
+def decode_legacy(record: Mapping[str, Any]) -> tuple[str, str, dict, int | None]:
+    """Validate the v1 envelope before either native replay or v2 migration."""
     if (
         not isinstance(record, Mapping)
-        or record.get("schema", CASE_SCHEMA) != CASE_SCHEMA
+        or record.get("schema", LEGACY_SCHEMA) != LEGACY_SCHEMA
         or not {"env_id", "task_id"} <= record.keys()
         or record.keys() - {"schema", "env_id", "task_id", "seed", "options"}
     ):
         raise ValueError("Invalid v1 case")
+    env, task = record["env_id"], record["task_id"]
+    if not all(isinstance(value, str) and value.strip() for value in (env, task)):
+        raise ValueError("A case requires an environment and a task ID")
+    seed = record.get("seed")
+    validate_seed(seed)
     options = record.get("options", {})
     if not isinstance(options, dict) or options.keys() & (RUNTIME_OPTIONS | {"task", "seed", "name"}):
-        raise ValueError("Invalid v1 portable options")
-    return resolve_case(record["env_id"], task=record["task_id"], seed=record.get("seed"), **options).bind(
-        **(runtime_options or {})
-    )
+        raise ValueError("Invalid v1 portable options. Set runtime paths and connections separately.")
+    return env, task, options, seed
+
+
+def migrate_case(record: Mapping[str, Any], *, runtime_options: dict | None = None) -> Case:
+    env, task, options, seed = decode_legacy(record)
+    return resolve_case(env, task=task, seed=seed, **options).bind(**runtime_bindings(runtime_options))

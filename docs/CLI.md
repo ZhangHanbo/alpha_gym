@@ -22,6 +22,8 @@ alpha-gym-rollout --env behavior_1k/2026 --instance 0 --export-cases --output pu
 
 Select a single task with `--task`, or filter the catalog with `--task-options`. Exports follow catalog order and expand all finite instance IDs on the selected split. Use `--instance` for one ID per task. Fixed presets and explicitly seeded RoboCasa kitchens each produce one row. Without a split, composition uses eval and RoboCasa uses target. An export without a destination prints JSONL to stdout.
 
+To make the export choice explicit, pass `--scope selected` for one requested or default reset per task, or `--scope all` for every finite instance. The latter validates the selected reset before expanding. The dashboard uses the same iterator and defaults to all instances for an export.
+
 ## Migrate v1 cases
 
 ```bash

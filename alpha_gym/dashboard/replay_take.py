@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import json
 import logging
-import math
 import os
 import re
 import shutil
@@ -19,23 +18,14 @@ from time import time
 from uuid import uuid4
 from zipfile import ZIP_STORED, ZipFile
 
-SCHEMA = "alpha_gym.interactive_take.v1"
+from alpha_gym.recording.journal import attempts, read_rows
+from alpha_gym.recording.receipts import SCHEMA
+from alpha_gym.recording.receipts import json_value as _json_value
+
 TAKE_ID = re.compile(r"[a-f0-9]{32}", re.ASCII)
 FRAME_PATH = re.compile(r"frames/[0-9]{8}\.jpg", re.ASCII)
 DIRECTORY = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
 log = logging.getLogger(__name__)
-
-
-def _json_value(value):
-    if hasattr(value, "tolist"):
-        return _json_value(value.tolist())
-    if isinstance(value, dict):
-        return {key: _json_value(item) for key, item in value.items()}
-    if isinstance(value, (tuple, list)):
-        return [_json_value(item) for item in value]
-    if isinstance(value, float) and not math.isfinite(value):
-        return None
-    return value
 
 
 def _json_bytes(value):
@@ -95,20 +85,17 @@ def _append(directory, name, value):
         return stream.tell() - len(encoded)
 
 
-def _rows(directory, name, *, offset=0):
+def _rows(directory, name, *, offset=0, partial=True):
     try:
         with _open_read(directory, name) as stream:
             stream.seek(offset)
-            for line in stream:
-                # A terminated writer or a read concurrent with a write may leave a partial tail.
-                if not line.endswith(b"\n"):
-                    break
-                row = json.loads(line)
-                if not isinstance(row, dict):
-                    raise ValueError("Invalid interactive take row.")
-                yield row
+            yield from read_rows(stream, partial=partial)
     except FileNotFoundError:
         return
+
+
+def _steps(directory, manifest, *, offset=0):
+    return _rows(directory, "steps.jsonl", offset=offset, partial=manifest["state"] != "saved")
 
 
 def _manifest(directory, take_id):
@@ -291,36 +278,33 @@ def append_take_event(root, take_id, event):
         _append(directory, "events.jsonl", {**event, "timestamp": time()})
 
 
-def _step_index(rows):
+def _step_index(rows, manifest=None, *, on_result=None):
     timeline = []
     finish = None
-    for row in rows:
-        if row.get("kind") == "intent":
-            timeline.append(
-                {
-                    "step": row["step"],
-                    "source": row["source"],
-                    "runId": row.get("runId"),
-                    "timestamp": row["timestamp"],
-                    "status": "uncertain",
-                }
-            )
-        elif row.get("kind") == "result" and timeline and row["step"] == timeline[-1]["step"]:
-            outcome = row.get("outcome") or {}
-            timeline[-1].update(
-                status="blocked" if outcome.get("accepted") is False else "committed",
-                timestamp=row["timestamp"],
-            )
-        elif row.get("kind") == "rejected" and timeline and row["step"] == timeline[-1]["step"]:
-            # The intent reserved the next step; a rejection leaves playback at the prior step.
-            timeline[-1].update(
-                step=row["step"] - 1,
-                status="rejected",
-                timestamp=row["timestamp"],
-                reason=row["reason"],
-            )
-        elif row.get("kind") == "finish":
-            finish = row
+
+    def observed_rows():
+        nonlocal finish
+        for row in rows:
+            if row.get("kind") == "finish":
+                finish = row
+            yield row
+
+    for intent, receipt in attempts(observed_rows(), manifest or {"state": "recording"}):
+        item = {
+            "step": intent["step"],
+            "source": intent["source"],
+            "runId": intent.get("runId"),
+            "timestamp": (receipt or intent).get("timestamp", intent["timestamp"]),
+            "status": "uncertain",
+        }
+        if receipt is not None and receipt["kind"] == "result":
+            outcome = receipt.get("outcome") or {}
+            item["status"] = "blocked" if outcome.get("accepted") is False else "committed"
+            if on_result is not None:
+                on_result(intent, receipt)
+        elif receipt is not None and receipt["kind"] == "rejected":
+            item.update(step=intent["step"] - 1, status="rejected", reason=receipt["reason"])
+        timeline.append(item)
     return timeline, finish
 
 
@@ -345,21 +329,6 @@ def _summary(directory, sources, outcome):
         None,
     )
     return {"sources": sorted(sources), "outcome": outcome or {}, "instruction": prompt}
-
-
-def _decorate(directory, manifest):
-    if "summary" not in manifest:
-        sources = set()
-        outcome = None
-        source = None
-        for row in _rows(directory, "steps.jsonl"):
-            if row.get("kind") == "intent":
-                source = row.get("source")
-            elif row.get("kind") == "result":
-                outcome = row.get("outcome")
-                if source:
-                    sources.add(source)
-        manifest["summary"] = _summary(directory, sources, outcome)
 
 
 def list_takes(root, *, active_ids=()):
@@ -401,16 +370,25 @@ def load_take(root, take_id, *, active_ids=()):
         plans = []
         series = TakeSeries(manifest)
 
+        sources = set()
+        outcome = None
+
+        def on_result(intent, receipt):
+            nonlocal outcome
+            series.add(intent, receipt)
+            sources.add(intent["source"])
+            outcome = receipt.get("outcome")
+
         def rows():
-            for row in _rows(directory, "steps.jsonl"):
-                series.add(row)
+            for row in _steps(directory, manifest):
                 if row.get("kind") == "trajectory":
                     plans.append(row)
                 yield row
 
-        timeline, finish = _step_index(rows())
+        timeline, finish = _step_index(rows(), manifest, on_result=on_result)
         header = _header(manifest, timeline=timeline, finish=finish, active_ids=active_ids)
-        _decorate(directory, header)
+        if "summary" not in header:
+            header["summary"] = _summary(directory, sources, outcome)
         closed = header["state"] != "recording"
         result = {
             **header,
@@ -447,26 +425,22 @@ def load_take_step(root, take_id, step):
     with _take_directory(root, take_id) as directory:
         manifest = _manifest(directory, take_id)
         detail = {"after": manifest["initial"]} if step == 0 else {}
-        pending = {}
         rejections = []
-        for row in _rows(directory, "steps.jsonl", offset=_offset(directory, step)):
-            index = row.get("step")
-            kind = row["kind"]
-            if kind == "intent" and index > step + 1:
+        offset = _offset(directory, step)
+        rows = _steps(directory, manifest, offset=offset)
+        for intent, receipt in attempts(rows, manifest, start_step=step - 1 if offset else 0):
+            index = intent["step"]
+            if index > step + 1:
                 break
-            if index not in (step, step + 1):
+            if index < step or receipt is None:
                 continue
-            if kind == "intent":
-                pending = {key: row.get(key) for key in ("source", "before", "action")}
-                if index == step:
-                    detail = pending.copy()
-            if kind == "rejected":
-                if index == step:
-                    detail = {}
-                else:
-                    rejections.append({**pending, "reason": row["reason"]})
-            if index == step and kind in {"result", "uncertain"}:
-                detail.update({key: value for key, value in row.items() if key not in {"kind", "step"}})
+            pending = {key: intent.get(key) for key in ("source", "before", "action")}
+            if index == step and receipt["kind"] == "result":
+                detail = {**pending, **{k: v for k, v in receipt.items() if k not in {"kind", "step"}}}
+            elif index == step + 1 and receipt["kind"] == "rejected":
+                rejections.append({**pending, "reason": receipt["reason"]})
+            elif index == step + 1:
+                break
         if detail:
             if rejections:
                 detail["rejectedAttempts"] = rejections
@@ -480,7 +454,7 @@ def export_take(root, take_id, output, *, active_ids=(), include_frames=True):
         manifest = _manifest(directory, take_id)
         header = manifest
         if manifest["state"] == "recording":
-            timeline, finish = _step_index(_rows(directory, "steps.jsonl"))
+            timeline, finish = _step_index(_steps(directory, manifest), manifest)
             header = _header(manifest, timeline=timeline, finish=finish, active_ids=active_ids)
         if header["state"] == "recording":
             raise TakeInProgress("Save the take before exporting it.")

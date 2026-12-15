@@ -147,3 +147,31 @@ def test_bad_migration_emits_no_partial_result(tmp_path, capsys):
 def test_invalid_selections_are_rejected(args):
     with pytest.raises(SystemExit):
         _command(*args)
+
+
+@pytest.mark.parametrize("scope, count", [("selected", 1), ("all", 50)])
+def test_export_scope_matches_dashboard_and_public_catalog(scope, count):
+    from alpha_gym.dashboard.catalog import export
+
+    name, task = "libero_pro", "libero_goal_task/0"
+    records = list(gym.iter_cases(name, task=task, instance=17, scope=scope))
+    assert len(records) == count
+    assert records == _records(
+        _command("--export-cases", "--env", name, "--task", task, "--instance", "17", "--scope", scope)
+    )
+    assert [case.record() for case in records] == list(export(name, task, {"instance": 17}, scope=scope))
+    assert [c.instance for c in records] == ([17] if count == 1 else list(range(50)))
+
+
+def test_scope_is_explicit_and_fixed_resets_are_not_replicated():
+    task = "libero_goal_task/0"
+    for scope in ("selected", "all"):
+        cases = list(gym.iter_cases("libero_pro", task=task, init_mode="seeded", seed=17, scope=scope))
+        assert len(cases) == 1 and cases[0].instance is None and cases[0].seed == 17
+    assert len(list(gym.iter_cases("dual_franka", task="block_transfer"))) == 1
+    with pytest.raises(ValueError, match="scope"):
+        list(gym.iter_cases("libero_pro", task=task, scope="sample"))
+    with pytest.raises(ValueError, match="Conflicting"):
+        list(gym.iter_cases("robocasa365", task_options={"split": "target"}, split="pretrain"))
+    with pytest.raises(SystemExit):
+        _command("--list-envs", "--scope", "all")

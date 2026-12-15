@@ -277,3 +277,59 @@ def test_intervals_resample_programs_as_clusters(simulated_dev, tmp_path):
     interval = summary["overall"]["success_rate_ci95"]
     assert interval[0] < 0.4 and interval[1] > 0.6
     assert franka._summary(rows * 2, True)["overall"]["success_rate_ci95"] == interval
+
+
+@pytest.mark.parametrize("matched", [True, False])
+def test_cohort_projection_requires_engine_comparability(simulated_dev, monkeypatch, tmp_path, matched):
+    from alpha_gym.evaluation import cohorts
+
+    if not matched:
+        monkeypatch.setattr(qualification, "engine_identity", lambda: {"engine": "different"})
+    result = cohorts.evaluate(
+        protocol.PROTOCOL_ID,
+        filters={"split": "dev"},
+        policy=lambda *args: np.zeros(18),
+        policy_name="fixture",
+        policy_version="test",
+        output=tmp_path,
+    )
+    assert (tmp_path / "manifest.json").read_bytes() == qualification.REFERENCE.read_bytes()
+    summary = json.loads((tmp_path / "results.jsonl").read_text().splitlines()[-1])
+    assert result["native_summary"] == summary
+    assert len(simulated_dev) == len(result["trials"]) == 120
+    assert all(row["completed"] for row in result["trials"])
+    assert ("official_sr" in result) is matched
+    if matched:
+        assert result["official_sr"] == summary["overall"]["success_rate"] == 0.5
+
+
+def test_offline_verify_checks_franka_engine_reset_manifest_and_summary(simulated_dev, tmp_path):
+    from alpha_gym.evaluation import cohorts
+
+    args = dict(filters={"split": "dev"}, output=tmp_path)
+    report = cohorts.evaluate(
+        protocol.PROTOCOL_ID,
+        policy=lambda *args: np.zeros(18),
+        policy_name="fixture",
+        policy_version="test",
+        **args,
+    )
+    assert cohorts.verify(protocol.PROTOCOL_ID, **args) == report
+    path = tmp_path / "results.jsonl"
+    original = path.read_text().splitlines(keepends=True)
+    for index, changes, message in (
+        (0, {"engine": {}}, "run identity"),
+        (2, {"reset_sha256": "0" * 64}, "reset receipt"),
+        (-1, {"comparable": False}, "summary"),
+    ):
+        modified = original.copy()
+        modified[index] = json.dumps({**json.loads(modified[index]), **changes}) + "\n"
+        path.write_text("".join(modified))
+        with pytest.raises(ValueError, match=message):
+            cohorts.verify(protocol.PROTOCOL_ID, **args)
+    path.write_text("".join(original))
+    with (tmp_path / "manifest.json").open("a") as stream:
+        stream.write(" ")
+    with pytest.raises(ValueError, match="manifest"):
+        cohorts.verify(protocol.PROTOCOL_ID, **args)
+    assert len(simulated_dev) == 120  # Verification never opens another case.

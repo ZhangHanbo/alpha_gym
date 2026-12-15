@@ -7,14 +7,14 @@ from copy import deepcopy
 from dataclasses import dataclass, field
 from typing import Any
 
+from alpha_gym.core.cases import LEGACY_SCHEMA as CASE_SCHEMA
+from alpha_gym.core.cases import SCHEMA, decode_legacy, resolve_case, runtime_bindings, validate_seed
 from alpha_gym.core.cases import Case as PortableCase
 from alpha_gym.core.options import RECORDING_OPTIONS as RECORDING_OPTIONS
 from alpha_gym.core.options import RUNTIME_OPTIONS as RUNTIME_OPTIONS
 
 from . import Env, make_env
 from .catalog import AUTOLIFE, BEHAVIOR
-
-CASE_SCHEMA = "alpha_gym_case/v1"
 
 
 @dataclass(frozen=True)
@@ -31,8 +31,7 @@ class Case:
             raise ValueError("A case requires an environment and a task ID")
         if not isinstance(self.options, dict):
             raise ValueError("Case options must be a JSON object")
-        if self.seed is not None and (type(self.seed) is not int or not 0 <= self.seed < 2**63):
-            raise ValueError("Case seed must be a nonnegative integer below 2**63 or null")
+        validate_seed(self.seed)
 
     def open(self) -> Env:
         return make_env(self.env_id, task=self.task_id, **self.options)
@@ -52,22 +51,22 @@ class Case:
         cls, record: Mapping[str, Any], *, runtime_options: dict | None = None
     ) -> Case | PortableCase:
         """Read a portable case in a batch, optionally binding the local simulator."""
-        if isinstance(record, Mapping) and record.get("schema") == "alpha_gym_case/v2":
+        if isinstance(record, Mapping) and record.get("schema") == SCHEMA:
             return PortableCase.from_record(record, runtime_options=runtime_options)
-        if not isinstance(record, Mapping) or record.get("schema", CASE_SCHEMA) != CASE_SCHEMA:
-            raise ValueError(f"Expected a {CASE_SCHEMA} case")
-        if record.keys() - {"schema", "env_id", "task_id", "options", "seed"}:
-            raise ValueError("Unexpected case fields")
-        options = record.get("options", {})
-        if not isinstance(options, dict) or options.keys() & RUNTIME_OPTIONS:
-            raise ValueError("Set runtime connection and source paths in runtime options, outside the case")
-        overrides = {} if runtime_options is None else runtime_options
-        if not isinstance(overrides, dict) or overrides.keys() - RUNTIME_OPTIONS:
-            raise ValueError("Only runtime connection and source checkout options can be overridden.")
-        env_id = record["env_id"]
+        env_id, task, options, seed = decode_legacy(record)
+        overrides = runtime_bindings(runtime_options)
         if env_id in (AUTOLIFE, BEHAVIOR) and not overrides.get("endpoint"):
             raise ValueError("Provide the matching prestarted worker with --runtime-options.")
-        return cls(env_id, record["task_id"], {**deepcopy(options), **overrides}, record.get("seed"))
+        # Legacy requests retain native IDs and reset defaults. Registered
+        # presets own their option schema and historical Autolife layouts
+        # may predate the local index, so their native adapters validate them.
+        from . import _PRESETS, _load_presets
+
+        _load_presets()
+        archived = env_id == AUTOLIFE and "instance_id" in options and "archive_sha256" in options
+        if not archived and (env_id, task) not in _PRESETS:
+            resolve_case(env_id, task=task, seed=seed, **options)
+        return cls(env_id, task, {**deepcopy(options), **overrides}, seed)
 
     @classmethod
     def from_recording(
@@ -88,7 +87,7 @@ class Case:
             reset.get("env_id", env_id) != env_id or reset.get("task_id", task_id) != task_id
         ):
             raise ValueError("The verified reset identity disagrees with the recorded case")
-        if identity.get("case", {}).get("schema") == "alpha_gym_case/v2":
+        if identity.get("case", {}).get("schema") == SCHEMA:
             case = PortableCase.from_record(identity["case"])
             if (case.env_id, case.task_id, case.manifest_sha256) != (
                 env_id,

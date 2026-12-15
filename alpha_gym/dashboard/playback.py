@@ -9,8 +9,8 @@ from .replay_take import (
     _frames,
     _header,
     _manifest,
-    _rows,
     _step_index,
+    _steps,
     _take_directory,
     export_take,
     load_take_step,
@@ -31,7 +31,7 @@ def list_takes(root, *, active_ids=()):
                     with _directory(child.name, parent=parent) as directory:
                         manifest = _manifest(directory, child.name)
                         if manifest["state"] == "recording":
-                            timeline, finish = _step_index(_rows(directory, "steps.jsonl"))
+                            timeline, finish = _step_index(_steps(directory, manifest), manifest)
                             manifest = _header(
                                 manifest, timeline=timeline, finish=finish, active_ids=active_ids
                             )
@@ -49,12 +49,9 @@ def _source_markers(directory, manifest, timeline):
     """Return only controller changes, never unconfirmed commands or simulator state."""
     if not manifest["steps"]:
         return []
-    sources = manifest.get("summary", {}).get("sources", [])
-    if len(sources) == 1:
-        return [{"step": 1, "source": sources[0]}]
     if timeline is None:
         try:
-            timeline, _ = _step_index(_rows(directory, "steps.jsonl"))
+            timeline, _ = _step_index(_steps(directory, manifest), manifest)
         except (OSError, ValueError, KeyError, TypeError, AttributeError):
             # Saved camera playback works even with a missing or damaged action journal.
             return []
@@ -73,7 +70,7 @@ def playback_take(root, take_id, *, active_ids=()):
         manifest = _manifest(directory, take_id)
         timeline = None
         if manifest["state"] == "recording":
-            timeline, finish = _step_index(_rows(directory, "steps.jsonl"))
+            timeline, finish = _step_index(_steps(directory, manifest), manifest)
             manifest = _header(manifest, timeline=timeline, finish=finish, active_ids=active_ids)
         return {
             **{key: manifest[key] for key in ("id", "identity", "state", "createdAt", "steps")},

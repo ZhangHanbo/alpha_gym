@@ -15,13 +15,12 @@ from alpha_gym.catalog import (
     COMPOSE,
     PLAYGROUNDS,
     canonical_id,
-    list_instances,
     manifest_digest,
     mobile_archive,
     rows,
 )
 from alpha_gym.catalog.native import describe_task
-from alpha_gym.core import Case, resolve_case
+from alpha_gym.core import Case, iter_cases, resolve_case
 
 _LABELS = {
     "dual_franka": ("Dual Franka", "Dual Franka Panda"),
@@ -199,7 +198,7 @@ def selection(profile):
     return next((item for item in profiles() if item["id"] == profile), None)
 
 
-def resolve(profile: str, task: str, options: dict) -> Case:
+def _selection(profile: str, task: str, options: dict) -> tuple[str, dict]:
     card = selection(profile)
     row = next((row for row in card["tasks"] if row["id"] == task), None) if card else None
     if not row or not isinstance(options, dict):
@@ -222,15 +221,15 @@ def resolve(profile: str, task: str, options: dict) -> Case:
         values["init_mode"] = "seeded"
     if profile == "behavior_1k" and values["split"] == "train" and "instance" not in options:
         values["instance"] = row["train_start"]
-    return resolve_case(
-        profile.removeprefix("explore/"), task=task, **{k: v for k, v in values.items() if v is not None}
-    )
+    return profile.removeprefix("explore/"), {k: v for k, v in values.items() if v is not None}
 
 
-def export(profile: str, task: str, options: dict):
-    case = resolve(profile, task, options)
-    if case.instance is None:
+def resolve(profile: str, task: str, options: dict) -> Case:
+    name, settings = _selection(profile, task, options)
+    return resolve_case(name, task=task, **settings)
+
+
+def export(profile: str, task: str, options: dict, *, scope="all"):
+    name, settings = _selection(profile, task, options)
+    for case in iter_cases(name, task=task, scope=scope, **settings):
         yield case.record()
-        return
-    for instance in list_instances(profile, task=task, split=case.split):
-        yield resolve(profile, task, {**options, "instance": instance}).record()

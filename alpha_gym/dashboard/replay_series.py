@@ -73,22 +73,16 @@ class TakeSeries:
         self.times = []
         self.channels = {}
         self.single_contract = True
-        self.pending = None
 
-    def add(self, row):
-        if row["kind"] == "intent":
-            self.pending = row
-        if row["kind"] != "result" or self.pending is None:
-            return
-        before = self.pending.get("before") or {}
-        command = {**self.pending["action"], "before": before}
+    def add(self, intent, row):
+        before = intent.get("before") or {}
+        command = {**intent["action"], "before": before}
         if command.get("contract") != self.spec.get("contract"):
             self.single_contract = False
         after = row.get("after") or {}
         if not self.steps and before:
             self._add_measurement(0, before, command)
         self._add_measurement(row["step"], after, command)
-        self.pending = None
 
     def _add_measurement(self, step, after, command):
         self.steps.append(step)

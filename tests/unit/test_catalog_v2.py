@@ -224,3 +224,35 @@ def test_exploration_seed_change_updates_case_only_after_reset():
         env.reset(seed=8)
     assert env.reset()[1]["seed"] == 7
     assert gym.Case.from_record(env.case.record()) == env.case
+
+
+@pytest.mark.parametrize(
+    "invalid",
+    [
+        {"seed": True},
+        {"seed": -1},
+        {"task_id": None},
+        {"env_id": "not_an_environment"},
+        {"unexpected": True},
+        {"options": {"instance": 50}},
+        {"options": {"seed": 3}},
+        {"options": {"source_root": "/untrusted"}},
+        {"options": {"instance": False}},
+    ],
+)
+def test_legacy_case_readers_share_portable_validation(invalid):
+    identity = LegacyCase("benchmark.libero_pro", "libero_goal_task/0", {"instance": 17}).record()
+    for reader in (LegacyCase.from_record, gym.Case.from_record, gym.migrate_case):
+        with pytest.raises(ValueError):
+            reader({**identity, **invalid})
+        with pytest.raises(ValueError):
+            reader(identity, runtime_options={"instance": 8})
+
+
+def test_case_iteration_scopes_keep_reporting_and_exploration_separate():
+    task = "assembling_gift_baskets"
+    assert [c.instance for c in gym.iter_cases("behavior_1k/2026", task=task)] == list(range(10))
+    assert [c.instance for c in gym.iter_cases("behavior_1k", task=task)] == list(range(20))
+    assert [c.instance for c in gym.iter_cases("behavior_1k", task=task, scope="selected")] == [10]
+    dev = gym.iter_cases(COMPOSE, task_options={"split": "dev"}, scope="selected")
+    assert [(c.task_id, c.instance) for c in dev] == [(t, 0) for t in gym.list_tasks(COMPOSE, split="dev")]
