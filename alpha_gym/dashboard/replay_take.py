@@ -15,12 +15,19 @@ from contextlib import contextmanager, suppress
 from pathlib import Path
 from threading import Thread
 from time import time
+from typing import TYPE_CHECKING
 from uuid import uuid4
 from zipfile import ZIP_STORED, ZipFile
 
-from alpha_gym.recording.journal import attempts, read_rows
-from alpha_gym.recording.receipts import SCHEMA
-from alpha_gym.recording.receipts import json_value as _json_value
+if TYPE_CHECKING or __package__ != "tools":
+    from alpha_gym.recording.journal import attempts, read_rows
+    from alpha_gym.recording.receipts import SCHEMA
+    from alpha_gym.recording.receipts import json_value as _json_value
+else:
+    # The source-only recordings host can run under python -S.
+    from .journal import attempts, read_rows
+    from .receipts import SCHEMA
+    from .receipts import json_value as _json_value
 
 TAKE_ID = re.compile(r"[a-f0-9]{32}", re.ASCII)
 FRAME_PATH = re.compile(r"frames/[0-9]{8}\.jpg", re.ASCII)

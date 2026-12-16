@@ -15,6 +15,7 @@ from pathlib import Path, PureWindowsPath
 from tempfile import TemporaryFile
 from urllib.parse import parse_qs, urlsplit
 
+from .data_api import DataAPI
 from .playback import (
     TakeInProgress,
     export_take,
@@ -47,11 +48,28 @@ STATIC_ASSETS = {
             "case_fields",
             "case_setup",
             "playback",
+            "data_engine",
+            "data_viewer",
+            "data_inspector",
+            "data_overview",
+            "data_files",
+            "data_arrays",
+            "data_timeline",
+            "data_browser",
+            "data_ui",
         )
     },
     **{
         f"/styles/{name}.css": (f"styles/{name}.css", "text/css; charset=utf-8")
-        for name in ("workspace", "simulator")
+        for name in (
+            "workspace",
+            "simulator",
+            "data_engine",
+            "data_viewer",
+            "data_browser",
+            "data_inspector",
+            "data_files",
+        )
     },
 }
 LIVE_SESSIONS = "/api/live/sessions"
@@ -204,6 +222,7 @@ class ReplayServer(ThreadingHTTPServer):
             if manager is None
             else None
         )
+        self.data_api = DataAPI(self.output_root, self.env_runtime)
         super().__init__((HOST, port), ReplayHandler)
         if manager is not None:
             self.live = manager
@@ -224,6 +243,7 @@ class ReplayServer(ThreadingHTTPServer):
 
     def server_close(self):
         super().server_close()
+        self.data_api.close()
         if hasattr(self, "live"):
             self.live.close()
         if self.autolife_tunnel is not None:
@@ -261,6 +281,11 @@ class ReplayHandler(BaseHTTPRequestHandler):
                     raise RequestError(HTTPStatus.FORBIDDEN, "Live controls require the same origin.")
 
             request = urlsplit(self.path)
+            if request.path.startswith("/api/data-engine/") and not self.server.recordings_only:
+                self.server.data_api.handle(
+                    self, request.path.removeprefix("/api/data-engine/"), request.query
+                )
+                return
             if self.command in {"GET", "HEAD"}:
                 if request.path == "/api/dashboard":
                     self.send_json(

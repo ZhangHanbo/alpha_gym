@@ -1,0 +1,85 @@
+/* Task and export navigation share the same scroll region and selection affordance. */
+.de-browser .de-browser-tools { flex: none; padding-bottom: 4px; }
+.de-browser .de-search { margin-bottom: 4px; }
+.de-browser .de-filter-summary { gap: 2px; }
+.de-filter-summary [role=status] { flex: 1; }
+.de-filter-summary .de-icon { min-width: 26px; min-height: 26px; padding: 0 5px; }
+.de-filter-summary .de-icon svg { width: 14px; height: 14px; }
+.de-browser #de-filters {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  max-height: min(24dvh, 160px);
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.de-browser #de-filters select { font-size: 11.5px; padding: 6px 4px; text-overflow: ellipsis; }
+.de-browser #de-filters select:has(option:checked:not([value=""])) {
+  color: var(--accent); border-color: #a8b2df; background-color: var(--tint);
+}
+.de-browser .de-tree { padding: 4px 7px 8px; min-height: 0; }
+.de-tree .de-group > summary {
+  position: sticky; top: -4px; z-index: 1; background: white;
+  gap: 7px; padding: 9px 6px; font-size: 12px;
+}
+.de-tree .de-group > summary:hover { background: #f4f6fb; }
+.de-tree .de-group[open] > summary { box-shadow: 0 1px 0 #e9edf5; }
+.de-tree .de-group + .de-group { border-top: 1px solid #eff2f6; }
+.de-group > summary .de-group-label {
+  display: grid; min-width: 0; gap: 2px; white-space: normal; overflow-wrap: anywhere;
+}
+.de-group-label strong { font-weight: 615; letter-spacing: -0.1px; }
+.de-tree .de-task > summary {
+  display: grid; grid-template-columns: 8px minmax(0,1fr) auto; gap: 1px 7px;
+}
+.de-task > summary::before { grid-row: 1 / 3; }
+.de-task > summary .de-group-label { display: contents; }
+.de-task > summary strong { grid-column: 2; overflow-wrap: anywhere; }
+.de-task > summary small { grid-column: 2 / -1; }
+.de-task > summary .de-count { grid-column: 3; grid-row: 1; }
+.de-group-label small { line-height: 1.36; }
+.de-tree summary .de-count {
+  flex: none; margin-right: 0; min-width: 2em; padding: 2px 5px; text-align: center;
+  border-radius: 5px; background: #f0f3f8; color: #52617a; font: 570 11px/1.4 system-ui;
+}
+.de-group:has([aria-current]) summary .de-count { background: var(--tint); color: var(--accent); }
+.de-tree .de-group > div { margin: 3px 0 5px 9px; padding-left: 6px; }
+.de-tree .de-episode {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto;
+  text-align: left; align-items: center; gap: 3px 5px; padding: 7px;
+  color: #344461; font-weight: 570;
+}
+.de-tree .de-episode[aria-current], .de-shared-file[aria-current] {
+  color: var(--accent); background: var(--tint); box-shadow: inset 2px 0 var(--accent);
+}
+.de-tree .de-case, .de-tree .de-outcome { display: flex; align-items: center; gap: 5px; }
+.de-tree .de-episode .de-outcome {
+  justify-self: end; margin: 0; color: var(--muted); font: 500 11px system-ui;
+}
+.de-episode[data-outcome=Success] .de-outcome { color: #10745b; }
+.de-episode:is([data-outcome=Failed],[data-outcome=Error]) .de-outcome { color: #ad433b; }
+.de-tree .de-dot { width: 6px; height: 6px; }
+.de-episode .de-case b { font: 550 10px/1.45 system-ui; padding: 0 4px; border-radius: 3px; }
+.de-episode .de-case .de-branch { color: #4f607d; background: #eaf0f8; }
+.de-episode .de-has-mask { background: #fce6f1; }
+.de-episode small:last-child { text-align: right; }
+.de-episode .de-run, .de-shared-file span {
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.de-shared-file {
+  display: flex; align-items: center; justify-content: space-between; gap: 6px;
+  width: 100%; border: none; border-radius: 6px; padding: 7px;
+  background: transparent; color: #40557c; font: 12px/1.45 ui-monospace, monospace;
+}
+.de-shared-file:hover { background: #f3f6fb; }
+.de-shared-file small { font-family: system-ui; }
+.de-shared-file + .de-episode { margin-top: 4px; }
+@media (max-width: 60rem) {
+  .de-browser:not([hidden]) { max-height: min(63dvh, 580px); }
+  .de-browser #de-filters { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (max-width: 38rem) {
+  .de-browser #de-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-height: 540px) {
+  .de-browser:not([hidden]) { max-height: calc(100dvh - 24px); overflow: auto; }
+  .de-browser .de-tree { min-height: 120px; }
+}

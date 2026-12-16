@@ -8,3 +8,5 @@ without importing Alpha Gym or its scientific dependencies on the host.
 from pathlib import Path
 
 __path__.append(str(Path(__file__).resolve().parents[1] / "alpha_gym" / "dashboard"))
+# The local playback server also needs the two stdlib-only take readers.
+__path__.append(str(Path(__file__).resolve().parents[1] / "alpha_gym" / "recording"))

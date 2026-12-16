@@ -2,8 +2,6 @@
 
 import math
 
-import numpy as np
-
 SCHEMA = "alpha_gym.interactive_take.v1"
 
 
@@ -27,6 +25,8 @@ def task_state(info):
 
 
 def applied_action(info, contract, frame):
+    import numpy as np
+
     supervisor = info.get("supervisor", {})
     applied = supervisor.get("executed_action", info.get("executed_action"))
     if applied is None:

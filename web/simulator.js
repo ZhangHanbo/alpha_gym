@@ -10,7 +10,11 @@ import { agentControls } from "./agent.js";
 const tabs = {
   simulator: document.querySelector("#live-tab"),
   recordings: document.querySelector("#recordings-tab"),
+  data: document.querySelector("#data-engine-tab"),
 };
+const dataView = document.querySelector("#data-engine-view");
+let dataEngine;
+let dataLoading;
 const simulator = document.querySelector("#live-view");
 const playback = document.querySelector("#recordings-view");
 const build = document.querySelector("#dashboard-build");
@@ -186,19 +190,47 @@ function leaveSimulator() {
   refresh();
 }
 
+function dataLink() {
+  const params = new URLSearchParams(location.hash.slice(1));
+  return params.get("view") === "data-engine" ? params : null;
+}
+
+async function openData(link) {
+  try {
+    dataLoading ??= import("./data_engine.js");
+    const { createDataEngine } = await dataLoading;
+    if (activeView !== "data") return;
+    dataEngine ??= createDataEngine(dataView);
+    await dataEngine.open(link);
+  } catch (error) {
+    dataLoading = null;
+    if (!dataEngine) dataView.textContent = error.message;
+  }
+}
+
 function showView(view) {
   if (view === activeView) return;
+  const previous = activeView;
   activeView = view;
   for (const [name, tab] of Object.entries(tabs)) tab.setAttribute("aria-pressed", String(view === name));
   window.scrollTo(0, 0);
   simulator.hidden = view !== "simulator";
-  playback.hidden = !simulator.hidden;
-  if (simulator.hidden) {
-    leaveSimulator();
+  playback.hidden = view !== "recordings";
+  dataView.hidden = view !== "data";
+  if (previous === "simulator") leaveSimulator();
+  if (previous === "recordings") document.dispatchEvent(new Event("leave-recordings"));
+  if (previous === "data") {
+    dataEngine?.close();
+    if (dataLink()) history.replaceState(null, "", location.pathname + location.search);
+  }
+  if (view === "data") {
+    openData(dataLink());
+    return;
+  }
+  if (view === "recordings") {
     document.dispatchEvent(new Event("refresh-takes"));
     return;
   }
-  document.querySelector("#recording-video").pause();
   if (catalog.hasProfiles) catalog.show();
   else catalog.load();
   if (!client.current && !client.starting) setupPlaceholder();
@@ -240,15 +272,26 @@ reconnect.addEventListener("click", async () => {
   if (!simulator.hidden) await startTask();
 });
 window.addEventListener("hashchange", () => {
+  if (dataLink() && !tabs.data.hidden) {
+    selectedTab = true;
+    if (activeView === "data") openData(dataLink());
+    else showView("data");
+    return;
+  }
   if (client.occupied || !catalog.restoreLink()) return;
   if (simulator.hidden) showView("simulator");
   else catalog.show();
 });
 document.addEventListener("visibilitychange", () => {
+  if (activeView === "data" && document.hidden) dataEngine?.pause();
   if (document.hidden) leaveSimulator();
   else refresh();
 });
 window.addEventListener("pagehide", leaveSimulator);
+window.addEventListener("pagehide", () => dataEngine?.close());
+window.addEventListener("pageshow", event => {
+  if (event.persisted && activeView === "data") openData(dataLink());
+});
 
 async function initialize() {
   try {
@@ -256,12 +299,18 @@ async function initialize() {
     if (dashboard?.apiVersion !== 2) throw new Error("Restart the Alpha Gym dashboard and reload this page.");
     if (dashboard.recordingsOnly) {
       tabs.simulator.hidden = true;
+      tabs.data.hidden = true;
+      if (activeView === "data") showView("recordings");
       build.textContent = "Playback only · Install Alpha Gym to enable simulation.";
       return;
     }
     const { agentModel, agentEffort } = dashboard.runtime || {};
     build.textContent = [`Build ${dashboard.build}`, [agentModel, agentEffort].filter(Boolean).join(" · ")]
       .filter(Boolean).join(" · ");
+    if (dataLink() && !selectedTab) {
+      selectedTab = true;
+      showView("data");
+    }
     await client.restore();
     if (!selectedTab) showView("simulator");
   } catch (error) {

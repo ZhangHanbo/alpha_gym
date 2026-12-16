@@ -358,6 +358,23 @@ class EnvRuntime:
             return dict(state="configured", detail=detail, error=None, workerCase=None)
         return dict(state="ready", detail="Local runtime ready", error=None, workerCase=None)
 
+    def replay_worker(self, env_id, connection):
+        """Launch only local, independent simulators with the same per-runtime environment as Live."""
+        kind = {
+            "dual_franka": "pybullet",
+            "libero_classic": "classic",
+            "libero_pro": "libero",
+            "robocasa365": "robocasa",
+        }.get(env_id)
+        if not kind:
+            raise ValueError("Simulation replay requires a supported local environment.")
+        if problem := self.check_runtime(env_id)["error"]:
+            raise RuntimeError(problem)
+        python = self._available[kind][0]
+        descriptor = connection.fileno()
+        command = [python, "-m", f"{__package__}.data_replay_worker", str(descriptor)]
+        return SimulatorProcess(command, descriptor, self.repository, _runtime_environment(kind))
+
     def _case_launch(self, profile, task_id, options):
         from alpha_gym.dashboard.catalog import resolve
 

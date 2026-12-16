@@ -15,6 +15,7 @@ dependencies = [
 ]
 
 [project.scripts]
+alpha-gym-data = "alpha_gym.data_engine.cli:main"
 alpha-gym-index-mobile = "alpha_gym.catalog.index_mobile:main"
 alpha-gym-dashboard = "alpha_gym.dashboard.server:main"
 alpha-gym-benchmark = "alpha_gym.evaluation.external:main"
@@ -34,6 +35,7 @@ alpha-gym-isaac-probe = "alpha_gym.simulations.isaac.probe:main"
 alpha-gym-isaac-mobile-push = "alpha_gym.simulations.isaac.mobile_push.serve:main"
 
 [project.optional-dependencies]
+engine = ["scipy>=1.10,<2", "msgpack>=1,<2", "websockets>=15,<16"]
 pybullet = ["pybullet==3.2.7"]
 remote = ["grpcio==1.78.0", "protobuf>=6.31.1,<7"]
 remote-codegen = ["grpcio-tools==1.78.0"]
@@ -119,6 +121,8 @@ follow_imports = "skip"
 
 [[tool.mypy.overrides]]
 module = [
+    "msgpack.*",
+    "websockets.*",
     "google.protobuf.*",
     "grpc.*",
     "gymnasium.*",

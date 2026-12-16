@@ -74,6 +74,10 @@ def main(path):
                 raise RuntimeError("MobilePush manifest differs from the configured archive.")
             args.extend(["--config", runtime["config"], "--task", case["instance_id"], "--topdown-camera"])
         else:
+            if runtime.get("training_snapshot") is True:
+                if case["split"] != "train" or case["task"] != "turning_on_radio":
+                    raise ValueError("Training snapshots are unavailable for this case")
+                args.append("--training-snapshot")
             source = Path(runtime["source"])
             sys.path[1:1] = [str(source / subdir) for subdir in ("OmniGibson", "bddl3", "joylo")]
             os.environ["OMNIGIBSON_APPDATA_PATH"] = str(path.parent / "appdata")

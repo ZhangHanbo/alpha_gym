@@ -119,11 +119,15 @@ def _init_table(entry, task_id):
         return entry.get_task_init_states(task_id)
 
 
-def _resolve(*, task, instance=None, image_size=128, source_root=None, config_root=None):
+def _resolve(*, task, instance=None, image_size=128, source_root=None, config_root=None, init_mode="saved"):
     suite, _, index = task.partition("/")
     if suite not in HORIZONS or not index.isascii() or not index.isdecimal() or str(int(index)) != index:
         raise ValueError("Classic LIBERO requires a suite/index task such as libero_spatial/0")
-    if type(instance) is not int or instance < 0:
+    if init_mode not in ("seeded", "saved"):
+        raise ValueError("Choose saved or seeded initialization")
+    if init_mode == "seeded" and instance is not None:
+        raise ValueError("A seeded reset cannot select a saved instance")
+    if init_mode == "saved" and (type(instance) is not int or instance < 0):
         raise ValueError("Classic LIBERO requires an explicit nonnegative saved instance")
     if type(image_size) is not int or not 64 <= image_size <= 512:
         raise ValueError("Classic LIBERO image_size must be an integer in [64, 512]")
@@ -134,15 +138,17 @@ def _resolve(*, task, instance=None, image_size=128, source_root=None, config_ro
     definition = entry.get_task(task_id)
     bddl = package / "bddl_files" / definition.problem_folder / definition.bddl_file
     archive = package / "init_files" / definition.problem_folder / definition.init_states_file
-    row = check_files("libero_classic", task, bddl, archive)
+    row = check_files("libero_classic", task, bddl, archive if instance is not None else None)
     if row["label"] != definition.language or row["revision"] != REVISION:
         raise ValueError(f"Classic LIBERO definition differs from the published task {task}")
-    states = _init_table(entry, task_id)
-    if instance >= len(states):
-        raise ValueError(f"{task} has no saved instance {instance}")
-    state = np.array(states[instance], dtype="<f8", copy=True)
-    if state.ndim != 1 or not np.isfinite(state).all():
-        raise ValueError(f"Invalid initial state for {task} instance {instance}")
+    state = None
+    if instance is not None:
+        states = _init_table(entry, task_id)
+        if instance >= len(states):
+            raise ValueError(f"{task} has no saved instance {instance}")
+        state = np.array(states[instance], dtype="<f8", copy=True)
+        if state.ndim != 1 or not np.isfinite(state).all():
+            raise ValueError(f"Invalid initial state for {task} instance {instance}")
     identity = {
         "commit": REVISION,
         **versions,
@@ -152,7 +158,7 @@ def _resolve(*, task, instance=None, image_size=128, source_root=None, config_ro
         "task_id": task_id,
         "initial_state_index": instance,
         "bddl_sha256": row["bddl_sha256"],
-        "initial_state_sha256": sha256(state.tobytes()).hexdigest(),
+        "initial_state_sha256": sha256(state.tobytes()).hexdigest() if state is not None else None,
         "controller": "OSC_POSE",
         "settle_steps": SETTLE,
         "action_contract": ACTION.contract,
@@ -215,7 +221,11 @@ class ClassicLibero:
         try:
             self.native.seed(seed)
             self.native.reset()
-            self.native.set_init_state(self.state.copy())
+            if self.state is not None:
+                self.native.set_init_state(self.state.copy())
+            else:
+                # Audit against native archives before the ten settling ticks.
+                self.sampled_initial_qpos = self.native.sim.data.qpos.copy()
             _check_controller(self.native)
             for _ in range(SETTLE):
                 self.raw, _, done, _ = self.native.step(np.r_[np.zeros(6), -1.0])
@@ -224,7 +234,7 @@ class ClassicLibero:
             self.tick = 0
             info = {
                 "seed": seed,
-                "init_mode": "saved",
+                "init_mode": "saved" if self.state is not None else "seeded",
                 "instance": self.identity["initial_state_index"],
                 "identity": {"libero": dict(self.identity)},
                 "libero_revision": REVISION,

@@ -174,14 +174,17 @@ def resolve_case(
     if env in ("libero_classic", "libero_pro"):
         if env == "libero_pro":
             allowed = {"init_mode", "cameras", "camera_width", "camera_height", "camera_depths"}
-            mode = options.setdefault("init_mode", "saved")
-            if mode == "seeded":
-                choices = []
-                protocol = None
-            elif mode != "saved":
-                raise ValueError("Choose saved or seeded initialization")
+            options.setdefault("init_mode", "saved")
         else:
-            allowed = {"image_size"}
+            allowed = {"image_size", "init_mode"}
+        mode = options.get("init_mode", "saved")
+        if mode == "seeded":
+            choices = []
+            protocol = None
+        elif mode != "saved":
+            raise ValueError("Choose saved or seeded initialization")
+        elif env == "libero_classic":
+            options.pop("init_mode", None)
         if seed not in (None, 0) or options.keys() - {"init_mode"}:
             protocol = None
         seed = 0 if seed is None else seed

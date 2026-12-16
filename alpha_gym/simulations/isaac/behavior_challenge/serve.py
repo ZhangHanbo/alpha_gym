@@ -15,8 +15,16 @@ from .driver import OfficialEpisode, inspect_preflight, open_episode
 
 
 class BehaviorProvider:
-    def __init__(self, episode: OfficialEpisode) -> None:
+    def __init__(self, episode: OfficialEpisode, *, training_snapshot=False) -> None:
         self.episode = episode
+        self.training_snapshot = training_snapshot
+
+    def _info(self, info):
+        if not self.training_snapshot:
+            return info
+        from alpha_gym.data_engine.privileged.radio import snapshot
+
+        return dict(info, training_snapshot=snapshot(self.episode))
 
     def describe(self) -> dict:
         return self.episode.describe()
@@ -31,7 +39,7 @@ class BehaviorProvider:
         except ValueError as exc:
             raise Rejected(StatusCode.INVALID_ARGUMENT, str(exc)) from exc
         observation, info = self.episode.reset(seed)
-        return {"observation": observation, "info": info}
+        return {"observation": observation, "info": self._info(info)}
 
     def validate_action(self, values: np.ndarray, contract: str, frame: str) -> None:
         if (contract, frame) != (ACTION_CONTRACT, ACTION_FRAME):
@@ -43,7 +51,7 @@ class BehaviorProvider:
         from alpha_gym.simulations.runtime_v2 import StepResult
 
         observation, reward, terminated, truncated, info = self.episode.step(values)
-        return {"result": to_wire(StepResult(observation, reward, terminated, truncated, info))}
+        return {"result": to_wire(StepResult(observation, reward, terminated, truncated, self._info(info)))}
 
     def render(self, camera: str):
         # Render v1 expects world extrinsics. The native policy receives only camera poses in its base.
@@ -65,6 +73,7 @@ def main() -> None:
     parser.add_argument("--instance", type=int, help="native train ID or public-test index")
     parser.add_argument("--port", type=int, default=50051)
     parser.add_argument("--ready-file", type=Path)
+    parser.add_argument("--training-snapshot", action="store_true", help="Private radio training telemetry")
     parser.add_argument("--mobile-control", action="store_true", help="enable measured R1Pro mobile control")
     parser.add_argument("--keep-alive", action="store_true", help="allow another reset after a client closes")
     inspections = parser.add_mutually_exclusive_group()
@@ -93,6 +102,8 @@ def main() -> None:
     except ValueError as exc:
         parser.error(str(exc))
 
+    if args.training_snapshot and (case.split != "train" or case.task != "turning_on_radio"):
+        parser.error("Private snapshots require turning_on_radio train")
     from alpha_gym.remote.server import serve
 
     stop = threading.Event()
@@ -104,7 +115,7 @@ def main() -> None:
         # OmniGibson registers SIGINT while importing. Keep cleanup on the provider thread.
         for signum in (signal.SIGINT, signal.SIGTERM):
             signal.signal(signum, lambda *_: stop.set())
-        return BehaviorProvider(episode)
+        return BehaviorProvider(episode, training_snapshot=args.training_snapshot)
 
     def ready(port: int, boot_id: str) -> None:
         payload = {"endpoint": f"127.0.0.1:{port}", "boot_id": boot_id, **case.identity()}

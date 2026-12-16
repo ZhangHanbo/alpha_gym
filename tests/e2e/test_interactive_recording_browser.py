@@ -246,7 +246,9 @@ def test_agent_takeover_and_saved_camera_playback(browser):
         instruction = page.get_by_label("Agent instruction")
         run_instruction = page.get_by_role("button", name="Run instruction")
         playwright.expect(environment).to_have_attribute("data-profile", PROFILE["id"])
-        playwright.expect(page.locator(".page-header button")).to_have_count(2)
+        playwright.expect(page.locator(".page-header button")).to_have_text(
+            ["Simulator", "Recordings", "Data Engine"]
+        )
         playwright.expect(page.locator("#record-tab, #view-task")).to_have_count(0)
         playwright.expect(view_task).to_be_enabled()
         playwright.expect(start_take).to_be_hidden()

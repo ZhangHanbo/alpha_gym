@@ -321,6 +321,9 @@ class _LiberoPro:
         _native_reset(self._native)
         if self._state is not None:
             self._native.set_init_state(self._state.copy())
+        else:
+            # Keep pre-settle qpos private for auditing against the native saved-state layout.
+            self.sampled_initial_qpos = np.array(getattr(self._native.sim.data, "qpos", ()), copy=True)
         for _ in range(_SETTLE_STEPS):
             raw, _, _, _ = self._native.step(np.zeros(7))
         self._sim_time_origin = float(self._native.sim.data.time)

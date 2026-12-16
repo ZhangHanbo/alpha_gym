@@ -411,7 +411,10 @@ takeFrame.addEventListener("error", () => {
 });
 document.addEventListener("refresh-takes", loadTakes);
 document.addEventListener("open-take", (event) => openTake(event.detail));
-document.querySelector("#live-tab").addEventListener("click", pauseTake);
+document.addEventListener("leave-recordings", () => {
+  pauseTake();
+  video.pause();
+});
 
 openButton.addEventListener("click", () => fileInput.click());
 
