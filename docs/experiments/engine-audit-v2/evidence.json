@@ -98,6 +98,57 @@
       "successes": 0
     }
   },
+  "intervention": {
+    "conditions": [
+      "base",
+      "swap",
+      "sham"
+    ],
+    "mirror_patterns": 8,
+    "misses": [
+      {
+        "condition": "swap",
+        "requested_arm": "left",
+        "required_arm": "right",
+        "seed": 20262005
+      },
+      {
+        "condition": "swap",
+        "requested_arm": "left",
+        "required_arm": "right",
+        "seed": 20262007
+      },
+      {
+        "condition": "base",
+        "requested_arm": "left",
+        "required_arm": "right",
+        "seed": 20262009
+      },
+      {
+        "condition": "sham",
+        "requested_arm": "left",
+        "required_arm": "right",
+        "seed": 20262009
+      }
+    ],
+    "parents": 16,
+    "plan_digest": "1fbe6edc21d00c0b454720e6ae652db28e7031bce7112a0d5cd2057a678b3594",
+    "report_digest": "61e3ef6860af08b8f1be82e98f1ca49d575220afd0e2bb7a70d581bb55a72fc3",
+    "summary": {
+      "all_correct": 13,
+      "both_correct": 13,
+      "errors": 0,
+      "hits": {
+        "base": 15,
+        "sham": 15,
+        "swap": 14
+      },
+      "no_request": 0,
+      "paired_arm_hits": 29,
+      "scheduled": 48,
+      "sham_stable": 16
+    }
+  },
   "paired_pilot": {
     "equal_pairs": 4,
     "steps": [

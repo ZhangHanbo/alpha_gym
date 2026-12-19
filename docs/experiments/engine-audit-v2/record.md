@@ -15,6 +15,7 @@
 | Independent local replay | All 4 attempts, 509 observations | 505 action transitions, exact world digests, both success and failure verdicts and 1,527 camera images matched. Maximum measured numeric discrepancy was zero. This is same-runtime correspondence. |
 | Public-view utility | 1 trajectory fit, 1 evaluated | Normalized MAE was 0.2335 for nearest neighbour, 0.2568 for training mean and 0.1188 for oracle time. Nine of eighteen action dimensions were constant in training. [Metric and units](utility.md). |
 | Matched pilot | 4 paired resets, 8 diagnostic attempts | Same actions in each pair. The argument targets varied across four first motion plans. The tool names remained predictable from ordinal. See [boundary study](boundaries.md). |
+| [First pickup intervention](intervention.md) | 16 development triplets | With a fixed instruction, 13 pairs selected the correct object and arm on both sides of a size swap. All 16 shams preserved the chosen object. No motion was attempted. |
 | New layouts | 3 new seeds × 3 programs | Nine static witnesses at the program–scene level. Only the three diagonal combinations received a dynamics test. Two completed, one returned uncertain after 660 steps. This is development evidence. |
 
 Including unsuccessful attempts, the measured teacher cost was 4,467 simulator actions for two retained episodes, or 2,233.5 per retained episode. This excludes verification replays, diagnostic pilots and reset creation. The run did not meter CPU seconds, human labour or training FLOPs. Do not infer equal total costs. No learning effect, statistical significance, new-family transfer, multi-site reproducibility or physical safety claim follows.
@@ -62,7 +63,7 @@ The census was collected with the equivalent Python function `reset_inventory(..
 
 ## Regression checks
 
-On the recorded host the default unit suite passed 677 tests and skipped eight. A separate run with `ALPHA_GYM_FRANKA_PILOT=1` passed all 13 tests in the Franka module, including the eight skipped by default. These runs overlap. Ruff lint and format checks passed on the 26 changed Python files. Mypy with `--follow-imports=silent` passed on the 18 changed production and diagnostic modules.
+On the recorded host the default unit suite passed 681 tests and skipped eight after the matched intervention study. A separate run with `ALPHA_GYM_FRANKA_PILOT=1` passed all 13 tests in the Franka module, including the eight skipped by default. These runs overlap. Ruff lint and format checks passed on the 30 changed Python files. Mypy with `--follow-imports=silent` passed on the 20 changed production and diagnostic modules.
 
 ## Provenance and boundaries
 
