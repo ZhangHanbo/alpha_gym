@@ -1,0 +1,23 @@
+# E0.6 · Which arm should pick first?
+
+Written before collecting new simulator observations. This is a development study for [Q0 and Q1](../../roadmap.md). It must not unseal the E1 test set. An explicit route can be wrong even when the pickup target is correct. A correct high-level choice may still fail under physical execution.
+
+## Freeze before observations
+
+- Use only the existing task `train_atomic_18` in local PyBullet. The instruction is constant. Create six new geometric families. The first four train a policy. The last two are development only. No family, parent seed, counterfactual, or sham crosses this boundary. For family index i from 0 to 5 and parent j from 0 to 7, set seed = 20264000 + 16(8i + j) + 8(j mod 2) + i. No rejection sampling.
+- Follow the [same-colour size intervention](../engine-audit-v2/intervention.md). Base and swap exchange the two largest sizes between opposite pads. Sham changes two irrelevant sizes. Keep native colour ranks and resting heights consistent. Balance the base side within each family. Compare all 144 planned and settled scenes against the old 150 resets and earlier development layouts, and all pairs across new families. Require unordered XY bottleneck distance strictly above 50 mm. Preserve all records on failure. Stop before fitting if geometry, native support, task, image or assignment fails. The threshold concerns centre geometry only.
+- Save every scene identity, expected target and exposure group privately before reset. Freeze all assignments, image receipts and runtime before learning. Only the overhead RGB image, the fixed instruction and the public teacher's decision can reach fitting. The simulator's true largest object and source side are private evaluation labels. No successful-grasp filter. No paid endpoints, hardware, external workers, research-test policy or simulator upgrade.
+
+## Fixed experiment
+
+Two executable choices share one observation and one decision position. Direct pickup uses the left arm. Staging uses the right arm, a midline placement and a left-arm regrasp with fresh visual localization. Use the existing public visual teacher to generate training labels. Report its misses relative to the private target. A public abstention supplies no imitation target and remains in acquisition counts. Stop if either route is absent in training or a family has no training labels.
+
+Fit the same candidate-and-route scorer under three masks, full RGB features, no size information, and candidate order alone. The latter retains the detector and slot availability for execution. It cannot stand in for a native action policy. Use identical examples, widths, update budgets, and seeds 17, 29, 43, 71 and 101. Fit all 15 models before inspecting any development prediction. Archive weights and cost counters. Use the untrained public teacher as a reference. No hyperparameter search, selection, retry or update on development outcomes.
+
+The first endpoint is joint correctness of route and source within 1 cm of the unique correct settled centre, for both conditions of each base/swap pair. Also report marginal hits, sham stability, missingness and per-family differences. For each arm evaluate every development scene for all seeds. Average within family, then give the two development families equal weight. Treat training seeds and within-family counterfactuals as repeated measurements. No significance claim.
+
+Execute all 48 development scenes for each learned arm at **seed 17 only**, chosen before fitting, and the teacher. Run all 192 slots from fresh resets, even if choices coincide. Use the same native stop and budget, record every attempted command, safety signal, native verdict, and error. Require the starting RGB digest and task to agree with the frozen acquisition. Completion requires native termination, ordered goal coverage, success and no safety violation. Report all scheduled slots as the denominator and disclose possible missing outcomes. Compare route errors, grasp losses, and late failures. Preserve a fixed replay sample at the first development parent, base condition, for each arm. Keep results provisional on any mismatch.
+
+## Scope
+
+The question is whether size information helps imitate an executable decision in this fixed task. All arms share the hand-designed detector, library and controller. Total wall time, execution lengths and training FLOPs are distinct. The experiment does not compare tool supervision with native trajectories or duration-matched action chunks. The [E1 protocol](../engine-v1/analysis.md) still needs disjoint independent custody, prepared learner arms and clean deployment evidence. No hardware claims follow.
