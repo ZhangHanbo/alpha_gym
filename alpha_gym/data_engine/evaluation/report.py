@@ -10,15 +10,17 @@ from ..datasets.verify import partial, quality, verify
 from ..util import read, rows
 
 
-def discover(roots):
+def discover(roots, *, include_resets=False):
     paths = set()
     for root in map(Path, roots):
         if not root.is_dir():
             raise FileNotFoundError(root)
         for f in root.rglob("metadata.json"):
             record = read(f)
-            if record.get("schema") == "alpha_gym.tamp/v1":
-                paths.add(f.parent)
+            if record.get("schema") == "alpha_gym.tamp/v1" or (
+                include_resets and record.get("schema") == "alpha_gym.tamp.reset/v1"
+            ):
+                paths.add(f.parent.resolve())
     return sorted(paths)
 
 
@@ -26,7 +28,7 @@ def report(paths, role="pilot", profile="robot_rgbd"):
     index = defaultdict(list)
     layouts = defaultdict(set)
     scopes = defaultdict(set)
-    for path in paths:
+    for path in sorted({Path(p).resolve() for p in paths}):
         meta = read(path / "metadata.json")
         row = meta["row"]
         validate(row)
@@ -79,16 +81,19 @@ def report(paths, role="pilot", profile="robot_rgbd"):
                 goal=row["goal_family"],
                 template=row["scene_template"],
                 attempts=trials,
-                status=trials[0]["status"] if trials else "missing",
+                status=(
+                    "multiple_attempts" if len(trials) > 1 else trials[0]["status"] if trials else "missing"
+                ),
             )
         )
-    overlaps = [sorted(ids) for ids in layouts.values() if len(ids) > 1]
+    overlaps = sorted(sorted(ids) for ids in layouts.values() if len(ids) > 1)
     return dict(
         schema="alpha_gym.tamp.report/v1",
         profile=profile,
         role=role,
         counts=dict(Counter(c["status"] for c in cases)),
         cases=cases,
+        attempt_counts=dict(Counter(t["status"] for c in cases for t in c["attempts"])),
         multi_attempt_cases=[c["id"] for c in cases if len(c["attempts"]) > 1],
         repeated_layouts=overlaps,
         parent_roles={p: sorted(s) for p, s in scopes.items()},

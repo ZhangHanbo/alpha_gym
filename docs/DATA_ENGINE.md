@@ -1,5 +1,6 @@
 # Alpha Gym Data Engine v1
 
+See the [research map](roadmap.md) for planned experiments and evidence limits.
 Use this engine to collect simulator demonstrations for learning **which tool to call and with what arguments**. A public program chooses a tool, a separate simulator executes its commands, and an offline evaluator checks the outcome. A single `carry` decision can generate hundreds of controller actions. Its children remain in the trace without becoming additional agent labels.
 
 The engine covers a bounded set of training tasks. A freeze identifies a candidate for independent trials. It does not certify a success rate, transfer to another robot or an official benchmark score.
@@ -167,3 +168,22 @@ alpha-gym-data release "$RUN/skills.json" --batch 2 --output "$RUN/library.json"
 ```
 
 Mining looks for parameterizable call sequences. Promotion requires two discovery layouts plus independent validation spanning at least three parents and two templates. Supply additional task roots to build that evidence. Release freezes eligible skills for a later batch. An empty library is valid. The runtime must explicitly integrate a released skill under its parent contract.
+
+## Research release checks
+
+Generate a private inventory in each task's simulator runtime before fitting the learner. Each task uses 4 search, 16 validation and 4 research-test resets. The command takes no actions and reads no policy outcomes. Reset-only directories stay out of episode reports. Keep these directories with the evaluator.
+
+```sh
+alpha-gym-data audit-resets --task 0 --output "$RUN/private-resets/0"
+alpha-gym-data export "$RUN/production-0" --profile benchmark_rgb \
+  --view agent_tool_call --split-audits "$RUN/private-resets" \
+  --output "$RUN/release-audited"
+```
+
+Supply all task inventories together to catch cross-task reuse. The strict path requires coverage for every exported task, agreement with frozen evidence, unique inventory fingerprints, and no exact match with training layouts. Archive the expected digest independently and compare it with the release manifest. Regenerating both from modified inputs provides no authenticity guarantee. Identical hashes test the recorded representation only. Review near-duplicates and simulator versions separately.
+
+Without `--split-audits`, export checks supplied excluded episodes and each program's own evidence. An omitted split can still hide overlap. Both paths stage files beside the requested destination and publish after validation. A failed export leaves the destination available for a clean retry.
+
+Reports count one status per scheduled case. `multiple_attempts` means the case needs adjudication. `attempt_counts` counts every distinct attempt directory. Sort order cannot select a winning retry. Repeated aliases of one directory count once. Preserve the original report and document any retry policy before computing comparative metrics. Search branches are intentionally multiple attempts.
+
+Offline verification requires the archived lock for collection, transfer, test and stress phases. It checks program identity, permitted roles, the original twenty screening and validation records and exclusion of the current layout. Launch additionally compares installed implementation identity. Older receipts without an explicit observation reference use their end step. Explicit references must agree with that step.

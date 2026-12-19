@@ -6,9 +6,11 @@ import shutil
 from collections import defaultdict
 from itertools import combinations
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 from ..util import append, digest, read, rows, write
 from . import decisions
+from .splits import check_inventory, split_inventory
 from .verify import quality, verify
 
 VIEWS = (
@@ -70,22 +72,42 @@ def _copy(public, out):
         shutil.copyfile(public / name, out / name)
 
 
-def export(episodes, output, view, profile, *, diagnostic=False):
+def export(episodes, output, view, profile, *, diagnostic=False, split_paths=None):
     """No case identity, native metrics or private plan in the exported directory."""
     if view not in VIEWS:
         raise ValueError("Unknown training view")
+    if diagnostic and split_paths is not None:
+        raise ValueError("Split audit requires a production export")
     output = Path(output)
-    output.mkdir(parents=True, exist_ok=False)
+    if output.exists() or output.is_symlink():
+        raise FileExistsError(output)
+    output.parent.mkdir(parents=True, exist_ok=True)
+    with TemporaryDirectory(dir=output.parent, prefix=".export-") as stage:
+        pending = Path(stage) / "release"
+        pending.mkdir()
+        inventory = split_inventory(split_paths) if split_paths is not None else None
+        summary = _assemble(episodes, pending, view, profile, diagnostic, inventory)
+        pending.rename(output)
+    return summary
+
+
+def _assemble(episodes, output, view, profile, diagnostic, inventory):
     groups = defaultdict(list)
     count = 0
     manifest: list = []
     layouts = set()
     roles = set()
+    tasks = set()
+    checked_locks = set()
+    excluded_layouts = set()
     for folder in map(Path, episodes):
         result = verify(folder)
         if result["profile"] != profile:
             raise ValueError("Mixed observation contracts")
         row = read(folder / "metadata.json")["row"]
+        layout = read(folder / "audit.json")["fingerprint"]
+        if row["role"] not in ("pilot", "production") or result["phase"] == "transfer":
+            excluded_layouts.add(layout)
         if row["role"] == "research_test" or result["phase"] == "transfer" or not result["qualified"]:
             continue
         if not diagnostic and (
@@ -98,11 +120,16 @@ def export(episodes, output, view, profile, *, diagnostic=False):
         ok = result["success"] and quality(folder)
         if not ok and view not in ("preference", "agent_recovery", "perception", "feasibility"):
             continue
-        layout = read(folder / "audit.json")["fingerprint"]
         if not diagnostic and view != "preference" and layout in layouts:
             raise ValueError("Duplicate physical layout in release")
         layouts.add(layout)
         roles.add(row["role"])
+        tasks.add(int(row["id"].split("-")[0]))
+        if inventory is not None and result["freeze_digest"] not in checked_locks:
+            lock = read(folder / "private/frozen.json")
+            if any(inventory.get(t["case"]) != t["layout"] for t in lock["evidence"]):
+                raise ValueError("Split inventory disagrees with frozen evidence")
+            checked_locks.add(result["freeze_digest"])
         token = f"sample-{len(manifest):06d}"
         manifest.append(token)
         public = folder / "public"
@@ -115,6 +142,8 @@ def export(episodes, output, view, profile, *, diagnostic=False):
             for record in records(public, view):
                 append(output / "samples.jsonl", dict(assets=token, **record))
                 count += 1
+    if not diagnostic and layouts & excluded_layouts:
+        raise ValueError("Release overlaps a supplied search, validation or held-out layout")
     for candidates in groups.values():
         for left, right in combinations(candidates, 2):
             if left[0] != right[0] and left[2] != right[2]:
@@ -130,6 +159,8 @@ def export(episodes, output, view, profile, *, diagnostic=False):
         episodes=len(manifest),
         samples=count,
     )
+    if inventory is not None:
+        summary["split_inventory_digest"] = check_inventory(inventory, tasks, layouts)
     (output / "samples.jsonl").touch()
     write(output / "manifest.json", summary)
     return summary

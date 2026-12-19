@@ -74,17 +74,34 @@ def verify(directory):
         "Unverified case identity",
     )
     program = read(public / "program.json")
-    if result.get("freeze_digest"):
-        require(result["public_only"] and result["phase"] == metadata["phase"], "Invalid collection phase")
-        frozen = private / "frozen.json"
-        if frozen.exists():
-            lock = read(frozen)
-            require(
-                result["freeze_digest"] == digest(lock)
-                and lock["program"] == program
-                and audit["fingerprint"] not in {t["layout"] for t in lock["evidence"]},
-                "Frozen program or scene mismatch",
-            )
+    phase = result["phase"]
+    frozen_roles = {
+        "collection": {"pilot", "production"},
+        "transfer": {"pilot", "research_test"},
+        "test": {"research_test"},
+        "stress": {"pilot"},
+    }
+    frozen = private / "frozen.json"
+    if phase in frozen_roles or result.get("freeze_digest") or frozen.exists():
+        from ..planning.backtracking import validate_frozen
+
+        require(
+            row["role"] in frozen_roles.get(phase, ())
+            and result.get("public_only")
+            and phase == metadata["phase"],
+            "Invalid collection phase",
+        )
+        require(frozen.is_file() and result.get("freeze_digest"), "Missing frozen evidence")
+        lock = read(frozen)
+        require(
+            result["freeze_digest"] == digest(lock) and lock["program"] == program,
+            "Frozen program mismatch",
+        )
+        validate_frozen(lock, int(row["id"].split("-")[0]), profile, transfer=phase == "transfer")
+        require(
+            audit["fingerprint"] not in {t["layout"] for t in lock["evidence"]},
+            "Frozen scene mismatch",
+        )
     if result["phase"] == "stress":
         require(not result["qualified"], "Perturbed trace cannot be qualified")
         for measurement in rows(private / "perturbations.jsonl"):
@@ -144,21 +161,28 @@ def verify(directory):
                     ),
                     "Incomplete calibration",
                 )
+        require(0 <= item["step"] <= steps and item["step"] not in boundaries, "Invalid calibration step")
         boundaries.add(item["step"])
     calls = _read(public / "calls.jsonl")
-    ends = {r["call_id"]: r for r in rows(public / "receipts.jsonl")}
+    receipts = list(rows(public / "receipts.jsonl"))
+    ends = {r["call_id"]: r for r in receipts}
+    require(len(receipts) == len(ends), "Duplicate receipt")
+    sibling_end = {}
     require(len(calls) == len(ends) == result["calls"], "Unmatched calls")
     seen: dict = {}
     for call in calls:
         ref = call["call_id"]
         parent = call["parent_call_id"]
         start = call["start_step"]
+        require(ref in ends, "Missing receipt")
         receipt = ends[ref]
         end = receipt["end_step"]
         require(
             ref not in seen and call["tool"] in tools and (parent is None) == (call["caller"] == "agent"),
             "Invalid call owner",
         )
+        require(start >= sibling_end.get(parent, 0), "Overlapping or out-of-order sibling calls")
+        sibling_end[parent] = end
         if parent is not None:
             require(
                 parent in seen and seen[parent]["start_step"] <= start <= end <= ends[parent]["end_step"],
@@ -168,6 +192,7 @@ def verify(directory):
             start == call["observation_step"]
             and 0 <= start <= end <= steps
             and {start, end} <= boundaries
+            and receipt.get("observation_ref", end) == end
             and receipt["steps_executed"] == end - start
             and receipt["result"]["status"] in STATUSES,
             "Invalid receipt",

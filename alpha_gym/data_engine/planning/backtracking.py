@@ -150,6 +150,16 @@ def search(index, directory, *, profile="robot_rgbd", models=None, managed=None,
 
 def load_frozen(path, index, profile, *, transfer=False):
     data = read(path)
+    if data.pop("digest") != digest(data):
+        raise ValueError("Frozen identity mismatch")
+    validate_frozen(data, index, profile, transfer=transfer)
+    if data["code"] != implementation(data["task"]):
+        raise ValueError("Frozen identity mismatch")
+    return data
+
+
+def validate_frozen(data, index, profile, *, transfer=False):
+    """Check archived evidence independently of the installed simulator revision."""
     if transfer:
         source = data["task"]
         if (
@@ -161,9 +171,8 @@ def load_frozen(path, index, profile, *, transfer=False):
             raise ValueError("Transfer requires a different parent task on the same platform")
         index = source
     if (
-        data.pop("digest") != digest(data)
-        or data["schema"] != "alpha_gym.tamp.frozen/v1"
-        or data["code"] != implementation(index)
+        data["schema"] != "alpha_gym.tamp.frozen/v1"
+        or not data.get("code")
         or data["task"] != index
         or data["program"]["profile"] != profile
         or digest(data["program"]) != data["ranking"][0]["id"]
@@ -179,4 +188,3 @@ def load_frozen(path, index, profile, *, transfer=False):
         or not all(any(t["success"] for t in group) for group in (evidence[:4], evidence[4:]))
     ):
         raise ValueError("Invalid screening evidence")
-    return data

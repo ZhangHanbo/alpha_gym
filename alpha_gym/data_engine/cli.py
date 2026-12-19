@@ -22,6 +22,10 @@ from .util import encode, read, write
 def parser():
     cli = argparse.ArgumentParser(prog="alpha-gym-data")
     modes = cli.add_subparsers(dest="command", required=True)
+    reset = modes.add_parser("audit-resets")
+    reset.add_argument("--task", type=int, choices=range(len(PILOTS)), required=True)
+    reset.add_argument("--output", type=Path, required=True)
+    reset.add_argument("--managed")
     for name in ("manifest", "tools", "search", "collect", "verify", "report", "export", "mine", "release"):
         p = modes.add_parser(name)
         if name in ("manifest", "report", "collect"):
@@ -62,6 +66,9 @@ def parser():
             p.add_argument("--batch", type=int, required=True)
         if name == "export":
             p.add_argument("--view", choices=VIEWS, required=True)
+            p.add_argument(
+                "--split-audits", type=Path, nargs="+", help="Private reset roots for strict export"
+            )
             p.add_argument("--diagnostic", action="store_true")
         if name != "verify":
             p.add_argument("--output", type=Path, required=name in ("export", "collect", "search"))
@@ -141,6 +148,11 @@ def main(argv=None):
     args = parser().parse_args(argv)
     command = args.command
     data: object
+    if command == "audit-resets":
+        from .datasets.splits import reset_inventory
+
+        print(encode(reset_inventory(args.task, args.output, args.managed)))
+        return 0
     if command in ("collect", "search", "tools"):
         options = dict(profile=args.profile, models=read(args.models) if args.models else {})
         if command == "collect":
@@ -179,7 +191,11 @@ def main(argv=None):
             print(encode(dict(verified=len(paths))))
             return 0
         if command == "export":
-            print(encode(export(paths, args.output, args.view, args.profile, diagnostic=args.diagnostic)))
+            audits = discover(args.split_audits, include_resets=True) if args.split_audits else None
+            summary = export(
+                paths, args.output, args.view, args.profile, diagnostic=args.diagnostic, split_paths=audits
+            )
+            print(encode(summary))
             return 0
         if command == "report":
             data = report(paths, args.role, args.profile)
