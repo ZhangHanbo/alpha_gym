@@ -7,6 +7,10 @@ Use this engine to collect simulator demonstrations for learning **which tool to
 
 The engine covers a bounded set of training tasks. A freeze identifies a candidate for independent trials. It does not certify a success rate, transfer to another robot or an official benchmark score.
 
+## Development experiments
+
+The [route pilot](experiments/route-pilot/record.md) tests direct and staged pickup under a fixed largest-block instruction. The [reproduction commands](experiments/route-pilot/reproduce.md) generate a private schedule, record every RGB acquisition, fit matched feature controls, check native rollouts and replay the [new-family study](experiments/route-pilot/replication.md). These commands use research-only cases. Do not merge them into a benchmark release or reuse their layout families for confirmation. Camera calibration is opt-in and leaves the standard locator unchanged.
+
 ## Install and inspect
 
 Use Python 3.11 from the repository root. Manifest creation, registry inspection, verification, reporting and export work without a simulator. Add the corresponding native runtime for search and collection.

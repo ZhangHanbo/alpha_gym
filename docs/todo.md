@@ -1,8 +1,18 @@
 # Data engine priorities
 
-Ordered by risk to inference, then cost to resolve. [Current measurements](experiments/engine-audit-v2/record.md) supersede the earlier queue below.
+Ordered by risk to inference, then cost to resolve. [Route study](experiments/route-pilot/record.md) and [new-family measurements](experiments/route-pilot/replication.md) supersede the earlier development queue below.
 
-## Active decisions · 2026-12-20
+## Active decisions after E0.8 · 2026-12-20
+
+| Priority | What changed | Next discriminating check and exit condition |
+| --- | --- | --- |
+| **P0 · contact and recovery** | Two native stops on wrong-object contact. Four of five residual calibrated tracking stops ended with a rejected command. Many successful runs also had transient rejections. | Distinguish predicted clearance, persistent refusal, measured penetration, tracking lag and grasp loss. Compare event-triggered re-localization and replanning with duration-matched pauses on fresh paired scenes. Keep native margins and every stop. Require independent contact review and no increased violation rate before expanding scope. |
+| **P0 · perception validity** | A palette estimated from training RGB improved completion from 34 to 43 of 48 on two new families. Exact colours may be specific to TinyRenderer. | Freeze an additional renderer, lighting and sensor challenge. Compare raw, palette and a geometry-based detector without fitting on new images. Report both source-side errors, complete failures and abstentions. Keep calibration opt-in. |
+| **P0 · independent custody** | Eight geometric families are now exposed. The old release remains within-layout only. The new studies cover one instruction and one host. | Reserve entirely new layouts, programs and viewpoints under an independent custodian. Verify all ancestry against the old census and these studies before training. Repeat on a clean host and audit worker inputs. |
+| **P1 · learning mechanism** | The 45-parameter probe reproduced its teacher exactly. Staging helped when compared to direct-only pickup. The teacher may remain sufficient. | Retain a fixed side rule, match proposal features and per-arm access to skills, train a native chunked BC policy, tool policy and duration control with identical acquisition and measured compute. Use [E1](experiments/engine-v1/analysis.md) only after P0. |
+| **P2 · external validity** | No robot trials, independent operator, cross-site power estimate or rights review. | Freeze hardware limits with an operator, document calibration and overrides, review licensing, power a disjoint study and arrange independent verification. |
+
+## Earlier queue before the route study
 
 | Priority | Evidence and competing explanations | Next discriminating check and exit condition |
 | --- | --- | --- |

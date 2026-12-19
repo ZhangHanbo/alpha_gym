@@ -33,6 +33,11 @@ def _rollout(runtime, row, audit, model, expected, path):
     decision = policy(initial, model)
     if digest(decision) != digest(expected):
         raise ValueError("Live decision differs from frozen prediction")
+    return execute_decision(runtime, obs, decision, path)
+
+
+def execute_decision(runtime, obs, decision, path):
+    """Drive the common skill after an evaluator has checked the initial state and decision."""
     last = None
     safety = False
     calls = []

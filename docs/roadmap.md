@@ -19,7 +19,20 @@ Can decision-level supervision improve closed-loop manipulation under scene shif
 
 See [literature](literature/README.md) and [operating contract](DATA_ENGINE.md).
 
-## Current decision · hold E1
+## Current decision · keep E1 on hold after E0.8
+
+The [route study](experiments/route-pilot/record.md) moved from a constant root label to two executable choices under a fixed instruction. It used four training families, two development families and two more families for a [public RGB correction](experiments/route-pilot/replication.md). All eight are now exposed. This research-only protocol leaves the historical benchmark splits untouched.
+
+| Question | Evidence on this host | Remaining test |
+| --- | --- | --- |
+| Q0 · reproducibility | All 96 new-family rollouts and 21,994 requested actions replayed, including the two original safety stops. | Independent host, sealed evaluation custody and unexposed families. |
+| Q1 · supervision | Full features matched the teacher in every decision. Allowing staged pickup added 12 completions in 48 matched trials against direct-only pickup. | Compare with the fixed routing rule and matched native and duration controls. Explicit tool learning has no established advantage yet. |
+| Q2 · recovery | Photometric normalization corrected eleven first choices and gained nine completions. Five calibrated runs still failed, four ending in a clearance rejection. | Separate measured contacts from preventive refusals. Compare replanning with matched pauses under identical safety limits. |
+| Q3 · transfer | Two distinct families supported the new image comparison in the same renderer. | Cross cameras, light distributions, renderers and goal families. Keep the original safety signal visible. |
+
+[Reproduction](experiments/route-pilot/reproduce.md) · [Prioritized checks](todo.md) · [Machine-readable pins](experiments/route-pilot/pins.json)
+
+## Previous decision after E0.5
 
 [The original integrity run](experiments/engine-integrity/record.md) found distinct reset hashes. [The full audit](experiments/engine-audit-v2/record.md) found 791 of 792 production–research layout pairs within 2 cm. Both successful production traces exposed one identical root label. The engine blocks these data from the scene-shift pilot. Historical single-view export remains available for exploration.
 

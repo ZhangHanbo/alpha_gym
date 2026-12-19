@@ -1,0 +1,121 @@
+{
+  "attempts": 96,
+  "by_arm": {
+    "calibrated": {
+      "at_least_one_supervisor_rejection": 40,
+      "safety": 0,
+      "successful_with_rejection": 36
+    },
+    "raw": {
+      "at_least_one_supervisor_rejection": 39,
+      "safety": 2,
+      "successful_with_rejection": 26
+    }
+  },
+  "calibrated_tracking": [
+    {
+      "executed_scale": 0.0,
+      "key": "offset_spine-0-base",
+      "max_joint_error_rad": 0.13181432078282795,
+      "safety_codes": [
+        "OBJECT_CLEARANCE",
+        "OBJECT_CLEARANCE",
+        "OBJECT_CLEARANCE",
+        "OBJECT_CLEARANCE",
+        "OBJECT_CLEARANCE",
+        "SAFETY_REJECT"
+      ],
+      "stage": "lift",
+      "step": 70,
+      "violating_physics_steps": 0.0
+    },
+    {
+      "executed_scale": 0.0,
+      "key": "offset_spine-1-base",
+      "max_joint_error_rad": 0.11771111822056657,
+      "safety_codes": [
+        "OBJECT_CLEARANCE",
+        "OBJECT_CLEARANCE",
+        "OBJECT_CLEARANCE",
+        "OBJECT_CLEARANCE",
+        "OBJECT_CLEARANCE",
+        "SAFETY_REJECT"
+      ],
+      "stage": "transport",
+      "step": 115,
+      "violating_physics_steps": 0.0
+    },
+    {
+      "executed_scale": 0.0,
+      "key": "offset_spine-1-sham",
+      "max_joint_error_rad": 0.11766888281295751,
+      "safety_codes": [
+        "OBJECT_CLEARANCE",
+        "OBJECT_CLEARANCE",
+        "OBJECT_CLEARANCE",
+        "OBJECT_CLEARANCE",
+        "OBJECT_CLEARANCE",
+        "SAFETY_REJECT"
+      ],
+      "stage": "transport",
+      "step": 115,
+      "violating_physics_steps": 0.0
+    },
+    {
+      "executed_scale": 0.0,
+      "key": "offset_spine-5-swap",
+      "max_joint_error_rad": 0.12094135668023334,
+      "safety_codes": [
+        "OBJECT_CLEARANCE",
+        "OBJECT_CLEARANCE",
+        "OBJECT_CLEARANCE",
+        "OBJECT_CLEARANCE",
+        "OBJECT_CLEARANCE",
+        "SAFETY_REJECT"
+      ],
+      "stage": "lift",
+      "step": 70,
+      "violating_physics_steps": 0.0
+    },
+    {
+      "executed_scale": 1.0,
+      "key": "offset_spine-6-swap",
+      "max_joint_error_rad": 0.12008820196552161,
+      "safety_codes": [],
+      "stage": "descend",
+      "step": 18,
+      "violating_physics_steps": 0.0
+    }
+  ],
+  "camera_reads": 129,
+  "contact_stops": [
+    {
+      "key": "upper_shelf-3-base",
+      "step": 73,
+      "violating_substeps": 4.0,
+      "worst": {
+        "arm": "left",
+        "depth_m": 3.314454122656945e-05,
+        "link": "panda_leftfinger",
+        "other": "block_1",
+        "permitted_grasp": false,
+        "tolerance_m": 1e-05
+      }
+    },
+    {
+      "key": "upper_shelf-7-base",
+      "step": 72,
+      "violating_substeps": 1.0,
+      "worst": {
+        "arm": "left",
+        "depth_m": 1.4081009105675332e-05,
+        "link": "panda_leftfinger",
+        "other": "block_3",
+        "permitted_grasp": false,
+        "tolerance_m": 1e-05
+      }
+    }
+  ],
+  "matched": 96,
+  "steps": 21994
+}
