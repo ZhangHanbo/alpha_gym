@@ -1,6 +1,6 @@
 # Data engine research map · 2026-12-20
 
-Can decision-level supervision improve closed-loop manipulation under scene shift at equal acquisition cost? The target is a reproducible robotics result. The current ten training parents support feasibility studies only. No transfer, hardware or publication claim follows from a passing software test.
+Can decision-level supervision improve closed-loop manipulation under scene shift at equal acquisition cost? The target is a reproducible robotics result. The ten registered tasks include shared parents and support feasibility studies only. No transfer, hardware or publication claim follows from a passing software test.
 
 | Question | Competing explanations | Discriminating evidence | Decision |
 | --- | --- | --- | --- |
@@ -19,6 +19,28 @@ Can decision-level supervision improve closed-loop manipulation under scene shif
 
 See [literature](literature/README.md) and [operating contract](DATA_ENGINE.md).
 
-## Current decision
+## Current decision · hold E1
 
-[Q0 integrity record](experiments/engine-integrity/record.md) supports continuing the simulator audit. The first three Franka parents have distinct exact reset fingerprints across the audited roles. The release gate is optional for compatibility. Require its digest for E1. No policy selection or transfer claim is justified by these checks.
+[The original integrity run](experiments/engine-integrity/record.md) found distinct reset hashes. [The full audit](experiments/engine-audit-v2/record.md) found 791 of 792 production–research layout pairs within 2 cm. Both successful production traces exposed one identical root label. The engine blocks these data from the scene-shift pilot. Historical single-view export remains available for exploration.
+
+| Claim | Measured evidence | Next decision |
+| --- | --- | --- |
+| Q0 · physical reproducibility | [All four production trials](experiments/engine-audit-v2/record.md) replayed, including two failures. [Measurement definitions](formulation.md) | Repeat on another installation, test hidden-state substitution on each adapter and assign an independent archive custodian. |
+| Q1 · useful supervision | [Paired boundary control](experiments/engine-audit-v2/boundaries.md) showed different motion arguments with identical applied actions. [Simple predictor](experiments/engine-audit-v2/utility.md) did not beat a future-duration diagnostic. | Start with argument grounding at fixed tool order. Require a matched time-only baseline. A new label design must be frozen before any new learner result. |
+| Q2 · recovery | Two production lift failures followed non-largest pickups. [Shifted simulation](experiments/engine-audit-v2/dynamics.md) stopped on missing visual evidence in one of three trials. | Separate visual target selection, grasp retention and late re-grounding. Use randomized disturbances and sham controls on fresh trials. |
+| Q3 · transfer | [Research-only scene generator](experiments/engine-audit-v2/shift.md) produces physically separated configurations. Only three new layouts were crossed with three programs. | Register disjoint families, keep exposed development seeds out of confirmation, then run blinded multi-site evaluation after safety review. |
+
+## Revision 2 · plan before implementation
+
+[Execution order and stopping rules](experiments/engine-audit-v2/spec.md) · [ranked issues](todo.md) · [source review](literature/README.md) · [E1 design](experiments/engine-v1/spec.md).
+
+The dataset route needs evidence that an existing public learner can use these data and where it fails. The mechanism route asks whether decision boundaries help *after* holding duration, sensing, scene distribution and costs fixed. Keep these as separate publication decisions. Neither paper can infer a real-robot effect from the simulator. Advance from validity to utility to transfer only when the preceding measurement survives its controls.
+
+| Boundary | Accountable artifact | Independent check |
+| --- | --- | --- |
+| Task registry → reset | Versioned case, parent, role and reset inventory | Recreate assignments before reading outcomes. Review cross-role geometry and previous releases. |
+| Privileged planner → public controller | Freeze, implementation and provider identities, candidate costs | Replay on new resets. Substitute hidden state with public inputs fixed. |
+| Controller → recorder → evaluator | Dispatch, confirmation, next observation and native verdict | Reconcile every transition. Compare a second simulator run with the sealed journal. |
+| Evaluator → learner | Private scheduled denominator and source mapping, public training views | Verify files against an external digest. Use identical trajectories for labels and actions. |
+| Learner → study | Frozen policy identifiers and paired schedule | Count missing trials, group by parent and disclose dependence on individual seeds and families. |
+| Study → release | Replication instructions, limitations, permissions, failure catalogue | Require independent rerun and rights review before redistribution. |

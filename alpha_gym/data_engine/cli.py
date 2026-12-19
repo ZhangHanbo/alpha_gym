@@ -10,13 +10,13 @@ from pathlib import Path
 
 from .cases import PILOTS, ROLES, build_manifest
 from .datasets.export import VIEWS, export
-from .datasets.verify import verify
+from .datasets.verify import PHASE_ROLES, verify
 from .evaluation.report import discover, report
 from .execution.host import attempt
 from .harness.contracts import PROFILES
 from .harness.registry import CATALOG, registry
 from .planning.backtracking import search
-from .util import encode, read, write
+from .util import digest, encode, read, write
 
 
 def parser():
@@ -26,6 +26,36 @@ def parser():
     reset.add_argument("--task", type=int, choices=range(len(PILOTS)), required=True)
     reset.add_argument("--output", type=Path, required=True)
     reset.add_argument("--managed")
+    reset.add_argument("--production-count", type=int, help="Also audit pilot and first N production resets")
+    for name in ("cohort", "bundle", "verify-bundle", "utility", "study-plan", "study-score", "replay-audit"):
+        p = modes.add_parser(name)
+        if name == "cohort":
+            p.add_argument("roots", type=Path, nargs="+")
+            p.add_argument("--tasks", nargs="+", type=int, required=True)
+            p.add_argument("--production-count", type=int, required=True)
+            p.add_argument("--collect-count", type=int)
+            p.add_argument("--freezes", type=Path, nargs="+", default=[])
+            p.add_argument("--ancestor", nargs=2, action="append", default=[], metavar=("PATH", "PIN"))
+        if name == "bundle":
+            p.add_argument("roots", type=Path, nargs="+")
+            p.add_argument("--replays", nargs="+", type=Path, required=True)
+            p.add_argument("--within-layout", action="store_true", help="Allow restricted feasibility data")
+        if name in ("bundle", "study-plan", "study-score"):
+            p.add_argument("--cohort", type=Path, required=True)
+        if name in ("verify-bundle", "utility", "study-plan", "study-score"):
+            p.add_argument("--release", type=Path, required=True, help="Paired learner directory")
+        if name == "study-plan":
+            p.add_argument("--protocol", type=Path, required=True)
+        if name == "study-score":
+            p.add_argument("--plan", type=Path, required=True)
+            p.add_argument("--adjudications-digest", required=True)
+            p.add_argument("--outcomes", type=Path, required=True)
+        if name == "replay-audit":
+            p.add_argument("episode", type=Path)
+            p.add_argument("--check-rgb", action="store_true", help="Render each camera for exact comparison")
+        if name in ("bundle", "verify-bundle", "utility", "study-score"):
+            p.add_argument("--expected-digest", required=True)
+        p.add_argument("--output", type=Path, required=name in ("cohort", "bundle", "study-plan"))
     for name in ("manifest", "tools", "search", "collect", "verify", "report", "export", "mine", "release"):
         p = modes.add_parser(name)
         if name in ("manifest", "report", "collect"):
@@ -43,6 +73,8 @@ def parser():
         if name == "collect":
             p.add_argument("--shard", default="0/1")
             p.add_argument("--resume", action="store_true")
+            p.add_argument("--cohort", type=Path)
+            p.add_argument("--expected-digest")
             p.add_argument(
                 "--stress",
                 choices=["sensor-outage"],
@@ -60,6 +92,8 @@ def parser():
             p.add_argument("--qualification", action="store_true", help="Experimental, never trainable")
         if name in ("report", "verify", "export", "mine"):
             p.add_argument("roots", nargs="+", type=Path)
+        if name == "report":
+            p.add_argument("--phase", choices=sorted(PHASE_ROLES))
         if name == "release":
             p.add_argument("snapshot", type=Path)
         if name in ("release", "mine"):
@@ -94,7 +128,6 @@ def _collect(job):
             raise ValueError("Resume phase mismatch")
         if kwargs["lock"]:
             from .planning.backtracking import load_frozen
-            from .util import digest
 
             locked = load_frozen(
                 kwargs["lock"], int(row["id"].split("-")[0]), cached["profile"], transfer=kwargs["transfer"]
@@ -103,6 +136,8 @@ def _collect(job):
                 raise ValueError("Resume freeze mismatch")
         else:
             raise ValueError("Only frozen jobs may resume")
+        if kwargs.get("expected_reset") and cached["reset"] != kwargs["expected_reset"]:
+            raise ValueError("Resume reset mismatch")
         return cached
     return attempt(row, folder, **kwargs)
 
@@ -119,6 +154,21 @@ def collect(args, options):
         raise ValueError("Do not override a frozen program")
     batch = build_manifest(args.role)
     task = [r for r in batch["records"] if int(r["id"][:2]) == args.task]
+    if args.cohort or args.expected_digest:
+        from .datasets.cohort import checked
+        from .planning.backtracking import load_frozen
+
+        if not args.cohort or not args.expected_digest or not args.frozen or args.role != "production":
+            raise ValueError("Cohort collection requires frozen production and an independent pin")
+        cohort = checked(read(args.cohort), args.expected_digest)
+        lock = load_frozen(args.frozen, args.task, args.profile)
+        if cohort["profile"] != args.profile or cohort["freezes"].get(str(args.task)) != digest(lock):
+            raise ValueError("Unscheduled freeze or profile")
+        scheduled = set(cohort["scheduled"])
+        task = [r for r in task if r["id"] in scheduled]
+        if not task or any(digest(r) != cohort["inventory"][r["id"]]["assignment"] for r in task):
+            raise ValueError("Changed collection schedule")
+        batch = dict(batch, records=task, sha256=digest(task), cohort_digest=args.expected_digest)
     opts = dict(
         **options,
         managed=args.managed,
@@ -136,6 +186,11 @@ def collect(args, options):
     if path.exists() and read(path) != batch:
         raise ValueError("Manifest changed")
     write(path, batch)
+    if args.cohort:
+        jobs = [
+            (r, folder, dict(kw, expected_reset=cohort["inventory"][r["id"]]["reset"]), resume)
+            for r, folder, kw, resume in jobs
+        ]
     if args.workers == 1:
         results = list(map(_collect, jobs))
     else:
@@ -147,13 +202,79 @@ def collect(args, options):
 def main(argv=None):
     args = parser().parse_args(argv)
     command = args.command
-    data: object
+    data: dict
     if command == "audit-resets":
         from .datasets.splits import reset_inventory
 
-        print(encode(reset_inventory(args.task, args.output, args.managed)))
+        print(
+            encode(
+                reset_inventory(args.task, args.output, args.managed, production_count=args.production_count)
+            )
+        )
         return 0
-    if command in ("collect", "search", "tools"):
+    if command == "cohort":
+        from .datasets.cohort import cohort
+
+        if args.output.exists() or args.output.is_symlink():
+            raise FileExistsError(args.output)
+        data = cohort(
+            discover(args.roots, include_resets=True),
+            args.tasks,
+            args.production_count,
+            collect_count=args.collect_count,
+            freezes=args.freezes,
+            ancestors=args.ancestor,
+        )
+        print(encode(dict(digest=data["digest"], scope=data["scope"], scheduled=len(data["scheduled"]))))
+    elif command == "bundle":
+        from .datasets.bundle import bundle
+
+        summary = bundle(
+            discover(args.roots),
+            args.output,
+            read(args.cohort),
+            expected_digest=args.expected_digest,
+            within_layout=args.within_layout,
+            replays=args.replays,
+        )
+        print(encode(summary))
+        return 0
+    elif command == "verify-bundle":
+        from .datasets.bundle import verify_bundle
+
+        manifest = verify_bundle(args.release, expected_digest=args.expected_digest)
+        data = {k: v for k, v in manifest.items() if k != "files"}
+    elif command == "utility":
+        from .evaluation.utility import utility
+
+        data = utility(args.release, expected_digest=args.expected_digest)
+    elif command == "study-plan":
+        from .evaluation.paired import linked_schedule
+
+        if args.output.exists() or args.output.is_symlink():
+            raise FileExistsError(args.output)
+        data = linked_schedule(read(args.protocol), read(args.cohort), args.release)
+        print(encode(dict(digest=data["digest"], scheduled=len(data["slots"]))))
+    elif command == "study-score":
+        from .evaluation.paired import score_study
+
+        data = score_study(
+            read(args.plan),
+            read(args.cohort),
+            args.release,
+            args.outcomes,
+            expected_digest=args.expected_digest,
+            adjudications_digest=args.adjudications_digest,
+        )
+    elif command == "replay-audit":
+        from .evaluation.replay import replay_audit
+
+        audit = replay_audit(args.episode, check_rgb=args.check_rgb)
+        if args.output:
+            write(args.output, audit)
+        print(encode(audit))
+        return int(not audit["matched"])
+    elif command in ("collect", "search", "tools"):
         options = dict(profile=args.profile, models=read(args.models) if args.models else {})
         if command == "collect":
             results = collect(args, options)
@@ -198,7 +319,7 @@ def main(argv=None):
             print(encode(summary))
             return 0
         if command == "report":
-            data = report(paths, args.role, args.profile)
+            data = report(paths, args.role, args.profile, phase=args.phase)
         else:
             from .evaluation.skills import mine
 

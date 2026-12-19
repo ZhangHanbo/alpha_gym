@@ -11,29 +11,46 @@ from ..harness.contracts import PROFILES, STATUSES
 from ..recording import sha
 from ..util import digest, read, rows
 
+FROZEN_PHASES = {"collection", "transfer", "test", "stress"}
+PHASE_ROLES = {
+    "pilot": {"pilot"},
+    "diagnostic": {"pilot", "search", "validation"},
+    "search": {"search"},
+    "validation": {"validation"},
+    "collection": {"pilot", "production"},
+    "transfer": {"pilot", "research_test"},
+    "test": {"research_test"},
+    "stress": {"pilot"},
+}
+
 
 def require(condition, reason):
     if not condition:
         raise ValueError(reason)
 
 
-def _read(path):
-    return list(rows(path, partial=True)) if path.exists() else []
+def _read(path, *, interrupted=False):
+    return list(rows(path, partial=interrupted)) if path.exists() else []
 
 
 def partial(folder):
     """Only the confirmed prefix is readable after interruption. Never retry a pending action."""
     path = Path(folder)
-    sent = _read(path / "private/dispatch.jsonl")
-    confirmed = _read(path / "public/actions.jsonl")
-    effects = _read(path / "private/effects.jsonl")
-    observations = _read(path / "public/observations.jsonl")
-    steps = min(len(confirmed), len(effects), max(0, len(observations) - 1))
+
+    def count(name):
+        return len(_read(path / name, interrupted=True))
+
+    sent = count("private/dispatch.jsonl")
+    steps = min(
+        count("public/actions.jsonl"),
+        count("private/effects.jsonl"),
+        max(0, count("public/observations.jsonl") - 1),
+    )
     return dict(
         status="partial",
         confirmed=steps,
-        uncertain_step=steps if len(sent) > steps else None,
-        pending_calls=len(_read(path / "public/calls.jsonl")) - len(_read(path / "public/receipts.jsonl")),
+        uncertain_step=steps if sent > steps else None,
+        pending_calls=count("public/calls.jsonl") - count("public/receipts.jsonl"),
     )
 
 
@@ -43,6 +60,35 @@ def _artifact(folder, ref):
     path = folder / name
     require(not path.is_symlink() and sha(path) == ref["sha256"], f"Corrupt artifact {name}")
     return path
+
+
+def _native_verdict(private, result, effects):
+    """Action i and effect i correspond to the *next* observed world i+1."""
+    n = 0
+    for world in rows(private / "world.jsonl"):
+        require(type(world["step"]) is int and world["step"] == n <= len(effects), "World clock gap")
+        if n == 0:
+            require(world["success"] is None or world["success"] is False, "Invalid reset verdict")
+        else:
+            effect = effects[n - 1]
+            require(
+                type(effect["success"]) is bool and effect["success"] is world["success"],
+                "Native world verdict mismatch",
+            )
+            require(
+                type(effect["terminated"]) is bool and type(effect["truncated"]) is bool,
+                "Invalid native termination",
+            )
+            require(
+                n == len(effects) or not (effect["terminated"] or effect["truncated"]), "Motion past terminal"
+            )
+        n += 1
+    require(n == len(effects) + 1, "Incomplete private states")
+    require(result["success"] is bool(effects and effects[-1]["success"]), "Native verdict mismatch")
+    # Early exploratory v1 records omitted both summary flags. Frozen runs always record them.
+    if result["phase"] in FROZEN_PHASES or "terminated" in result or "truncated" in result:
+        for flag in ("terminated", "truncated"):
+            require(result.get(flag) is bool(effects and effects[-1][flag]), "Native termination mismatch")
 
 
 def verify(directory):
@@ -70,25 +116,34 @@ def verify(directory):
         and result["profile"] == profile
         and result["case"] == row["id"]
         and result["reset"] == audit["physical_digest"]
-        and (not result["qualified"] or audit["safe"]),
+        and type(result["qualified"]) is bool
+        and type(result.get("public_only", False)) is bool
+        and type(audit["safe"]) is bool
+        and (not result["qualified"] or audit["safe"])
+        and isinstance(result["reset"], str)
+        and result["reset"],
         "Unverified case identity",
     )
     program = read(public / "program.json")
     phase = result["phase"]
-    frozen_roles = {
-        "collection": {"pilot", "production"},
-        "transfer": {"pilot", "research_test"},
-        "test": {"research_test"},
-        "stress": {"pilot"},
-    }
+    if "schema" not in metadata and "phase" not in metadata:
+        # Legacy mining traces used their role as the phase. Never accept a lock here.
+        require(phase == row["role"] and phase not in FROZEN_PHASES, "Invalid legacy phase")
+    else:
+        require(
+            metadata.get("schema") == "alpha_gym.tamp/v1"
+            and phase == metadata.get("phase")
+            and row["role"] in PHASE_ROLES.get(phase, ()),
+            "Invalid episode phase",
+        )
     frozen = private / "frozen.json"
-    if phase in frozen_roles or result.get("freeze_digest") or frozen.exists():
+    if phase in FROZEN_PHASES or result.get("freeze_digest") or frozen.exists():
         from ..planning.backtracking import validate_frozen
 
+        require(isinstance(audit.get("fingerprint"), str) and audit["fingerprint"], "Missing frozen layout")
+
         require(
-            row["role"] in frozen_roles.get(phase, ())
-            and result.get("public_only")
-            and phase == metadata["phase"],
+            phase in FROZEN_PHASES and result.get("public_only") is True,
             "Invalid collection phase",
         )
         require(frozen.is_file() and result.get("freeze_digest"), "Missing frozen evidence")
@@ -117,24 +172,29 @@ def verify(directory):
     actions = _read(public / "actions.jsonl")
     effects = _read(private / "effects.jsonl")
     steps = result["steps"]
+    require(type(steps) is int and type(result["calls"]) is int, "Invalid episode counts")
     require(
         len(actions) == len(effects) == steps and _read(private / "dispatch.jsonl") == actions,
         "Mismatch between requested and confirmed actions",
     )
     frames = _read(public / "observations.jsonl")
     require(len(frames) == steps + 1, "Expected T+1 frames")
-    n = 0
-    for world in rows(private / "world.jsonl"):
-        require(world["step"] == n, "World clock gap")
-        n += 1
-    require(n == steps + 1, "Incomplete private states")
+    _native_verdict(private, result, effects)
     from ..execution.observations import CAMERAS, proprioception
 
     cameras = set(CAMERAS[case.env_id])
     for i, obs in enumerate(frames):
         require(
-            obs["step"] == i and set(obs) == {"step", "time_ns", "frame", "proprioception", "instruction"},
+            type(obs["step"]) is int
+            and obs["step"] == i
+            and set(obs) == {"step", "time_ns", "frame", "proprioception", "instruction"},
             "Invalid public observation",
+        )
+        require(
+            obs["frame"]["file"] == f"rgb-{i:06d}.npz"
+            and type(obs["time_ns"]) is int
+            and (not i or obs["time_ns"] >= frames[i - 1]["time_ns"]),
+            "Invalid RGB frame identity or clock",
         )
         with np.load(_artifact(public, obs["frame"]), allow_pickle=False) as images:
             names = set(images.files)
@@ -167,7 +227,7 @@ def verify(directory):
     receipts = list(rows(public / "receipts.jsonl"))
     ends = {r["call_id"]: r for r in receipts}
     require(len(receipts) == len(ends), "Duplicate receipt")
-    sibling_end = {}
+    sibling_end: dict[str | None, int] = {}
     require(len(calls) == len(ends) == result["calls"], "Unmatched calls")
     seen: dict = {}
     for call in calls:
@@ -237,14 +297,15 @@ def verify(directory):
         }
         require(
             payload.size == dimension[case.env_id]
+            and payload.dtype.kind in "fiu"
             and np.isfinite(payload).all()
+            and type(action["step"]) is int
+            and type(effect["step"]) is int
             and seen[owner]["start_step"] <= i < ends[owner]["end_step"]
             and action["step"] == effect["step"] == i
             and action["contract"] == catalog["contract"],
             "Invalid native action",
         )
-        require(i == steps - 1 or not (effect["terminated"] or effect["truncated"]), "Motion past terminal")
-    require(result["success"] == bool(effects and effects[-1]["success"]), "Native verdict mismatch")
     return result
 
 

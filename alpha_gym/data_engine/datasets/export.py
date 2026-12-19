@@ -155,6 +155,8 @@ def _assemble(episodes, output, view, profile, diagnostic, inventory):
         profile=profile,
         view=view,
         diagnostic=diagnostic,
+        audit_scope="exact_splits" if inventory is not None else "supplied_roots_only",
+        paired_study_eligible=False,
         roles=sorted(roles),
         episodes=len(manifest),
         samples=count,
