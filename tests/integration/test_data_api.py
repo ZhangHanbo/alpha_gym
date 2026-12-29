@@ -111,6 +111,15 @@ def api(tmp_path):
             thread.join()
 
 
+def test_absent_query_is_empty_but_nonempty_fields_stay_strict(api):
+    expected = api.request("catalog?refresh=0")["episodes"]
+    assert expected
+    for path in ("catalog", "catalog?"):
+        assert api.request(path)["episodes"] == expected
+    for query in ("refresh", "refresh=", "&", "refresh=1&", "refresh=0&refresh=1"):
+        assert "error" in api.request("catalog?" + query, status=400)
+
+
 def test_browse_public_private_and_release(api):
     path = "episodes/" + api.ids["raw"]
     copy = "episodes/" + api.ids["export"]
