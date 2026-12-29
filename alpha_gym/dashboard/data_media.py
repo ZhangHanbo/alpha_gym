@@ -26,7 +26,19 @@ def checked(path: Path) -> Path:
 @contextmanager
 def artifact(folder: Path, ref: dict):
     name = ref.get("file")
-    if not isinstance(name, str) or Path(name).name != name or "\\" in name or not name.endswith(".npz"):
+    if name == "cameras.zarr":
+        from alpha_gym.collection.recording.frames import load_frame
+
+        if folder.resolve() != folder:
+            raise ValueError("Indirect paths are not allowed.")
+        yield load_frame(folder, ref)
+        return
+    if (
+        not isinstance(name, str)
+        or Path(name).name != name
+        or "\\" in name
+        or not name.endswith((".npz", ".dz"))
+    ):
         raise ValueError("Invalid artifact reference.")
     path = checked(folder / name)
     if path.stat().st_size > _MAX_BYTES:
@@ -34,6 +46,11 @@ def artifact(folder: Path, ref: dict):
     raw = path.read_bytes()
     if hashlib.sha256(raw).hexdigest() != ref.get("sha256"):
         raise ValueError(f"Checksum mismatch for {name}.")
+    if name.endswith(".dz"):
+        from alpha_gym.collection.recording.depth import decode_observation
+
+        yield decode_observation(raw)
+        return
     try:
         buf = io.BytesIO(raw)
         with zipfile.ZipFile(buf) as archive:

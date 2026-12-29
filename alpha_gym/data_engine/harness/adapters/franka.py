@@ -290,7 +290,10 @@ class Franka:
                 else:
                     block = max(eligible, key=lambda b: b["xy"][0] * sign)
                 target = (np.array(scene["pads"][destination]) + offset).tolist()
-                if compare_plans and kind == "any":
+                # With calibrated depth, compare reachable grasps in joint
+                # space. The edge block may require a long swing. Retain
+                # the historical single-choice composite policy for RGB.
+                if kind == "any" and (compare_plans or self.ctx.profile == "robot_rgbd"):
                     direct = [b for b in eligible if sign * b["xy"][0] >= -0.03]
                     if direct:
                         result = self._cheapest_direct(direct, target, dest_arm)

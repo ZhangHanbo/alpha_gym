@@ -11,8 +11,6 @@ from typing import Any
 
 import numpy as np
 import pyarrow.parquet as pq
-import torch
-from torch.utils.data import DataLoader, DistributedSampler
 
 from alpha_gym.benchmarks.franka_dual_pnp_compose.dataset import audit_motor_parameter_domain
 from alpha_gym.benchmarks.franka_dual_pnp_compose.format import (
@@ -25,10 +23,6 @@ from alpha_gym.benchmarks.franka_dual_pnp_compose.format import (
     sha256_file,
     shard_file_checksums,
     validate_trajectory_state_header,
-)
-from alpha_gym.benchmarks.franka_dual_pnp_compose.loader import (
-    DualFrankaSampleDataset,
-    collate_policy_batch,
 )
 from alpha_gym.benchmarks.franka_dual_pnp_compose.normalization import training_normalizer
 from alpha_gym.benchmarks.franka_dual_pnp_compose.npz import CachedNpzArchive
@@ -94,6 +88,15 @@ def _composition1000(root: Path, episodes: list[dict[str, Any]]) -> dict[str, An
 
 
 def _loader_audit(root: Path) -> dict[str, Any]:
+    # Reading float32 labels does not require the optional learning runtime.
+    import torch
+    from torch.utils.data import DataLoader, DistributedSampler
+
+    from alpha_gym.benchmarks.franka_dual_pnp_compose.loader import (
+        DualFrankaSampleDataset,
+        collate_policy_batch,
+    )
+
     dataset = DualFrankaSampleDataset(root, audit_all=True)
     batch_size = min(8, len(dataset))
     serial = DataLoader(

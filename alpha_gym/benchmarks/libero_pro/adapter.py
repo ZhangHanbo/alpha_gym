@@ -15,6 +15,7 @@ from zipfile import ZipFile
 
 import numpy as np
 
+from alpha_gym.benchmarks import libero_reset
 from alpha_gym.benchmarks.libero_assets import check_checkout, check_files
 from alpha_gym.core.contracts import ActionSpec, EnvCapabilities, Frame, Info, Observation, Transition
 
@@ -318,7 +319,10 @@ class _LiberoPro:
             if not 0 <= seed < 2**32:
                 raise ValueError("LIBERO-Pro requires a seed in [0, 2**32)")
             self._native.seed(seed)
-        _native_reset(self._native)
+        if self._state is None and libero_reset.selected(self):
+            libero_reset.reset_training(self._native)
+        else:
+            _native_reset(self._native)
         if self._state is not None:
             self._native.set_init_state(self._state.copy())
         else:

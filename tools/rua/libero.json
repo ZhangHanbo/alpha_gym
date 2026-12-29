@@ -1,0 +1,23 @@
+{
+  "schema": "alpha_gym.rua.campaign/v1",
+  "jobs": [
+    {
+      "task": "libero_classic/libero_object/2",
+      "batch_size": 6,
+      "first_slot": 500,
+      "workers": 2
+    },
+    {
+      "task": "libero_pro/libero_object_lan/4",
+      "batch_size": 6,
+      "first_slot": 500,
+      "workers": 2
+    },
+    {
+      "task": "libero_classic/libero_10/0",
+      "batch_size": 6,
+      "first_slot": 500,
+      "workers": 2
+    }
+  ]
+}

@@ -1,0 +1,488 @@
+{
+  "benchmark_rgb": {
+    "baseline": {
+      "actions": 433,
+      "calls": {
+        "locate": 8,
+        "move_to_pose": 20,
+        "set_gripper": 8
+      },
+      "dataset": {
+        "bytes": 10298745,
+        "decisions": 36,
+        "episodes": 4,
+        "profile": "benchmark_rgb",
+        "published": false,
+        "segments": 28,
+        "sha256": "6c16c66b8aa13f2bc0b7639b094368a6b7d3edf9b04aa6b7157a419a543f8df9",
+        "steps": 433
+      },
+      "frames": 437,
+      "outcomes": {
+        "expert": {
+          "successes": 4,
+          "total": 4,
+          "wilson95": [
+            0.51011,
+            1.0
+          ]
+        },
+        "paired": {
+          "successes": 4,
+          "total": 4,
+          "wilson95": [
+            0.51011,
+            1.0
+          ]
+        },
+        "public": {
+          "successes": 4,
+          "total": 4,
+          "wilson95": [
+            0.51011,
+            1.0
+          ]
+        }
+      },
+      "pairs": [
+        {
+          "expert": {
+            "active_s": 3.7,
+            "excluded_steps": 0,
+            "idle_steps": 0,
+            "seconds": 3.7,
+            "steps": 74
+          },
+          "operations": 1,
+          "public": {
+            "active_s": 5.45,
+            "excluded_steps": 0,
+            "idle_steps": 1,
+            "seconds": 5.5,
+            "steps": 110
+          },
+          "slot": 1
+        },
+        {
+          "expert": {
+            "active_s": 4.1,
+            "excluded_steps": 0,
+            "idle_steps": 0,
+            "seconds": 4.1,
+            "steps": 82
+          },
+          "operations": 1,
+          "public": {
+            "active_s": 5.4,
+            "excluded_steps": 0,
+            "idle_steps": 1,
+            "seconds": 5.45,
+            "steps": 109
+          },
+          "slot": 2
+        },
+        {
+          "expert": {
+            "active_s": 3.7,
+            "excluded_steps": 0,
+            "idle_steps": 0,
+            "seconds": 3.7,
+            "steps": 74
+          },
+          "operations": 1,
+          "public": {
+            "active_s": 5.3,
+            "excluded_steps": 0,
+            "idle_steps": 1,
+            "seconds": 5.35,
+            "steps": 107
+          },
+          "slot": 3
+        },
+        {
+          "expert": {
+            "active_s": 3.55,
+            "excluded_steps": 0,
+            "idle_steps": 0,
+            "seconds": 3.55,
+            "steps": 71
+          },
+          "operations": 1,
+          "public": {
+            "active_s": 5.3,
+            "excluded_steps": 0,
+            "idle_steps": 1,
+            "seconds": 5.35,
+            "steps": 107
+          },
+          "slot": 4
+        }
+      ],
+      "task": "libero_classic/libero_goal/8"
+    },
+    "extended": {
+      "actions": 10880,
+      "calls": {
+        "carry": 61,
+        "locate": 127,
+        "move_to_pose": 478,
+        "set_gripper": 122
+      },
+      "dataset": {
+        "bytes": 233800544,
+        "decisions": 65,
+        "episodes": 4,
+        "profile": "benchmark_rgb",
+        "published": false,
+        "segments": 600,
+        "sha256": "38af8a392868dc736972c76f12b1823de214a9d183e19d5ff9150fb6a6d785df",
+        "steps": 10880
+      },
+      "frames": 10884,
+      "outcomes": {
+        "expert": {
+          "successes": 4,
+          "total": 4,
+          "wilson95": [
+            0.51011,
+            1.0
+          ]
+        },
+        "paired": {
+          "successes": 4,
+          "total": 4,
+          "wilson95": [
+            0.51011,
+            1.0
+          ]
+        },
+        "public": {
+          "successes": 4,
+          "total": 4,
+          "wilson95": [
+            0.51011,
+            1.0
+          ]
+        }
+      },
+      "pairs": [
+        {
+          "expert": {
+            "active_s": 69.65,
+            "excluded_steps": 0,
+            "idle_steps": 0,
+            "seconds": 69.65,
+            "steps": 1393
+          },
+          "operations": 15,
+          "public": {
+            "active_s": 133.9,
+            "excluded_steps": 0,
+            "idle_steps": 0,
+            "seconds": 133.9,
+            "steps": 2678
+          },
+          "slot": 1
+        },
+        {
+          "expert": {
+            "active_s": 69.55,
+            "excluded_steps": 0,
+            "idle_steps": 0,
+            "seconds": 69.55,
+            "steps": 1391
+          },
+          "operations": 15,
+          "public": {
+            "active_s": 134.2,
+            "excluded_steps": 0,
+            "idle_steps": 0,
+            "seconds": 134.2,
+            "steps": 2684
+          },
+          "slot": 2
+        },
+        {
+          "expert": {
+            "active_s": 68.2,
+            "excluded_steps": 0,
+            "idle_steps": 0,
+            "seconds": 68.2,
+            "steps": 1364
+          },
+          "operations": 15,
+          "public": {
+            "active_s": 134.5,
+            "excluded_steps": 0,
+            "idle_steps": 0,
+            "seconds": 134.5,
+            "steps": 2690
+          },
+          "slot": 3
+        },
+        {
+          "expert": {
+            "active_s": 70.65,
+            "excluded_steps": 0,
+            "idle_steps": 0,
+            "seconds": 70.65,
+            "steps": 1413
+          },
+          "operations": 15,
+          "public": {
+            "active_s": 134.35,
+            "excluded_steps": 141,
+            "idle_steps": 0,
+            "seconds": 141.4,
+            "steps": 2828
+          },
+          "slot": 4
+        }
+      ],
+      "task": "libero_classic/libero_goal/8@service"
+    }
+  },
+  "robot_rgbd": {
+    "baseline": {
+      "actions": 433,
+      "calls": {
+        "locate": 8,
+        "move_to_pose": 20,
+        "set_gripper": 8
+      },
+      "dataset": {
+        "bytes": 11350687,
+        "decisions": 36,
+        "episodes": 4,
+        "profile": "robot_rgbd",
+        "published": false,
+        "segments": 28,
+        "sha256": "707f0ac8625a11448a274349f69298e69089a4b1444eda4f43d06d7868d55eac",
+        "steps": 433
+      },
+      "frames": 437,
+      "outcomes": {
+        "expert": {
+          "successes": 4,
+          "total": 4,
+          "wilson95": [
+            0.51011,
+            1.0
+          ]
+        },
+        "paired": {
+          "successes": 4,
+          "total": 4,
+          "wilson95": [
+            0.51011,
+            1.0
+          ]
+        },
+        "public": {
+          "successes": 4,
+          "total": 4,
+          "wilson95": [
+            0.51011,
+            1.0
+          ]
+        }
+      },
+      "pairs": [
+        {
+          "expert": {
+            "active_s": 3.7,
+            "excluded_steps": 0,
+            "idle_steps": 0,
+            "seconds": 3.7,
+            "steps": 74
+          },
+          "operations": 1,
+          "public": {
+            "active_s": 5.45,
+            "excluded_steps": 0,
+            "idle_steps": 1,
+            "seconds": 5.5,
+            "steps": 110
+          },
+          "slot": 1
+        },
+        {
+          "expert": {
+            "active_s": 4.1,
+            "excluded_steps": 0,
+            "idle_steps": 0,
+            "seconds": 4.1,
+            "steps": 82
+          },
+          "operations": 1,
+          "public": {
+            "active_s": 5.4,
+            "excluded_steps": 0,
+            "idle_steps": 1,
+            "seconds": 5.45,
+            "steps": 109
+          },
+          "slot": 2
+        },
+        {
+          "expert": {
+            "active_s": 3.7,
+            "excluded_steps": 0,
+            "idle_steps": 0,
+            "seconds": 3.7,
+            "steps": 74
+          },
+          "operations": 1,
+          "public": {
+            "active_s": 5.3,
+            "excluded_steps": 0,
+            "idle_steps": 1,
+            "seconds": 5.35,
+            "steps": 107
+          },
+          "slot": 3
+        },
+        {
+          "expert": {
+            "active_s": 3.55,
+            "excluded_steps": 0,
+            "idle_steps": 0,
+            "seconds": 3.55,
+            "steps": 71
+          },
+          "operations": 1,
+          "public": {
+            "active_s": 5.3,
+            "excluded_steps": 0,
+            "idle_steps": 1,
+            "seconds": 5.35,
+            "steps": 107
+          },
+          "slot": 4
+        }
+      ],
+      "task": "libero_classic/libero_goal/8"
+    },
+    "extended": {
+      "actions": 10672,
+      "calls": {
+        "carry": 60,
+        "locate": 124,
+        "move_to_pose": 471,
+        "set_gripper": 120
+      },
+      "dataset": {
+        "bytes": 245128246,
+        "decisions": 64,
+        "episodes": 4,
+        "profile": "robot_rgbd",
+        "published": false,
+        "segments": 591,
+        "sha256": "5465f41208937e007896674188aa59655e77dd1398208eafa4f36204eb0f43d3",
+        "steps": 10672
+      },
+      "frames": 10676,
+      "outcomes": {
+        "expert": {
+          "successes": 4,
+          "total": 4,
+          "wilson95": [
+            0.51011,
+            1.0
+          ]
+        },
+        "paired": {
+          "successes": 4,
+          "total": 4,
+          "wilson95": [
+            0.51011,
+            1.0
+          ]
+        },
+        "public": {
+          "successes": 4,
+          "total": 4,
+          "wilson95": [
+            0.51011,
+            1.0
+          ]
+        }
+      },
+      "pairs": [
+        {
+          "expert": {
+            "active_s": 69.65,
+            "excluded_steps": 0,
+            "idle_steps": 0,
+            "seconds": 69.65,
+            "steps": 1393
+          },
+          "operations": 15,
+          "public": {
+            "active_s": 132.25,
+            "excluded_steps": 0,
+            "idle_steps": 0,
+            "seconds": 132.25,
+            "steps": 2645
+          },
+          "slot": 1
+        },
+        {
+          "expert": {
+            "active_s": 69.55,
+            "excluded_steps": 0,
+            "idle_steps": 0,
+            "seconds": 69.55,
+            "steps": 1391
+          },
+          "operations": 15,
+          "public": {
+            "active_s": 132.95,
+            "excluded_steps": 0,
+            "idle_steps": 0,
+            "seconds": 132.95,
+            "steps": 2659
+          },
+          "slot": 2
+        },
+        {
+          "expert": {
+            "active_s": 68.2,
+            "excluded_steps": 0,
+            "idle_steps": 0,
+            "seconds": 68.2,
+            "steps": 1364
+          },
+          "operations": 15,
+          "public": {
+            "active_s": 134.05,
+            "excluded_steps": 0,
+            "idle_steps": 0,
+            "seconds": 134.05,
+            "steps": 2681
+          },
+          "slot": 3
+        },
+        {
+          "expert": {
+            "active_s": 70.65,
+            "excluded_steps": 0,
+            "idle_steps": 0,
+            "seconds": 70.65,
+            "steps": 1413
+          },
+          "operations": 15,
+          "public": {
+            "active_s": 134.35,
+            "excluded_steps": 0,
+            "idle_steps": 0,
+            "seconds": 134.35,
+            "steps": 2687
+          },
+          "slot": 4
+        }
+      ],
+      "task": "libero_classic/libero_goal/8@service"
+    }
+  }
+}

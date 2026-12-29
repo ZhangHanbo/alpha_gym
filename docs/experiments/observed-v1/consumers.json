@@ -1,0 +1,222 @@
+{
+  "cohorts": {
+    "case-one": {
+      "controls": 108,
+      "dataset": {
+        "bytes": 2799959,
+        "decisions": 9,
+        "episodes": 1,
+        "profile": "robot_rgbd",
+        "published": false,
+        "segments": 7,
+        "sha256": "9b8fd972d265db90b1f8229e2848d94f6b864e3e1e8a635b5038d34438eb1f7d",
+        "steps": 108
+      },
+      "dimensions": [
+        7
+      ],
+      "rigo": {
+        "decisions": 9,
+        "depth_mm": 18,
+        "rgb": 18,
+        "sha256": "12a04ce60e9f4252b6661931e9db6e4a2e576f132153e7f8e8e9576cf9500ea6"
+      },
+      "torch": {
+        "controls": 108,
+        "max_cast_error": 2.8610229629855155e-08,
+        "native_dtypes": [
+          "float64"
+        ],
+        "slots": 176,
+        "windows": 11
+      }
+    },
+    "kitchen-short-rgb": {
+      "controls": 463,
+      "dataset": {
+        "bytes": 49098178,
+        "decisions": 4,
+        "episodes": 4,
+        "profile": "benchmark_rgb",
+        "published": false,
+        "segments": 16,
+        "sha256": "ca80611e6608257c0f3bbab13897d495a95aab2b3ef337cdaa5531d2b98e7810",
+        "steps": 463
+      },
+      "dimensions": [
+        12
+      ],
+      "rigo": {
+        "decisions": 4,
+        "depth_mm": 0,
+        "rgb": 12,
+        "sha256": "fe5f03eafe020d15af947808941a336de9ed1b42d5ed883d73cd28027140ebad"
+      },
+      "torch": {
+        "controls": 463,
+        "max_cast_error": 0.0,
+        "native_dtypes": [
+          "float32"
+        ],
+        "slots": 560,
+        "windows": 35
+      }
+    },
+    "kitchen-short-rgbd": {
+      "controls": 466,
+      "dataset": {
+        "bytes": 54031981,
+        "decisions": 4,
+        "episodes": 4,
+        "profile": "robot_rgbd",
+        "published": false,
+        "segments": 16,
+        "sha256": "8846ffd607597bd12935be991c5d226cf6968beb7e5df422e2f47f3fe6871867",
+        "steps": 466
+      },
+      "dimensions": [
+        12
+      ],
+      "rigo": {
+        "decisions": 4,
+        "depth_mm": 12,
+        "rgb": 12,
+        "sha256": "8f96b8b87246e4ef24b255b159ba1afb42eb190d466ace99e187ea5ab63a8a28"
+      },
+      "torch": {
+        "controls": 466,
+        "max_cast_error": 0.0,
+        "native_dtypes": [
+          "float32"
+        ],
+        "slots": 528,
+        "windows": 33
+      }
+    },
+    "long-rgb": {
+      "controls": 10880,
+      "dataset": {
+        "bytes": 233800544,
+        "decisions": 65,
+        "episodes": 4,
+        "profile": "benchmark_rgb",
+        "published": false,
+        "segments": 600,
+        "sha256": "38af8a392868dc736972c76f12b1823de214a9d183e19d5ff9150fb6a6d785df",
+        "steps": 10880
+      },
+      "dimensions": [
+        7
+      ],
+      "rigo": {
+        "decisions": 65,
+        "depth_mm": 0,
+        "rgb": 130,
+        "sha256": "ecde2551046033ed6dc4486a19a32481918d15001a15e0f0d93621b6cde4f9db"
+      },
+      "torch": {
+        "controls": 10880,
+        "max_cast_error": 2.9707087456642967e-08,
+        "native_dtypes": [
+          "float64"
+        ],
+        "slots": 15840,
+        "windows": 990
+      }
+    },
+    "long-rgbd": {
+      "controls": 10672,
+      "dataset": {
+        "bytes": 245128246,
+        "decisions": 64,
+        "episodes": 4,
+        "profile": "robot_rgbd",
+        "published": false,
+        "segments": 591,
+        "sha256": "5465f41208937e007896674188aa59655e77dd1398208eafa4f36204eb0f43d3",
+        "steps": 10672
+      },
+      "dimensions": [
+        7
+      ],
+      "rigo": {
+        "decisions": 64,
+        "depth_mm": 128,
+        "rgb": 128,
+        "sha256": "abc250d569545cefd842276718a47183753fd44a01bc6b0c39fe413d05835809"
+      },
+      "torch": {
+        "controls": 10672,
+        "max_cast_error": 2.977561397443651e-08,
+        "native_dtypes": [
+          "float64"
+        ],
+        "slots": 15520,
+        "windows": 970
+      }
+    },
+    "short-rgb": {
+      "controls": 433,
+      "dataset": {
+        "bytes": 10298745,
+        "decisions": 36,
+        "episodes": 4,
+        "profile": "benchmark_rgb",
+        "published": false,
+        "segments": 28,
+        "sha256": "6c16c66b8aa13f2bc0b7639b094368a6b7d3edf9b04aa6b7157a419a543f8df9",
+        "steps": 433
+      },
+      "dimensions": [
+        7
+      ],
+      "rigo": {
+        "decisions": 36,
+        "depth_mm": 0,
+        "rgb": 72,
+        "sha256": "342dbcd95745c750a85f03589388c5902fd9aec59c7b537d009304becfb84962"
+      },
+      "torch": {
+        "controls": 433,
+        "max_cast_error": 2.8610229629855155e-08,
+        "native_dtypes": [
+          "float64"
+        ],
+        "slots": 688,
+        "windows": 43
+      }
+    },
+    "short-rgbd": {
+      "controls": 433,
+      "dataset": {
+        "bytes": 11350687,
+        "decisions": 36,
+        "episodes": 4,
+        "profile": "robot_rgbd",
+        "published": false,
+        "segments": 28,
+        "sha256": "707f0ac8625a11448a274349f69298e69089a4b1444eda4f43d06d7868d55eac",
+        "steps": 433
+      },
+      "dimensions": [
+        7
+      ],
+      "rigo": {
+        "decisions": 36,
+        "depth_mm": 72,
+        "rgb": 72,
+        "sha256": "7d8bc35a818c122820a75f755dbec5cb24144af74cf7a43743cb756cfcf54d46"
+      },
+      "torch": {
+        "controls": 433,
+        "max_cast_error": 2.8610229629855155e-08,
+        "native_dtypes": [
+          "float64"
+        ],
+        "slots": 688,
+        "windows": 43
+      }
+    }
+  },
+  "source": "498ae98ee1682da6b2731bfa27fe82f72dad6602"
+}

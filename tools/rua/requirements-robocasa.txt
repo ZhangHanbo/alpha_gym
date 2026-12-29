@@ -1,0 +1,21 @@
+# Headless simulator dependencies. Training extras live outside this interpreter.
+-r requirements-engine.txt
+numpy==2.2.5
+scipy==1.15.3
+numba==0.61.2
+mujoco==3.3.1
+gymnasium
+qpsolvers[quadprog]>=4.3.1
+opencv-python-headless==4.12.0.88
+pillow>=10
+pygame
+pynput
+tqdm
+termcolor
+imageio
+h5py
+lxml
+hidapi
+requests
+jsonschema
+pyyaml

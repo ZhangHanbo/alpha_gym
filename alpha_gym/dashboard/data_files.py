@@ -9,6 +9,7 @@ import stat
 from dataclasses import dataclass
 from pathlib import Path
 from threading import Lock
+from typing import Any
 
 from . import data_file_content as content
 from .data_catalog import _PUBLIC
@@ -80,8 +81,9 @@ def _reference(row, name, calls):
     if not ref:
         return None
     file = ref["file"]
-    if not file.endswith(".npz") or Path(file).name != file or "\\" in file or "\x00" in file:
-        raise ValueError("Invalid NPZ reference.")
+    depth = name == "calibration.jsonl" and type(step) is int and step >= 0 and file == f"depth-{step:06d}.dz"
+    if not depth and (not file.endswith(".npz") or Path(file).name != file or "\\" in file or "\x00" in file):
+        raise ValueError("Invalid array reference.")
     return file, dict(sha256=_digest(ref.get("sha256")), step=step, callId=call_id, camera=camera)
 
 
@@ -172,7 +174,7 @@ class _File:
 
 def _descriptor(owner, name, ref, found):
     path = owner.folder / name
-    fmt = {".json": "JSON", ".jsonl": "JSONL", ".npz": "NPZ"}.get(path.suffix, "OTHER")
+    fmt = {".json": "JSON", ".jsonl": "JSONL", ".npz": "NPZ", ".dz": "Depth"}.get(path.suffix, "OTHER")
     size = 0
     try:
         if not found:
@@ -181,7 +183,7 @@ def _descriptor(owner, name, ref, found):
         if not stat.S_ISREG(st.st_mode):
             raise FileNotFoundError
         size = st.st_size
-        if fmt == "NPZ":
+        if fmt in ("NPZ", "Depth"):
             status = "available" if ref else "unreferenced"
         else:
             status = "available" if owner.known(name) else "unsupported"
@@ -258,7 +260,7 @@ class DataFiles:
 
     def info(self, key, private=False):
         file = self._resolve(key, private)
-        result = dict(
+        result: dict[str, Any] = dict(
             file.item,
             fields=[],
             arrays=[],
@@ -275,7 +277,7 @@ class DataFiles:
             path = file.readable()
             size = path.stat().st_size
             result.update(size=size, status="available" if size else "empty", large=size >= 1024 * 1024)
-            if result["format"] == "NPZ":
+            if result["format"] in ("NPZ", "Depth"):
                 raw, sha = content.archive_bytes(path)
             else:
                 records = content.journal(path)
@@ -293,7 +295,9 @@ class DataFiles:
                 if result["checksum"] == "mismatch":
                     result.update(status="damaged", error="SHA-256 does not match the recorded checksum.")
             result["sha256"] = sha
-            if result["format"] == "NPZ" and size and result["checksum"] != "mismatch":
+            if result["format"] in ("NPZ", "Depth") and size and result["checksum"] != "mismatch":
+                if result["format"] == "Depth":
+                    raw = content.depth_arrays(raw)
                 arrays = content.archive_info(raw, key, result["camera"])
                 result.update(arrays=arrays, count=len(arrays), fields=arrays)
         except FileNotFoundError:
@@ -342,8 +346,8 @@ class DataFiles:
 
     def array(self, key, array_id, *, private=False, **params):
         file = self._resolve(key, private)
-        if file.item["format"] != "NPZ":
-            raise ValueError("Expected an NPZ file.")
+        if file.item["format"] not in ("NPZ", "Depth"):
+            raise ValueError("Expected an array file.")
         return content.array_content(
             file.readable(), key, file.item["camera"], file.item["sha256"], array_id, **params
         )

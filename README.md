@@ -1,5 +1,7 @@
 # Alpha Gym 1.0
 
+[RUA training data and replay · 采集与读取](docs/RUA.md) · [Paired evidence · 对照案例](docs/experiments/observed-v1/README.md)
+
 A common episode interface for robot simulation, demonstration collection and reproducible evaluation.
 
 **Playground** lets you change the scene, controller or seed. **Benchmark** binds a versioned protocol to a population of cases, native action and observation contracts, stopping rules and a scoring procedure. Both use the same simulator adapters. You can inspect any public benchmark case in the dashboard. Interactive runs and recordings are always exploratory.

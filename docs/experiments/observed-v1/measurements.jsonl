@@ -1,0 +1,120 @@
+{"arm":"structure","condition":"clear","elapsed_ns":58678753,"outcome":"accept","profile":"robot_rgbd","reason":"","repeat":0,"scene":1}
+{"arm":"replay","condition":"clear","elapsed_ns":862144924,"outcome":"accept","profile":"robot_rgbd","reason":"","repeat":0,"scene":1}
+{"arm":"replay","condition":"withheld","elapsed_ns":7103846,"outcome":"accept","profile":"robot_rgbd","reason":"","repeat":0,"scene":1}
+{"arm":"structure","condition":"withheld","elapsed_ns":4784219,"outcome":"accept","profile":"robot_rgbd","reason":"","repeat":0,"scene":1}
+{"arm":"structure","condition":"image_reference","elapsed_ns":59732778,"outcome":"accept","profile":"robot_rgbd","reason":"","repeat":0,"scene":1}
+{"arm":"replay","condition":"image_reference","elapsed_ns":65324852,"outcome":"reject","profile":"robot_rgbd","reason":"pre-action mismatch at 0","repeat":0,"scene":1}
+{"arm":"replay","condition":"tool_value","elapsed_ns":65207166,"outcome":"reject","profile":"robot_rgbd","reason":"result mismatch at 0","repeat":0,"scene":1}
+{"arm":"structure","condition":"tool_value","elapsed_ns":59110825,"outcome":"accept","profile":"robot_rgbd","reason":"","repeat":0,"scene":1}
+{"arm":"structure","condition":"missing_receipt","elapsed_ns":58944433,"outcome":"reject","profile":"robot_rgbd","reason":"events must be complete intent/receipt pairs","repeat":0,"scene":1}
+{"arm":"replay","condition":"missing_receipt","elapsed_ns":58975245,"outcome":"reject","profile":"robot_rgbd","reason":"events must be complete intent/receipt pairs","repeat":0,"scene":1}
+{"arm":"replay","condition":"clear","elapsed_ns":239068415,"outcome":"accept","profile":"robot_rgbd","reason":"","repeat":1,"scene":1}
+{"arm":"structure","condition":"clear","elapsed_ns":60267590,"outcome":"accept","profile":"robot_rgbd","reason":"","repeat":1,"scene":1}
+{"arm":"structure","condition":"withheld","elapsed_ns":5219145,"outcome":"accept","profile":"robot_rgbd","reason":"","repeat":1,"scene":1}
+{"arm":"replay","condition":"withheld","elapsed_ns":5962588,"outcome":"accept","profile":"robot_rgbd","reason":"","repeat":1,"scene":1}
+{"arm":"replay","condition":"image_reference","elapsed_ns":64577014,"outcome":"reject","profile":"robot_rgbd","reason":"pre-action mismatch at 0","repeat":1,"scene":1}
+{"arm":"structure","condition":"image_reference","elapsed_ns":58668629,"outcome":"accept","profile":"robot_rgbd","reason":"","repeat":1,"scene":1}
+{"arm":"structure","condition":"tool_value","elapsed_ns":59720181,"outcome":"accept","profile":"robot_rgbd","reason":"","repeat":1,"scene":1}
+{"arm":"replay","condition":"tool_value","elapsed_ns":64606979,"outcome":"reject","profile":"robot_rgbd","reason":"result mismatch at 0","repeat":1,"scene":1}
+{"arm":"replay","condition":"missing_receipt","elapsed_ns":58814810,"outcome":"reject","profile":"robot_rgbd","reason":"events must be complete intent/receipt pairs","repeat":1,"scene":1}
+{"arm":"structure","condition":"missing_receipt","elapsed_ns":58796076,"outcome":"reject","profile":"robot_rgbd","reason":"events must be complete intent/receipt pairs","repeat":1,"scene":1}
+{"arm":"replay","condition":"clear","elapsed_ns":254235564,"outcome":"accept","profile":"robot_rgbd","reason":"","repeat":0,"scene":2}
+{"arm":"structure","condition":"clear","elapsed_ns":60470250,"outcome":"accept","profile":"robot_rgbd","reason":"","repeat":0,"scene":2}
+{"arm":"structure","condition":"withheld","elapsed_ns":5316744,"outcome":"accept","profile":"robot_rgbd","reason":"","repeat":0,"scene":2}
+{"arm":"replay","condition":"withheld","elapsed_ns":6035396,"outcome":"accept","profile":"robot_rgbd","reason":"","repeat":0,"scene":2}
+{"arm":"replay","condition":"image_reference","elapsed_ns":65349486,"outcome":"reject","profile":"robot_rgbd","reason":"pre-action mismatch at 0","repeat":0,"scene":2}
+{"arm":"structure","condition":"image_reference","elapsed_ns":59030928,"outcome":"accept","profile":"robot_rgbd","reason":"","repeat":0,"scene":2}
+{"arm":"structure","condition":"tool_value","elapsed_ns":59627991,"outcome":"accept","profile":"robot_rgbd","reason":"","repeat":0,"scene":2}
+{"arm":"replay","condition":"tool_value","elapsed_ns":65305864,"outcome":"reject","profile":"robot_rgbd","reason":"result mismatch at 0","repeat":0,"scene":2}
+{"arm":"replay","condition":"missing_receipt","elapsed_ns":59246954,"outcome":"reject","profile":"robot_rgbd","reason":"events must be complete intent/receipt pairs","repeat":0,"scene":2}
+{"arm":"structure","condition":"missing_receipt","elapsed_ns":59995740,"outcome":"reject","profile":"robot_rgbd","reason":"events must be complete intent/receipt pairs","repeat":0,"scene":2}
+{"arm":"structure","condition":"clear","elapsed_ns":59661157,"outcome":"accept","profile":"robot_rgbd","reason":"","repeat":1,"scene":2}
+{"arm":"replay","condition":"clear","elapsed_ns":235007664,"outcome":"accept","profile":"robot_rgbd","reason":"","repeat":1,"scene":2}
+{"arm":"replay","condition":"withheld","elapsed_ns":6942087,"outcome":"accept","profile":"robot_rgbd","reason":"","repeat":1,"scene":2}
+{"arm":"structure","condition":"withheld","elapsed_ns":4703254,"outcome":"accept","profile":"robot_rgbd","reason":"","repeat":1,"scene":2}
+{"arm":"structure","condition":"image_reference","elapsed_ns":59977398,"outcome":"accept","profile":"robot_rgbd","reason":"","repeat":1,"scene":2}
+{"arm":"replay","condition":"image_reference","elapsed_ns":64585942,"outcome":"reject","profile":"robot_rgbd","reason":"pre-action mismatch at 0","repeat":1,"scene":2}
+{"arm":"replay","condition":"tool_value","elapsed_ns":64499989,"outcome":"reject","profile":"robot_rgbd","reason":"result mismatch at 0","repeat":1,"scene":2}
+{"arm":"structure","condition":"tool_value","elapsed_ns":58580604,"outcome":"accept","profile":"robot_rgbd","reason":"","repeat":1,"scene":2}
+{"arm":"structure","condition":"missing_receipt","elapsed_ns":59305671,"outcome":"reject","profile":"robot_rgbd","reason":"events must be complete intent/receipt pairs","repeat":1,"scene":2}
+{"arm":"replay","condition":"missing_receipt","elapsed_ns":59128917,"outcome":"reject","profile":"robot_rgbd","reason":"events must be complete intent/receipt pairs","repeat":1,"scene":2}
+{"arm":"structure","condition":"clear","elapsed_ns":57133811,"outcome":"accept","profile":"robot_rgbd","reason":"","repeat":0,"scene":3}
+{"arm":"replay","condition":"clear","elapsed_ns":227890213,"outcome":"accept","profile":"robot_rgbd","reason":"","repeat":0,"scene":3}
+{"arm":"replay","condition":"withheld","elapsed_ns":6982760,"outcome":"accept","profile":"robot_rgbd","reason":"","repeat":0,"scene":3}
+{"arm":"structure","condition":"withheld","elapsed_ns":4651277,"outcome":"accept","profile":"robot_rgbd","reason":"","repeat":0,"scene":3}
+{"arm":"structure","condition":"image_reference","elapsed_ns":56982368,"outcome":"accept","profile":"robot_rgbd","reason":"","repeat":0,"scene":3}
+{"arm":"replay","condition":"image_reference","elapsed_ns":62041577,"outcome":"reject","profile":"robot_rgbd","reason":"pre-action mismatch at 0","repeat":0,"scene":3}
+{"arm":"replay","condition":"tool_value","elapsed_ns":61361595,"outcome":"reject","profile":"robot_rgbd","reason":"result mismatch at 0","repeat":0,"scene":3}
+{"arm":"structure","condition":"tool_value","elapsed_ns":55483926,"outcome":"accept","profile":"robot_rgbd","reason":"","repeat":0,"scene":3}
+{"arm":"structure","condition":"missing_receipt","elapsed_ns":56151104,"outcome":"reject","profile":"robot_rgbd","reason":"events must be complete intent/receipt pairs","repeat":0,"scene":3}
+{"arm":"replay","condition":"missing_receipt","elapsed_ns":55949778,"outcome":"reject","profile":"robot_rgbd","reason":"events must be complete intent/receipt pairs","repeat":0,"scene":3}
+{"arm":"replay","condition":"clear","elapsed_ns":227532213,"outcome":"accept","profile":"robot_rgbd","reason":"","repeat":1,"scene":3}
+{"arm":"structure","condition":"clear","elapsed_ns":57728104,"outcome":"accept","profile":"robot_rgbd","reason":"","repeat":1,"scene":3}
+{"arm":"structure","condition":"withheld","elapsed_ns":5240885,"outcome":"accept","profile":"robot_rgbd","reason":"","repeat":1,"scene":3}
+{"arm":"replay","condition":"withheld","elapsed_ns":5947288,"outcome":"accept","profile":"robot_rgbd","reason":"","repeat":1,"scene":3}
+{"arm":"replay","condition":"image_reference","elapsed_ns":62145068,"outcome":"reject","profile":"robot_rgbd","reason":"pre-action mismatch at 0","repeat":1,"scene":3}
+{"arm":"structure","condition":"image_reference","elapsed_ns":55319290,"outcome":"accept","profile":"robot_rgbd","reason":"","repeat":1,"scene":3}
+{"arm":"structure","condition":"tool_value","elapsed_ns":55938328,"outcome":"accept","profile":"robot_rgbd","reason":"","repeat":1,"scene":3}
+{"arm":"replay","condition":"tool_value","elapsed_ns":61158716,"outcome":"reject","profile":"robot_rgbd","reason":"result mismatch at 0","repeat":1,"scene":3}
+{"arm":"replay","condition":"missing_receipt","elapsed_ns":55917070,"outcome":"reject","profile":"robot_rgbd","reason":"events must be complete intent/receipt pairs","repeat":1,"scene":3}
+{"arm":"structure","condition":"missing_receipt","elapsed_ns":55638721,"outcome":"reject","profile":"robot_rgbd","reason":"events must be complete intent/receipt pairs","repeat":1,"scene":3}
+{"arm":"replay","condition":"clear","elapsed_ns":861162042,"outcome":"accept","profile":"benchmark_rgb","reason":"","repeat":0,"scene":1}
+{"arm":"structure","condition":"clear","elapsed_ns":60038026,"outcome":"accept","profile":"benchmark_rgb","reason":"","repeat":0,"scene":1}
+{"arm":"structure","condition":"withheld","elapsed_ns":5259730,"outcome":"accept","profile":"benchmark_rgb","reason":"","repeat":0,"scene":1}
+{"arm":"replay","condition":"withheld","elapsed_ns":6081972,"outcome":"accept","profile":"benchmark_rgb","reason":"","repeat":0,"scene":1}
+{"arm":"replay","condition":"image_reference","elapsed_ns":64228243,"outcome":"reject","profile":"benchmark_rgb","reason":"pre-action mismatch at 0","repeat":0,"scene":1}
+{"arm":"structure","condition":"image_reference","elapsed_ns":59157825,"outcome":"accept","profile":"benchmark_rgb","reason":"","repeat":0,"scene":1}
+{"arm":"structure","condition":"tool_value","elapsed_ns":58764594,"outcome":"accept","profile":"benchmark_rgb","reason":"","repeat":0,"scene":1}
+{"arm":"replay","condition":"tool_value","elapsed_ns":64268699,"outcome":"reject","profile":"benchmark_rgb","reason":"result mismatch at 0","repeat":0,"scene":1}
+{"arm":"replay","condition":"missing_receipt","elapsed_ns":58582235,"outcome":"reject","profile":"benchmark_rgb","reason":"events must be complete intent/receipt pairs","repeat":0,"scene":1}
+{"arm":"structure","condition":"missing_receipt","elapsed_ns":58649996,"outcome":"reject","profile":"benchmark_rgb","reason":"events must be complete intent/receipt pairs","repeat":0,"scene":1}
+{"arm":"structure","condition":"clear","elapsed_ns":58521754,"outcome":"accept","profile":"benchmark_rgb","reason":"","repeat":1,"scene":1}
+{"arm":"replay","condition":"clear","elapsed_ns":240425933,"outcome":"accept","profile":"benchmark_rgb","reason":"","repeat":1,"scene":1}
+{"arm":"replay","condition":"withheld","elapsed_ns":7147307,"outcome":"accept","profile":"benchmark_rgb","reason":"","repeat":1,"scene":1}
+{"arm":"structure","condition":"withheld","elapsed_ns":4737271,"outcome":"accept","profile":"benchmark_rgb","reason":"","repeat":1,"scene":1}
+{"arm":"structure","condition":"image_reference","elapsed_ns":59079376,"outcome":"accept","profile":"benchmark_rgb","reason":"","repeat":1,"scene":1}
+{"arm":"replay","condition":"image_reference","elapsed_ns":64752713,"outcome":"reject","profile":"benchmark_rgb","reason":"pre-action mismatch at 0","repeat":1,"scene":1}
+{"arm":"replay","condition":"tool_value","elapsed_ns":64130641,"outcome":"reject","profile":"benchmark_rgb","reason":"result mismatch at 0","repeat":1,"scene":1}
+{"arm":"structure","condition":"tool_value","elapsed_ns":58660342,"outcome":"accept","profile":"benchmark_rgb","reason":"","repeat":1,"scene":1}
+{"arm":"structure","condition":"missing_receipt","elapsed_ns":58771933,"outcome":"reject","profile":"benchmark_rgb","reason":"events must be complete intent/receipt pairs","repeat":1,"scene":1}
+{"arm":"replay","condition":"missing_receipt","elapsed_ns":58483252,"outcome":"reject","profile":"benchmark_rgb","reason":"events must be complete intent/receipt pairs","repeat":1,"scene":1}
+{"arm":"structure","condition":"clear","elapsed_ns":78007041,"outcome":"accept","profile":"benchmark_rgb","reason":"","repeat":0,"scene":2}
+{"arm":"replay","condition":"clear","elapsed_ns":237337462,"outcome":"accept","profile":"benchmark_rgb","reason":"","repeat":0,"scene":2}
+{"arm":"replay","condition":"withheld","elapsed_ns":6773765,"outcome":"accept","profile":"benchmark_rgb","reason":"","repeat":0,"scene":2}
+{"arm":"structure","condition":"withheld","elapsed_ns":4753084,"outcome":"accept","profile":"benchmark_rgb","reason":"","repeat":0,"scene":2}
+{"arm":"structure","condition":"image_reference","elapsed_ns":59250827,"outcome":"accept","profile":"benchmark_rgb","reason":"","repeat":0,"scene":2}
+{"arm":"replay","condition":"image_reference","elapsed_ns":64316174,"outcome":"reject","profile":"benchmark_rgb","reason":"pre-action mismatch at 0","repeat":0,"scene":2}
+{"arm":"replay","condition":"tool_value","elapsed_ns":64531519,"outcome":"reject","profile":"benchmark_rgb","reason":"result mismatch at 0","repeat":0,"scene":2}
+{"arm":"structure","condition":"tool_value","elapsed_ns":58325873,"outcome":"accept","profile":"benchmark_rgb","reason":"","repeat":0,"scene":2}
+{"arm":"structure","condition":"missing_receipt","elapsed_ns":58666372,"outcome":"reject","profile":"benchmark_rgb","reason":"events must be complete intent/receipt pairs","repeat":0,"scene":2}
+{"arm":"replay","condition":"missing_receipt","elapsed_ns":58508732,"outcome":"reject","profile":"benchmark_rgb","reason":"events must be complete intent/receipt pairs","repeat":0,"scene":2}
+{"arm":"replay","condition":"clear","elapsed_ns":238166098,"outcome":"accept","profile":"benchmark_rgb","reason":"","repeat":1,"scene":2}
+{"arm":"structure","condition":"clear","elapsed_ns":59873194,"outcome":"accept","profile":"benchmark_rgb","reason":"","repeat":1,"scene":2}
+{"arm":"structure","condition":"withheld","elapsed_ns":5277013,"outcome":"accept","profile":"benchmark_rgb","reason":"","repeat":1,"scene":2}
+{"arm":"replay","condition":"withheld","elapsed_ns":6092428,"outcome":"accept","profile":"benchmark_rgb","reason":"","repeat":1,"scene":2}
+{"arm":"replay","condition":"image_reference","elapsed_ns":64769807,"outcome":"reject","profile":"benchmark_rgb","reason":"pre-action mismatch at 0","repeat":1,"scene":2}
+{"arm":"structure","condition":"image_reference","elapsed_ns":59022616,"outcome":"accept","profile":"benchmark_rgb","reason":"","repeat":1,"scene":2}
+{"arm":"structure","condition":"tool_value","elapsed_ns":59074160,"outcome":"accept","profile":"benchmark_rgb","reason":"","repeat":1,"scene":2}
+{"arm":"replay","condition":"tool_value","elapsed_ns":64764842,"outcome":"reject","profile":"benchmark_rgb","reason":"result mismatch at 0","repeat":1,"scene":2}
+{"arm":"replay","condition":"missing_receipt","elapsed_ns":59030930,"outcome":"reject","profile":"benchmark_rgb","reason":"events must be complete intent/receipt pairs","repeat":1,"scene":2}
+{"arm":"structure","condition":"missing_receipt","elapsed_ns":58744578,"outcome":"reject","profile":"benchmark_rgb","reason":"events must be complete intent/receipt pairs","repeat":1,"scene":2}
+{"arm":"replay","condition":"clear","elapsed_ns":229295469,"outcome":"accept","profile":"benchmark_rgb","reason":"","repeat":0,"scene":3}
+{"arm":"structure","condition":"clear","elapsed_ns":56697557,"outcome":"accept","profile":"benchmark_rgb","reason":"","repeat":0,"scene":3}
+{"arm":"structure","condition":"withheld","elapsed_ns":5257429,"outcome":"accept","profile":"benchmark_rgb","reason":"","repeat":0,"scene":3}
+{"arm":"replay","condition":"withheld","elapsed_ns":6059789,"outcome":"accept","profile":"benchmark_rgb","reason":"","repeat":0,"scene":3}
+{"arm":"replay","condition":"image_reference","elapsed_ns":61168537,"outcome":"reject","profile":"benchmark_rgb","reason":"pre-action mismatch at 0","repeat":0,"scene":3}
+{"arm":"structure","condition":"image_reference","elapsed_ns":55652484,"outcome":"accept","profile":"benchmark_rgb","reason":"","repeat":0,"scene":3}
+{"arm":"structure","condition":"tool_value","elapsed_ns":55763120,"outcome":"accept","profile":"benchmark_rgb","reason":"","repeat":0,"scene":3}
+{"arm":"replay","condition":"tool_value","elapsed_ns":61425636,"outcome":"reject","profile":"benchmark_rgb","reason":"result mismatch at 0","repeat":0,"scene":3}
+{"arm":"replay","condition":"missing_receipt","elapsed_ns":55174254,"outcome":"reject","profile":"benchmark_rgb","reason":"events must be complete intent/receipt pairs","repeat":0,"scene":3}
+{"arm":"structure","condition":"missing_receipt","elapsed_ns":55788342,"outcome":"reject","profile":"benchmark_rgb","reason":"events must be complete intent/receipt pairs","repeat":0,"scene":3}
+{"arm":"structure","condition":"clear","elapsed_ns":55878419,"outcome":"accept","profile":"benchmark_rgb","reason":"","repeat":1,"scene":3}
+{"arm":"replay","condition":"clear","elapsed_ns":228405146,"outcome":"accept","profile":"benchmark_rgb","reason":"","repeat":1,"scene":3}
+{"arm":"replay","condition":"withheld","elapsed_ns":6724913,"outcome":"accept","profile":"benchmark_rgb","reason":"","repeat":1,"scene":3}
+{"arm":"structure","condition":"withheld","elapsed_ns":4700605,"outcome":"accept","profile":"benchmark_rgb","reason":"","repeat":1,"scene":3}
+{"arm":"structure","condition":"image_reference","elapsed_ns":56309505,"outcome":"accept","profile":"benchmark_rgb","reason":"","repeat":1,"scene":3}
+{"arm":"replay","condition":"image_reference","elapsed_ns":61165928,"outcome":"reject","profile":"benchmark_rgb","reason":"pre-action mismatch at 0","repeat":1,"scene":3}
+{"arm":"replay","condition":"tool_value","elapsed_ns":60622354,"outcome":"reject","profile":"benchmark_rgb","reason":"result mismatch at 0","repeat":1,"scene":3}
+{"arm":"structure","condition":"tool_value","elapsed_ns":55039512,"outcome":"accept","profile":"benchmark_rgb","reason":"","repeat":1,"scene":3}
+{"arm":"structure","condition":"missing_receipt","elapsed_ns":56625476,"outcome":"reject","profile":"benchmark_rgb","reason":"events must be complete intent/receipt pairs","repeat":1,"scene":3}
+{"arm":"replay","condition":"missing_receipt","elapsed_ns":56123196,"outcome":"reject","profile":"benchmark_rgb","reason":"events must be complete intent/receipt pairs","repeat":1,"scene":3}
