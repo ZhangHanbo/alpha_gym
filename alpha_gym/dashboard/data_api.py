@@ -17,6 +17,9 @@ _REPLAY = re.compile(rf"replays/{_ID}(?:/(command)|/frames/{_INDEX})?")
 
 
 def _query(query, *allowed):
+    # Python 3.10's strict parser treats an absent query as a malformed field.
+    if query == "":
+        return {}
     fields = parse_qs(query, strict_parsing=True, keep_blank_values=True, max_num_fields=8, errors="strict")
     if fields.keys() - set(allowed) or any(len(v) != 1 for v in fields.values()):
         raise ValueError("Unexpected query parameter.")

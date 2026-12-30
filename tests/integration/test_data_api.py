@@ -116,7 +116,8 @@ def test_browse_public_private_and_release(api):
     copy = "episodes/" + api.ids["export"]
     assert api.request(copy)["sourceId"] == api.ids["raw"]
     assert api.request(copy + "/samples/0")["row"]["call"]["tool"] == "observe"
-    assert api.request(path + "/steps/0")["world"] is None
+    for suffix in ("", "?", "?private=0"):
+        assert api.request(path + "/steps/0" + suffix)["world"] is None
     assert api.request(path + "/steps/0?private=1")["world"]["world"]["marker"] == "private world"
     assert api.request(copy + "/steps/0?private=1")["world"] is None
     schema = api.request(path + "/schema")
@@ -174,6 +175,9 @@ def test_invalid_paths_queries_and_origins_do_not_start_replay(api):
     for path in (
         "catalog?refresh=yes",
         "catalog?path=outputs",
+        f"episodes/{episode}?private",
+        f"episodes/{episode}?private=",
+        f"episodes/{episode}?private=1&",
         f"episodes/{episode}?private=0&private=1",
         f"episodes/{episode}/frames/0/rgb?camera=..%2Fprivate",
         "replays/job/frames/0?camera=base&camera=other",
