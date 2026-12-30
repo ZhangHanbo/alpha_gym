@@ -9,7 +9,7 @@ import pytest
 
 from alpha_gym.data_engine import DataEngine
 from alpha_gym.data_engine.cli import main
-from alpha_gym.data_engine.evaluation.paired import _adaptation, _contrasts, _summary, pair_passed
+from alpha_gym.data_engine.evaluation.decision_audit import _adaptation, _contrasts, _summary, pair_passed
 from alpha_gym.data_engine.execution import pair_trials
 from alpha_gym.data_engine.harness.contracts import EpisodeEnd
 from alpha_gym.data_engine.harness.registry import registry
@@ -191,7 +191,7 @@ def test_cross_arm_change_and_instance_specific_selector_forbidden(monkeypatch):
 
 
 def test_consequential_routes_are_separate_from_cost_and_control_differences():
-    from alpha_gym.data_engine.evaluation.paired import _sensitivity
+    from alpha_gym.data_engine.evaluation.decision_audit import _sensitivity
 
     trials = [
         dict(

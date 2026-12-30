@@ -67,7 +67,13 @@ def audit(env, obs, world):
         result = check(env)
     elif case.env_id == "dual_franka":
         xy = sorted(tuple(np.round(v["pose_wxyz"][:2], 4)) for v in world["objects"].values())
-        result = dict(fingerprint=digest(xy), safe=case.split == "train", scope="historical_train")
+        result = dict(
+            fingerprint=digest(xy),
+            safe=case.split == "train",
+            scope="historical_train",
+            # Private, in metres. Retain precision for distance-based split audits.
+            object_xy_m=sorted(tuple(v["pose_wxyz"][:2]) for v in world["objects"].values()),
+        )
     elif case.env_id == "robocasa365":
         result = dict(
             fingerprint=digest(np.round(world["qpos"], 5)),

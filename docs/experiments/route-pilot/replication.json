@@ -1,0 +1,216 @@
+{
+  "acquisition": "dc69ad7054543d7e3b84794465c78052912c32c93a83901d0eb80ff22bbeefe0",
+  "calibration": [
+    {
+      "bright": [
+        230,
+        40,
+        29
+      ],
+      "dark": [
+        205,
+        35,
+        26
+      ],
+      "support": [
+        3935,
+        17529
+      ]
+    },
+    {
+      "bright": [
+        30,
+        184,
+        61
+      ],
+      "dark": [
+        27,
+        164,
+        54
+      ],
+      "support": [
+        1217,
+        20663
+      ]
+    },
+    {
+      "bright": [
+        30,
+        81,
+        217
+      ],
+      "dark": [
+        27,
+        72,
+        194
+      ],
+      "support": [
+        3223,
+        20123
+      ]
+    }
+  ],
+  "completion": {
+    "both": 34,
+    "losses": 0,
+    "neither": 5,
+    "unknown": 0,
+    "wins": 9
+  },
+  "coverage": {
+    "commands": 21994,
+    "observations": 21994,
+    "unknown": 0,
+    "unsafe": 2
+  },
+  "decision": {
+    "both": 37,
+    "losses": 0,
+    "neither": 0,
+    "unknown": 0,
+    "wins": 11
+  },
+  "execution": "7017b431fcd898cf0355923812029349792273abcfb7bb4c3bd4714b5a338a68",
+  "provisional": false,
+  "schema": "alpha_gym.route-photometry/v1",
+  "scope": "new_development_families",
+  "settled": {
+    "cross_m": 0.09834534696732686,
+    "passed": true,
+    "previous_m": 0.07851785802204063
+  },
+  "views": {
+    "calibrated": {
+      "errors": 0,
+      "failures": {
+        "tracking_error": 5
+      },
+      "families": {
+        "offset_spine": {
+          "both": 8,
+          "both_completed": 4,
+          "by_side": {
+            "direct_left": 12,
+            "stage_right": 12
+          },
+          "choices": {
+            "direct_left": 12,
+            "stage_right": 12
+          },
+          "completed": 19,
+          "hits": 24,
+          "n": 24,
+          "parents": 8,
+          "route_hits": 24,
+          "sham_stable": 8,
+          "target_hits": 24
+        },
+        "upper_shelf": {
+          "both": 8,
+          "both_completed": 8,
+          "by_side": {
+            "direct_left": 12,
+            "stage_right": 12
+          },
+          "choices": {
+            "direct_left": 12,
+            "stage_right": 12
+          },
+          "completed": 24,
+          "hits": 24,
+          "n": 24,
+          "parents": 8,
+          "route_hits": 24,
+          "sham_stable": 8,
+          "target_hits": 24
+        }
+      },
+      "total": {
+        "both": 16,
+        "both_completed": 12,
+        "by_side": {
+          "direct_left": 24,
+          "stage_right": 24
+        },
+        "choices": {
+          "direct_left": 24,
+          "stage_right": 24
+        },
+        "completed": 43,
+        "hits": 48,
+        "n": 48,
+        "parents": 16,
+        "route_hits": 48,
+        "sham_stable": 16,
+        "target_hits": 48
+      }
+    },
+    "raw": {
+      "errors": 0,
+      "failures": {
+        "SAFETY_VIOLATION": 2,
+        "grasp_lost": 2,
+        "tracking_error": 10
+      },
+      "families": {
+        "offset_spine": {
+          "both": 4,
+          "both_completed": 3,
+          "by_side": {
+            "direct_left": 12,
+            "stage_right": 5
+          },
+          "choices": {
+            "direct_left": 19,
+            "stage_right": 5
+          },
+          "completed": 14,
+          "hits": 17,
+          "n": 24,
+          "parents": 8,
+          "route_hits": 17,
+          "sham_stable": 8,
+          "target_hits": 17
+        },
+        "upper_shelf": {
+          "both": 6,
+          "both_completed": 6,
+          "by_side": {
+            "direct_left": 12,
+            "stage_right": 8
+          },
+          "choices": {
+            "direct_left": 16,
+            "stage_right": 8
+          },
+          "completed": 20,
+          "hits": 20,
+          "n": 24,
+          "parents": 8,
+          "route_hits": 20,
+          "sham_stable": 8,
+          "target_hits": 20
+        }
+      },
+      "total": {
+        "both": 10,
+        "both_completed": 9,
+        "by_side": {
+          "direct_left": 24,
+          "stage_right": 13
+        },
+        "choices": {
+          "direct_left": 35,
+          "stage_right": 13
+        },
+        "completed": 34,
+        "hits": 37,
+        "n": 48,
+        "parents": 16,
+        "route_hits": 37,
+        "sham_stable": 16,
+        "target_hits": 37
+      }
+    }
+  }
+}

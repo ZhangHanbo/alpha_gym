@@ -72,7 +72,7 @@ def test_first_discrepancy_and_global_maximum_are_independent():
 
 
 def test_kitchen_replay_checks_both_frames_without_revealing_global_position(monkeypatch):
-    from alpha_gym.dashboard import data_replay_worker as worker
+    from alpha_gym.data_engine.evaluation import replay as worker
 
     name = "robocasa365"
     env = SimpleNamespace(case=SimpleNamespace(env_id=name), camera_names=CAMERAS[name])

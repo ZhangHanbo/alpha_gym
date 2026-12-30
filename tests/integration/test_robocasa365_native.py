@@ -34,9 +34,7 @@ def _check_frame_and_tick(env):
 
 @pytest.mark.parametrize("depth", [False, True])
 def test_delayed_renderer_cleanup_preserves_new_kitchen_pixels(depth):
-    with make_env(
-        "robocasa365", task="CloseOven", split="pretrain", camera_depths=depth, seed=11
-    ) as env:
+    with make_env("robocasa365", task="CloseOven", split="pretrain", camera_depths=depth, seed=11) as env:
         # Keep the old renderer alive across the hard reset, then force its
         # destruction while the replacement context is current.
         backend = env._backend

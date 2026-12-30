@@ -8,6 +8,7 @@ outputs/*
 /node_modules/
 
 # Local run products and caches
+.DS_Store
 artifacts/
 temp/
 statistics/

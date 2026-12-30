@@ -1,0 +1,299 @@
+{
+  "control_coverage": {
+    "commands": 31438,
+    "observations": 31438,
+    "unknown": 0,
+    "unsafe": 0
+  },
+  "controls": "aa1442f57afd3ad1089cd6cfb0e7d97fb1585108b132b50e3ae3e006e61ff7b9",
+  "counts": {
+    "direct": {
+      "completed": 24,
+      "errors": 0,
+      "failures": {
+        "grasp_lost": 4,
+        "tracking_error": 5,
+        "unreachable": 15
+      },
+      "hits": 24,
+      "n": 48,
+      "pairs": {
+        "corner_left": {
+          "both": 0,
+          "parents": 8,
+          "sham_same_outcome": 8
+        },
+        "corner_right": {
+          "both": 0,
+          "parents": 8,
+          "sham_same_outcome": 8
+        }
+      },
+      "refused_before_action": 15
+    },
+    "native": {
+      "completed": 36,
+      "errors": 0,
+      "failures": {
+        "grasp_lost": 4,
+        "tracking_error": 8
+      },
+      "hits": 39,
+      "n": 48,
+      "pairs": {
+        "corner_left": {
+          "both": 4,
+          "parents": 8,
+          "sham_same_outcome": 8
+        },
+        "corner_right": {
+          "both": 4,
+          "parents": 8,
+          "sham_same_outcome": 7
+        }
+      },
+      "refused_before_action": 0
+    },
+    "unshadowed": {
+      "completed": 44,
+      "errors": 0,
+      "failures": {
+        "grasp_lost": 1,
+        "tracking_error": 3
+      },
+      "hits": 48,
+      "n": 48,
+      "pairs": {
+        "corner_left": {
+          "both": 8,
+          "parents": 8,
+          "sham_same_outcome": 8
+        },
+        "corner_right": {
+          "both": 5,
+          "parents": 8,
+          "sham_same_outcome": 8
+        }
+      },
+      "refused_before_action": 0
+    },
+    "unshadowed_direct": {
+      "completed": 24,
+      "errors": 0,
+      "failures": {
+        "unreachable": 24
+      },
+      "hits": 24,
+      "n": 48,
+      "pairs": {
+        "corner_left": {
+          "both": 0,
+          "parents": 8,
+          "sham_same_outcome": 8
+        },
+        "corner_right": {
+          "both": 0,
+          "parents": 8,
+          "sham_same_outcome": 8
+        }
+      },
+      "refused_before_action": 24
+    }
+  },
+  "distinct_decision_vectors": {
+    "constant": 1,
+    "no_size": 1,
+    "rgb": 1
+  },
+  "exact_native_repeats": 48,
+  "identical": {
+    "no_size_vs_constant": {
+      "decision": 48,
+      "trace": 48
+    },
+    "rgb_vs_teacher": {
+      "decision": 48,
+      "trace": 48
+    }
+  },
+  "learned_vs_direct": {
+    "all": {
+      "both": 24,
+      "losses": 0,
+      "neither": 12,
+      "unknown": 0,
+      "wins": 12
+    },
+    "direct_left": {
+      "both": 24,
+      "losses": 0,
+      "neither": 0,
+      "unknown": 0,
+      "wins": 0
+    },
+    "stage_right": {
+      "both": 0,
+      "losses": 0,
+      "neither": 12,
+      "unknown": 0,
+      "wins": 12
+    }
+  },
+  "learned_vs_direct_without_shadows": {
+    "all": {
+      "both": 24,
+      "losses": 0,
+      "neither": 4,
+      "unknown": 0,
+      "wins": 20
+    },
+    "direct_left": {
+      "both": 24,
+      "losses": 0,
+      "neither": 0,
+      "unknown": 0,
+      "wins": 0
+    },
+    "stage_right": {
+      "both": 0,
+      "losses": 0,
+      "neither": 4,
+      "unknown": 0,
+      "wins": 20
+    }
+  },
+  "original_coverage": {
+    "commands": 28372,
+    "observations": 28372,
+    "unknown": 0,
+    "unsafe": 0
+  },
+  "original_pairs": {
+    "constant": {
+      "corner_left": {
+        "both": 0,
+        "parents": 8,
+        "sham_same_outcome": 8
+      },
+      "corner_right": {
+        "both": 0,
+        "parents": 8,
+        "sham_same_outcome": 8
+      }
+    },
+    "no_size": {
+      "corner_left": {
+        "both": 0,
+        "parents": 8,
+        "sham_same_outcome": 8
+      },
+      "corner_right": {
+        "both": 0,
+        "parents": 8,
+        "sham_same_outcome": 8
+      }
+    },
+    "rgb": {
+      "corner_left": {
+        "both": 4,
+        "parents": 8,
+        "sham_same_outcome": 8
+      },
+      "corner_right": {
+        "both": 4,
+        "parents": 8,
+        "sham_same_outcome": 7
+      }
+    },
+    "teacher": {
+      "corner_left": {
+        "both": 4,
+        "parents": 8,
+        "sham_same_outcome": 8
+      },
+      "corner_right": {
+        "both": 4,
+        "parents": 8,
+        "sham_same_outcome": 7
+      }
+    }
+  },
+  "original_rgb_vs_no_size": {
+    "both": 10,
+    "losses": 0,
+    "neither": 12,
+    "unknown": 0,
+    "wins": 26
+  },
+  "protocol": "d731d4fac927dcf1a9f3b0b7c190715926f0f0ed36cb48a2a7ec57db0a0b4516",
+  "provisional": false,
+  "schema": "alpha_gym.franka.route-controls/v1",
+  "scope": "exposed_development_only",
+  "settled": {
+    "family_pairs": 8640,
+    "historical_pairs": 28224,
+    "nearest_family": [
+      0.08072099732924796,
+      "apex_far-6-base",
+      "corner_right-6-swap"
+    ],
+    "nearest_history": [
+      0.08139017793057143,
+      "apex_far-5-base",
+      "previous-20262009-0"
+    ],
+    "nearest_train_development": [
+      0.08072099732924796,
+      "apex_far-6-base",
+      "corner_right-6-swap"
+    ],
+    "passed": true
+  },
+  "shadow_off_vs_on": {
+    "all": {
+      "both": 35,
+      "losses": 1,
+      "neither": 3,
+      "unknown": 0,
+      "wins": 9
+    },
+    "direct_left": {
+      "both": 24,
+      "losses": 0,
+      "neither": 0,
+      "unknown": 0,
+      "wins": 0
+    },
+    "stage_right": {
+      "both": 11,
+      "losses": 1,
+      "neither": 3,
+      "unknown": 0,
+      "wins": 9
+    }
+  },
+  "shadow_off_vs_on_decision": {
+    "all": {
+      "both": 39,
+      "losses": 0,
+      "neither": 0,
+      "unknown": 0,
+      "wins": 9
+    },
+    "direct_left": {
+      "both": 24,
+      "losses": 0,
+      "neither": 0,
+      "unknown": 0,
+      "wins": 0
+    },
+    "stage_right": {
+      "both": 15,
+      "losses": 0,
+      "neither": 0,
+      "unknown": 0,
+      "wins": 9
+    }
+  },
+  "source_matches": 96
+}

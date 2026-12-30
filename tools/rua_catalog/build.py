@@ -199,7 +199,11 @@ def main():
         "BEHAVIOR BDDL": args.behavior / "bddl3/LICENSE",
     }
     (OUTPUT / "UPSTREAM_LICENSES.txt").write_text(
-        "\n\n".join(name + "\n" + file.read_text().strip() for name, file in licenses.items()) + "\n",
+        "\n\n".join(
+            name + "\n" + "\n".join(line.rstrip() for line in file.read_text().strip().splitlines())
+            for name, file in licenses.items()
+        )
+        + "\n",
         encoding="utf8",
     )
 

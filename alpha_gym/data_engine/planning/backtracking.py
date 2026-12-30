@@ -329,6 +329,14 @@ def search(
 
 def load_frozen(path, index, profile, *, transfer=False):
     data = read(path)
+    expected_digest = data.pop("digest")
+    return validate_frozen(data, index, profile, expected_digest, transfer=transfer)
+
+
+def validate_frozen(data, index, profile, expected_digest, *, transfer=False, archived=False):
+    """Verify sealed evidence. Only offline inspection can accept a different code revision."""
+    if expected_digest != digest(data):
+        raise ValueError("Frozen identity mismatch")
     if transfer:
         source = data["task"]
         if isinstance(index, str) and isinstance(source, str):
@@ -342,12 +350,6 @@ def load_frozen(path, index, profile, *, transfer=False):
             raise ValueError("Use matching manifest versions")
         else:
             index = _legacy_transfer(source, index)
-    expected_digest = data.pop("digest")
-    return validate_frozen(data, index, profile, expected_digest)
-
-
-def validate_frozen(data, index, profile, expected_digest):
-    """Recheck a detached lock stored in an episode against its sealed digest."""
     expected_schema = "alpha_gym.tamp.frozen/v1"
     if isinstance(index, str):
         expected_schema = "alpha_gym.tamp.frozen/v2"
@@ -357,9 +359,9 @@ def validate_frozen(data, index, profile, expected_digest):
         ):
             raise ValueError("Training task or verifier has changed")
     if (
-        expected_digest != digest(data)
-        or data["schema"] != expected_schema
-        or data["code"] != implementation(index)
+        data["schema"] != expected_schema
+        or not data.get("code")
+        or (not archived and data["code"] != implementation(index))
         or data["task"] != index
         or data["program"]["profile"] != profile
         or digest(data["program"]) != data["ranking"][0]["id"]
@@ -384,6 +386,8 @@ def validate_frozen(data, index, profile, expected_digest):
 def _legacy_transfer(source, index):
     if (
         type(source) is not int
+        or type(index) is not int
+        or index not in range(len(PILOTS))
         or source not in range(len(PILOTS))
         or source == index
         or PILOTS[index][0] != PILOTS[source][0]

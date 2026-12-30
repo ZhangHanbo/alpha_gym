@@ -357,3 +357,202 @@ def test_predicted_action_prefix_has_the_provider_identity(tmp_path):
     rec.end(dict(call_id="y", end_step=0, result=dict(model_input={}, actions=np.ones((10, 7)))))
     rec.command("x", np.ones(7))
     assert rec.pending["prediction"] == dict(call_id="y", index=0)
+
+
+def test_report_retry_order_and_aliases(tmp_path):
+    from alpha_gym.data_engine.evaluation.report import report
+
+    good, retry = tmp_path / "good", tmp_path / "retry"
+    _trace(good)
+    _trace(retry, interrupted=True)
+    alias = tmp_path / "alias"
+    alias.symlink_to(good, target_is_directory=True)
+    result = report([retry, good, alias], profile=RGB)
+    assert result == report([good, retry], profile=RGB)
+    assert result["counts"] == {"multiple_attempts": 1, "missing": 39}
+    assert sum(result["attempt_counts"].values()) == 2
+    assert result["attempt_counts"]["success"] == 1
+
+
+@pytest.mark.parametrize("reverse", [True, False])
+@pytest.mark.parametrize("ordinal", [4, 8, 24])
+def test_release_rejects_supplied_split_overlap(tmp_path, monkeypatch, reverse, ordinal):
+    from importlib import import_module
+
+    module = import_module("alpha_gym.data_engine.datasets.export")
+    folders = [tmp_path / "train", tmp_path / "excluded"]
+    for folder, number in zip(folders, [0, ordinal]):
+        _trace(folder)
+        write(folder / "metadata.json", dict(row=example(3, number)))
+    monkeypatch.setattr(
+        module,
+        "verify",
+        lambda folder: dict(
+            profile=RGB,
+            phase="collection",
+            qualified=True,
+            public_only=True,
+            freeze_digest="lock",
+            success=True,
+        ),
+    )
+    monkeypatch.setattr(module, "quality", lambda folder: True)
+    output = tmp_path / "release"
+    with pytest.raises(ValueError, match="overlaps"):
+        export(folders[::-1] if reverse else folders, output, "agent_tool_call", RGB)
+    assert not output.exists()
+    assert not list(tmp_path.glob(".export-*"))
+    output.mkdir()
+    with pytest.raises(FileExistsError):
+        export([], output, "agent_tool_call", RGB)
+
+
+def test_archived_collection_requires_independent_frozen_evidence(tmp_path):
+    from alpha_gym.data_engine.recording import sha
+    from alpha_gym.data_engine.util import read
+
+    _trace(tmp_path)
+    metadata = tmp_path / "metadata.json"
+    frozen = tmp_path / "private/frozen.json"
+    write(metadata, dict(read(metadata), phase="collection"))
+    result = read(tmp_path / "result.json")
+    result.pop("digest")
+    result.update(phase="collection", public_only=True, freeze_digest="absent")
+    result["checksums"]["metadata.json"] = sha(metadata)
+
+    def reseal():
+        if frozen.exists():
+            result["checksums"]["private/frozen.json"] = sha(frozen)
+            result["freeze_digest"] = digest(read(frozen))
+        write(tmp_path / "result.json", dict(result, digest=digest(result)))
+
+    reseal()
+    with pytest.raises(ValueError, match="Missing frozen evidence"):
+        verify(tmp_path)
+    program = read(tmp_path / "public/program.json")
+    lock = dict(
+        schema="alpha_gym.tamp.frozen/v1",
+        task=3,
+        code="archived-revision",
+        program=program,
+        evidence=[
+            dict(case=example(3, i)["id"], layout=str(i), qualified=True, success=True) for i in range(4, 24)
+        ],
+        ranking=[dict(id=digest(program), wins=16, trials=16)],
+    )
+    write(frozen, lock)
+    reseal()
+    assert verify(tmp_path)["success"]
+    from alpha_gym.data_engine.cli import main
+
+    audits = tmp_path.parent / (tmp_path.name + "-audits")
+    release = tmp_path.parent / (tmp_path.name + "-release")
+    for ordinal in range(4, 28):
+        folder = audits / str(ordinal)
+        write(folder / "metadata.json", dict(schema="alpha_gym.tamp/v1", row=example(3, ordinal)))
+        write(folder / "audit.json", dict(safe=True, fingerprint=str(ordinal)))
+    args = [
+        "export",
+        str(tmp_path),
+        "--view",
+        "agent_tool_call",
+        "--profile",
+        RGB,
+        "--split-audits",
+        str(audits),
+        "--output",
+        str(release),
+    ]
+    assert main(args) == 0
+    summary = read(release / "manifest.json")
+    assert summary["samples"] == 1 and summary["split_inventory_digest"]
+    write(audits / "4/audit.json", dict(safe=True, fingerprint="changed"))
+    with pytest.raises(ValueError, match="disagrees"):
+        main([*args[:-1], str(release) + "-invalid"])
+    lock["evidence"][0]["layout"] = "layout"
+    write(frozen, lock)
+    reseal()
+    with pytest.raises(ValueError, match="scene mismatch"):
+        verify(tmp_path)
+    lock["evidence"].pop()
+    write(frozen, lock)
+    reseal()
+    with pytest.raises(ValueError, match="screening evidence"):
+        verify(tmp_path)
+
+
+def test_outcome_blind_split_inventory(tmp_path):
+    from alpha_gym.data_engine.datasets.splits import check_inventory, split_inventory
+
+    paths = []
+    for ordinal in range(4, 28):
+        path = tmp_path / str(ordinal)
+        write(path / "metadata.json", dict(row=example(3, ordinal)))
+        write(path / "audit.json", dict(safe=True, fingerprint=str(ordinal)))
+        (path / "result.json").write_text("unreadable by design")
+        paths.append(path)
+    inventory = split_inventory(paths)
+    assert check_inventory(inventory, {3}, {"new"}) == digest(split_inventory(reversed(paths)))
+    with pytest.raises(ValueError, match="missing resets"):
+        check_inventory(split_inventory(paths[:-1]), {3}, {"new"})
+    with pytest.raises(ValueError, match="overlaps"):
+        check_inventory(inventory, {3}, {"27"})
+    with pytest.raises(ValueError, match="Repeated layout"):
+        check_inventory({**inventory, "other": "27"}, {3}, {"new"})
+    with pytest.raises(ValueError, match="No eligible"):
+        export([], tmp_path / "empty", "program", RGB, split_paths=paths)
+    assert not (tmp_path / "empty").exists()
+
+
+def test_reset_only_command_never_steps_or_enters_reports(tmp_path, monkeypatch):
+    from contextlib import contextmanager
+
+    from alpha_gym.data_engine.cli import main
+    from alpha_gym.data_engine.evaluation.report import discover
+    from alpha_gym.data_engine.execution import host
+    from alpha_gym.data_engine.privileged import state
+
+    calls = []
+
+    @contextmanager
+    def open_case(case, managed):
+        calls.append(case)
+        yield SimpleNamespace(reset=lambda: ({}, {"control_step": 0}))
+
+    monkeypatch.setattr(host, "open_case", open_case)
+    monkeypatch.setattr(state, "state", lambda env, info: {})
+    monkeypatch.setattr(state, "audit", lambda *args: dict(safe=True, fingerprint=str(len(calls))))
+    root = tmp_path / "private"
+    assert main(["audit-resets", "--task", "0", "--output", str(root)]) == 0
+    assert len(calls) == len(discover([root], include_resets=True)) == 24
+    assert not discover([root])
+    assert not list(root.rglob("result.json"))
+
+
+@pytest.mark.parametrize("corruption", ["duplicate", "future", "overlap"])
+def test_resealed_noncausal_history_is_rejected(tmp_path, corruption):
+    from alpha_gym.data_engine.recording import sha
+    from alpha_gym.data_engine.util import read
+
+    _trace(tmp_path)
+    public = tmp_path / "public"
+    calls = list(rows(public / "calls.jsonl"))
+    receipts = list(rows(public / "receipts.jsonl"))
+    if corruption == "duplicate":
+        receipts.append(receipts[-1])
+        reason = "Duplicate receipt"
+    elif corruption == "future":
+        receipts[-1]["observation_ref"] = 2
+        reason = "Invalid receipt"
+    else:
+        calls[1].update(parent_call_id=None, caller="agent")
+        reason = "Overlapping"
+    result = read(tmp_path / "result.json")
+    result.pop("digest")
+    for name, records in [("calls", calls), ("receipts", receipts)]:
+        path = public / f"{name}.jsonl"
+        path.write_text("".join(encode(item) + "\n" for item in records))
+        result["checksums"][f"public/{name}.jsonl"] = sha(path)
+    write(tmp_path / "result.json", dict(result, digest=digest(result)))
+    with pytest.raises(ValueError, match=reason):
+        verify(tmp_path)

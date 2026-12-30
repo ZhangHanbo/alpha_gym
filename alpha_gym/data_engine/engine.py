@@ -200,7 +200,7 @@ class DataEngine:
 
     @staticmethod
     def audit_decisions(dataset, *, qualification=None, output=None, workers=1):
-        from .evaluation.paired import audit_decisions
+        from .evaluation.decision_audit import audit_decisions
 
         return audit_decisions(dataset, qualification=qualification, output=output, workers=workers)
 

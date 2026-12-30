@@ -2,9 +2,16 @@
 
 For configuration-driven runs, see [Data Engine v2](DATA_ENGINE_V2.md) and its [example YAML](data-engine-v2.yaml). This guide covers the numbered pilots and shared runtime setup.
 
+See the [research map](roadmap.md) for planned experiments and evidence limits.
+The [Franka audit](experiments/engine-audit-v2/record.md) includes reproduction commands and measured limits. The current release supports within-layout feasibility only. Near-identical layouts across splits and constant root tool labels block claims about scene transfer and learned tool selection.
+
 Use this engine to collect simulator demonstrations for learning **which tool to call and with what arguments**. A public program chooses a tool, a separate simulator executes its commands, and an offline evaluator checks the outcome. A single `carry` decision can generate hundreds of controller actions. Its children remain in the trace without becoming additional agent labels.
 
 The engine covers a bounded set of training tasks. A freeze identifies a candidate for independent trials. It does not certify a success rate, transfer to another robot or an official benchmark score.
+
+## Development experiments
+
+The [route pilot](experiments/route-pilot/record.md) tests direct and staged pickup under a fixed largest-block instruction. The [reproduction commands](experiments/route-pilot/reproduce.md) generate a private schedule, record every RGB acquisition, fit matched feature controls, check native rollouts and replay the [new-family study](experiments/route-pilot/replication.md). These commands use research-only cases. Do not merge them into a benchmark release or reuse their layout families for confirmation. Camera calibration is opt-in and leaves the standard locator unchanged.
 
 ## Install and inspect
 
@@ -15,6 +22,8 @@ python -m pip install -e '.[engine]'
 alpha-gym-data manifest --role pilot --output pilot.json
 alpha-gym-data tools --task 3 --profile benchmark_rgb --output tools.json
 ```
+
+On macOS, the bundled zlib in PyBullet 3.2.7 can conflict with the SDK declaration of `fdopen` when building from source. If that error occurs, retry with `CFLAGS="-include stdio.h" CXXFLAGS="-include stdio.h" uv pip install -e '.[engine,pybullet]'`. The flags apply only to this install.
 
 Use the same source revision throughout a run. Invoke `"$PY" -m alpha_gym.data_engine` to select an interpreter explicitly. The dashboard interpreter may lack the simulator packages.
 
@@ -53,6 +62,8 @@ The read-only endpoints under `/api/data-engine` use IDs from `/catalog`. Fetch 
 **Replay in sim** launches a separate local simulator for Dual Franka, LIBERO Classic, LIBERO-Pro or RoboCasa365 using the [dashboard runtime configuration](ENVIRONMENTS.md). BEHAVIOR-1K remains available for offline inspection. Replay requires a sealed original. For an export the dashboard matches the public journals against indexed originals and requires a single match. Use **Open matching raw episode** to inspect the source.
 
 Replay checks the seal, reset identity and action contract, then executes each recorded native action in sequence. The action at step t produces observation t+1. Compare the recorded and simulated camera views at the same step. **Matched** covers measured proprioception, control step, instruction and recorded action effects through the reported progress. Numeric values use an absolute tolerance of 0.0001. Images are for visual comparison. The first difference links to its step, and the maximum numeric error tracks the entire replay so far.
+
+For a headless check, run `alpha-gym-data replay-audit EPISODE --check-rgb` in the collection interpreter. The audit and the dashboard use the same simulator loop. The audit also checks each private world state and compares the actual camera pixels to the recorded NPZ or Zarr frames. A matching replay of a failed task still counts as a failed task.
 
 The simulation controls pause, restart or stop the worker independently of playback. Seeking ahead shows the original frame until the simulator reaches it. Only one replay runs per dashboard. Stopping, switching episodes or closing the tab releases its temporary frames. Replay leaves source files and the Simulator session intact.
 
@@ -169,3 +180,38 @@ alpha-gym-data release "$RUN/skills.json" --batch 2 --output "$RUN/library.json"
 ```
 
 Mining looks for parameterizable call sequences. Promotion requires two discovery layouts plus independent validation spanning at least three parents and two templates. Supply additional task roots to build that evidence. Release freezes eligible skills for a later batch. An empty library is valid. The runtime must explicitly integrate a released skill under its parent contract.
+
+## Research release checks
+
+Generate a private inventory in each task's simulator runtime before fitting the learner. Each task uses 4 search, 16 validation and 4 research-test resets. The command takes no actions and reads no policy outcomes. Reset-only directories stay out of episode reports. Keep these directories with the evaluator.
+
+```sh
+alpha-gym-data audit-resets --task 0 --output "$RUN/private-resets/0"
+alpha-gym-data export "$RUN/production-0" --profile benchmark_rgb \
+  --view agent_tool_call --split-audits "$RUN/private-resets" \
+  --output "$RUN/release-audited"
+```
+
+Supply all task inventories together to catch cross-task reuse. The strict path requires coverage for every exported task, agreement with frozen evidence, unique inventory fingerprints, and no exact match with training layouts. Archive the expected digest independently and compare it with the release manifest. Regenerating both from modified inputs provides no authenticity guarantee. Identical hashes test the recorded representation only. Review near-duplicates and simulator versions separately.
+
+Without `--split-audits`, export checks supplied excluded episodes and each program's own evidence. An omitted split can still hide overlap. Both paths stage files beside the requested destination and publish after validation. A failed export leaves the destination available for a clean retry.
+
+Numbered pilot reports count one status per scheduled case. If a directory also contains counterfactual continuations, the default report lists them under `excluded_phases`. Pass `--phase branch` to inspect them separately. Registered v2 tasks use the observed-attempt metrics described in [Data Engine v2](DATA_ENGINE_V2.md). `multiple_attempts` means the case needs adjudication. `attempt_counts` counts every distinct attempt directory. Sort order cannot select a winning retry. Repeated aliases of one directory count once. Preserve the original report and document any retry policy before computing comparative metrics. Search branches are intentionally multiple attempts.
+
+Offline verification of numbered v1 pilots requires the archived lock for collection, transfer, test and stress phases. It checks program identity, permitted roles, the original twenty screening and validation records and exclusion of the current layout. Launch additionally compares installed implementation identity. Older receipts without an explicit observation reference use their end step. Explicit references must agree with that step.
+
+## Paired RGB studies
+
+Use `bundle` for the matched learner experiment. For numbered v2 recordings it materializes only referenced RGB frames in the study’s NPZ format. Each decision must correspond to one call. For multi-call turns and paired teacher trajectories use the [RUA export](DATA_ENGINE_RUA.md). The original `export` command remains a single-view inspection path. Its manifest reports the audit scope and always has `paired_study_eligible=false`. The [current run](experiments/engine-audit-v2/record.md) is **within-layout only**. [Measurement definitions](formulation.md) describe the estimand and limitations.
+
+1. Before production, enumerate every intended task and prefix using `audit-resets --production-count N`. This adds pilot and the first N production resets to the original 24. Keep the inventories private. Create a `cohort` over the complete intended population. Dedicate one root per task. Duplicate assignments, missing cases, aliases to conflicting layouts or an unrecognized geometry stop assembly. Planar comparisons currently cover Franka and LIBERO RGB tasks 0–6. Only Franka has native evidence here.
+2. Retain the full search directories, including candidates, trials, ranking and rejected branches. Pass one `--freezes` file per selected task to make a collection lock. Pin earlier exposures with repeatable `--ancestor PATH PIN`. Keep independent copies of all printed digests. The same filesystem cannot establish custody or completeness.
+3. Run `collect --role production --cohort ... --expected-digest ... --frozen ...`. A lock can restrict a larger census to a prespecified `--collect-count N`. Only scheduled cases run. Mismatched resets stop the attempt. Preserve failed attempts and never silently replace one with a retry.
+4. Run `replay-audit EPISODE --check-rgb --output FILE` with the original simulator for **every** production attempt. State-only diagnostics omit the flag. Exact images are checked only in the explicit mode. Keep independent reports with the evaluator. The comparison uses exact RGB, the native world digest and a numeric tolerance of 0.0001. A renderer change can legitimately fail this same-runtime test.
+5. Run `bundle` with all production roots, the private cohort and pin, and `--replays` files. Missing, partial or ambiguous attempts and replay disagreements stop assembly. Verified native failures remain in the private denominator. Every selected task must yield a paired episode. The optional `--within-layout` permits a restricted feasibility artifact when the screen flags overlap. It cannot authorize E1.
+6. Mount only `OUTPUT/learner/` for training. `OUTPUT/private.json` contains the exclusion ledger and source identities. The learner subtree contains `manifest.json`, `actions.jsonl`, `decisions.jsonl` and shared RGB files. Read a row's archive at `assets/observation.frame.file`. The target is the native command or root call. Decision history contains earlier root actions and statuses. There is no teacher program, raw call log, future duration or private outcome column. Restrict the loader to the chosen view and current observation. The older dashboard's single-view Exports pane does not load this new format.
+7. Check the learner copy with `verify-bundle --release PATH --expected-digest PIN`. Use `utility` with the same arguments for the fixed single-instruction smoke test. Review instruction and ordinal lookup counts. [Study planning and scoring](experiments/engine-v1/analysis.md) require linked artifacts, matched tasks, complete plan identity and independent adjudication hashes. Neither a valid digest nor a geometry screen proves scientific validity.
+
+Reports support `--phase`. Ordinary research tests default to `test`, production to `collection`, and search and validation to their own phases. Pilot roots default to collection unless they contain exactly one ordinary phase. Transfer and stress always require explicit selection. Check `excluded_phases`, `freezes_by_task`, `mixed_freezes`, `multiple_attempts` and all missing cases before comparing rates.
+
+See the [complete local command sequence](experiments/engine-audit-v2/record.md#reproduction) and [failures retained in the evidence record](experiments/engine-audit-v2/boundaries.md).

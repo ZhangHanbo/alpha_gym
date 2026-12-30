@@ -65,7 +65,13 @@ def test_continuation_keeps_history_and_own_clock(tmp_path, profile):
     assert lineage["verified"] and lineage["recovery_level"] in ("A", "B")
     assert lineage["fork_step"] == lineage["decision"] == 1 and lineage["parent_digest"] == parent["digest"]
     from alpha_gym.data_engine.evaluation.metrics import measure
+    from alpha_gym.data_engine.evaluation.report import report as coverage
 
+    pilot = coverage([source, branch], profile=profile)
+    assert pilot["phase"] == "diagnostic" and pilot["excluded_phases"] == {"branch": 1}
+    forks = coverage([source, branch], profile=profile, phase="branch")
+    assert forks["excluded_phases"] == {"diagnostic": 1}
+    assert sum(forks["attempt_counts"].values()) == 1
     report = measure([source, branch])["overall"]
     assert report["branch_reproduction"]["wins"] == report["branch_reproduction"]["total"] == 1
     assert report["recovery_levels"] == {lineage["recovery_level"]: 1}
@@ -139,3 +145,17 @@ def test_libero_continuation(tmp_path, edition):
     assert intervene(source, 1, branch, _libero_alternate)["steps"] == 1
     assert verify(branch)["phase"] == "branch"
     print(edition, read(branch / "private/branch.json")["recovery_level"])
+
+
+@pytest.mark.requires_pybullet
+@pytest.mark.parametrize("profile", ["benchmark_rgb", "robot_rgbd"])
+def test_native_replay_uses_collection_clock_and_block_frames(tmp_path, profile):
+    from alpha_gym.data_engine.evaluation.replay import replay_audit
+
+    pytest.importorskip("pybullet")
+    recipe = SceneRecipe(seed=137, rgb_noise=2) if profile == "benchmark_rgb" else None
+    result = _fresh(tmp_path / "source", profile, recipe)
+    report = replay_audit(tmp_path / "source", check_rgb=True)
+    assert report["matched"], report
+    assert report["rgb_frames_checked"] == (result["steps"] + 1) * 3
+    assert report["episode_digest"] == result["digest"]

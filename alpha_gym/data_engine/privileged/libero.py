@@ -135,6 +135,7 @@ def audit(env):
         safe=not hit,
         **({"passive_drop": passive} if passive else {"unstable_reset": unstable} if unstable else {}),
         fingerprint=fingerprint,
+        object_xy_m=xy.tolist(),
         frozen_states_checked=sum(map(len, tables)),
         scope=case.env_id,
         tolerance_m=0.001,

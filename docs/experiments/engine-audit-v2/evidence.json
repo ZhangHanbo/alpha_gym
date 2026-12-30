@@ -1,0 +1,346 @@
+{
+  "census": {
+    "cases": 150,
+    "comparable_cross_role_pairs": 7704,
+    "cross_role_pairs_by_radius_m": {
+      "0.01": 130,
+      "0.02": 7638,
+      "0.05": 7704
+    },
+    "digest": "4bf0e52ee6fe793487e6af086e4c4eb8b8d28e2a5c3c09ac6103fc7de93060c7",
+    "distinct_fingerprints": 150,
+    "production_cases_at_2cm": 66,
+    "role_pairs_at_2cm": {
+      "pilot/production": 782,
+      "pilot/research_test": 143,
+      "pilot/search": 142,
+      "pilot/validation": 567,
+      "production/research_test": 791,
+      "production/search": 786,
+      "production/validation": 3137,
+      "research_test/search": 144,
+      "research_test/validation": 572,
+      "search/validation": 574
+    }
+  },
+  "date": "2026-12-20",
+  "development": {
+    "completed": 2,
+    "layouts": 3,
+    "scheduled": 3,
+    "static_trials": 9,
+    "static_witnesses_per_trial": [
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3
+    ],
+    "trials": [
+      {
+        "completed": true,
+        "controller_status": "native_boundary",
+        "failure_code": null,
+        "native_success": true,
+        "ordered_coverage": true,
+        "reason": null,
+        "safety_violation": false,
+        "seed": 20261224,
+        "status": "completed",
+        "steps": 348,
+        "task": "train_atomic_18",
+        "terminated": true,
+        "truncated": false
+      },
+      {
+        "completed": true,
+        "controller_status": "native_boundary",
+        "failure_code": null,
+        "native_success": true,
+        "ordered_coverage": true,
+        "reason": null,
+        "safety_violation": false,
+        "seed": 20261225,
+        "status": "completed",
+        "steps": 195,
+        "task": "train_any_00",
+        "terminated": true,
+        "truncated": false
+      },
+      {
+        "completed": false,
+        "controller_status": "uncertain",
+        "failure_code": null,
+        "native_success": false,
+        "ordered_coverage": false,
+        "reason": "object_not_visible",
+        "safety_violation": false,
+        "seed": 20261226,
+        "status": "incomplete",
+        "steps": 660,
+        "task": "train_pair_00",
+        "terminated": false,
+        "truncated": false
+      }
+    ]
+  },
+  "grounding": {
+    "largest": {
+      "attempts": 17,
+      "successes": 15
+    },
+    "other": {
+      "attempts": 7,
+      "successes": 0
+    }
+  },
+  "intervention": {
+    "conditions": [
+      "base",
+      "swap",
+      "sham"
+    ],
+    "mirror_patterns": 8,
+    "misses": [
+      {
+        "condition": "swap",
+        "requested_arm": "left",
+        "required_arm": "right",
+        "seed": 20262005
+      },
+      {
+        "condition": "swap",
+        "requested_arm": "left",
+        "required_arm": "right",
+        "seed": 20262007
+      },
+      {
+        "condition": "base",
+        "requested_arm": "left",
+        "required_arm": "right",
+        "seed": 20262009
+      },
+      {
+        "condition": "sham",
+        "requested_arm": "left",
+        "required_arm": "right",
+        "seed": 20262009
+      }
+    ],
+    "parents": 16,
+    "plan_digest": "1fbe6edc21d00c0b454720e6ae652db28e7031bce7112a0d5cd2057a678b3594",
+    "report_digest": "61e3ef6860af08b8f1be82e98f1ca49d575220afd0e2bb7a70d581bb55a72fc3",
+    "summary": {
+      "all_correct": 13,
+      "both_correct": 13,
+      "errors": 0,
+      "hits": {
+        "base": 15,
+        "sham": 15,
+        "swap": 14
+      },
+      "no_request": 0,
+      "paired_arm_hits": 29,
+      "scheduled": 48,
+      "sham_stable": 16
+    }
+  },
+  "paired_pilot": {
+    "equal_pairs": 4,
+    "steps": [
+      175,
+      203,
+      206,
+      356
+    ],
+    "variation": [
+      [
+        {
+          "labels": 1,
+          "ordinal": 0,
+          "tools": {
+            "carry": 4
+          }
+        }
+      ],
+      [
+        {
+          "labels": 1,
+          "ordinal": 0,
+          "tools": {
+            "locate": 4
+          }
+        },
+        {
+          "labels": 4,
+          "ordinal": 1,
+          "tools": {
+            "plan_motion": 4
+          }
+        },
+        {
+          "labels": 1,
+          "ordinal": 2,
+          "tools": {
+            "execute_trajectory": 4
+          }
+        },
+        {
+          "labels": 1,
+          "ordinal": 3,
+          "tools": {
+            "check_placement": 1
+          }
+        },
+        {
+          "labels": 1,
+          "ordinal": 4,
+          "tools": {
+            "plan_motion": 1
+          }
+        },
+        {
+          "labels": 1,
+          "ordinal": 5,
+          "tools": {
+            "execute_trajectory": 1
+          }
+        }
+      ]
+    ]
+  },
+  "production": {
+    "actions": 336,
+    "attempted_steps": 505,
+    "cohort_digest": "310c242d7bf3429db51cc03b5bbc879828138a6fb1e93d2f52b792c8605134c6",
+    "counts": {
+      "included": 2,
+      "native_failure": 2
+    },
+    "decisions": 2,
+    "release_digest": "b3939b372cd7abeec3e3c50dda93b7d69de3c4ee2fd1a043f4495ab9ef6292bf",
+    "replays": 4,
+    "scheduled": 4,
+    "scope": "within_layout",
+    "selection_steps": 3962,
+    "support": {
+      "decisions": 2,
+      "instruction_lookup_hits": 2,
+      "instruction_position_hits": 2,
+      "scripted_tool_hits": 2,
+      "unique_instructions": 1,
+      "unique_targets": 1
+    }
+  },
+  "purpose": "Within-layout feasibility, reported at the original sampling units. No learner rollout or robot hardware.",
+  "replay": {
+    "all_matched": true,
+    "camera_images": 1527,
+    "max_error": 0.0,
+    "steps": 505
+  },
+  "schema": "alpha_gym.e0.measurements/v1",
+  "selection": {
+    "attempts": 20,
+    "calls": 100,
+    "candidates": 1,
+    "freeze": "011f44ceeebf79151d5e7b32c51e990a0305f63bfebcb26f523f41c2324151e8",
+    "inferences": 0,
+    "screen_success": 3,
+    "steps": 3962,
+    "successes": 13,
+    "trials_digest": "d610624b56c16f457ab433dcc1ccd263f75b7e22892b69d5d2ba2ee317f1aa07",
+    "validated": 1,
+    "validation_success": 10
+  },
+  "utility": {
+    "constant_dimensions": [
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17
+    ],
+    "eval_steps": 159,
+    "fit_steps": 177,
+    "methods": {
+      "mean": {
+        "mae_by_dimension": [
+          0.3030849991896305,
+          0.22092001226969077,
+          0.09765056285499385,
+          0.13545372935404398,
+          0.038419628762037236,
+          0.14029038405920766,
+          0.642533458530509,
+          0.03323313079629027,
+          4.51909178126,
+          0.0003661215305328369,
+          0.18569272756576538,
+          0.006668567657470703,
+          0.012766838073730469,
+          0.020707249641418457,
+          0.17207634449005127,
+          0.0018027126789093018,
+          2.384185791015625e-07,
+          0.0
+        ],
+        "normalized_mae": 0.25680067813611823
+      },
+      "nearest": {
+        "mae_by_dimension": [
+          0.24146700431769347,
+          0.22072248457820848,
+          0.1430049969116084,
+          0.13069210837761336,
+          0.0441140000079444,
+          0.16026951677106396,
+          0.5155198449437923,
+          0.022641509433962276,
+          2.7773584905660362,
+          0.0003661215305328369,
+          0.18569272756576538,
+          0.006668567657470703,
+          0.012766838073730469,
+          0.020707249641418457,
+          0.17207634449005127,
+          0.0018027126789093018,
+          2.384185791015625e-07,
+          0.0
+        ],
+        "normalized_mae": 0.23354744128478686
+      },
+      "oracle_time": {
+        "mae_by_dimension": [
+          0.1414206074833486,
+          0.06313147753025414,
+          0.06137658706669605,
+          0.03086387176669593,
+          0.04242098803217085,
+          0.05720810469195634,
+          0.5554085340866468,
+          0.003018867924528302,
+          0.46289308176100624,
+          0.0003661215305328369,
+          0.18569272756576538,
+          0.006668567657470703,
+          0.012766838073730469,
+          0.020707249641418457,
+          0.17207634449005127,
+          0.0018027126789093018,
+          2.384185791015625e-07,
+          0.0
+        ],
+        "normalized_mae": 0.11876658332042063
+      }
+    }
+  }
+}

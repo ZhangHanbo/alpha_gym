@@ -13,8 +13,8 @@ from ..execution.pair_trials import _evidence
 from ..planning.paired import SPLITS, TARGETS, fixed_winner, public_programs, qualified
 from ..tasks.pairs import FAMILIES
 from ..util import digest, encode, read, rows
+from .decision_audit import _teacher
 from .metrics import _latency, _seconds
-from .paired import _teacher
 
 
 def _controls(folder, trial, franka):

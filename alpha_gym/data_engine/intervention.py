@@ -29,6 +29,7 @@ from .execution.host import _runtime, dispatch
 from .harness.contracts import Program
 from .harness.registry import registry, registry_id
 from .privileged.state import sensors, state
+from .recording.depth import load_depth
 from .recording.trace import SCHEMA, TraceRecorder
 from .tasks import audit_reset
 from .util import digest, read, rows, write
@@ -127,8 +128,9 @@ def _check_sample(episode, info, profile, public, expected, world, depth):
             for name, data in calibration.items()
             for key, value in data.items()
         }
-        with frame_data(public, depth[tick]) as archive:
-            require(fingerprint(actual) == fingerprint(dict(archive)), f"RGB-D prefix diverged at {tick}")
+        streams = {name: entry["shape"] for name, entry in expected["frame"]["cameras"].items()}
+        archive = load_depth(public, depth[tick], tick, streams=streams)
+        require(fingerprint(actual) == fingerprint(dict(archive)), f"RGB-D prefix diverged at {tick}")
     return obs, calibration, current
 
 

@@ -6,11 +6,14 @@ import shutil
 from collections import defaultdict
 from itertools import combinations
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 from ..failures import comparable, comparison, recoveries
 from ..recording.segments import STREAM
+from ..recording.trace import SCHEMA
 from ..util import append, digest, read, rows, write
 from . import decisions
+from .splits import check_inventory, split_inventory
 from .verify import quality, verify
 
 VIEWS = (
@@ -96,6 +99,8 @@ def _screen(episodes, profile, *, diagnostic, preference):
     claims = []
     candidates = []
     signatures = set()
+    excluded_layouts = set()
+    training_layouts = set()
     for folder in map(Path, episodes):
         result = verify(folder)
         if result["profile"] != profile:
@@ -103,7 +108,12 @@ def _screen(episodes, profile, *, diagnostic, preference):
         meta = read(folder / "metadata.json")
         row = meta["row"]
         audit = read(folder / "audit.json")
-        claims.append(dict(row, physical_digest=result["reset"], fingerprint=audit["fingerprint"]))
+        layout = audit["fingerprint"]
+        claims.append(dict(row, physical_digest=audit["physical_digest"], fingerprint=layout))
+        if row["role"] not in ("pilot", "production") or result["phase"] == "transfer":
+            excluded_layouts.add(layout)
+        elif result["phase"] == "collection":
+            training_layouts.add(layout)
         if not diagnostic and result["phase"] == "collection":
             # Only validated paired records may share the parent Case and
             # the object layout. Their intervention and reset must be distinct.
@@ -116,18 +126,32 @@ def _screen(episodes, profile, *, diagnostic, preference):
             if key in signatures:
                 raise ValueError("Duplicate attempt in release")
             signatures.add(key)
-            if row["case"]["env_id"].startswith("libero") and not audit.get("cross_edition_checked"):
+            # The original numbered-pilot archives predate the cross-edition flag.
+            if (
+                row["case"]["env_id"].startswith("libero")
+                and (meta.get("schema") == SCHEMA or "cross_edition_checked" in audit)
+                and audit.get("cross_edition_checked") is not True
+            ):
                 raise ValueError("Unverified peer archives")
-            if not (folder / "private/frozen.json").exists():
-                raise ValueError("Collection evidence missing")
         candidates.append((folder, row, result))
+    if not diagnostic and training_layouts & excluded_layouts:
+        raise ValueError("Release overlaps a supplied search, validation or held-out layout")
     if split_conflicts(claims):
         raise ValueError("Conflicting training and held-out assignments")
     return candidates
 
 
 def export(
-    episodes, output, view, profile, *, diagnostic=False, publish=False, teacher_roots=(), evidence=()
+    episodes,
+    output,
+    view,
+    profile,
+    *,
+    diagnostic=False,
+    publish=False,
+    teacher_roots=(),
+    evidence=(),
+    split_paths=None,
 ):
     """No case identity, native metrics or private plan in the exported directory."""
     if view not in VIEWS:
@@ -136,7 +160,11 @@ def export(
         raise ValueError("Diagnostics cannot be published")
     if not publish and (teacher_roots or evidence):
         raise ValueError("Extra release evidence requires --publish")
+    if diagnostic and split_paths is not None:
+        raise ValueError("Split audit requires a production export")
     output = Path(output)
+    if output.exists() or output.is_symlink():
+        raise FileExistsError(output)
     candidates = _screen(episodes, profile, diagnostic=diagnostic, preference=view == "preference")
     if publish:
         from ..evaluation.readiness import require_ready
@@ -144,7 +172,20 @@ def export(
         require_ready([p for p, _, _ in candidates], teacher_roots=teacher_roots, evidence=evidence)
     if any(output.resolve().is_relative_to(path.resolve()) for path, _, _ in candidates):
         raise ValueError("Refusing to write into an episode")
-    output.mkdir(parents=True, exist_ok=False)
+    inventory = split_inventory(split_paths) if split_paths is not None else None
+    output.parent.mkdir(parents=True, exist_ok=True)
+    with TemporaryDirectory(dir=output.parent, prefix=".export-") as stage:
+        pending = Path(stage) / "release"
+        pending.mkdir()
+        summary = _assemble(candidates, pending, view, profile, diagnostic, publish, inventory)
+        pending.rename(output)
+    return summary
+
+
+def _assemble(candidates, output, view, profile, diagnostic, publish, inventory):
+    tasks = set()
+    checked_locks = set()
+    included_layouts = set()
     groups = defaultdict(list)
     sources: dict[Path, str] = {}
     count = 0
@@ -184,6 +225,16 @@ def export(
         if not ok and view not in ("preference", "perception", "feasibility"):
             continue
         layout = read(folder / "audit.json")["fingerprint"]
+        if inventory is not None:
+            if row.get("task_ref"):
+                raise ValueError("Split inventory requires numbered pilot tasks")
+            tasks.add(int(row["id"].split("-")[0]))
+            included_layouts.add(layout)
+            if result["freeze_digest"] not in checked_locks:
+                lock = read(folder / "private/frozen.json")
+                if any(inventory.get(t["case"]) != t["layout"] for t in lock["evidence"]):
+                    raise ValueError("Split inventory disagrees with frozen evidence")
+                checked_locks.add(result["freeze_digest"])
         if not diagnostic and view != "preference":
             siblings = layouts.setdefault(layout, [])
             if siblings:
@@ -220,10 +271,14 @@ def export(
         view=view,
         diagnostic=diagnostic,
         published=publish,
+        audit_scope="exact_splits" if inventory is not None else "supplied_roots_only",
+        paired_study_eligible=False,
         roles=sorted(roles),
         episodes=len(sources),
         samples=count,
     )
+    if inventory is not None:
+        summary["split_inventory_digest"] = check_inventory(inventory, tasks, included_layouts)
     (output / "samples.jsonl").touch()
     write(output / "manifest.json", summary)
     return summary
