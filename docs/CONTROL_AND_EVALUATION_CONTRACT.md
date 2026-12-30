@@ -43,7 +43,7 @@ python -m alpha_gym.remote.pybullet_server --control-mode velocity --port 50051
 
 客户端根据 `Describe.action` 中的 contract、frame、dim 和单位构造输入。两种模式已验证 PyBullet 独立进程 TCP 与本地执行一致。Flexiv 和 Isaac 的既有接口不据此自动获得这些能力。
 
-2026-10-08 新增 Isaac 双 Franka 18D 位置诊断入口：Windows 使用 `launch_windows.ps1 -PositionForce -Horizon 320`。它复用动作布局和限幅语义，在真实 PhysX 中执行位置目标并读回电机目标与力上限；`Describe` 明确声明不提供速度控制、碰撞监督和任务成功判定。原有 Isaac 16D 入口保持不变。WSL 客户端测试确认通信、执行、预算和同引擎回放有效，但动态关节 RMS **0.021005 rad > 0.020 rad**，整体验收未通过；不能据此声称位置性能或接触任务已验收。详见 [Isaac 位置控制报告](ISAAC_POSITION_CONTROL_ACCEPTANCE_20261008.md)。
+Isaac 双 Franka 18D 位置诊断可在 Windows 运行 `launch_windows.ps1 -PositionForce -Horizon 320`。它执行 PhysX 位置目标并读回电机目标与力上限，保留原有 16D 入口。`Describe` 声明不提供速度控制、碰撞监督和任务成功判定。WSL 客户端在 2026-10-08 通过通信、执行、预算和同引擎回放检查。动态关节 RMS **0.021005 rad > 0.020 rad**，位置性能未通过验收，接触任务仍待验证。
 
 ## 时间、终止和碰撞
 

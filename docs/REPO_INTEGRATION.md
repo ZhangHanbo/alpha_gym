@@ -17,7 +17,4 @@ Robot/material provenance is in `alpha_gym/assets/provenance.yaml` and the
 Flexiv model's `manifest.json`. T08 scanned-object provenance and fallback
 behavior are in its `assets.py` module.
 
-Previous simulator integrations, placeholder task suites, dataset ingest
-adapters and unimplemented hardware drivers have been removed. Historical
-surveys, benchmark plans, collected datasets and review reports remain
-historical artifacts; their support matrices are not the active registry.
+See [supported environments](ENVIRONMENTS.md) for the current registry. The survey sources and benchmark designs under `docs/` are reference material.

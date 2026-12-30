@@ -26,7 +26,6 @@
   动作执行和状态参考渲染；物理 runtime 不继承录制器。
 - `tools/isaac/` 和 `tools/mobilepush/`：Isaac 主机安装、启动与 MobilePush 验收入口。
 - `tools/examples/`：用户示例。验收中的一次性诊断位于忽略的 artifacts。
-- `.legacy/diagnostics/`：合成测试动画及已被包内实现替代的旧录制器。
-- `surveys/`、历史报告：保留研究与数据来源，尚未批量迁移；不是运行依赖。
+- `docs/surveys/` 保留综述原稿、参考文献和生成配置。
 
-参阅 [安装说明](SETUP.md) 和 [历史逐文件审计](CODE_STRUCTURE_FREEZE_AUDIT_20261007.md)。
+参阅 [安装说明](SETUP.md) 和 [控制与评估契约](CONTROL_AND_EVALUATION_CONTRACT.md)。

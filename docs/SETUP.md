@@ -228,7 +228,7 @@ It runs CPU PhysX and RTX RGB-D rendering on native Windows; WSL runs
 the client. Single and dual Franka diagnostic scenes contain a falling cube and
 a fixed camera. They are separate from the task benchmark and the
 OmniGibson/BEHAVIOR task lifecycle. See the
-[real hardware acceptance record](ISAAC_REMOTE_ACCEPTANCE_20261002.md).
+[control and evaluation contract](CONTROL_AND_EVALUATION_CONTRACT.md).
 
 On the validated workstation, the dedicated Python environment is
 `C:\Users\admin\alpha-gym-isaac-remote`. Its package set passes `pip check` and
@@ -331,6 +331,5 @@ Neither mode overwrites later object states or certifies original benchmark
 safety. State playback in `render_dataset_replay` is explicitly a rendering
 reference. Record the mode with every result.
 
-The historical standalone recorder and CPU-test animation are under `.legacy`.
 The `alpha_gym.simulations.isaac` package contains the scene, provider, and
 rendering implementations. The PowerShell tools launch those implementations.
