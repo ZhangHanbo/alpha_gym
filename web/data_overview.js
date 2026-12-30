@@ -1,4 +1,4 @@
-import { envName, esc, icon, pretty } from "./data_ui.js";
+import { envName, esc, icon, pretty, rgbAsset } from "./data_ui.js";
 
 export const publicFile = (item, name) => (item.kind === "raw" ? "public/" : "") + name;
 
@@ -25,27 +25,95 @@ function section(name, link, content) {
   return `<section class="de-property-group"><header><h4>${esc(name)}</h4>${link}</header>${content}</section>`;
 }
 
+function diagnosticsPanel(item,group) {
+  const access = item.permissions, rate = group.throughput;
+  let html = "";
+  if (access && item.profile) {
+    const matches = access.programProfile === item.profile && access.depthAllowed === access.depthJournal;
+    html += section("Observation permissions","",fields([
+      ["Agent inputs",access.depthAllowed ? "Instruction, RGB-D, calibration, proprioception" : "Instruction, RGB, proprioception"],
+      ["Public depth journal",access.depthJournal ? "Present" : "Absent"],
+      ["Program & journal",matches ? "Match declared profile" : "Missing data or profile mismatch"],
+      ["Private diagnostics",item.private ? "Visible to reviewer" : "Hidden"],
+    ]));
+  }
+  if (rate) html += section("Run throughput",`<small>${rate.measured} timed episodes</small>`,fields([
+    ["Wall time",rate.seconds.toFixed(2) + " s"],["Episodes / hour",rate.episodesPerHour.toFixed(1)],
+    ["Decisions / hour",rate.decisionsPerHour.toFixed(1)],["Steps / second",rate.stepsPerSecond.toFixed(2)],
+  ]));
+  if (item.pairedSummary) {
+    const {wins,attempts,passed,pairs,missing,errors,recovered,opportunities,episodeRecovery} = item.pairedSummary;
+    const ratio = (n,total) => Number.isInteger(n) && total ? `${n} / ${total}` : "Unavailable";
+    html += section("Preregistered results",`<small>${esc(item.role)} · Group ${esc(item.arm)}</small>`,fields([
+      ["Successful episodes",ratio(wins,attempts)],["Passing pairs",ratio(passed,pairs)],
+      ["Full-task recoveries",opportunities === 0 ? "No opportunities" : ratio(recovered,opportunities)],
+      ["This episode’s recovery",episodeRecovery],
+      ["Missing",missing],["Errors",errors],
+    ]));
+  }
+  if (item.hardware) {
+    const hw = item.hardware;
+    const names = Array.isArray(hw.controllers) ? hw.controllers.map(c => c?.name).join(", ") : null;
+    html += section("Robot capabilities",fileLink(publicFile(item,"hardware.json")),fields([
+      ["Controllers",names],["Control frequency",hw.control_hz && hw.control_hz + " Hz"],
+      ["Mobile base",hw.mobile],["Force feedback",hw.force_feedback],
+    ]) + jsonBox("Camera roles and projections",hw.sensors));
+  }
+  if (item.runtime) {
+    const {episode,horizon,rebuilt,lineage} = item.runtime;
+    html += section("Branch lineage",fileLink("private/runtime.json"),fields([
+      ["Episode",episode], ["Parent",lineage?.parent_episode_id || "Fresh reset"],
+      ["Fork step",lineage?.fork_step], ["Parent decision",lineage?.decision],
+      ["Restore verified",lineage?.verified], ["Remaining steps",lineage?.remaining_steps],
+      ["Decision budget",lineage?.max_decisions],["Recovery level",lineage?.recovery_level],["Prefix digest",lineage?.prefix_digest],
+      ["Step budget",horizon],["Worker rebuilt",rebuilt],["Protected states checked",item.audit?.frozen_states_checked],
+      ["Layout audit",item.audit?.safe == null ? null : item.audit.safe ? "Passed" : "Failed"],
+    ]));
+  }
+  if (item.timings && Object.keys(item.timings).length) {
+    const ms = t => (1000*t).toFixed(2);
+    html += section("Latency · P50 / P95",fileLink("private/timings.json"),fields(
+      Object.entries(item.timings).map(([name,t]) => [name,`${ms(t.p50)} / ${ms(t.p95)} ms · n=${t.count}`])
+    ));
+  }
+  return html;
+}
+
 function metadata(item, group) {
   const meta = item.metadata, row = meta?.row, scene = row?.case, options = scene?.options;
   const raw = item.kind === "raw";
-  const source = raw ? fileLink("metadata.json") : fileLink("manifest.json", null, null, "group");
+  const source = raw ? item.pairId && !item.private ? "" : fileLink("metadata.json") :
+    fileLink("manifest.json", null, null, "group");
   const task = [
     ["Environment",envName(item.env),"row.case.env_id"], ["Task ID",item.task,"row.case.task_id"],
     ["Instruction",item.instruction,"observations.jsonl · instruction"],
-    ["Parent task",row?.parent_task,"row.parent_task"], ["Goal family",row?.goal_family,"row.goal_family"],
+    ["Task source",row?.task_ref && (item.pairId ? "Paired training scene" : item.generated ? "Generated composition" : "Native extension")],
+    ["Track",row?.track], ["Parent task",row?.parent_task,"row.parent_task"], ["Goal family",row?.goal_family,"row.goal_family"],
   ];
   const identifiers = [
     ["Case ID",item.caseId,"row.id"], ["Seed",scene?.seed,"row.case.seed"],
     ["Instance",scene?.instance,"row.case.instance"], ["Split",scene?.split,"row.case.split"],
     ["Layout",options?.layout_id,"row.case.options.layout_id"], ["Style",options?.style_id,"row.case.options.style_id"],
     ["Scene template",row?.scene_template,"row.scene_template"],
+    ["Pair ID",item.pairId],["Scene member",item.member],["Experimental group",item.arm],
+    ["Intervention",item.private && row?.intervention ? JSON.stringify(row.intervention) : null],
   ];
   const collection = [
     [raw ? "Run" : "Dataset",group.name], ["Branch",item.branch], ["Role",item.role,"row.role"],
     ["Phase",item.phase], ["Profile",item.profile], ["Training view", item.view],
+    ["Release",group.manifest?.published ? "Published" : group.manifest?.diagnostic ? "Diagnostic" : raw ? null : "Research"],
+    ["Inspection",item.offlineOnly ? "Recorded playback only" : null],
+    ["Producer",item.producer], ["Toolset",item.toolset],
     ["Schema",meta?.schema || group.manifest?.schema],
   ];
+  const failed = item.receipts.filter(r => r.result?.status && r.result.status !== "success").at(-1);
   const status = [
+    ["Decisions",item.decisionCount ?? (item.decisions?.length || null)],
+    ["Elapsed",item.elapsedSeconds && item.elapsedSeconds.toFixed(2) + " s"],
+    ["Public-only run",item.publicOnly], ["Qualified",item.qualified],
+    ["Unconfirmed step",item.uncertain?.step],
+    ["Last non-success",failed && `${failed.call_id} · ${failed.result.status}`],
+    ["Reason",failed?.result?.reason],
     ["Status",item.status,"status"], ["Success",item.success,"success"], ["Steps",item.steps,"steps"],
     ["Calls",item.calls.length,"calls"], ["Terminated",item.terminated,"terminated"],
     ["Truncated",item.truncated,"truncated"],
@@ -53,6 +121,7 @@ function metadata(item, group) {
   const coverage = item.coverage;
   const counts = [
     ["RGB frames",coverage?.observations], ["Depth frames",coverage?.depth],
+    ["Controller segments",item.hasSegments ? item.controllerSegments.length : "Not recorded"],
     ["Masks",coverage && `${coverage.masks} across ${coverage.maskSteps} steps`],
     ["Action shape",item.actions.length ? `${item.actions.length} × ${item.actions[0].action?.length}` : null],
     ["Rate",item.controlDt ? `${(1/item.controlDt).toFixed(1)} Hz` : item.frames.length ? "20 Hz assumed" : null],
@@ -67,6 +136,7 @@ function metadata(item, group) {
     (raw && row ? section("Scene","",fields(identifiers)) : "") +
     section(raw ? "Collection" : "Export","",fields(collection)) +
     section("Execution",diagnostics,fields(status) + (item.failure ? jsonBox("Failure",item.failure,true) : "")) +
+    diagnosticsPanel(item,group) +
     section("Data coverage",`<button class="de-link" data-files>Browse files ↗</button>`,
       fields(counts) + `<ul class="de-cameras">${cameras}</ul>`) +
     section("Integrity","",`<div class="de-integrity">
@@ -83,8 +153,13 @@ function provenance(item, catalog) {
       `<span class="de-dim">${item.sourceCount ? "Multiple source matches" : "No matching raw episode"}</span>`);
   }
   const releases = catalog.episodes.filter(r => item.exportIds.includes(r.id));
-  if (!releases.length) return "";
-  return section("Related exports",`<small>${releases.length}</small>`,releases.map(e =>
+  const others = catalog.episodes.filter(r => item.caseId && item.caseId === r.caseId &&
+    r.groupId === item.groupId && r.id !== item.id);
+  const related = others.length ? section("Other attempts on this case",`<small>${others.length}</small>`,others.map(r =>
+    `<button class="de-link de-related" data-source="${r.id}">${esc(r.branch || r.name)} · ${esc(r.status)} · ${esc(r.steps)} steps ↗</button>`
+  ).join("")) : "";
+  if (!releases.length) return related;
+  return related + section("Related exports",`<small>${releases.length}</small>`,releases.map(e =>
     `<button class="de-link de-related" data-source="${e.id}">${esc(e.path)} ↗</button>`).join(""));
 }
 
@@ -135,8 +210,14 @@ export function currentStep(item, data) {
   const state = Array.isArray(proprio) ? measurement("proprioception",proprio) :
     Object.entries(proprio || {}).map(([key,v]) => measurement(key,v)).join("");
   const rgb = observation.frame?.file && publicFile(item,observation.frame.file);
+  const rgbLinks = observation.frame?.file === "cameras.zarr" ?
+    Object.entries(observation.frame.cameras || {}).map(([camera, info]) => {
+      const target = rgbAsset(rgb, camera, step, info.block);
+      return fileLink(target.path,null,camera,"episode",target.array);
+    }).join(" ") :
+    rgb ? fileLink(rgb) : "No frame reference";
   const sensors = [
-    `<div><span>RGB</span> ${rgb ? fileLink(rgb) : "No frame reference"}</div>`,
+    `<div><span>RGB</span> ${rgbLinks}</div>`,
     `<div><span>Depth</span> ${sources.calibration ? fileLink(sources.calibration.file) : "Not recorded at this step"}</div>`,
     `<div><span>Mask</span> ${masks.length ? masks.map(m => {
       const ref = item.receipts.find(r => r.call_id === m.callId)?.result?.model_io;
@@ -150,11 +231,18 @@ export function currentStep(item, data) {
     `<span class="de-dim">${step === item.steps && (item.sealed || item.kind === "export") ? "Final observation · No outgoing action" :
       "No confirmed outgoing action"}</span>`;
 
+  const segment = data.controllerSegment;
+  const controller = segment ? section("Controller · Derived",link(sources.controller),
+    fields([["Phase",segment.phase],["Decision",segment.decision_id],
+      ["Source",segment.caller + " / " + segment.tool],
+      ["Interval",`[${segment.start_step}, ${segment.end_step})`],["Stop",segment.stop]]) +
+      jsonBox("Simultaneous channels",segment.channels)) : "";
+
   return section("Observation", link(sources.observation),
       `<p class="de-instruction">${esc(observation.instruction)}</p>
        <div class="de-sensor-files">${sensors.join("")}</div>
        <details class="de-sensor-state" data-key="state" open><summary>Robot state</summary>${state}</details>`) +
-    section("Action",action ? link(sources.action) : "",actionInfo) +
+    controller + section("Action",action ? link(sources.action) : "",actionInfo) +
     (calls.length ? section("Tool calls & receipts",`<small>${calls.length}</small>`,callRows(item,calls)) : "") +
     (sources.calibration ? section("Calibration",link(sources.calibration),
       data.calibrationError ? esc(data.calibrationError) : jsonBox("Intrinsics, extrinsics & depth range",calibration)) : "") +

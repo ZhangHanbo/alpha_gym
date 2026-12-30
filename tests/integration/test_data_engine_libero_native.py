@@ -8,6 +8,7 @@ import pytest
 from alpha_gym import make_env
 from alpha_gym.data_engine.cases import example, validate
 from alpha_gym.data_engine.execution.public import Context
+from alpha_gym.data_engine.harness.adapters.libero import PLATE_PATH
 from alpha_gym.data_engine.harness.contracts import EpisodeEnd
 from alpha_gym.data_engine.planning.regression import programs, public_goal
 from alpha_gym.data_engine.privileged.libero import audit, mask
@@ -77,13 +78,31 @@ def test_native_libero_pilot(edition, pilot, profile):
         ctx = Context(send, obs, env_id=case.env_id, profile=profile, models={}, horizon=300)
         goal = public_goal(obs["instruction"], case.env_id)
         program = next(programs(goal, profile, ctx.specs, {}))
-        assert program.calls == (tool,)
+        assert program.calls == (("open",) if tool == "open" else PLATE_PATH)
         with pytest.raises(EpisodeEnd):
             outcome = ctx.run(program)
             pytest.fail(f"Tool ended without native success: {outcome}")
         assert completion == [(True, False, True)]
-        assert [c["tool"] for c in calls if c["caller"] == "agent"] == [tool]
-        assert all(c["parent_call_id"] == calls[0]["call_id"] for c in calls[1:])
+        issued = [c["tool"] for c in calls if c["caller"] == "agent"]
+        if tool == "open":
+            assert issued == ["open"]
+            assert all(c["parent_call_id"] == calls[0]["call_id"] for c in calls[1:])
+        else:
+            # These fixed resets need no clearance detour. Native success
+            # ends the episode on release, before the planned retreat.
+            assert issued == [
+                "locate",
+                "locate",
+                "move_to_pose",
+                "move_to_pose",
+                "set_gripper",
+                "move_to_pose",
+                "move_to_pose",
+                "move_to_pose",
+                "set_gripper",
+            ]
+            assert all(c["parent_call_id"] is None for c in calls)
+            assert [c["arguments"]["query"] for c in calls[:2]] == ["counter bowl", "counter plate"]
         assert not audit(env)["safe"]
         env.reset()
         assert audit(env) == report

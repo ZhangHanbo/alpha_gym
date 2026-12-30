@@ -16,6 +16,8 @@ from zipfile import ZipFile
 import numpy as np
 
 from alpha_gym.benchmarks.libero_assets import check_checkout, check_files
+from alpha_gym.benchmarks.libero_reset import bounded_reset as _native_reset
+from alpha_gym.benchmarks.libero_reset import prepare_seeded_reset
 from alpha_gym.core.contracts import ActionSpec, EnvCapabilities, Frame, Info, Observation, Transition
 
 REVISION = "47aaa8038930bcdc84ab9ea2867e2ffc8039ab4a"
@@ -163,18 +165,6 @@ def _make_native(bddl_path: Path, horizon: int) -> Any:
     return native
 
 
-def _native_reset(env: Any) -> dict[str, Any]:
-    from robosuite.utils.errors import RandomizationError
-
-    # ControlEnv.reset retries indefinitely and suppresses unrelated errors in a finally block.
-    for _ in range(9):
-        try:
-            return env.env.reset()
-        except RandomizationError:
-            continue
-    return env.env.reset()
-
-
 def _offscreen_context(env: Any) -> Any:
     from robosuite.utils.binding_utils import MjRenderContextOffscreen
 
@@ -318,6 +308,8 @@ class _LiberoPro:
             if not 0 <= seed < 2**32:
                 raise ValueError("LIBERO-Pro requires a seed in [0, 2**32)")
             self._native.seed(seed)
+        if self._state is None:
+            prepare_seeded_reset(self._native)
         _native_reset(self._native)
         if self._state is not None:
             self._native.set_init_state(self._state.copy())

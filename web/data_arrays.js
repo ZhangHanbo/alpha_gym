@@ -72,7 +72,7 @@ function orbit(canvas, values, camera, signal) {
 
 export function createArrays(root, { item, file, address, showCamera, seek, selected }) {
   root.innerHTML = `<div class="de-file-bar">
-    <label>Array <select class="de-file-array" aria-label="NPZ array"></select></label>
+    <label>Array <select class="de-file-array" aria-label="${esc(file.format)} array"></select></label>
     <span class="de-array-type"></span><span class="de-array-buttons"></span>
     </div><section class="de-array-media" hidden></section>
     <div class="de-file-bar de-array-slice">
@@ -225,19 +225,20 @@ export function createArrays(root, { item, file, address, showCamera, seek, sele
       };
       buttons.append(toggle);
     }
-    if (file.step != null && item) {
+    const step = array.step ?? file.step;
+    if (step != null && item) {
       const jump = document.createElement("button");
       jump.className = "de-link";
       const kind = recordedDepth ? "depth" : array.preview;
-      const available = kind === "mask" ? item.masks.some(m => m.step === file.step && m.camera === camera) :
-        kind === "depth" ? recordedDepth && item.depthSteps.includes(file.step) : kind === "rgb";
+      const available = kind === "mask" ? item.masks.some(m => m.step === step && m.camera === camera) :
+        kind === "depth" ? recordedDepth && item.depthSteps.includes(step) : kind === "rgb";
       const stream = camera && available && item.cameras.some(c => c.name === camera);
-      jump.textContent = (stream ? "View camera · " : "") + "Step " + file.step + " ↗";
+      jump.textContent = (stream ? "View camera · " : "") + "Step " + step + " ↗";
       jump.onclick = async () => {
         if (document.fullscreenElement) await document.exitFullscreen();
-        if (!stream) return seek(file.step);
+        if (!stream) return seek(step);
         const view = media.querySelector("canvas")?.dataset.kind === "cloud" ? "cloud" : kind;
-        showCamera(camera, file.step, view, file.callId, array.name);
+        showCamera(camera, step, view, file.callId, array.name);
       };
       buttons.append(jump);
     }

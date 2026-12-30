@@ -70,9 +70,12 @@ export function createTimeline(root, { paint, prefetch }) {
       depth: unique(episode.depthSteps),
       masks: unique(episode.masks.map(mask => mask.step)),
       calls: unique(episode.calls.map(call => call.start_step)),
+      decisions: unique(episode.decisions.map(turn => turn.observation_step)),
+      segments: unique(episode.controllerSegments.map(part => part.start_step)),
     };
     stride.innerHTML = '<option value="all">All frames</option>' +
-      [["depth", "Depth frames"],["masks", "Mask frames"],["calls", "Tool starts"]]
+      [["decisions", "Decision steps"],["segments", "Controller starts"],["calls", "Tool starts"],
+        ["depth", "Depth frames"],["masks", "Mask frames"]]
         .filter(([key]) => points[key].length).map(([key,label]) =>
           `<option value="${key}">${label} · ${points[key].length}</option>`).join("");
     scrub.max = index.max = last;
@@ -87,15 +90,39 @@ export function createTimeline(root, { paint, prefetch }) {
       const style = ["failed","refused"].includes(status) ? "de-bad" : "de-segment";
       return span(call.start_step, end, text, style, call.tool);
     }).join("");
+    // A single decision can execute several root calls at the same tick.
+    // Keep zero-motion turns visible even when a later turn starts there.
+    const roots = new Map(episode.calls.filter(c => c.parent_call_id == null).map(c => [c.call_id,c]));
+    const decisionBars = [], markers = new Map();
+    for (const turn of episode.decisions) {
+      const ids = Array.isArray(turn.executed) ? turn.executed : [];
+      const calls = ids.map(id => roots.get(id)).filter(Boolean);
+      const label = calls.map(c => c.tool).join(" → ");
+      const text = `Decision ${turn.decision_id} · ${label} · ${turn.observation_step}–${turn.end_step}`;
+      if (turn.end_step === turn.observation_step) {
+        const n = turn.end_step;
+        if (!markers.has(n)) markers.set(n, []);
+        markers.get(n).push(text);
+      } else decisionBars.push(span(turn.observation_step, turn.end_step, text,"de-segment",label));
+    }
+    for (const [n, labels] of markers) decisionBars.push(span(n,n,labels.join("\n"),"de-mark"));
+    const controls = episode.controllerSegments.map(part => {
+      const label = part.channels.map(c => c.effector + " · " + c.controller).join(" + ") || part.tool;
+      return span(part.start_step, part.end_step,
+        `${part.phase} · ${label} · [${part.start_step}, ${part.end_step}) · ${part.stop}`,
+        "de-segment",part.phase);
+    });
     rails.innerHTML = [
       row("RGB", "#6488be", span(0,last,`${episode.frames.length} recorded steps`)),
       row("Depth", "#0d9488", points.depth.map(n => span(n,n,`Depth · ${n}`,"de-mark")).join("")),
       row("Mask", "#b0568b", points.masks.map(n => span(n,n,`Mask · ${n}`,"de-mark")).join("")),
-      row("Agent", "#6556c2", bars(c => !c.parent_call_id)),
-      row("Skill", "#855598", bars(c => c.parent_call_id)),
+      decisionBars.length && row("Decision", "#6556c2", decisionBars.join("")),
+      row("Tool", "#4464ad", bars(c => c.parent_call_id == null)),
+      row("Internal", "#855598", bars(c => c.parent_call_id != null)),
+      controls.length && row("Controller", "#087d75", controls.join("")),
       row("Action", "#c89538", last ? span(0,last,`${episode.actions.length} actions`) : ""),
       '<div class="de-now"></div><div class="de-diff" hidden></div>',
-    ].join("");
+    ].filter(Boolean).join("");
     root.hidden = !episode.frames.length;
   }
 

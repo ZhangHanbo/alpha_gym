@@ -68,9 +68,31 @@ def adapter_for(env_id):
     raise ValueError("No normal adapter")
 
 
-def registry(env_id, profile, models=None, *, qualification=False):
+R1PRO_PROFILES = {"r1pro_toggle": "robot_rgbd", "r1pro_stereo": "benchmark_rgb"}
+TOOLSETS = ("minimal", "atomic", "skills", *R1PRO_PROFILES)
+
+
+def layer(spec):
+    if spec.implementation == "learned":
+        return "L3"
+    if spec.category in {"observation", "numerical"} or spec.name in {
+        "native_step",
+        "set_gripper",
+        "reobserve",
+    }:
+        return "L1"
+    return "L2"
+
+
+def registry(env_id, profile, models=None, *, qualification=False, toolset="skills"):
+    if toolset not in TOOLSETS:
+        raise ValueError("Unknown toolset")
     if profile not in PROFILES:
         raise ValueError("Unknown sensor contract")
+    if toolset in R1PRO_PROFILES and (
+        env_id != "behavior_1k" or profile != R1PRO_PROFILES[toolset] or models or qualification
+    ):
+        raise ValueError(f"The R1Pro switch toolset requires onboard {R1PRO_PROFILES[toolset]} only")
     models = models or {}
     for model, config in models.items():
         if model not in {"segment", "policy"} or not re.fullmatch("[0-9a-f]{64}", config["sha256"]):
@@ -79,9 +101,11 @@ def registry(env_id, profile, models=None, *, qualification=False):
     names = {"observe", "get_history", "get_robot_state", "reobserve", "native_step", *NUMERIC}
     if env_id == "dual_franka" or env_id.startswith("libero"):
         names.update(adapter)
-    if env_id == "robocasa365" and profile == "robot_rgbd":
+    if env_id == "robocasa365":
         names.update(adapter)
-    if env_id == "behavior_1k" and qualification and "segment" in models and profile == "robot_rgbd":
+    if toolset in R1PRO_PROFILES or (
+        env_id == "behavior_1k" and qualification and "segment" in models and profile == "robot_rgbd"
+    ):
         names.update(adapter)
     if "segment" in models:
         names.add("segment")
@@ -94,22 +118,36 @@ def registry(env_id, profile, models=None, *, qualification=False):
         inputs.update(carry=("clauses?:instruction_clauses",))
     if env_id == "behavior_1k":
         inputs.update(move_to_pose=("position:xyz_m", "arm:left|right", "max_steps?:int"))
+        if toolset in R1PRO_PROFILES:
+            inputs["move_to_pose"] += ("direction?:unit_xyz",)
+        if toolset == "r1pro_stereo":
+            inputs["locate"] = ("reference?:bearing", "odometry?:local_xy_yaw")
     if env_id.startswith("libero"):
+        if env_id == "libero_classic" and profile == "robot_rgbd":
+            inputs["open"] = ("object?:text", "pull_m?:m")
         inputs.update(
-            locate=("query:text", "use_segment?:bool"),
+            locate=("query:text", "use_segment?:bool", "surface_m?:m"),
             carry=("object?:text", "target?:text", "use_segment?:bool"),
         )
+    if env_id == "libero_classic" and profile == "robot_rgbd":
+        inputs["carry"] += ("rim_yaw?:rad", "wrist_pitch?:rad", "rim_radius_m?:m")
+    elif env_id == "libero_classic" and profile == "benchmark_rgb":
+        # The serving routine retries a missed rim using a wider pinch.
+        inputs["carry"] += ("rim_radius_m?:m",)
     if env_id == "robocasa365":
         inputs.update(
-            locate=("utensil?:bool",),
+            locate=("utensil?:bool", "query?:text"),
+            carry=("object?:text", "target?:text"),
             move_to_pose=(
                 "position:xyz_m",
                 "yaw:rad",
                 "pitch:rad",
+                "roll?:rad",
                 "closed:bool",
                 "steps:int",
                 "settle?:bool",
                 "tolerance?:m",
+                "gentle_push?:bool",
             ),
         )
     specs = {}
@@ -159,6 +197,15 @@ def registry(env_id, profile, models=None, *, qualification=False):
                 (env_id, profile),
                 steps.get(name, 20000 if composite else 0),
             )
+    if toolset == "minimal":
+        # Only expose controls backed by this robot's adapter. Use the native
+        # joint command when the platform lacks a public Cartesian adapter.
+        allowed = {"observe", "get_robot_state", "move_to_pose", "set_gripper", "move_base", "move_torso"}
+        if "move_to_pose" not in specs:
+            allowed.add("native_step")
+        return {k: v for k, v in specs.items() if k in allowed}
+    if toolset == "atomic":
+        return {k: v for k, v in specs.items() if v.implementation != "composite"}
     return specs
 
 

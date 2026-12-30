@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import time
 import traceback
 
 import numpy as np
@@ -14,28 +15,59 @@ from ..planning.regression import arguments, programs, public_goal
 
 
 class Context:
-    def __init__(self, send, obs, *, env_id, profile, models, horizon, mobile_spec=None, qualification=False):
+    def __init__(
+        self,
+        send,
+        obs,
+        *,
+        env_id,
+        profile,
+        models,
+        horizon,
+        mobile_spec=None,
+        qualification=False,
+        toolset="skills",
+        producer="agent",
+        record_turns=False,
+    ):
         self.send, self.obs = send, obs
         self.env_id, self.profile, self.models, self.horizon = env_id, profile, models, horizon
         self.mobile_spec = mobile_spec
+        self.toolset = toolset
         self.tick = 0
         self.stack: list[tuple[str, str, int]] = []
         self.history: list[dict] = []
         self.next_id = 0
         self.client: LiberoPolicy | None = None
-        self.specs = registry(env_id, profile, models, qualification=qualification)
+        self.specs = registry(env_id, profile, models, qualification=qualification, toolset=toolset)
+        self.in_turn = False
+        self.record_turns = record_turns
+        self.producer = producer
         factory, self.tools = adapter_for(env_id)
         self.adapter = factory(self)
+
+    def begin_turn(self, calls):
+        if self.in_turn or self.stack:
+            raise ValueError("Overlapping turns")
+        if self.record_turns:
+            self.send(("decision", calls))
+        self.in_turn = True
+
+    def end_turn(self):
+        if self.record_turns:
+            self.send(("decision_end",))
+        self.in_turn = False
 
     def has(self, name):
         return name in self.specs
 
-    def step(self, action):
+    def step(self, action, *, control=None):
         if not self.stack or self.tick >= self.horizon:
             raise EpisodeEnd
         if any(self.tick - start >= self.specs[tool].max_steps for _, tool, start in self.stack):
             raise ValueError("Exceeded tool budget")
-        reply = self.send(("step", self.stack[-1][0], np.asarray(action).copy()))
+        event = ("step", self.stack[-1][0], np.asarray(action).copy())
+        reply = self.send((*event, control) if self.record_turns else event)
         self.obs = reply["obs"]
         self.tick += 1
         if reply["end"]:
@@ -53,11 +85,14 @@ class Context:
             not optional and key not in args for key, optional in parameters.items()
         ):
             raise ValueError(f"Invalid parameters for {name}")
+        own_turn = not self.in_turn
+        if own_turn:
+            self.begin_turn([dict(tool=name, arguments=args)])
         self.next_id += 1
         ref = f"call_{self.next_id:05d}"
         parent = self.stack[-1][0] if self.stack else None
         caller = (
-            "agent"
+            self.producer
             if parent is None
             else "provider"
             if name in ("predict_chunk", "segment")
@@ -82,6 +117,7 @@ class Context:
         )
         self.stack.append((ref, name, self.tick))
         result = dict(status="failed", reason="tool_error")
+        started = time.monotonic()
         try:
             result = self._invoke(name, args)
             if result.get("status") not in STATUSES:
@@ -99,7 +135,11 @@ class Context:
                 observation_ref=self.tick,
                 result=result,
             )
+            if self.record_turns and self.specs[name].implementation == "learned" and name != "run_policy":
+                self.send(("inference", time.monotonic() - started))
             self.send(("end", receipt))
+            if own_turn:
+                self.end_turn()
             self.history.append(dict(tool=name, status=result.get("status"), call_id=ref, end_step=self.tick))
 
     def _invoke(self, name, args):
@@ -142,19 +182,47 @@ class Context:
         raise ValueError("Unbound tool")
 
     def run(self, program):
+        from ..planning.conditional import ConditionalProgram, run
+
+        if isinstance(program, ConditionalProgram):
+            return run(self, program)
         goal = public_goal(self.obs["instruction"], self.env_id)
         if registry_id(self.specs, self.models) != program.registry_digest or program not in programs(
             goal, self.profile, self.specs, self.models
         ):
             raise ValueError("Program not grounded in this public instruction and capability set")
+        if program.goal == "stocked":
+            from ..harness.adapters.kitchen_packing import pack
+
+            return pack(self)
+        if self.env_id == "robocasa365":
+            from ..harness.adapters import kitchen_doors
+
+            if program.goal in kitchen_doors.QUERIES:
+                return kitchen_doors.close(self, program.goal)
+        if program.goal == "microwave_off" and self.env_id == "robocasa365":
+            from ..harness.adapters.kitchen_microwave import press
+
+            return press(self)
         if self.env_id == "dual_franka":
             from ..harness.adapters.franka import ATOMIC_PATH
 
             if program.calls == ATOMIC_PATH:
                 return self.adapter.run_atomic()
         if self.env_id.startswith("libero"):
+            from ..harness.adapters.libero import PLATE_PATH
             from ..planning.grounding import DRAWER_PATH, open_drawer
 
+            if program.goal == "placed" and program.calls == PLATE_PATH:
+                return self.adapter.place_bowl()["status"]
+            if program.goal == "served":
+                from ..harness.adapters.libero_service import serve
+
+                return serve(self)
+            from ..harness.adapters import libero_operations
+
+            if program.goal in libero_operations.PATHS:
+                return libero_operations.execute(self, program)
             if program.calls == DRAWER_PATH:
                 return open_drawer(self)
         retries = 0
@@ -170,7 +238,7 @@ class Context:
         return "success"
 
 
-def worker(pipe, config, obs, program):
+def worker(pipe, config, obs, program, producer_fn=None):
     def send(event):
         pipe.send(event)
         if event[0] == "step":
@@ -179,11 +247,24 @@ def worker(pipe, config, obs, program):
     ctx = None
     try:
         ctx = Context(send, obs, **config)
-        send(("finish", ctx.run(program)))
+        if producer_fn is None:
+            status = ctx.run(program)
+        else:
+            from .decisions import PublicSession
+
+            session = PublicSession(ctx)
+            producer_fn(session)
+            status = "finished" if session.finished else "returned"
+        send(("finish", status))
     except EpisodeEnd:
         send(("finish", "episode_boundary"))
     except Exception:
-        send(("error", traceback.format_exc(limit=5)))
+        try:
+            send(("error", traceback.format_exc(limit=5)))
+        except (BrokenPipeError, ConnectionResetError, EOFError):
+            # The host already aborted and journaled the pending dispatch.
+            # No channel remains for a second error receipt.
+            return
     finally:
         if ctx and ctx.client:
             ctx.client.close()

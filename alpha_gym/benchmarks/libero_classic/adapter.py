@@ -12,6 +12,8 @@ from pathlib import Path
 import numpy as np
 
 from alpha_gym.benchmarks.libero_assets import check_checkout, check_files
+from alpha_gym.benchmarks.libero_reset import bounded_reset as _native_reset
+from alpha_gym.benchmarks.libero_reset import prepare_seeded_reset
 from alpha_gym.core.contracts import ActionSpec, EnvCapabilities, StepRejectedError
 
 REVISION = "f78abd68ee283de9f9be3c8f7e2a9ad60246e95c"
@@ -220,7 +222,9 @@ class ClassicLibero:
         )
         try:
             self.native.seed(seed)
-            self.native.reset()
+            if self.state is None:
+                prepare_seeded_reset(self.native)
+            _native_reset(self.native)
             if self.state is not None:
                 self.native.set_init_state(self.state.copy())
             else:

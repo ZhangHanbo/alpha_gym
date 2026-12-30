@@ -1,5 +1,7 @@
 # Architecture
 
+The [Data Engine v2](DATA_ENGINE_V2.md) separates task generation, privileged simulation, public tool decisions, recording and release checks. It runs independently of the dashboard.
+
 An environment owns the native interaction contract. A task supplies semantics. A case specifies one reset. A protocol fixes which cases, interfaces, budgets and metrics constitute a comparable result.
 
 ```text

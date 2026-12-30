@@ -5,6 +5,7 @@ import numpy as np
 from alpha_gym.core.contracts import ActionSpec
 from alpha_gym.data_engine.cases import example
 from alpha_gym.data_engine.recording import Recorder
+from alpha_gym.data_engine.recording.trace import SCHEMA, TraceRecorder
 from alpha_gym.data_engine.util import digest, write
 
 
@@ -92,3 +93,52 @@ def record_episode(path, profile="robot_rgbd", *, masks=False):
             status="episode_boundary",
         )
     )
+
+
+def record_branch(path, row, *, block_rgb=True):
+    profile = "benchmark_rgb"
+    write(
+        path / "metadata.json",
+        dict(
+            schema=SCHEMA,
+            row=row,
+            phase="diagnostic",
+            profile=profile,
+            producer="agent",
+            toolset="skills",
+            started_ns=1_000_000_000,
+        ),
+    )
+    r = TraceRecorder(path, profile, ActionSpec("test", (7,), "float32", "world"), block_rgb=block_rgb)
+    write(r.public / "program.json", dict(profile=profile))
+    write(
+        r.private / "runtime.json",
+        dict(episode="child", lineage=dict(parent_episode_id="root", fork_step=12)),
+    )
+    r.timing["physics"].extend([0.001, 0.003])
+    rgb = np.zeros((2, 3, 3), np.uint8)
+    obs = dict(instruction="Open the drawer", proprioception=[1.0], cameras={"agentview": dict(rgb=rgb)})
+    r.observe(obs, {}, dict(secret="world"), dict(physics_step=0))
+    r.start_decision([dict(tool=t, arguments={}) for t in ["observe", "move", "skipped"]])
+    for i, tool in enumerate(["observe", "move"]):
+        r.begin(
+            dict(
+                call_id=tool,
+                caller="agent",
+                parent_call_id=None,
+                tool=tool,
+                arguments={},
+                start_step=0,
+                observation_step=0,
+            )
+        )
+        if i:
+            r.command(tool, np.zeros(7))
+            rgb.fill(42)
+            r.observe(obs, {}, dict(secret="world"), dict(physics_step=10))
+            r.confirm({}, 0, False, False)
+        r.end(
+            dict(call_id=tool, end_step=i, steps_executed=i, result=dict(status="failed" if i else "success"))
+        )
+    r.end_decision()
+    r.seal(dict(success=False, status="failed", elapsed_s=2))

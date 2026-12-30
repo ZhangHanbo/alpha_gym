@@ -7,8 +7,11 @@ arm controller accepts Cartesian deltas. No simulator handles enter this module.
 from __future__ import annotations
 
 import math
+from collections import deque
 
 import numpy as np
+
+from .restock_order import push_interval, push_reach
 
 
 def _points(camera, proprio):
@@ -52,21 +55,55 @@ def _counter_height(cloud):
     return float(np.median(supported[abs(supported - peak) < 0.004]))
 
 
-def _drawer(cloud, height, instruction):
+def _drawer(cloud, height, instruction, *, edge_hint=None):
     """Fit the projecting top drawer lip and the support edge behind it."""
     x, y, z = cloud.T
     side = -1 if "right" in instruction else 1 if "left" in instruction else 0
-    visible = (x > -0.2) & (x < 0.20) & (abs(y) > 0.115) & (abs(y) < 0.9)
-    visible &= (z > height - 0.085) & (z < height - 0.024)
+    packing = _packing(instruction)
+    # A stand in the foreground changes the visible working range. Fit the
+    # front only on the requested side, clear of the loaded tabletop.
+    lo, hi = (0.10, 0.68) if packing else (-0.20, 0.36)
+    visible = (x > lo) & (x < hi) & (abs(y) > (0.24 if packing else 0.115)) & (abs(y) < 0.9)
+    visible &= (z > height - (0.115 if packing else 0.085)) & (z < height - 0.024)
     if side:
         visible &= y * side > 0
     front = cloud[visible]
     if len(front) < 70:
         raise ValueError("drawer_not_observed")
-    counts, edges = np.histogram(front[:, 0], bins=40, range=(-0.2, 0.2))
-    face = edges[counts.argmax()] + 0.005
+    counts, edges = np.histogram(front[:, 0], bins=round((hi - lo) / 0.01), range=(lo, hi))
+    peak = counts.argmax()
+    if edge_hint is not None:
+        # A neighbouring appliance can contribute a stronger plane than
+        # the drawer. Keep a second, distinct depth peak only with support
+        # in both RGB and depth, before applying all geometric checks.
+        if (
+            not packing
+            or not np.isfinite(
+                [edge_hint[k] for k in ("front", "back", "center", "contact_y", "width")]
+            ).all()
+        ):
+            raise ValueError("drawer_geometry_conflict")
+        centers = edges[:-1] + 0.005
+        near = np.abs(centers - edge_hint["front"]) <= 0.02
+        second = np.argmax(counts * near)
+        if (
+            not near[second]
+            or counts[second] < max(70, counts[peak] * 0.50)
+            or abs(centers[second] - centers[peak]) <= 0.05
+        ):
+            raise ValueError("drawer_depth_unconfirmed")
+        peak = second
+    face = edges[peak] + 0.005
     front = front[abs(front[:, 0] - face) < 0.025]
     left, right = np.quantile(front[:, 1], [0.03, 0.97])
+    if packing and side and right - left < 0.21:
+        # The stand can crop a narrow drawer. Follow only the same depth
+        # plane towards the centre, without accepting a disconnected handle.
+        same_plane = (abs(x - face) < 0.025) & (side * y > 0.115) & (side * y < 0.9)
+        same_plane &= (z > height - 0.115) & (z < height - 0.024)
+        observed = np.sort(y[same_plane])
+        if len(observed) >= 150 and np.max(np.diff(observed)) < 0.02:
+            left, right = np.quantile(observed, [0.03, 0.97])
     center = float((left + right) / 2)
     if not 0.21 < right - left < 0.95:
         raise ValueError("drawer_ambiguous")
@@ -76,7 +113,42 @@ def _drawer(cloud, height, instruction):
     back = float(np.quantile(rim, 0.01))
     if not 0.14 < back - face < 0.45:
         raise ValueError("drawer_opening_ambiguous")
-    return dict(front=float(face), back=back, center=center, width=float(right - left))
+    estimate = dict(front=float(face), back=back, center=center, width=float(right - left))
+    if packing:
+        reach = push_reach(side, back, rgb=False)
+        estimate["contact_y"] = float(np.clip(reach, *push_interval(center, estimate["width"])))
+    if edge_hint is not None:
+        _match_panel(estimate, edge_hint, side)
+    return estimate
+
+
+def _match_panel(estimate, hint, side):
+    """Verify the two measurements before restricting the push to their common safe area."""
+    if (
+        abs(estimate["back"] - hint["back"]) > 0.025
+        or abs(estimate["center"] - hint["center"]) > 0.05
+        or abs(estimate["width"] - hint["width"]) > 0.08
+    ):
+        raise ValueError("drawer_geometry_conflict")
+    lo, hi = push_interval(estimate["center"], estimate["width"])
+    left, right = push_interval(hint["center"], hint["width"])
+    # The policies have different preferred reaches. Compare the RGB proposal
+    # against the very same reach projected onto the independent depth face.
+    projected = np.clip(push_reach(side, hint["back"], rgb=True), lo, hi)
+    lower, upper = max(lo, left), min(hi, right)
+    if (
+        lower >= upper
+        or not left - 1e-9 <= hint["contact_y"] <= right + 1e-9
+        or abs(hint["contact_y"] - projected) > 0.025
+    ):
+        raise ValueError("drawer_geometry_conflict")
+    estimate["contact_y"] = float(np.clip(estimate["contact_y"], lower, upper))
+
+
+def _packing(instruction):
+    from .restock_order import ORDER
+
+    return instruction.lower().startswith(ORDER.lower())
 
 
 def _utensil(cloud, height):
@@ -113,13 +185,43 @@ def _utensil(cloud, height):
 def locate(obs, *, utensil=False):
     cameras = obs["cameras"]
     views = [cameras.get("robot0_agentview_" + side, {}) for side in ("left", "right")]
+    if not utensil and all(set(v) == {"rgb"} for v in views):
+        from . import kitchen_rgb
+
+        text = obs["instruction"].lower()
+        try:
+            return kitchen_rgb.drawer(kitchen_rgb.images(cameras), text, _packing(text))
+        except ValueError as error:
+            return dict(status="uncertain", reason=str(error))
     if not all({"depth", "intrinsics", "extrinsics", "frame"} <= view.keys() for view in views):
         return dict(status="unsupported", reason="calibrated_depth_required")
     try:
         cloud = np.vstack([_points(camera, obs["proprioception"]) for camera in views])
-        height = _counter_height(cloud)
-        drawer = _drawer(cloud, height, obs["instruction"].lower())
-        result = dict(status="success", frame="robot_base", height=height, drawer=drawer)
+        instruction = obs["instruction"].lower()
+        support = cloud
+        if _packing(instruction):
+            side = -1 if "right drawer" in instruction else 1
+            support = cloud[(side * cloud[:, 1] > 0.24) & (cloud[:, 0] > 0.46)]
+        height = _counter_height(support)
+        result = dict(status="success", frame="robot_base", height=height)
+        try:
+            result["drawer"] = _drawer(cloud, height, instruction)
+        except ValueError as reason:
+            if (
+                utensil
+                or not _packing(instruction)
+                or str(reason) not in {"drawer_ambiguous", "drawer_opening_ambiguous", "counter_edge_missing"}
+                or not all("rgb" in view for view in views)
+            ):
+                raise
+            from . import kitchen_rgb
+
+            colors = {name: {"rgb": view["rgb"]} for name, view in cameras.items() if "rgb" in view}
+            hint = kitchen_rgb.drawer(kitchen_rgb.images(colors), instruction, True)
+            if not abs(height - hint["height"]) <= 0.015:
+                raise ValueError("drawer_support_conflict") from reason
+            result["drawer"] = _drawer(cloud, height, instruction, edge_hint=hint["drawer"])
+            result["method"] = "depth_with_rgb_edge_check"
         if utensil:
             result["utensil"] = _utensil(cloud, height)
         return result
@@ -127,7 +229,30 @@ def locate(obs, *, utensil=False):
         return dict(status="uncertain", reason=str(error))
 
 
-def servo(ctx, *, position, yaw, pitch, closed, steps, settle=False, tolerance=0.004):
+class _ClosingSpeed:
+    """Bound normalized push commands from measured travel at 20 Hz."""
+
+    def __init__(self):
+        self.recent_x: deque[float] = deque(maxlen=3)
+        self.bias = 0.21
+
+    def limit(self, x: float, remaining: float) -> float:
+        # Preserve the approach while collecting a short velocity baseline.
+        speed = (x - self.recent_x[0]) / 0.15 if len(self.recent_x) == 3 else 0.0
+        self.recent_x.append(x)
+        if remaining >= 0.134:
+            self.bias = 0.21
+            return 0.85
+        # The target is 110 mm behind the observed rear edge. Brake before
+        # reaching that edge. Allow extra effort when the drawer resists.
+        error = 0.035 - speed
+        self.bias = float(np.clip(self.bias + 0.54 * np.clip(error, -0.035, 0.035), 0.145, 0.335))
+        return float(np.clip(self.bias + 2.75 * error, 0.055, 0.445))
+
+
+def servo(
+    ctx, *, position, yaw, pitch, closed, steps, settle=False, tolerance=0.004, roll=0.0, gentle_push=False
+):
     """Closed-loop OSC in body coordinates. Grip state describes measured width only."""
     from scipy.spatial.transform import Rotation as R
 
@@ -135,14 +260,21 @@ def servo(ctx, *, position, yaw, pitch, closed, steps, settle=False, tolerance=0
     if (
         target.shape != (3,)
         or not np.isfinite([*target, yaw, pitch, tolerance]).all()
+        or type(roll) not in (int, float)
+        or not abs(roll) <= np.pi
         or type(steps) is not int
         or not isinstance(settle, bool)
         or not isinstance(closed, bool)
+        or not isinstance(gentle_push, bool)
+        or (gentle_push and not closed)
         or not 1 <= steps <= 80
         or not 0.001 <= tolerance <= 0.015
     ):
         return dict(status="refused", reason="invalid_servo_target")
     goal = R.from_euler("y", pitch) * R.from_euler("z", yaw) * R.from_euler("x", np.pi)
+    if roll:
+        goal = R.from_euler("x", roll) * goal
+    forward = _ClosingSpeed() if gentle_push else None
     for n in range(steps + 1):
         state = ctx.obs["proprioception"]
         pos = np.asarray(state["end_effector_position_relative"])
@@ -162,6 +294,8 @@ def servo(ctx, *, position, yaw, pitch, closed, steps, settle=False, tolerance=0
             )
         action = np.zeros(12, dtype=np.float32)
         action[:3] = np.clip(delta * 38, -0.85, 0.85)
+        if forward is not None:
+            action[0] = min(action[0], forward.limit(pos[0], delta[0]))
         action[3:6] = np.clip(error * 2, -0.6, 0.6)
         action[6] = float(closed)
         ctx.step(action)
@@ -176,7 +310,7 @@ def perform(ctx, tool):
     drawer = scene["drawer"]
     top = scene["height"]
     x = drawer["front"]
-    y = drawer["center"]
+    y = drawer.get("contact_y", drawer["center"])
     edge = drawer["back"]
     stages = []
 
@@ -197,10 +331,24 @@ def perform(ctx, tool):
         )
 
     if tool == "close":
-        move("approach", [edge - 0.08, y, top + 0.18], closed=True, steps=55)
+        packing = _packing(ctx.obs["instruction"])
+        # Restrict the high waypoint to avoid swinging the wrist into
+        # neighbouring appliances on the way to the front of the panel.
+        approach = min(edge - 0.08, x + 0.04) if packing else edge - 0.08
+        move("approach", [approach, y, top + 0.18], closed=True, steps=72)
         move("align", [x - 0.08, y, top + 0.04], closed=True)
-        move("descend", [x - 0.08, y, top - 0.104], closed=True)
-        move("push", [edge + 0.11, y, top - 0.104], closed=True, steps=80, pitch=-0.84)
+        # This is a staging pose 80 mm in front of the panel. Reacquire
+        # the measured hand pose before pushing. Native closure remains mandatory.
+        move("descend", [x - 0.08, y, top - 0.104], closed=True, tolerance=0.008)
+        # On a wide reach to the right the gripper housing can meet the
+        # counter before the fingers finish the push. Tilt it clear.
+        pitch = -0.94 if packing and y < -0.40 else -0.84
+        height = top - 0.104
+        if packing and edge > 0.70:
+            # Tilt farther and lower the push point to pass below an
+            # overhanging counter without wedging the gripper housing.
+            pitch, height = -1.04, top - 0.146
+        move("push", [edge + 0.11, y, height], closed=True, steps=80, pitch=pitch)
     else:
         utensil = scene["utensil"]
         a, b, c = utensil["position"]
@@ -219,6 +367,8 @@ def perform(ctx, tool):
         move("release", [drop, y, top + 0.035], roll, steps=15, settle=True)
         move("retreat", [drop, y, top + 0.28], roll)
     for stage, kwargs in stages:
+        if stage == "push" and _packing(ctx.obs["instruction"]):
+            kwargs["gentle_push"] = True
         result = ctx.call("move_to_pose", **kwargs)
         # During approach only, the following visual servo can absorb residual error.
         approaching = (

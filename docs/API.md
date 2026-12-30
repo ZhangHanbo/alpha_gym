@@ -54,3 +54,15 @@ assert len(planned["cases"]) == 500
 `alpha_gym_case/v2` includes `env_id`, `task_id`, `instance`, `split`, `seed`, `protocol_id`, `manifest_sha256` and `options`. A protocol ID identifies an eligible configuration. Only a complete protocol evaluator report constitutes a score. Diagnostic takes also carry a verified reset and interactive purpose.
 
 The runtime can use `endpoint`, `timeout`, `reset_timeout`, `source_root`, `config_root` and `robosuite_root` where supported. Bind them only from trusted operator settings. A portable case cannot select an SSH host, executable or credential.
+
+
+## Paired data generation
+
+Import `DataEngine` from `alpha_gym.data_engine`. The [paired runbook](DATA_ENGINE_V21.md) describes separate runtime interpreters, qualification and the private control.
+
+| Method | Result |
+| --- | --- |
+| `DataEngine.generate_pairs()` | Fixed manifest of 104 layouts and 208 registered training-scene interventions. No simulator needed. |
+| `engine.compare_programs(manifest, environment, output=run, qualification=checks, workers=1, stage="develop")` | Runs the public development groups and writes per-family locks. Use `stage="evaluate"` to run the frozen groups once. Returns the family directory. |
+| `DataEngine.audit_decisions(run, workers=4, output=path)` | Recomputes the full schedule, matching and recovery evidence and confidence intervals. The default worker count is one. |
+| `engine.export(root, "controller_segment", output=dest)` | Exports directly recorded controller intervals. Use the [publication options](DATA_ENGINE_CONTROLLERS.md) to require independent release evidence. |

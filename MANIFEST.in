@@ -1,9 +1,14 @@
 recursive-include web *.js *.css *.html
 include docs/API.md docs/ARCHITECTURE.md docs/BATCH_EVALUATION.md docs/BENCHMARKS.md docs/CLI.md
 include docs/CONTROL_AND_EVALUATION_CONTRACT.md docs/DATA_ENGINE.md docs/ENVIRONMENTS.md docs/EXTERNAL_EVALUATION.md
+include docs/DATA_ENGINE_V2.md docs/data-engine-v2.yaml docs/DATA_ENGINE_RESULTS.md
+include docs/DATA_ENGINE_V21.md docs/DATA_ENGINE_CONTROLLERS.md docs/DATA_ENGINE_PAIRED_SCENES.md
+include docs/DATA_ENGINE_RUA.md docs/DATA_ENGINE_RUA_AUDIT.md docs/RUA_SWARM_PLAN.md
+include docs/DATA_ENGINE_TASKS.md docs/DATA_ENGINE_RUNTIME.md docs/DATA_ENGINE_TAMP.md
 include docs/FRANKA_BENCHMARK.md docs/LIBERO.md docs/MIGRATION.md docs/MOBILE_PUSH.md
 include docs/RECORDING.md docs/REMOTE_WORKERS.md docs/REPORT.md docs/ROBOCASA.md docs/SETUP.md docs/THIRD_PARTY.md
 include tools/__init__.py tools/libero_catalog.py tools/libero_install.sh tools/index_remote_cases.py
+recursive-include tools/rua *.py *.txt *.json *.js *.css *.html
 include tools/generate_robocasa365_catalog.py tools/support_matrix.py
 include tools/libero_classic/install.sh tools/libero_classic/requirements.txt
 include tools/libero_pro/install.sh tools/libero_pro/requirements.txt

@@ -33,7 +33,37 @@ function calls(item) {
       ${jsonBox("Arguments & receipt", { arguments:call.arguments, receipt:r }, !nested.length)}
       ${nested.map(c => node(c,depth + 1)).join("")}</details>`;
   }
-  return item.calls.length ? [...item.calls.filter(c => !c.parent_call_id), ...item.calls].map(c => node(c)).join("") : "No tool calls recorded.";
+  const roots = new Map(item.calls.filter(c => c.parent_call_id == null).map(c => [c.call_id,c]));
+  const turns = (item.decisions || []).map((turn,i) => {
+    const ids = Array.isArray(turn.executed) ? turn.executed : [];
+    const executed = ids.map(id => roots.get(id)).filter(Boolean);
+    return `<details class="de-call" open data-start="${esc(turn.observation_step)}" data-end="${esc(turn.end_step)}">
+      <summary><code>Decision ${esc(turn.decision_id)}</code>
+        <small>${executed.length} of ${esc(turn.calls?.length)} requested calls executed</small>
+        <button class="de-link" data-step="${esc(turn.observation_step)}">${esc(turn.observation_step)}–${esc(turn.end_step)} ↗</button>
+      </summary><div class="de-record-links">${fileLink(publicFile(item,"decisions.jsonl"),i)}</div>
+      ${jsonBox("Requested sequence",turn.calls)}${executed.map(c => node(c)).join("")}</details>`;
+  }).join("");
+  // Partial attempts may have started a tool without closing its decision.
+  const remaining = [...roots.values(), ...item.calls].map(c => node(c)).join("");
+  return (turns + remaining) || "No tool calls recorded.";
+}
+
+function segments(item) {
+  return '<p class="de-dim">Derived from execution · Intervals exclude the final step. Channels in a segment run together.</p>' +
+    item.controllerSegments.map((s,i) => {
+      const channels = s.channels.map(c => c.effector + " · " + c.controller).join(" + ");
+      return `<details class="de-call" data-start="${esc(s.start_step)}" data-end="${esc(s.end_step)}">
+        <summary><code>${esc(s.phase)}</code><small>${esc(channels || "Unclassified control")}</small>
+        <button class="de-link" data-step="${esc(s.start_step)}">[${esc(s.start_step)}, ${esc(s.end_step)}) ↗</button></summary>
+        <div class="de-record-links">
+          <span>Decision ${esc(s.decision_id)} · ${esc(s.caller)} / ${esc(s.tool)} · ${esc(s.call_id)} · ${esc(s.stop)}</span>
+          ${fileLink(publicFile(item,"controller_segments.jsonl"),i)}
+          ${fileLink(publicFile(item,"actions.jsonl"),s.start_step)}
+        </div>
+        ${jsonBox("Controller targets",s.channels,true)}
+      </details>`;
+    }).join("");
 }
 
 function charts(host, item, seek) {
@@ -50,7 +80,7 @@ function charts(host, item, seek) {
 }
 
 export function createInspector(root, { seek, select, pause, showCamera }) {
-  const tabs = ["Overview","Files","Tool calls","State & action","Samples"];
+  const tabs = ["Overview","Files","Tool calls","State & action","Samples","Controllers"];
   root.innerHTML = `<div class="de-inspector-bar"><div role="group" aria-label="Data inspection">
     ${tabs.map(text => `<button>${text}</button>`).join("")}</div>
     <button class="de-button" id="de-verify">${icon("verify")} Verify</button></div>
@@ -94,7 +124,7 @@ export function createInspector(root, { seek, select, pause, showCamera }) {
       fill(host,url(`steps/${step}`),data => currentStep(item,data));
     }
     if (tab === 1) files.synchronize(step);
-    if (tab === 2) for (const call of body.querySelectorAll("[data-start]")) {
+    if (tab === 2 || tab === 5) for (const call of body.querySelectorAll("[data-start]")) {
       const {start,end} = call.dataset;
       call.classList.toggle("is-current", Number(start) === step || (+start < step && step < +end));
     }
@@ -185,6 +215,7 @@ export function createInspector(root, { seek, select, pause, showCamera }) {
     if (next === 2) body.innerHTML = calls(item);
     if (next === 3) update = charts(body,item,seek);
     if (next === 4) { pause(); samples(); }
+    if (next === 5) body.innerHTML = segments(item);
     synchronize(step);
   }
 
@@ -251,7 +282,8 @@ export function createInspector(root, { seek, select, pause, showCamera }) {
     group = container;
     catalog = index;
     verify.hidden = !item;
-    buttons.forEach((button,i) => button.hidden = !item ? i !== 1 : i === 4 && item.kind !== "export");
+    buttons.forEach((button,i) => button.hidden = !item ? i !== 1 :
+      (i === 4 && item.kind !== "export") || (i === 5 && !item.controllerSegments.length));
     files.load(item,group);
     if (item) open(file ? 1 : 0,file);
     else open(1,{scope:"group",path:sharedPath});

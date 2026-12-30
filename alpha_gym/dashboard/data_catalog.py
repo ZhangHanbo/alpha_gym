@@ -17,6 +17,8 @@ from threading import RLock
 from typing import Any
 
 from . import data_media as media
+from .data_pairs import SCHEMA as PAIRS_SCHEMA
+from .data_pairs import PairedRun
 
 _RAW = "alpha_gym.tamp/v1"
 _EXPORT = "alpha_gym.tamp.export/v1"
@@ -29,6 +31,8 @@ _PUBLIC = (
     "program.json",
 )
 _DEPTH = "calibration.jsonl"
+_SEGMENTS = "controller_segments.jsonl"
+_OPTIONAL = (_DEPTH, "decisions.jsonl", _SEGMENTS, "hardware.json")
 _ERRORS = (
     OSError,
     ValueError,
@@ -69,6 +73,66 @@ def _read(path):
     return _object(media.checked(path).read_bytes())
 
 
+def _paired_summary(entry, root):
+    """Find this cohort's preregistered counts without exporting the private report."""
+    row = entry.summary
+    if not row["pairId"] or not row["arm"] or row["phase"] == "branch":
+        return None
+    # Diagnostic rollouts may reuse the case ID and group, but they never
+    # contribute to a registered run's denominator.
+    if entry.path.parent.name != row["arm"] or entry.path.parent.parent.name != row["role"]:
+        return None
+    for folder in entry.path.parents:
+        if not folder.is_relative_to(root):
+            break
+        path = folder / "reports/audit.json"
+        if not path.is_file():
+            continue
+        try:
+            report = _read(path)
+            if not report or report.get("schema") != "alpha_gym.paired.audit/v1":
+                return None
+            for group in report["groups"]:
+                if (
+                    group["environment"] == row["env"]
+                    and group["role"] == row["role"]
+                    and group["arm"] == row["arm"]
+                    and group.get("profile", "robot_rgbd") == row["profile"]
+                ):
+                    summary = {
+                        key: group[key]
+                        for key in ("attempts", "wins", "pairs", "passed", "missing", "errors")
+                        if type(group.get(key)) is int and group[key] >= 0
+                    }
+                    recovery = group.get("recovery", {})
+                    for field, key in (("recovered", "wins"), ("opportunities", "total")):
+                        if type(recovery.get(key)) is int and recovery[key] >= 0:
+                            summary[field] = recovery[key]
+                    for trial in report.get("trials", []):
+                        if (trial["case"], trial["arm"]) == (row["caseId"], row["arm"]):
+                            if trial.get("opportunity") is True:
+                                summary["episodeRecovery"] = (
+                                    "Verified" if trial.get("recovered") else "Failed"
+                                )
+                            break
+                    return summary
+        except _ERRORS:
+            return None
+        break
+    return None
+
+
+def _metadata(path, private):
+    data = _read(path)
+    if data and not private and data.get("row", {}).get("pair_id"):
+        # The case plus the private intervention describes how to recreate
+        # the initial state. Neither is a policy input.
+        data["row"] = {
+            key: data["row"].get(key) for key in ("task_ref", "parent_task", "goal_family", "role")
+        }
+    return data
+
+
 def _rows(path, *, partial=False):
     if path.exists():
         with media.checked(path).open("rb") as stream:
@@ -84,13 +148,13 @@ def _id(kind, relative):
 
 def _signature(public):
     """Public journals include frame digests and capture timestamps, even for repeated resets."""
-    names = (*_PUBLIC, _DEPTH) if (public / _DEPTH).is_file() else _PUBLIC
+    names = _PUBLIC + tuple(name for name in _OPTIONAL if (public / name).is_file())
     return tuple(hashlib.sha256(media.checked(public / name).read_bytes()).hexdigest() for name in names)
 
 
 def _sealed_signature(result):
     checksums = result.get("checksums", {})
-    names = (*_PUBLIC, _DEPTH) if "public/" + _DEPTH in checksums else _PUBLIC
+    names = _PUBLIC + tuple(name for name in _OPTIONAL if "public/" + name in checksums)
     return tuple(checksums.get("public/" + name) for name in names)
 
 
@@ -104,7 +168,9 @@ def _index_samples(path, assets):
             roles = ("assets",) if "assets" in row else ("chosen", "rejected")
             if len(roles) == 2 and row["chosen"] == row["rejected"]:
                 raise ValueError("Preference pair uses the same episode twice.")
-            step = row.get("observation", {}).get("step", row.get("call", {}).get("observation_step"))
+            step = row.get("observation", {}).get(
+                "step", row.get("call", {}).get("observation_step", row.get("start_step"))
+            )
             for role in roles:
                 token = row[role]
                 if token not in assets:
@@ -180,7 +246,8 @@ def _summary(path, group, relative, meta, result, samples):
         first, calls, steps, has_masks = {}, 0, 0, False
         error = "Invalid public journal. Verify this episode to check its integrity."
     profile = meta.get("profile", "")
-    task = case.get("task_id", "")
+    task = row.get("task_ref", "").partition("/")[2] or case.get("task_id", "")
+    elapsed = result.get("elapsed_s")
     case_id = row.get("id", "")
     branch = (
         path.name if raw and path.parent.name == case_id and path.parent.parent.name == "episodes" else None
@@ -193,9 +260,22 @@ def _summary(path, group, relative, meta, result, samples):
         path=relative,
         env=env,
         task=task,
+        generated="@" in task,
+        elapsedSeconds=elapsed if type(elapsed) in (int, float) and 0 < elapsed < math.inf else None,
+        decisionCount=result.get("decisions"),
+        producer=meta.get("producer"),
+        toolset=meta.get("toolset"),
+        qualified=result.get("qualified"),
+        publicOnly=result.get("public_only"),
         taskKey=_id("task", json.dumps([env, task])) if raw else None,
         run=group["name"] if raw else None,
-        branch=branch,
+        branch=path.name if meta.get("phase") == "branch" else branch,
+        pairId=row.get("pair_id"),
+        pairOrdinal=row.get("ordinal") if row.get("pair_id") else None,
+        member=row.get("member"),
+        arm=meta.get("arm") if raw else None,
+        offlineOnly=bool(row.get("pair_id") or meta.get("phase") in ("branch", "test", "transfer")),
+        hasSegments=(public / _SEGMENTS).is_file(),
         caseId=case_id,
         instruction=first.get("instruction", ""),
         role=row.get("role", "") if raw else ", ".join(meta.get("roles", [])),
@@ -225,6 +305,7 @@ def _discover(root):
     groups: dict[str, dict] = {}
     originals: dict[tuple, list[str]] = defaultdict(list)
     errors: list[str] = []
+    windows: dict[str, list[tuple]] = defaultdict(list)
 
     def group_for(folder, kind, manifest=None):
         label = str(folder.relative_to(root))
@@ -245,8 +326,9 @@ def _discover(root):
             )
         return groups[key]
 
-    def add(path, group, meta, result, samples, error=None):
+    def add(path, group, meta, result, samples, error=None, *, offline=False):
         summary = _summary(path, group, str(path.relative_to(root)), meta, result, samples)
+        summary["offlineOnly"] |= offline
         if error:
             summary["readError"] = error
         entry = _Episode(path, summary, samples, ())
@@ -265,21 +347,44 @@ def _discover(root):
                 errors.append(f"{summary['path']}: {summary['readError']}")
         entries[key] = entry
         group["episodes"] += 1
+        start, duration = meta.get("started_ns"), summary["elapsedSeconds"]
+        if (
+            entry.raw
+            and summary["sealed"]
+            and duration
+            and type(start) is int
+            and 0 < start < 2**63
+            and not summary["readError"]
+        ):
+            windows[group["id"]].append((start / 1e9, start / 1e9 + duration, summary))
         for field in ("profile", "phase"):
             if not group[field]:
                 group[field] = summary[field]
             elif group[field] != summary[field]:
                 group[field] = "mixed"
 
-    # Stop at episode directories. A collection can hold millions of image files.
+    # A default outputs/ tree may contain legacy runs and multiple v2.1 runs.
+    # Narrow only descendants of a registered pair manifest.
+    paired: dict[Path, PairedRun] = {}
     for current, subdirs, files in os.walk(root, followlinks=False):
         path = Path(current)
-        subdirs.sort()
+        subdirs[:] = sorted(name for name in subdirs if name != "private")
+        scope = paired.get(path.parent)
         try:
+            manifest = None
+            if "manifest.json" in files and ("samples.jsonl" in files or scope is None):
+                manifest = _read(path / "manifest.json")
+                if not scope and manifest and manifest.get("schema") == PAIRS_SCHEMA:
+                    scope = PairedRun(path, manifest)
+            if scope:
+                paired[path] = scope
+                subdirs[:] = scope.directories(path, subdirs)
             if "metadata.json" in files:
                 meta = _read(path / "metadata.json")
-                if meta and meta.get("schema") == _RAW:
+                if meta and meta.get("schema") in (_RAW, "alpha_gym.trace/v2"):
                     subdirs.clear()
+                    if scope and not scope.accepts(path, meta):
+                        raise ValueError("Episode does not match the paired schedule.")
                     folder = path.parent
                     if folder.parent.name == "episodes":
                         folder = folder.parent
@@ -294,11 +399,12 @@ def _discover(root):
                     except _ERRORS:
                         result = {}
                         error = "Unreadable execution result. Inspect Files with private diagnostics."
-                    add(path, group, meta, result, {}, error)
-            if "manifest.json" in files and "samples.jsonl" in files:
-                manifest = _read(path / "manifest.json")
+                    add(path, group, meta, result, {}, error, offline=bool(scope))
+            if "samples.jsonl" in files:
                 if not manifest or manifest.get("schema") != _EXPORT:
                     continue
+                if scope and not scope.accepts_export(path, manifest):
+                    raise ValueError("Not a paired production export.")
                 assets = {
                     name
                     for name in subdirs
@@ -306,29 +412,62 @@ def _discover(root):
                 }
                 subdirs.clear()
                 group = group_for(path, "export", manifest)
+                if scope:
+                    group["name"] = " / ".join(path.relative_to(scope.root).parts[1:])
                 try:
                     index, count = _index_samples(path / "samples.jsonl", assets)
                 except _ERRORS as exc:
+                    if scope:
+                        groups.pop(group["id"])
+                        raise
                     errors.append(f"{group['path']}/samples.jsonl: {exc}")
                     index, count = {}, 0
                 group["samples"] = count
                 if count != manifest.get("samples") or len(assets) != manifest.get("episodes"):
                     errors.append(f"{group['path']}: manifest counts do not match the release.")
+                    if scope:
+                        groups.pop(group["id"])
+                        continue
                 for name in sorted(assets):
                     try:
-                        add(path / name, group, manifest, {}, index.get(name, {}))
+                        add(path / name, group, manifest, {}, index.get(name, {}), offline=bool(scope))
                     except _ERRORS as exc:
                         errors.append(f"{group['path']}/{name}: {exc}")
         except _ERRORS as exc:
+            subdirs.clear()
             errors.append(f"{path.relative_to(root)}: {exc}")
 
+    # Use the wall clock span so overlapping workers count toward the same run.
+    for key, records in windows.items():
+        seconds = max(end for _, end, _ in records) - min(start for start, _, _ in records)
+        if seconds > 0:
+            groups[key]["throughput"] = dict(
+                measured=len(records),
+                seconds=seconds,
+                episodesPerHour=3600 * len(records) / seconds,
+                decisionsPerHour=3600
+                * sum(s["decisionCount"] for _, _, s in records if type(s["decisionCount"]) is int)
+                / seconds,
+                stepsPerSecond=sum(s["steps"] for _, _, s in records if type(s["steps"]) is int) / seconds,
+            )
     tasks: dict[str, dict] = {}
+    rejected = set()
     for entry in entries.values():
         item = entry.summary
         if not entry.raw:
             matched = originals.get(entry.signature, [])
+            if (scope := paired.get(entry.path.parent)) is not None:
+                matched = [key for key in matched if entries[key].path.is_relative_to(scope.root)]
+                try:
+                    scope.check_source(entry, entries[matched[0]] if len(matched) == 1 else None)
+                except _ERRORS:
+                    # Hide the whole release, including its shared samples file.
+                    rejected.add(item["groupId"])
+                    errors.append(f"{item['path']}: could not reproduce the public production labels.")
+                    continue
             item.update(sourceCount=len(matched), sourceId=matched[0] if len(matched) == 1 else None)
             if item["sourceId"]:
+                item["offlineOnly"] |= entries[item["sourceId"]].summary["offlineOnly"]
                 entries[item["sourceId"]].summary["exportIds"].append(item["id"])
             continue
         key = item["taskKey"]
@@ -337,12 +476,32 @@ def _discover(root):
         )
         task["episodes"] += 1
         task["successes"] += int(item["success"] is True)
+    if rejected:
+        for key in rejected:
+            groups.pop(key)
+        entries = {k: e for k, e in entries.items() if e.summary["groupId"] not in rejected}
+        for entry in entries.values():
+            entry.summary["exportIds"] = [k for k in entry.summary["exportIds"] if k in entries]
     return entries, dict(
         groups=list(groups.values()),
         tasks=list(tasks.values()),
         episodes=[e.summary for e in entries.values()],
         errors=errors,
     )
+
+
+def _latencies(timing):
+    """Use the same linear percentiles as the run report."""
+    import numpy as np
+
+    result = {}
+    for stage, samples in (timing or {}).items():
+        if isinstance(samples, list):
+            values = sorted(t for t in samples if type(t) in (int, float) and 0 <= t < math.inf)
+            if values:
+                p50, p95 = np.percentile(values, (50, 95))
+                result[stage] = dict(count=len(values), p50=float(p50), p95=float(p95))
+    return result
 
 
 class _Trace:
@@ -370,6 +529,19 @@ class _Trace:
 
         self.observations = by_step("observations.jsonl")
         self.actions = by_step("actions.jsonl")
+        self.decisions = read("decisions.jsonl")
+        self.segments = read(_SEGMENTS)
+        if any(
+            type(s.get("start_step")) is not int
+            or type(s.get("end_step")) is not int
+            or not 0 <= s["start_step"] < s["end_step"] <= len(self.actions)
+            or not isinstance(s.get("channels"), list)
+            or not all(isinstance(c, dict) for c in s["channels"])
+            for s in self.segments
+        ):
+            # Do not shift later journal indices or block playback of genuine camera frames.
+            self.issues.append(_SEGMENTS)
+            self.segments = []
         self.calls = read("calls.jsonl")
         self.receipts = read("receipts.jsonl")
         self.receipt_rows = {r["call_id"]: i for i, r in enumerate(self.receipts)}
@@ -418,7 +590,7 @@ class _Trace:
 
         def document(path):
             try:
-                return _read(path)
+                return _metadata(path, self.private) if path.name == "metadata.json" else _read(path)
             except _ERRORS:
                 issues.append(path.name)
                 return None
@@ -435,6 +607,11 @@ class _Trace:
             dict(
                 step=step,
                 frame=obs.get("frame", {}).get("file"),
+                frameBlocks={
+                    name: info["block"]
+                    for name, info in obs.get("frame", {}).get("cameras", {}).items()
+                    if isinstance(info, dict) and "block" in info
+                },
                 timeNs=str(obs.get("time_ns", "")),
                 simTime=self.world.get(step, (None, None))[1],
                 depth=step in self.depth,
@@ -450,10 +627,21 @@ class _Trace:
             frames=frames,
             controlDt=(reset or {}).get("control_dt"),
             actions=list(self.actions.values()),
+            controllerSegments=self.segments,
             calls=self.calls,
+            decisions=self.decisions,
+            permissions=dict(
+                depthAllowed=entry.summary["profile"] == "robot_rgbd",
+                depthJournal=(public / _DEPTH).is_file(),
+                programProfile=(document(public / "program.json") or {}).get("profile"),
+            ),
+            runtime=document(entry.path / "private/runtime.json") if self.private else None,
+            timings=_latencies(document(entry.path / "private/timings.json")) if self.private else None,
+            uncertain=document(entry.path / "private/uncertain.json") if self.private else None,
             receipts=self.receipts,
             masks=self.masks,
             tools=document(public / "tools.json"),
+            hardware=document(public / "hardware.json"),
             program=document(public / "program.json"),
             depthSteps=sorted(self.depth),
             depthFiles={
@@ -486,6 +674,19 @@ class _Trace:
         sources = {"observation": dict(path=self._public_path("observations.jsonl"), row=step)}
         if step in self.actions:
             sources["action"] = dict(path=self._public_path("actions.jsonl"), row=step)
+        # Many observation-only decisions can share a tick. Only a confirmed
+        # action owns a controller interval, including simultaneous channels.
+        segment = None
+        index = self.actions.get(step, {}).get("segment_id")
+        if type(index) is int and 0 <= index < len(self.segments):
+            owner = self.segments[index]
+            if (
+                owner.get("segment_id") == index
+                and owner.get("call_id") == self.actions[step].get("call_id")
+                and owner["start_step"] <= step < owner["end_step"]
+            ):
+                sources["controller"] = dict(path=self._public_path(_SEGMENTS), row=index)
+                segment = owner
         calibration = {}
         error = None
         if step in self.depth:
@@ -521,6 +722,7 @@ class _Trace:
             calls=calls,
             observation=observation,
             action=self.actions.get(step),
+            controllerSegment=segment,
             effects=self.effects.get(step),
             world=world,
             calibration=calibration,
@@ -588,6 +790,8 @@ class DataCatalog:
         if not source_id:
             raise ValueError("Replay requires exactly one sealed source episode.")
         source = self._entry(source_id)
+        if entry.summary["offlineOnly"] or source.summary["offlineOnly"]:
+            raise ValueError("Offline playback only for paired, branch and held-out episodes.")
         media.checked(source.path / "metadata.json")
         media.checked(source.path / "result.json")
         if not entry.raw:
@@ -599,13 +803,16 @@ class DataCatalog:
     def episode(self, id, private=False):
         entry = self._entry(id)
         try:
-            return self._trace(entry, private).episode()
+            data = self._trace(entry, private).episode()
+            if data["private"]:
+                data["pairedSummary"] = _paired_summary(entry, self.root)
+            return data
         except _ERRORS:
             # Keep Verify reachable even if the first image or a journal is damaged.
             metadata = None
             if entry.raw:
                 try:
-                    metadata = _read(entry.path / "metadata.json")
+                    metadata = _metadata(entry.path / "metadata.json", private)
                 except _ERRORS:
                     pass
             return dict(
@@ -617,6 +824,8 @@ class DataCatalog:
                 depthSteps=[],
                 depthFiles={},
                 actions=[],
+                controllerSegments=[],
+                decisions=[],
                 calls=[],
                 receipts=[],
                 masks=[],
@@ -655,6 +864,11 @@ class DataCatalog:
 
         public = "public/" if entry.raw else ""
         names = [public + name for name in _PUBLIC]
+        names.extend(
+            public + name
+            for name in ("decisions.jsonl", _SEGMENTS, "hardware.json")
+            if (entry.public / name).exists()
+        )
         if entry.summary["profile"] == "robot_rgbd":
             names.append(public + _DEPTH)
         if trace.private:
@@ -664,6 +878,12 @@ class DataCatalog:
                 "result.json",
                 "failure.json",
                 "private/reset.json",
+                "private/runtime.json",
+                "private/branch.json",
+                "private/timings.json",
+                "private/intents.jsonl",
+                "private/controller_intents.jsonl",
+                "private/uncertain.json",
                 "private/privileged_plan.json",
                 "private/frozen.json",
                 "private/dispatch.jsonl",
@@ -710,7 +930,14 @@ class DataCatalog:
                     )
                     for key, a in arrays.items()
                 ]
-                files.append(dict(path=name, format="NPZ", rows=None, fields=fields))
+                files.append(
+                    dict(
+                        path=name,
+                        format={".dz": "Depth", ".zarr": "Zarr"}.get(Path(name).suffix, "NPZ"),
+                        rows=None,
+                        fields=fields,
+                    )
+                )
         return dict(id=id, private=trace.private, files=files)
 
     def verify(self, id):
@@ -782,7 +1009,7 @@ def _verify_public_calls(trace):
             raise ValueError("Unknown or duplicate tool call.")
         receipt = receipts[key]
         start, end = call["start_step"], receipt["end_step"]
-        if (parent is None) != (call["caller"] == "agent") or (
+        if (parent is None) != (call["caller"] in ("agent", "policy", "human")) or (
             parent is not None
             and (parent not in spans or not spans[parent][0] <= start <= end <= spans[parent][1])
         ):
@@ -796,6 +1023,34 @@ def _verify_public_calls(trace):
         ):
             raise ValueError("Invalid tool call interval or receipt.")
         spans[key] = (start, end)
+
+    if (public / "hardware.json").is_file():
+        from alpha_gym.simulations.capabilities import validate_hardware
+
+        cameras = trace.observations[0]["frame"]["cameras"]
+        validate_hardware(
+            _read(public / "hardware.json"),
+            trace.entry.summary["env"],
+            catalog["contract"],
+            {name: data["shape"] for name, data in cameras.items()},
+            program["profile"],
+        )
+    if (public / "decisions.jsonl").is_file():
+        from alpha_gym.data_engine.datasets.turns import aligned
+
+        producer = next((c["caller"] for c in trace.calls if c["parent_call_id"] is None), "agent")
+        for _ in aligned(public, producer=producer):
+            pass
+    if (public / _SEGMENTS).is_file() or any("segment_id" in a for a in trace.actions.values()):
+        from alpha_gym.data_engine.recording.segments import validate_segments
+
+        validate_segments(
+            trace.segments,
+            None,
+            {c["call_id"]: c for c in trace.calls},
+            receipts,
+            list(trace.actions.values()),
+        )
 
     dimensions = {
         "dual_franka": 18,
@@ -817,6 +1072,57 @@ def _verify_public_calls(trace):
                 or not all(type(v) in (float, int) and math.isfinite(v) for v in values)
             ):
                 raise ValueError(f"Expected {width} finite values in {key}.")
+
+
+def _verify_recovery(folder, samples):
+    """A release can prove selection from executed public turns, never the private goal."""
+    import numpy as np
+
+    from alpha_gym.data_engine.datasets import decisions
+    from alpha_gym.data_engine.failures import _positions
+
+    turns = iter(_rows(folder / "decisions.jsonl"))
+    positions = [_positions(frame["proprioception"]) for frame in _rows(folder / "observations.jsonl")]
+    results = {r["call_id"]: r["result"] for r in _rows(folder / "receipts.jsonl")}
+    pending = False
+    candidates = []
+    for record, turn in zip(decisions(folder), turns, strict=True):
+        outcome = results[turn["executed"][-1]]
+        if pending and turn["end_step"] > turn["observation_step"]:
+            start, end = turn["observation_step"], turn["end_step"]
+            moved = any(
+                np.any(abs(positions[i] - positions[start]) > 1e-4) for i in range(start + 1, end + 1)
+            )
+            if moved and (outcome["status"] == "success" or outcome.get("reason") == "episode_boundary"):
+                candidates.append(dict(assets=folder.name, **record))
+            pending = False
+        if outcome["status"] == "failed" and outcome.get("reason") not in ("episode_boundary", "tool_error"):
+            pending = True
+    allowed = iter(candidates)
+    for sample in samples:
+        if not any(sample == candidate for candidate in allowed):
+            raise ValueError("Recovery sample lacks a matching public failure and corrective motion.")
+
+
+def _verify_preference(left, right):
+    """Validate the shared public prefix. State and remaining budget stay in private checks."""
+    from alpha_gym.data_engine.datasets import decisions
+
+    if not any((p / "decisions.jsonl").exists() for p in (left, right)):
+        if _read(left / "program.json") == _read(right / "program.json"):
+            raise ValueError("Preference pair requires different programs.")
+        return
+    for folder in (left, right):
+        for name in (*_PUBLIC, "decisions.jsonl"):
+            media.checked(folder / name)
+        if (folder / _DEPTH).exists():
+            media.checked(folder / _DEPTH)
+    for a, b in zip(decisions(left), decisions(right)):
+        if any(a[key] != b[key] for key in ("observation", "history", "tools")):
+            raise ValueError("Preference pair lacks a shared public history.")
+        if a["target"] != b["target"]:
+            return
+    raise ValueError("Preference pair needs different executed decisions.")
 
 
 def _verify_export(entry):
@@ -850,6 +1156,8 @@ def _verify_export(entry):
     if len(trace.observations) != len(trace.actions) + 1:
         raise ValueError("Expected one initial observation and one per action.")
     _verify_public_calls(trace)
+    if view == "controller_segment" and not trace.segments:
+        raise ValueError("A controller export needs recorded controller intervals.")
     refs = [r["frame"] for r in trace.observations.values()]
     refs.extend(ref for _, ref in trace.depth.values())
     refs.extend(r["result"]["model_io"] for r in trace.receipts if "model_io" in r["result"])
@@ -867,8 +1175,19 @@ def _verify_export(entry):
                 observation.pop("time_ns", None)
             if not first[0] or first[0] != first[1]:
                 raise ValueError("Preference pair starts from different observations.")
-            if _read(pair[0] / "program.json") == _read(pair[1] / "program.json"):
-                raise ValueError("Preference pair requires different programs.")
+            _verify_preference(*pair)
+    elif view == "agent_recovery" and (folder / "decisions.jsonl").exists():
+        _verify_recovery(folder, samples)
+    elif view == "agent_recovery":
+        # A v1 release used the previous receipt alone to identify recovery candidates.
+        legacy = (
+            r
+            for r in records(folder, "agent_tool_call")
+            if r["history"] and r["history"][-1]["receipt"]["status"] in ("uncertain", "failed", "refused")
+        )
+        for sample, record in zip(samples, legacy, strict=True):
+            if sample != dict(assets=folder.name, **record):
+                raise ValueError("Legacy recovery sample is inconsistent with the public trace.")
     else:
         for sample, record in zip(samples, records(folder, view), strict=True):
             if sample != dict(assets=folder.name, **record):

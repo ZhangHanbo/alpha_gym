@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import math
 from importlib import import_module
+from itertools import product
 
 import numpy as np
 
@@ -131,7 +132,7 @@ def _frame(axis, down):
     return np.stack((x, np.cross(z, x), z), axis=1)
 
 
-def _plans(arm, native, goal):
+def _plans(arm, native, goal, *, above_board=False):
     model, data = arm.model, arm.data
     drawer = native.drawer
     prefix = drawer.name + "_"
@@ -150,27 +151,98 @@ def _plans(arm, native, goal):
         return
     if goal == "closed":
         # Push clear of the handle and stop within the native 5% closed threshold.
-        final = -0.005
-        for side in (0.55, -0.55, 0.34, -0.34, 0.72, -0.72, 0.45, -0.45):
-            for sign in (1, -1):
-                point = center + side * half[0] * lateral - (half[1] + 0.008) * axis + 0.022 * up
-                target = point + (final - q) * axis
-                down = _frame(sign * lateral, -up)
-                stages = [(point - 0.055 * axis + 0.18 * up, down, q)]
-                for t in np.linspace(0, 1, 6):
-                    angle = t * 0.75
-                    orientation = _frame(sign * lateral, math.sin(angle) * axis - math.cos(angle) * up)
-                    stages.append((point + t * (target - point), orientation, q + t * (final - q)))
-                yield (
-                    "push",
-                    drawer.name,
-                    point,
-                    target,
-                    stages,
-                    slide,
-                    prefix + "door_",
-                    dict(start_m=float(q), end_m=final, axis=axis.tolist()),
-                )
+        # The wrist must clear the *top edge*, including on tall drawer fronts.
+        # Search offsets on either side of the handle. The actual cabinet and
+        # self-collision checks still run on every proposed pose.
+        sides: tuple[float, ...] = (0.55, -0.55, 0.34, -0.34, 0.72, -0.72, 0.45, -0.45, 0.85, -0.85)
+        # Prefer contacts with reach margin over a long, near-singular push.
+        shoulder = data.xpos[model.body("robot0_link1").id].copy()
+
+        board = arm.mj.mj_name2id(model, arm.mj.mjtObj.mjOBJ_BODY, "service_board")
+
+        # The joint's lateral axis points to base right for a drawer the
+        # robot faces. On the other side a folded elbow can graze the board
+        # even when the palm clears it. Bias the witness towards the outside
+        # and try a slightly higher contact on the same drawer front.
+        left = board >= 0 and np.dot(center - data.xpos[board], lateral) < 0
+        pitch_options: tuple[tuple[float, float], ...] = ((0.75, -0.005), (0.96, -0.012), (1.08, -0.015))
+        if board >= 0:
+            # A loaded stand restricts the elbow during descent. Include
+            # intermediate offsets on both sides, still subject to arm IK
+            # and the same handle and geometry collision checks.
+            sides = (0.18, -0.18, 0.24, -0.24, 0.29, -0.29, 0.40, -0.40, 0.62, -0.62) + sides
+
+            if left:
+                sides = (0.09, -0.09, 0.12, -0.12, 0.15, -0.15) + sides
+                pitch_options = ((0.84, -0.008), *pitch_options)
+
+        def reach_cost(side):
+            contact = center + side * half[0] * lateral
+            if board >= 0:
+                # After loading, the outermost jar is 170 mm from the centre.
+                # Allow room for the gripper, forearm and servo tracking error
+                # throughout descent, including proposals made before loading.
+                clearance = abs(np.dot(contact - data.xpos[board], lateral))
+                if clearance < 0.375:
+                    return float("inf")
+                return abs(clearance - (0.49 if left else 0.415))
+            distance = np.linalg.norm((contact - shoulder)[:2])
+            return abs(distance - 0.40)
+
+        # Two symmetric pinches can be equivalent at the contact but not during
+        # approach. A half-turn can drive joint 7 to its limit under OSC.
+        wrist = data.site_xmat[arm.site].reshape(3, 3).copy()
+        signs = sorted((1, -1), key=lambda sign: -np.trace(wrist.T @ _frame(sign * lateral, -up)))
+        # A deeper counter overhang can intersect the wrist near closure. Try
+        # tilting farther under the lip before declaring the scene infeasible.
+        # A neighbouring cabinet can also obstruct link 7 at first contact.
+        # Tilt before contact only after trying the vertical approaches.
+        for bias, entry, (pitch, final), side, sign in product(
+            (0.012, 0.0) if left else (0.0,),
+            (0.0, 0.35, 0.60),
+            pitch_options,
+            sorted((s for s in sides if math.isfinite(reach_cost(s))), key=reach_cost),
+            signs,
+        ):
+            height = (0.022 if half[2] < 0.11 else half[2] - 0.080) + bias
+            point = center + side * half[0] * lateral - (half[1] + 0.008) * axis + height * up
+            target = point + (final - q) * axis
+            down = _frame(sign * lateral, -up)
+            # Finish descent in free space. Cutting diagonally across the lip
+            # can wedge the fingertips between the top edge and the counter.
+            staging = point - 0.065 * axis
+            lift = 0.29 if board >= 0 else 0.18
+            stages = [(staging + lift * up, down, q), (staging, down, q)]
+            if above_board and board >= 0:
+                # A high point directly above the near lip can fold the elbow
+                # into the loaded board. Cross higher and farther out, return
+                # above the front edge, then descend vertically in free space.
+                reach = np.clip(travel - 0.060, 0.100, 0.218)
+                stages[:1] = [
+                    (staging + reach * axis + lift * up, down, q),
+                    (staging + 0.142 * up, down, q),
+                ]
+            descent = len(stages) - 1
+            for t in np.linspace(0, 1, 6):
+                angle = (1 - t) * entry + t * pitch
+                orientation = _frame(sign * lateral, math.sin(angle) * axis - math.cos(angle) * up)
+                stages.append((point + t * (target - point), orientation, q + t * (final - q)))
+            yield (
+                "push",
+                drawer.name,
+                point,
+                target,
+                stages,
+                slide,
+                prefix + "door_",
+                dict(
+                    start_m=float(q),
+                    end_m=final,
+                    axis=axis.tolist(),
+                    descent_waypoint=descent,
+                    entry_pitch_rad=entry,
+                ),
+            )
         return
 
     item = native.objects["obj"].root_body
@@ -193,8 +265,10 @@ def _plans(arm, native, goal):
                 continue
             axis_out = lateral if x @ lateral >= 0 else -lateral
             target = center + offset * axis_out
-            start = _frame(x, -up)
-            end = _frame(axis_out, -up)
+            # PandaOmron's physical grip *site* closes along local X. Its legacy
+            # dataset wrist quaternion differs by a quarter turn around local Z.
+            start = _frame(np.cross(up, x), -up)
+            end = _frame(np.cross(up, axis_out), -up)
             stages = [
                 (grasp + 0.09 * up, start, q),
                 (grasp, start, q),
@@ -221,7 +295,7 @@ def _plans(arm, native, goal):
             )
 
 
-def candidates(env, world, goal):
+def candidates(env, world, goal, *, above_board=False):
     """Return up to three private alternatives. Never step or mutate the reset simulator."""
     if env.case.env_id != "robocasa365" or goal not in ("closed", "placed"):
         return []
@@ -233,7 +307,8 @@ def candidates(env, world, goal):
     arm = _Arm(backend, world)
     native = backend._native.unwrapped.env
     plans = []
-    for operator, name, p, t, stages, slide, allowed, geometry in _plans(arm, native, goal):
+    proposals = _plans(arm, native, goal, above_board=above_board)
+    for operator, name, p, t, stages, slide, allowed, geometry in proposals:
         path = arm.witness(stages, allowed, slide)
         if not path:
             continue

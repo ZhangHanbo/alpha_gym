@@ -5,7 +5,7 @@ from __future__ import annotations
 import subprocess
 from contextlib import contextmanager
 from copy import deepcopy
-from functools import lru_cache
+from functools import lru_cache, partial
 from hashlib import sha256
 from importlib import import_module
 from pathlib import Path
@@ -98,6 +98,53 @@ def _kitchen_assets():
         ) from error
 
 
+def _ordered_regions(original, *args, **kwargs):
+    regions = original(*args, **kwargs)
+    if len(regions) < 2:
+        return regions
+
+    # Preserve each candidate, including its native name and object identity.
+    # The fixture samples by integer index after filtering by size.
+    def key(item):
+        name, region = item
+        return tuple(region["offset"]), tuple(region["size"]), name
+
+    return dict(sorted(regions.items(), key=key))
+
+
+@contextmanager
+def _training_counter_order(kitchen, counter_type):
+    """Make explicit pretraining layouts repeatable in separate processes.
+
+    The pinned Counter.get_reset_regions enumerates a set of XML elements.
+    Their order varies with memory addresses, even with a fixed hash seed.
+    Each hard reset (including a placement retry) constructs fresh counters.
+    Scope the hook to this kitchen and leave upstream classes untouched.
+    """
+    setup = kitchen._setup_model
+    override = "_setup_model" in vars(kitchen)
+
+    def prepare(*args, **kwargs):
+        result = setup(*args, **kwargs)
+        for fixture in kitchen.fixtures.values():
+            if isinstance(fixture, counter_type) and "get_reset_regions" not in vars(fixture):
+                fixture.get_reset_regions = partial(_ordered_regions, fixture.get_reset_regions)
+        return result
+
+    kitchen._setup_model = prepare
+    try:
+        yield
+    finally:
+        if override:
+            kitchen._setup_model = setup
+        else:
+            del kitchen._setup_model
+        for fixture in getattr(kitchen, "fixtures", {}).values():
+            hook = getattr(fixture, "get_reset_regions", None)
+            if isinstance(hook, partial) and hook.func is _ordered_regions:
+                del fixture.get_reset_regions
+
+
 def _checkout(module, revision, requested):
     package = Path(module.__file__).resolve().parent
     root = package.parent
@@ -120,6 +167,36 @@ def _checkout(module, revision, requested):
     if not clean or not pinned:
         raise ValueError(f"{module.__name__} needs clean tracked source at {revision} in {root}")
     return {"source_root": str(root), "commit": revision}
+
+
+def _retire_renderer(previous, current):
+    # A hard reset replaces MjSim. Its old renderer can survive in a reference
+    # cycle. robosuite frees GL names on whichever context is current at GC,
+    # which can destroy the *new* kitchen's framebuffer. Empty the old MjrContext
+    # on its owner now. Its subsequent native free is idempotent.
+    if previous is None or previous is current:
+        return
+    try:
+        previous.gl_ctx.make_current()
+        previous.con.free()
+    finally:
+        if current is not None:
+            current.gl_ctx.make_current()
+
+
+def _check_framebuffer(renderer):
+    if renderer is None:
+        return
+    # A failed glReadPixels leaves the native wrapper's np.empty arrays
+    # uninitialized. RGB has no range check that could catch this afterwards.
+    get_error = import_module("mujoco").mjr_getError
+    for _ in range(16):
+        error = get_error()
+        if not error:
+            return
+        if error == 0x0506:  # GL_INVALID_FRAMEBUFFER_OPERATION
+            raise RuntimeError("RoboCasa365 framebuffer read failed")
+    raise RuntimeError("RoboCasa365 persistent renderer error")
 
 
 def _reset_sha256(sim):
@@ -211,6 +288,10 @@ class _RoboCasa365:
     @property
     def _sim(self):
         return self._native.unwrapped.env.sim
+
+    @property
+    def _renderer(self):
+        return getattr(self._sim, "_render_context_offscreen", None)
 
     @property
     def _robot(self):
@@ -406,6 +487,8 @@ class _RoboCasa365:
         return self._robot_geom_mask
 
     def _observation(self):
+        if self._cameras:
+            _check_framebuffer(self._renderer)
         if not np.isfinite(self._raw["state.base_position"]).all():
             raise ValueError("RoboCasa365 returned a non-finite base position")
         return {
@@ -419,8 +502,17 @@ class _RoboCasa365:
             if seed is not None and seed != self._frozen_seed:
                 raise ValueError("Reset seed differs from the frozen RoboCasa365 scenario seed")
             seed = self._frozen_seed
-        with _kitchen_assets():
-            self._raw, _ = self._native.reset(seed=seed)
+        previous = self._renderer
+        try:
+            with _kitchen_assets():
+                if self._identity.get("counter_region_order") == "offset_size/v1":
+                    counter = import_module("robocasa.models.fixtures.counter").Counter
+                    with _training_counter_order(self._native.unwrapped.env, counter):
+                        self._raw, _ = self._native.reset(seed=seed)
+                else:
+                    self._raw, _ = self._native.reset(seed=seed)
+        finally:
+            _retire_renderer(previous, self._renderer)
         kitchen = self._native.unwrapped.env
         actual = (int(kitchen.layout_id), int(kitchen.style_id))
         if self._pair is not None and actual != self._pair:
@@ -479,7 +571,10 @@ class _RoboCasa365:
             rgb = np.array(self._raw[key], copy=True)
             frame: Frame = {"rgb": rgb}
             if self._depth:
-                depth = self._camera_utils.get_real_depth_map(self._sim, self._raw[f"{key}_depth"][..., 0])
+                raw_depth = self._raw[f"{key}_depth"][..., 0]
+                if not (raw_depth.min() >= 0 and raw_depth.max() <= 1):
+                    raise ValueError("RoboCasa365 invalid depth buffer")
+                depth = self._camera_utils.get_real_depth_map(self._sim, raw_depth)
                 frame.update(
                     depth=depth,
                     depth_valid=np.isfinite(depth) & (depth > 0),
@@ -495,7 +590,10 @@ class _RoboCasa365:
     def close(self):
         self._frames.clear()
         self._navigation_cache = self._robot_geom_mask = None
-        self._native.close()
+        try:
+            _retire_renderer(self._renderer, None)
+        finally:
+            self._native.close()
 
 
 def runtime_identity(*, source_root=None, robosuite_root=None):
@@ -555,6 +653,8 @@ def _resolve(
         kitchen_options = {"split": None, "obj_instance_split": split, "layout_and_style_ids": [pair]}
 
     identity = runtime_identity(source_root=source_root, robosuite_root=robosuite_root)
+    if split == "pretrain" and pair is not None and instance is None:
+        identity = dict(identity, counter_region_order="offset_size/v1")
     import_module("gymnasium").spec(f"robocasa/{task}")
     datasets = _tasks(_registry())
     if (task in datasets) != (horizon is not None) or datasets.get(task, {}).get("horizon") != horizon:
@@ -590,6 +690,11 @@ def make(**options):
     codec = import_module("robocasa.utils.env_utils").convert_action
     camera_utils = import_module("robosuite.utils.camera_utils")
     with _kitchen_assets():
+        # The pinned wrapper renders all three views even when a private
+        # training controller requests no camera observations. Limit its
+        # unobserved render targets without altering the public camera rigs.
+        if not settings["cameras"] and not settings["depth"] and settings["split"] == "pretrain":
+            kitchen_options.update(camera_widths=32, camera_heights=32)
         native = gym.make(f"robocasa/{settings['task']}", **kitchen_options, camera_depths=settings["depth"])
     # The pinned wrapper declares all state channels in [-1, 1]. Base position is
     # measured in world metres and can exceed this range. Correct the descriptor

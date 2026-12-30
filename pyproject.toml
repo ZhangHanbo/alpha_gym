@@ -14,8 +14,12 @@ dependencies = [
     "pillow>=10",
 ]
 
+[project.entry-points."numcodecs.codecs"]
+"alpha_gym.rgb.v1" = "alpha_gym.data_engine.recording.rgb:RGBBlock"
+
 [project.scripts]
 alpha-gym-data = "alpha_gym.data_engine.cli:main"
+alpha-gym-rua = "alpha_gym.data_engine.rua.cli:entrypoint"
 alpha-gym-index-mobile = "alpha_gym.catalog.index_mobile:main"
 alpha-gym-dashboard = "alpha_gym.dashboard.server:main"
 alpha-gym-benchmark = "alpha_gym.evaluation.external:main"
@@ -35,7 +39,7 @@ alpha-gym-isaac-probe = "alpha_gym.simulations.isaac.probe:main"
 alpha-gym-isaac-mobile-push = "alpha_gym.simulations.isaac.mobile_push.serve:main"
 
 [project.optional-dependencies]
-engine = ["scipy>=1.10,<2", "msgpack>=1,<2", "websockets>=15,<16"]
+engine = ["threadpoolctl>=3.2,<4", "pyarrow>=15,<26", "zarr>=2.18,<3", "scipy>=1.10,<2", "msgpack>=1,<2", "websockets>=15,<16"]
 pybullet = ["pybullet==3.2.7"]
 remote = ["grpcio==1.78.0", "protobuf>=6.31.1,<7"]
 remote-codegen = ["grpcio-tools==1.78.0"]
@@ -72,6 +76,8 @@ namespaces = false
 
 [tool.setuptools.package-data]
 "alpha_gym.catalog" = ["data/*.json","data/*.txt"]
+"alpha_gym.data_engine.tasks" = ["data/upstream.jsonl", "data/UPSTREAM_LICENSES.txt"]
+"alpha_gym.data_engine.harness.adapters" = ["data/*.npz"]
 "alpha_gym.benchmarks.franka_dual_pnp_compose" = ["qualification.json"]
 "alpha_gym.remote" = ["*.proto", "*.pyi"]
 "alpha_gym.simulations.isaac.mobile_push" = ["data/*.yaml"]
@@ -103,7 +109,7 @@ markers = [
 [tool.ruff]
 line-length = 110
 target-version = "py310"
-extend-exclude = ["third_party", ".legacy", "surveys", "search_cache", "*_pb2.py", "*_pb2_grpc.py", "*_pb2.pyi"]
+extend-exclude = ["third_party", "*_pb2.py", "*_pb2_grpc.py", "*_pb2.pyi"]
 
 [tool.mypy]
 python_version = "3.10"

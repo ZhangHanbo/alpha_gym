@@ -6,12 +6,14 @@ import math
 
 import numpy as np
 
+from ..harness.adapters.libero_language import drawer
+
 DRAWER_PATH = ("locate", "move_to_pose", "set_gripper", "move_to_pose")
 
 
 def open_drawer(ctx):
     """Plan each action from a public handle estimate. Refuse on ambiguous observations."""
-    handle = ctx.call("locate", query="middle drawer")
+    handle = ctx.call("locate", query=drawer(ctx.obs["instruction"]))
     if handle["status"] != "success":
         return handle["status"]
     xyz = np.array(handle["position"])

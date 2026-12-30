@@ -33,7 +33,7 @@ def _back_project(camera):
     return cloud, _mode_m(cloud[valid, 2])
 
 
-def _handle(cloud, rgb, table):
+def _handle(cloud, rgb, table, query):
     # Fit the tabletop cabinet's dark horizontal top. Look for metal protruding
     # from the front (+y facing) edge at half the measured cabinet height.
     height = cloud[..., 2] - table
@@ -45,9 +45,12 @@ def _handle(cloud, rgb, table):
     lid = surface[np.abs(surface[:, 2] - top) < 0.002]
     if len(lid) < 16 or np.ptp(lid[:, 0]) < 0.1:
         raise ValueError("cabinet_top_ambiguous")
+    projection = cloud[..., 1] - lid[:, 1].max() - 0.03
+    slide = (projection > 0.08) & (projection < 0.18) if query.startswith("open") else abs(projection) < 0.014
+    fraction = {"top": 0.83, "middle": 0.5, "bottom": 0.17}[query.split()[-2]]
     return (
-        (np.abs(cloud[..., 1] - lid[:, 1].max() - 0.03) < 0.014)
-        & (np.abs(height - (top - table) / 2) < 0.020)
+        slide
+        & (np.abs(height - (top - table) * fraction) < 0.020)
         & (np.abs(cloud[..., 0] - lid[:, 0].mean()) < 0.16)
         & (np.ptp(rgb, axis=2) < 18)
     )
@@ -84,16 +87,93 @@ def _dish(cloud, rgb, table, query, mask):
     return candidates[0][1]
 
 
+def _rim(cloud, rgb, table):
+    """Fit the projected circle to a partially occluded bowl rim in the table plane."""
+    from scipy.spatial import cKDTree  # type: ignore[import-untyped]
+
+    height = cloud[..., 2] - table
+    points = cloud[(height > 0.041) & (height < 0.054) & (np.ptp(rgb, axis=2) < 20) & (rgb.mean(2) > 45)]
+    if len(points) < 10:
+        raise ValueError("partial_rim")
+    neighbors = cKDTree(points).query_ball_point(points, 0.033)
+    unseen = set(range(len(points)))
+    matches = []
+    while unseen:
+        connected = {unseen.pop()}
+        frontier = list(connected)
+        while frontier:
+            for neighbor in neighbors[frontier.pop()]:
+                if neighbor in unseen:
+                    unseen.remove(neighbor)
+                    connected.add(neighbor)
+                    frontier.append(neighbor)
+        if len(connected) < 8:
+            continue
+        rim = points[sorted(connected)]
+        xy = rim[:, :2]
+        if np.max(np.ptp(xy, axis=0)) < 0.06:
+            continue
+        design = np.c_[2 * xy, np.ones(len(xy))]
+        x, y, c = np.linalg.lstsq(design, np.sum(xy**2, axis=1), rcond=None)[0]
+        radius = np.sqrt(max(0, c + x * x + y * y))
+        if not 0.045 < radius < 0.058 or np.std(np.linalg.norm(xy - [x, y], axis=1)) > 0.005:
+            continue
+        matches.append(
+            dict(
+                status="success",
+                frame="world",
+                method="rim_fit",
+                position=[x, y, float(np.median(rim[:, 2]))],
+                observed_points=len(rim),
+                radius_m=radius,
+            )
+        )
+    if not matches:
+        raise ValueError("rim_not_visible")
+    # Occlusion can split one rim into disconnected arcs. Use the largest
+    # support only when all independently fitted centres agree to 6 mm.
+    best = max(matches, key=lambda match: match["observed_points"])
+    if any(np.linalg.norm(np.subtract(m["position"], best["position"])) > 0.006 for m in matches):
+        raise ValueError("ambiguous_rim")
+    return best
+
+
 def locate(camera, query, mask=None):
-    if query not in ("bowl", "plate", "middle drawer"):
+    if query == "top drawer state":
+        # Both hypotheses see the identical frame. A failed detector cannot
+        # establish that the opposite state holds.
+        opened = locate(camera, "open top drawer")
+        closed = locate(camera, "top drawer")
+        # The exposed drawer side walls also intersect the closed-depth band.
+        # Require a thin handle for a closed hypothesis, a wide tray for open.
+        a = opened["status"] == "success" and opened["extent_m"][0] >= 0.14
+        b = closed["status"] == "success" and 0.045 <= closed["extent_m"][0] <= 0.13
+        if a == b:
+            return dict(status="uncertain", reason="ambiguous_drawer_state")
+        return dict(opened if a else closed, opening="open" if a else "closed")
+    if query not in (
+        "bowl",
+        "plate",
+        "middle drawer",
+        "top drawer",
+        "open top drawer",
+        "bowl rim",
+        "open middle drawer",
+        "bottom drawer",
+        "open bottom drawer",
+    ):
         return dict(status="unsupported", reason="unknown_query")
     try:
         cloud, table = _back_project(camera)
         rgb = np.asarray(camera["rgb"], dtype=float)
         if rgb.shape != cloud.shape or (mask is not None and mask.shape != cloud.shape[:2]):
             raise ValueError("unaligned_frame")
+        if query == "bowl rim":
+            return _rim(cloud, rgb, table)
         region = (
-            _handle(cloud, rgb, table) if query == "middle drawer" else _dish(cloud, rgb, table, query, mask)
+            _handle(cloud, rgb, table, query)
+            if query.endswith("drawer")
+            else _dish(cloud, rgb, table, query, mask)
         )
         points = cloud[region]
         if len(points) < 5:
@@ -101,10 +181,11 @@ def locate(camera, query, mask=None):
     except (KeyError, ValueError, np.linalg.LinAlgError) as error:
         return dict(status="uncertain", reason=str(error))
     lo, hi = points.min(axis=0), points.max(axis=0)
+    center = (lo + hi) / 2
     return dict(
         status="success",
         frame="world",
-        position=((lo + hi) / 2).tolist(),
+        position=center.tolist(),
         extent_m=(hi - lo).tolist(),
         observed_points=len(points),
         method="depth_component" if mask is None else "segmented_depth_component",

@@ -219,6 +219,24 @@ def _image_type(name, shape, dtype):
     return None
 
 
+def _array_field(file_id, name, camera, shape, dtype, total, example):
+    preview = _image_type(name, shape, dtype)
+    cam = name.split("/")[0] if "/" in name else camera
+    if preview == "rgb" and name not in ("image", "wrist_image"):
+        cam = name
+    return dict(
+        id=token(file_id, name),
+        name=name,
+        dtype=str(dtype),
+        shape=list(shape),
+        unit=_UNITS.get(name.rsplit("/", 1)[-1]),
+        preview=preview,
+        camera=cam,
+        total=total,
+        example=example,
+    )
+
+
 def _arrays(raw, file_id, camera):
     """Read NPY headers from the ZIP. Never extract paths or load object arrays."""
     arrays = []
@@ -252,23 +270,7 @@ def _arrays(raw, file_id, camera):
                 if total and dtype.itemsize <= 4096:
                     sample = np.frombuffer(stream.read(dtype.itemsize), dtype=dtype, count=1)
                     example = str(sample[0])[:160]
-            preview = _image_type(name, shape, dtype)
-            cam = name.split("/")[0] if "/" in name else camera
-            if preview == "rgb" and name not in ("image", "wrist_image"):
-                cam = name
-            arrays.append(
-                dict(
-                    id=token(file_id, name),
-                    name=name,
-                    dtype=str(dtype),
-                    shape=list(shape),
-                    unit=_UNITS.get(name.rsplit("/", 1)[-1]),
-                    preview=preview,
-                    camera=cam,
-                    total=total,
-                    example=example,
-                )
-            )
+            arrays.append(_array_field(file_id, name, camera, shape, dtype, total, example))
     return arrays
 
 
@@ -279,7 +281,18 @@ def archive_bytes(path):
     return raw, hashlib.sha256(raw).hexdigest()
 
 
+def depth_arrays(raw):
+    from alpha_gym.data_engine.recording.depth import decode_observation
+
+    return decode_observation(raw)
+
+
 def archive_info(raw, file_id, camera):
+    if isinstance(raw, dict):
+        return [
+            _array_field(file_id, k, camera, v.shape, v.dtype, v.size, str(v.flat[0])[:160])
+            for k, v in raw.items()
+        ]
     try:
         return _arrays(raw, file_id, camera)
     except (zipfile.BadZipFile, EOFError, zlib.error, RuntimeError) as exc:
@@ -312,28 +325,38 @@ def array_content(path, file_id, camera, expected, array_id, *, offset=0, limit=
     raw, checksum = archive_bytes(path)
     if expected and checksum != expected:
         raise ValueError("Artifact checksum mismatch.")
+    if path.suffix == ".dz":
+        raw = depth_arrays(raw)
     arrays = archive_info(raw, file_id, camera)
     info = next((a for a in arrays if a["id"] == array_id), None)
     if not info:
         raise FileNotFoundError("Unknown array.")
+    if isinstance(raw, dict):
+        return array_values(raw[info["name"]], info, raw, offset=offset, limit=limit, preview=preview)
     try:
         with np.load(io.BytesIO(raw), allow_pickle=False) as archive:
             data = archive[info["name"]]
-            if preview:
-                return _png(data, info["preview"], archive, info["name"])
-            low = high = None
-            if data.dtype.kind in "iufb":
-                finite = data[np.isfinite(data)]
-                if finite.size:
-                    low, high = finite.min().item(), finite.max().item()
-            values = data.reshape(-1)[offset : offset + limit].tolist()
-            return dict(
-                info,
-                offset=offset,
-                limit=limit,
-                min=_portable(low),
-                max=_portable(high),
-                values=_portable(values),
-            )
+            return array_values(data, info, archive, offset=offset, limit=limit, preview=preview)
     except (zipfile.BadZipFile, EOFError, zlib.error) as exc:
         raise ValueError("Damaged array.") from exc
+
+
+def array_values(data, info, archive=None, *, offset=0, limit=128, preview=False):
+    if offset < 0 or not 1 <= limit <= 4096:
+        raise ValueError("Expected a non-negative offset and 1–4096 array values.")
+    if preview:
+        return _png(data, info["preview"], archive, info["name"])
+    low = high = None
+    if data.dtype.kind in "iufb":
+        finite = data[np.isfinite(data)]
+        if finite.size:
+            low, high = finite.min().item(), finite.max().item()
+    values = data.reshape(-1)[offset : offset + limit].tolist()
+    return dict(
+        info,
+        offset=offset,
+        limit=limit,
+        min=_portable(low),
+        max=_portable(high),
+        values=_portable(values),
+    )

@@ -11,8 +11,10 @@ from PIL import Image
 
 from alpha_gym.dashboard.server import ReplayServer
 from alpha_gym.data_engine.datasets.export import export
+from alpha_gym.data_engine.tasks import generate_cases, generate_tasks
 from alpha_gym.data_engine.util import write
-from tests.fixtures.data_engine import record_episode
+from tests.fixtures.dashboard_pairs import record_pair
+from tests.fixtures.data_engine import record_branch, record_episode
 
 if os.getenv("ALPHA_GYM_REQUIRE_BROWSER") == "1":
     from playwright import sync_api as playwright
@@ -20,9 +22,7 @@ else:
     playwright = pytest.importorskip("playwright.sync_api")
 
 
-@pytest.fixture(scope="module")
-def browser(tmp_path_factory):
-    root = tmp_path_factory.mktemp("data-engine")
+def _legacy_examples(root):
     sam = root / "masks/episodes/03-000/00"
     rgb = root / "rgb/episodes/03-000/01"
     record_episode(sam, masks=True)
@@ -33,8 +33,19 @@ def browser(tmp_path_factory):
         dict(schema="alpha_gym.tamp.export/v1", episodes=0, samples=0, view="preference"),
     )
     (root / "unused/samples.jsonl").touch()
-    with ReplayServer(0, repository=Path(__file__).resolve().parents[2]) as server:
-        server.data_api.root = root
+
+
+@pytest.fixture(scope="module")
+def browser(tmp_path_factory, request):
+    root = tmp_path_factory.mktemp("data-engine")
+    if getattr(request, "param", None) == "trace-v2":
+        row = generate_cases(generate_tasks("libero_classic", "composition"), 1)["records"][0]
+        record_branch(root / "run" / "episodes" / row["id"] / "00", row)
+    elif getattr(request, "param", None) == "paired":
+        record_pair(root)
+    else:
+        _legacy_examples(root)
+    with ReplayServer(0, repository=Path(__file__).resolve().parents[2], data_root=root) as server:
         server.output_root = root
         server.recording_root = root / "interactive"
         thread = Thread(target=server.serve_forever, kwargs={"poll_interval": 0.01}, daemon=True)
@@ -372,3 +383,96 @@ def test_lost_replay_returns_to_recorded_streams(page):
     playwright.expect(page.locator("#de-replay")).to_be_enabled()
     playwright.expect(page.locator(".de-replay")).to_be_hidden()
     playwright.expect(page.locator(".de-pane:visible[data-step='0']")).to_have_count(3)
+
+
+@pytest.mark.parametrize("browser", ["trace-v2"], indirect=True)
+def test_decision_and_zarr_navigation(browser):
+    chromium, url = browser
+    errors = []
+    with chromium.new_page(viewport={"width": 1440, "height": 900}) as page:
+        page.set_default_timeout(5000)
+        page.on("pageerror", lambda exc: errors.append(str(exc)))
+        page.goto(url)
+        loc, expect = page.locator, playwright.expect
+        expect(loc(".de-meta-column")).to_contain_text("Run throughput")
+        expect(loc(".de-meta-column")).to_contain_text("Generated composition")
+        expect(loc(".de-meta-column")).to_contain_text("Match declared profile")
+        expect(loc(".de-meta-column")).not_to_contain_text("Branch lineage")
+        loc("#de-private").check()
+        expect(loc(".de-meta-column")).to_contain_text("Branch lineage")
+        page.get_by_role("button", name="Tool calls", exact=True).click()
+        expect(loc(".de-inspector-body")).to_contain_text("2 of 3 requested calls executed")
+        expect(loc(".de-call > .de-call")).to_have_count(2)
+        page.get_by_role("button", name="Overview", exact=True).click()
+        loc('[data-open-file="public/cameras.zarr/agentview/0.0.0.0"]').click()
+        expect(loc(".de-file-array")).to_have_attribute("aria-label", "Zarr array")
+        expect(loc(".de-file-array option")).to_have_count(2)
+        loc(".de-file-array").select_option("agentview@1")
+        expect(loc(".de-array-buttons")).to_contain_text("Step 1")
+        expect(loc(".de-array-values")).to_contain_text("42")
+        expect(loc(".de-array-values")).to_be_visible()
+        assert not errors
+
+
+@pytest.mark.parametrize("browser", ["paired"], indirect=True)
+def test_paired_scene_branch_alignment_and_controller_ownership(browser):
+    chromium, url = browser
+    errors, commands = [], []
+    with chromium.new_page(viewport={"width": 1440, "height": 1000}) as page:
+        page.set_default_timeout(5000)
+        page.on("pageerror", lambda exc: errors.append(str(exc)))
+        page.on("request", lambda r: commands.append(r.url) if r.method != "GET" else None)
+        page.goto(url)
+        loc, expect = page.locator, playwright.expect
+        group = loc(".de-group > summary")
+        expect(group).to_contain_text("66.7% success in view")
+        loc("#de-filter").click()
+        loc('[data-filter="arm"]').select_option("C")
+        expect(group).to_contain_text("50% success in view")
+        loc('[data-filter="member"]').select_option("A")
+        expect(group).to_contain_text("100% success in view")
+        expect(loc(".de-count")).to_have_text("1/3")
+        loc(".de-episode").click()
+        expect(loc("[data-compare] option")).to_have_count(3)
+        loc("[data-compare]").select_option(index=1)
+        expect(loc(".de-primary-caption")).to_contain_text("Scene A")
+        expect(loc(".de-secondary-caption")).to_contain_text("Scene B")
+        expect(loc(".de-secondary-caption b")).to_have_text("tracking_error")
+        expect(loc(".de-secondary-caption small")).to_have_text("place")
+        expect(loc("#de-replay")).to_be_hidden()
+        expect(loc(".de-rails")).to_contain_text("Controller")
+        loc("#de-stride").select_option("segments")
+        loc("#de-next").click()
+        expect(loc("#de-views .de-pane:visible")).to_have_attribute("data-step", "1")
+        expect(loc(".de-second .de-pane:visible")).to_have_attribute("data-step", "2")
+        loc("[data-align]").select_option("steps")
+        expect(loc(".de-second .de-pane:visible")).to_have_attribute("data-step", "1")
+        with page.expect_response("**/catalog?refresh=1"):
+            loc("#de-refresh").click()
+        expect(loc("#de-refresh")).to_be_enabled()
+        expect(loc(".de-count")).to_have_text("1/3")
+        expect(loc(".de-secondary-caption")).to_contain_text("Scene B")
+        expect(loc("[data-align]")).to_have_value("steps")
+        expect(loc(".de-second .de-pane:visible")).to_have_attribute("data-step", "1")
+        page.get_by_role("button", name="Controllers", exact=True).click()
+        expect(loc(".de-call")).to_have_count(2)
+        part = loc(".de-call.is-current")
+        expect(part).to_contain_text("descend")
+        part.locator(":scope > summary").click()
+        expect(part).to_contain_text("controller / move")
+        part.locator('[data-open-file="public/controller_segments.jsonl"]').click()
+        expect(loc(".de-file-work")).to_contain_text("controller_segments.jsonl")
+        page.get_by_role("button", name="Overview", exact=True).click()
+        expect(loc(".de-meta-column")).not_to_contain_text("Preregistered results")
+        loc("#de-private").check()
+        expect(loc(".de-meta-column")).to_contain_text("Preregistered results")
+        expect(loc(".de-meta-column")).to_contain_text("1 / 8")
+        expect(loc("[data-align]")).to_have_value("steps")
+        loc("[data-compare]").select_option(index=2)
+        expect(loc(".de-secondary-caption")).to_contain_text("Branch")
+        loc(".de-compare-bar button").click()
+        expect(loc(".de-second")).to_be_hidden()
+        expect(loc("#de-subtitle")).to_contain_text("branch")
+        expect(loc("#de-private")).not_to_be_checked()
+        expect(loc("#de-replay")).to_be_disabled()
+        assert not errors and not commands

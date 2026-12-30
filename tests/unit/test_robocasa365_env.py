@@ -7,6 +7,7 @@ import pytest
 from alpha_gym import list_instances, list_tasks, make_env, preflight
 from alpha_gym.benchmarks.robocasa365 import adapter as wrapper
 from alpha_gym.benchmarks.robocasa365 import dataset_horizon, kitchen_pairs, scenario_seed
+from alpha_gym.core.contracts import StepUncertainError
 
 
 class FakeKitchen:
@@ -69,6 +70,7 @@ def kitchen(monkeypatch):
             __version__="test",
         ),
         "robocasa.wrappers.gym_wrapper": SimpleNamespace(),
+        "robocasa.models.fixtures.counter": SimpleNamespace(Counter=type("Counter", (), {})),
         "robocasa.utils.env_utils": SimpleNamespace(convert_action=lambda action: tuple(action)),
         "robosuite.utils.camera_utils": SimpleNamespace(
             get_real_depth_map=lambda _sim, depth: depth,
@@ -131,6 +133,57 @@ def test_robocasa365_uses_native_registry_codec_observations_and_score(kitchen):
         assert (terminated, truncated, result["success"], result["control_step"]) == (True, False, True, 2)
         assert kitchen.actions == [(0,) * 12, (0,) * 12]
     assert kitchen.closed
+
+
+def test_hard_reset_releases_only_the_previous_render_target(kitchen):
+    events = []
+
+    def renderer(name):
+        return SimpleNamespace(
+            gl_ctx=SimpleNamespace(make_current=lambda: events.append((name, "current"))),
+            con=SimpleNamespace(free=lambda: events.append((name, "free"))),
+        )
+
+    original_reset = kitchen.reset
+    sim = kitchen.unwrapped.env.sim
+    sim._render_context_offscreen = renderer("old")
+    active = renderer("active")
+
+    def reset(*, seed):
+        sim._render_context_offscreen = active
+        return original_reset(seed=seed)
+
+    kitchen.reset = reset
+    wrapper.import_module("mujoco").mjr_getError = lambda: 0
+    with make_env("robocasa365", task="OpenDrawer", split="pretrain") as env:
+        env.reset()
+        env.reset()
+        assert events == [("old", "current"), ("old", "free"), ("active", "current")]
+    assert events[3:] == [("active", "current"), ("active", "free")]
+    assert kitchen.closed
+
+
+def test_rgb_read_rejects_failed_framebuffer_even_after_unrelated_gl_flag(kitchen):
+    errors = iter([0x0501, 0x0506, 0])
+    wrapper.import_module("mujoco").mjr_getError = lambda: next(errors)
+    kitchen.unwrapped.env.sim._render_context_offscreen = SimpleNamespace(
+        gl_ctx=SimpleNamespace(make_current=lambda: None), con=SimpleNamespace(free=lambda: None)
+    )
+    env = wrapper.make(task="OpenDrawer", split="pretrain", camera_depths=False)
+    try:
+        with pytest.raises(RuntimeError, match="framebuffer"):
+            env.reset(seed=11)
+    finally:
+        env.close()
+
+
+@pytest.mark.parametrize("value", [-0.01, 1.01, np.nan, np.inf])
+def test_invalid_depth_is_rejected_before_metric_conversion(kitchen, value):
+    with make_env("robocasa365", task="OpenDrawer", split="pretrain") as env:
+        env.reset()
+        kitchen.raw[f"video.{wrapper._CAMERAS[-1]}_depth"][0, 0, 0] = value
+        with pytest.raises(StepUncertainError, match="invalid depth buffer"):
+            env.step([0] * 12)
 
 
 def test_robocasa365_mobile_control_encodes_measured_frames_and_holds_gripper():
@@ -356,6 +409,7 @@ def test_frozen_case_rejects_seed_override_and_reports_actual_kitchen(kitchen):
 
 def test_custom_kitchen_pins_scene_and_preserves_object_split(kitchen):
     kitchen.unwrapped.env.style_id = 18
+    kitchen.unwrapped.env._setup_model = lambda: None
     with make_env(
         "robocasa365", task="OpenDrawer", split="pretrain", layout_id=11, style_id=18, seed=29
     ) as env:
@@ -370,6 +424,7 @@ def test_custom_kitchen_pins_scene_and_preserves_object_split(kitchen):
         )
         _, info = env.reset()
         assert info["seed"] == 29 and info["instance"] is None
+        assert info["identity"]["counter_region_order"] == "offset_size/v1"
         kitchen.unwrapped.env.style_id = 12
         with pytest.raises(RuntimeError, match="kitchen"):
             env.reset()

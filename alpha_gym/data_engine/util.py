@@ -25,6 +25,15 @@ def digest(obj):
     return hashlib.sha256(encode(obj).encode()).hexdigest()
 
 
+def file_hash(path):
+    """Bound memory while sealing and verifying long simulation journals."""
+    h = hashlib.sha256()
+    with Path(path).open("rb") as src:
+        for data in iter(lambda: src.read(1024 * 1024), b""):
+            h.update(data)
+    return h.hexdigest()
+
+
 def write(path, data):
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)

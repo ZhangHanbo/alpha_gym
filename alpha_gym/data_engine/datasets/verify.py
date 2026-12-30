@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from contextlib import contextmanager
 from pathlib import Path
 
 import numpy as np
@@ -9,7 +10,13 @@ import numpy as np
 from ..cases import validate
 from ..harness.contracts import PROFILES, STATUSES
 from ..recording import sha
+from ..recording.depth import load_depth
+from ..recording.frames import STORE, load_frame
+from ..recording.frames import metadata as array_metadata
+from ..recording.segments import STREAM, validate_segments
+from ..recording.trace import SCHEMA
 from ..util import digest, read, rows
+from .parameters import public_parameters as public_parameters
 
 
 def require(condition, reason):
@@ -27,8 +34,10 @@ def partial(folder):
     sent = _read(path / "private/dispatch.jsonl")
     confirmed = _read(path / "public/actions.jsonl")
     effects = _read(path / "private/effects.jsonl")
-    observations = _read(path / "public/observations.jsonl")
-    steps = min(len(confirmed), len(effects), max(0, len(observations) - 1))
+    from ..recording.blocks import prefix
+
+    observations = sum(1 for _ in prefix(path / "public"))
+    steps = min(len(confirmed), len(effects), max(0, observations - 1))
     return dict(
         status="partial",
         confirmed=steps,
@@ -43,6 +52,50 @@ def _artifact(folder, ref):
     path = folder / name
     require(not path.is_symlink() and sha(path) == ref["sha256"], f"Corrupt artifact {name}")
     return path
+
+
+@contextmanager
+def frame_data(public, ref, *, cache=None):
+    if ref["file"] == STORE:
+        yield load_frame(public, ref, cache=cache)
+    else:
+        with np.load(_artifact(public, ref), allow_pickle=False) as frame:
+            yield frame
+
+
+def _verify_provider(public, observation, call, result, providers, artifact):
+    """Reconstruct exactly what a learned provider could have seen at this boundary."""
+    from ..harness.providers.inference import policy_input
+
+    with np.load(artifact, allow_pickle=False) as model, frame_data(public, observation["frame"]) as rgb:
+        args = call["arguments"]
+        if call["tool"] == "predict_chunk":
+            require(result["model"]["checkpoint_sha256"] == providers["policy"], "Unpinned policy")
+            obs = dict(
+                observation,
+                proprioception={k: np.asarray(v) for k, v in observation["proprioception"].items()},
+                cameras={k: {"rgb": v} for k, v in rgb.items()},
+            )
+            expected = policy_input(obs)
+            outputs = {"actions"}
+        elif call["tool"] == "segment":
+            require(result["model_digest"] == providers["segment"], "Unpinned segmentation")
+            expected = {"image": rgb[args["camera"]], "prompt": args["prompt"]}
+            outputs = {f"mask_{i}" for i in range(len(result["scores"]))}
+            require(
+                all(
+                    model[k].shape == expected["image"].shape[:2] and model[k].dtype == np.bool_
+                    for k in outputs
+                ),
+                "Invalid mask dimensions",
+            )
+        else:
+            raise ValueError("Unrecognized model provider")
+        require(
+            set(model.files) == set(expected) | outputs
+            and all(np.array_equal(model[k], v) for k, v in expected.items()),
+            "Model input does not match the public observation",
+        )
 
 
 def verify(directory):
@@ -62,9 +115,44 @@ def verify(directory):
     require(actual == result["checksums"], "Episode checksum mismatch")
     metadata = read(path / "metadata.json")
     row = metadata["row"]
+    v2 = metadata.get("schema") == SCHEMA
+    require(v2 or metadata.get("schema", "alpha_gym.tamp/v1") == "alpha_gym.tamp/v1", "Unknown trace")
+    if v2:
+        require(result["phase"] == metadata["phase"], "Inconsistent trace phase")
+        require(metadata.get("producer") in {"human", "policy", "agent"}, "Unknown producer")
+        require(not (private / "uncertain.json").exists(), "Unconfirmed physical step")
+        if result["phase"] == "branch":
+            lineage = read(private / "branch.json")
+            require(
+                lineage["verified"]
+                and lineage == read(private / "runtime.json")["lineage"]
+                and not result["qualified"]
+                and not result.get("freeze_digest")
+                and result["steps"] <= lineage["max_steps"] <= lineage["remaining_steps"]
+                and result["decisions"] <= lineage["max_decisions"],
+                "Untrusted branch",
+            )
+        if result.get("freeze_digest"):
+            require(
+                (private / "frozen.json").is_file() and not (private / "privileged_plan.json").exists(),
+                "Frozen execution must exclude the teacher",
+            )
+        if result["phase"] == "collection":
+            require(
+                result.get("freeze_digest") and (private / "frozen.json").is_file(), "Missing collection lock"
+            )
     case = validate(row)
     profile = metadata["profile"]
     audit = read(path / "audit.json")
+    if audit.get("unstable_reset"):
+        require(
+            case.env_id.startswith("libero")
+            and result["status"] == "layout_rejected"
+            and not result["success"]
+            and result["steps"] == result["calls"] == result["decisions"] == 0
+            and (not result["qualified"] or result["phase"] in ("search", "validation")),
+            "Unstable reset cannot supply actions or training data",
+        )
     require(
         profile in PROFILES
         and result["profile"] == profile
@@ -85,6 +173,22 @@ def verify(directory):
                 and audit["fingerprint"] not in {t["layout"] for t in lock["evidence"]},
                 "Frozen program or scene mismatch",
             )
+            if row.get("pair_id"):
+                from ..planning.paired import LOCK
+
+                require(
+                    v2
+                    and lock.get("schema") == LOCK
+                    and lock["digest"] == digest({k: v for k, v in lock.items() if k != "digest"})
+                    and lock["task"] == row["task_ref"]
+                    and lock["toolset"] == metadata["toolset"] == "skills"
+                    and lock["arm"] == metadata["arm"]
+                    and lock["resets"][row["id"]] == result["reset"]
+                    and (result["phase"], row["role"])
+                    in {("collection", "production"), ("test", "test_scene")}
+                    and "controller_segments" in result,
+                    "Paired episode differs from the frozen experiment",
+                )
     if result["phase"] == "stress":
         require(not result["qualified"], "Perturbed trace cannot be qualified")
         for measurement in rows(private / "perturbations.jsonl"):
@@ -107,22 +211,68 @@ def verify(directory):
     frames = _read(public / "observations.jsonl")
     require(len(frames) == steps + 1, "Expected T+1 frames")
     n = 0
+    physical = None
+    passive = audit.get("passive_drop")
+    if passive and result["success"]:
+        from ..privileged.passive import HOLD_STEPS, confirmed
+
+        require(
+            case.env_id == "libero_pro" and steps > HOLD_STEPS,
+            "Missing stationary observation for a falling grocery",
+        )
     for world in rows(private / "world.jsonl"):
+        if v2 and world.get("physics_step") is not None:
+            require(physical is None or world["physics_step"] > physical, "Nonmonotonic physics clock")
+            physical = world["physics_step"]
         require(world["step"] == n, "World clock gap")
+        if passive and result["success"] and n in (HOLD_STEPS - 1, HOLD_STEPS):
+            require(confirmed(passive, world["world"]), "Unsettled grocery in recorded state")
         n += 1
     require(n == steps + 1, "Incomplete private states")
-    from ..execution.observations import CAMERAS, proprioception
+    from ..execution.observations import CAMERAS, public_measurements
 
     cameras = set(CAMERAS[case.env_id])
+    frame_cache: dict = {}
+    blocks: dict = {}
     for i, obs in enumerate(frames):
         require(
             obs["step"] == i and set(obs) == {"step", "time_ns", "frame", "proprioception", "instruction"},
             "Invalid public observation",
         )
-        with np.load(_artifact(public, obs["frame"]), allow_pickle=False) as images:
+        if v2:
+            frame = obs["frame"]
+            require(frame.get("index") == i and frame["file"] == STORE, "Unexpected frame address")
+            if i == 0:
+                require(read(public / STORE / ".zgroup") == {"zarr_format": 2}, "Invalid Zarr group")
+                shapes = {k: v["shape"] for k, v in frame["cameras"].items()}
+                blocks = {k: v.get("block", 1) for k, v in frame["cameras"].items()}
+                encodings = {k: v.get("codec") for k, v in frame["cameras"].items()}
+                require(set(shapes) == cameras, "Unexpected camera set")
+                if (public / "hardware.json").is_file():
+                    from alpha_gym.simulations.capabilities import validate_hardware
+
+                    validate_hardware(
+                        read(public / "hardware.json"), case.env_id, catalog["contract"], shapes, profile
+                    )
+                require(
+                    all(
+                        read(public / STORE / name / ".zarray")
+                        == array_metadata(shapes[name], steps + 1, blocks[name], encoding=encodings[name])
+                        for name in cameras
+                    ),
+                    "Invalid Zarr metadata",
+                )
+            require({k: v["shape"] for k, v in frame["cameras"].items()} == shapes, "Frame shape changed")
+            require(
+                {k: v.get("codec") for k, v in frame["cameras"].items()} == encodings, "RGB codec changed"
+            )
+            require(
+                {k: v.get("block", 1) for k, v in frame["cameras"].items()} == blocks, "RGB blocking changed"
+            )
+        with frame_data(public, obs["frame"], cache=frame_cache) as images:
             names = set(images.files)
             prop = obs["proprioception"]
-            require(digest(proprioception(case.env_id, prop)) == digest(prop), "Nonpolicy measurements")
+            public_measurements(case.env_id, prop)
             for data in images.values():
                 require(data.dtype == np.uint8 and data.ndim == 3 and data.shape[-1] == 3, "Invalid RGB")
             require(names and cameras == names, "Missing policy camera")
@@ -134,20 +284,59 @@ def verify(directory):
         )
     boundaries = set()
     for item in rows(folder / "calibration.jsonl"):
-        with np.load(_artifact(folder, item["artifact"]), allow_pickle=False) as extra:
-            if profile == "robot_rgbd":
+        step = item["step"]
+        require(type(step) is int and 0 <= step <= steps and step not in boundaries, "Invalid depth step")
+        extra = load_depth(folder, item["artifact"], step, streams=shapes if v2 else None)
+        if profile == "robot_rgbd":
+            if case.env_id in ("robocasa365", "behavior_1k"):
                 require(
                     all(
-                        f"{camera}/{k}" in extra.files
+                        f"{camera}/frame" in extra.files
+                        and str(extra[f"{camera}/frame"].item()) in ("base", "robot_base")
                         for camera in cameras
-                        for k in ("depth", "intrinsics", "extrinsics")
                     ),
-                    "Incomplete calibration",
+                    "World camera calibration in mobile observation",
                 )
+            require(
+                all(
+                    f"{camera}/{k}" in extra.files
+                    for camera in cameras
+                    for k in ("depth", "intrinsics", "extrinsics")
+                ),
+                "Incomplete calibration",
+            )
         boundaries.add(item["step"])
     calls = _read(public / "calls.jsonl")
-    ends = {r["call_id"]: r for r in rows(public / "receipts.jsonl")}
-    require(len(calls) == len(ends) == result["calls"], "Unmatched calls")
+    receipts = list(rows(public / "receipts.jsonl"))
+    ends = {r["call_id"]: r for r in receipts}
+    require(len(calls) == len(receipts) == len(ends) == result["calls"], "Unmatched calls")
+    if passive and result["success"]:
+        require(
+            bool(calls)
+            and program["goal"] in ("basket", "double_basket")
+            and calls[0]["start_step"] == 0
+            and calls[0]["tool"] == "set_gripper"
+            and calls[0]["arguments"] == {"grip": "open", "max_steps": HOLD_STEPS}
+            and ends[calls[0]["call_id"]]["end_step"] == HOLD_STEPS
+            and ends[calls[0]["call_id"]]["result"]["status"] == "success"
+            and all(
+                a["call_id"] == calls[0]["call_id"] and a["action"][-1] == -1 for a in actions[:HOLD_STEPS]
+            ),
+            "Missing verified pre-grasp hold",
+        )
+    if v2:
+        from .turns import aligned
+
+        turns = [t for t, _ in aligned(public, producer=metadata["producer"])]
+        require(
+            len(turns) == result["decisions"] and (turns[-1]["end_step"] if turns else 0) == steps,
+            "Decision count mismatch",
+        )
+        require(
+            list(rows(private / "intents.jsonl"))
+            == [{**{k: v for k, v in t.items() if k != "end_step"}, "executed": []} for t in turns],
+            "Intent journal mismatch",
+        )
     seen: dict = {}
     for call in calls:
         ref = call["call_id"]
@@ -156,10 +345,17 @@ def verify(directory):
         receipt = ends[ref]
         end = receipt["end_step"]
         require(
-            ref not in seen and call["tool"] in tools and (parent is None) == (call["caller"] == "agent"),
+            ref not in seen
+            and call["tool"] in tools
+            and (parent is None) == (call["caller"] == metadata.get("producer", "agent")),
             "Invalid call owner",
         )
         if parent is not None:
+            if v2:
+                require(
+                    parent in seen and call["decision_id"] == seen[parent]["decision_id"],
+                    "Child outside turn",
+                )
             require(
                 parent in seen and seen[parent]["start_step"] <= start <= end <= ends[parent]["end_step"],
                 "Parent scope mismatch",
@@ -173,8 +369,21 @@ def verify(directory):
             "Invalid receipt",
         )
         if "model_io" in receipt["result"]:
-            _artifact(public, receipt["result"]["model_io"])
+            model_path = _artifact(public, receipt["result"]["model_io"])
+            if v2:
+                _verify_provider(
+                    public, frames[start], call, receipt["result"], catalog["providers"], model_path
+                )
         seen[ref] = call
+    if (
+        "controller_segments" in result
+        or (public / STREAM).exists()
+        or any("segment_id" in a for a in actions)
+    ):
+        segments = list(rows(public / STREAM))
+        require(v2 and len(segments) == result.get("controller_segments"), "Invalid segment count")
+        intents = list(rows(private / "controller_intents.jsonl"))
+        validate_segments(segments, intents, seen, ends, actions)
     predictions = {}
     for ref, call in seen.items():
         if call["tool"] != "predict_chunk" or ends[ref]["result"]["status"] != "success":
@@ -224,8 +433,16 @@ def verify(directory):
 
 
 def quality(directory, threshold=0.5):
-    """Reject low-IoU selected masks offline. Never feed a better index back to a tool."""
+    """Check process constraints and selected masks offline, after public execution."""
     path = Path(directory)
+    metadata = path / "metadata.json"
+    if metadata.is_file() and read(metadata)["row"].get("task_ref") == "robocasa365/AdjustWaterTemperature":
+        stream = iter(rows(path / "private/world.jsonl"))
+        reset = next(stream, None)
+        if not reset or reset["step"] != 0 or reset["world"].get("water_on") is not True:
+            return False
+        if not all(r["world"].get("water_on") is True for r in stream):
+            return False
     calls = {c["call_id"]: c for c in rows(path / "public/calls.jsonl")}
     receipts = {r["call_id"]: r["result"] for r in rows(path / "public/receipts.jsonl")}
     scores = []

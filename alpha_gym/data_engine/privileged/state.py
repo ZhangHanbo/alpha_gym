@@ -32,7 +32,7 @@ def state(env, info=None):
 
         sim = _sim(env)
     d = getattr(sim.data, "_data", sim.data)
-    values = {
+    values: dict[str, object] = {
         k: np.asarray(getattr(d, k)).copy()
         for k in (
             "qpos",
@@ -51,6 +51,11 @@ def state(env, info=None):
     contacts = [(int(c.geom1), int(c.geom2), float(c.dist), list(c.pos)) for c in d.contact[: d.ncon]]
     if "qpos" not in values:
         raise RuntimeError("Missing physics state")
+    if name == "robocasa365" and env.case.task_id == "AdjustWaterTemperature":
+        # Flow is a condition on the whole trajectory. Keep its native
+        # reading on the private side, including the reset observation.
+        native = backend._native.unwrapped.env
+        values["water_on"] = bool(native.sink.get_handle_state(native)["water_on"])
     return dict(time=float(d.time), contacts=contacts, **values)
 
 
@@ -91,13 +96,32 @@ def sensors(env, obs, profile):
         extra = {
             k: frame[k] for k in ("depth", "depth_valid", "intrinsics", "extrinsics", "frame") if k in frame
         }
+        if env.case.env_id == "robocasa365" and extra.get("frame") == "world":
+            from scipy.spatial.transform import Rotation  # type: ignore[import-untyped]
+
+            base = np.eye(4)
+            base[:3, :3] = Rotation.from_quat(prop["base_rotation"]).as_matrix()
+            base[:3, 3] = prop["base_position"]
+            extra["extrinsics"] = np.linalg.solve(base, extra["extrinsics"])
+            extra["frame"] = "robot_base"
         if env.case.env_id == "behavior_1k" and extra.get("frame") == "world":
             # Undo the driver's world projection; do not send global localization as a camera pose.
             measurement = env._backend._mobile_sample
             extra["extrinsics"] = np.linalg.solve(measurement["world_from_base"], extra["extrinsics"])
             extra["frame"] = "base"
+        if (
+            profile == "robot_rgbd"
+            and env.case.env_id in ("behavior_1k", "robocasa365")
+            and extra.get("frame") not in ("base", "robot_base")
+        ):
+            raise ValueError("Mobile camera must use a robot-relative frame")
         calibration[name] = extra
         if profile == "robot_rgbd" and not {"depth", "intrinsics", "extrinsics"} <= extra.keys():
             raise ValueError("Missing calibrated depth")
         frames[name] = {"rgb": frame["rgb"], **(extra if profile == "robot_rgbd" else {})}
+    if env.case.env_id == "robocasa365":
+        # Keep the same base-relative convention for pure RGB. The global pose
+        # is only needed above, when the host projects world camera calibration.
+        prop["base_position"] = np.zeros(3)
+        prop["base_rotation"] = np.array([0.0, 0.0, 0.0, 1.0])
     return dict(instruction=obs["instruction"], proprioception=prop, cameras=frames), calibration

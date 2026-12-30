@@ -10,14 +10,13 @@ import numpy as np
 
 from alpha_gym import make_env
 from alpha_gym.core.contracts import reset_identity
+from alpha_gym.dashboard.viewer import Viewer
 from alpha_gym.data_engine.cases import validate
 from alpha_gym.data_engine.datasets.verify import verify
 from alpha_gym.data_engine.execution.observations import CAMERAS, proprioception
-from alpha_gym.data_engine.privileged.state import state
+from alpha_gym.data_engine.privileged.state import sensors, state
 from alpha_gym.data_engine.util import digest, read, rows
 from alpha_gym.recording.receipts import applied_action
-
-from .viewer import Viewer
 
 ATOL = 1e-4
 
@@ -59,6 +58,20 @@ def _prepare(spec, command):
     return values
 
 
+def _measure(env, observation, worlds, comparison, step):
+    name = env.case.env_id
+    if name != "robocasa365":
+        return proprioception(name, observation["proprioception"])
+    # A public mobile observation is relative to the robot. Check global
+    # motion separately against the private journal, never a public zero.
+    entry = next(worlds, None)
+    if entry is None or entry["step"] != step:
+        raise ValueError("Private replay clock mismatch.")
+    comparison.compare(step, "private_world", digest(entry["world"]), digest(state(env)))
+    public, _ = sensors(env, observation, "benchmark_rgb")
+    return public["proprioception"]
+
+
 def replay(episode: Path, expected_digest: str):
     result = verify(episode)
     if result["digest"] != expected_digest:
@@ -69,8 +82,12 @@ def replay(episode: Path, expected_digest: str):
     public, private = episode / "public", episode / "private"
     actions = rows(public / "actions.jsonl")
     effects = rows(private / "effects.jsonl")
+    worlds = rows(private / "world.jsonl") if case.env_id == "robocasa365" else None
     comparison = _Comparison()
     with make_env(case) as env:
+        from alpha_gym.data_engine.tasks import bind_task
+
+        env = bind_task(env, read(episode / "metadata.json")["row"])
         observation, info = env.reset()
         spec = env.action_spec
         if spec.contract != read(public / "tools.json")["contract"]:
@@ -103,13 +120,15 @@ def replay(episode: Path, expected_digest: str):
                 )
                 comparison.compare(step, "effects", next(effects), actual)
             comparison.compare(step, "control_step", step, info.get("control_step", step))
-            measured = proprioception(case.env_id, observation["proprioception"])
+            measured = _measure(env, observation, worlds, comparison, step)
             comparison.compare(step, "proprioception", expected["proprioception"], measured)
             comparison.compare(step, "instruction", expected["instruction"], observation["instruction"])
             images = {camera: viewer.render(step, camera=camera) for camera in env.camera_names}
             yield dict(step=step, images=images, divergence=comparison.first, maxError=comparison.maximum)
             if step and (terminated or truncated) and step < result["steps"]:
                 raise RuntimeError(f"Native episode ended early at step {step}.")
+        if worlds is not None and next(worlds, None) is not None:
+            raise ValueError("Extra private replay states.")
 
 
 def main():

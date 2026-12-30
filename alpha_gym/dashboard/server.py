@@ -49,6 +49,7 @@ STATIC_ASSETS = {
             "case_setup",
             "playback",
             "data_engine",
+            "data_comparison",
             "data_viewer",
             "data_inspector",
             "data_overview",
@@ -167,6 +168,7 @@ class ReplayServer(ThreadingHTTPServer):
         port=8000,
         *,
         repository=REPOSITORY,
+        data_root=None,
         manager=None,
         sim_python=None,
         benchmark_python=None,
@@ -222,7 +224,13 @@ class ReplayServer(ThreadingHTTPServer):
             if manager is None
             else None
         )
-        self.data_api = DataAPI(self.output_root, self.env_runtime)
+        # Only the offline inspector reads this directory. A custom run must
+        # never become the recording destination or the media browser root.
+        if data_root is not None:
+            data_root = Path(data_root).expanduser().absolute()
+            if data_root.is_symlink() or not data_root.is_dir():
+                raise ValueError("--data-root must be an existing directory, not a symbolic link")
+        self.data_api = DataAPI(data_root or self.output_root, self.env_runtime)
         super().__init__((HOST, port), ReplayHandler)
         if manager is not None:
             self.live = manager
@@ -603,6 +611,9 @@ class ReplayHandler(BaseHTTPRequestHandler):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--port", type=int, default=8000, help="local port (default 8000)")
+    parser.add_argument(
+        "--data-root", type=Path, help="Read-only Data Engine catalog directory (default outputs/)"
+    )
     parser.add_argument("--sim-python", help="Python executable for live ManiSkill workers")
     parser.add_argument("--benchmark-python", help="Python executable with alpha_gym's PyBullet dependencies")
     parser.add_argument("--managed-profile", help="Server-owned SSH launch profile for remote simulations")
@@ -649,6 +660,7 @@ def main():
     try:
         server = ReplayServer(
             args.port,
+            data_root=args.data_root,
             sim_python=args.sim_python,
             benchmark_python=args.benchmark_python,
             libero_python=args.libero_python,
@@ -664,6 +676,8 @@ def main():
             agent_model=args.agent_model,
             agent_effort=args.agent_effort,
         )
+    except ValueError as error:
+        parser.error(str(error))
     except OSError as error:
         parser.exit(1, f"Couldn’t start the replay server on {HOST}:{args.port}. {error.strerror}.\n")
 

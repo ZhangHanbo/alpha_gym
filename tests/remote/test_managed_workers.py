@@ -96,6 +96,49 @@ def test_only_checked_packages_are_published(tmp_path):
         managed_host._release(tmp_path, digest)
 
 
+def test_unlicensed_launch_and_probe_leave_host_untouched(tmp_path, monkeypatch):
+    monkeypatch.delenv("OMNI_KIT_ACCEPT_EULA", raising=False)
+    root = tmp_path / "host"
+    for operation in ("probe_behavior", "start"):
+        with pytest.raises(RuntimeError, match="OMNI_KIT_ACCEPT_EULA"):
+            managed_host._serve(dict(root=str(root), operation=operation))
+        assert not root.exists()
+
+
+def test_read_only_admission_before_worker_lock(tmp_path, monkeypatch, profile):
+    config = json.loads(profile.read_text())
+    python = tmp_path / "python.exe"
+    python.touch()
+    (tmp_path / "OmniGibson").mkdir()
+    runtime = dict(python=str(python), source=str(tmp_path), data=str(tmp_path))
+    responses = []
+    monkeypatch.setattr(managed_host, "_send", lambda **fields: responses.append(fields))
+    monkeypatch.setattr(managed_host, "_resources", lambda path, minimum: minimum + 128)
+    monkeypatch.setenv("OMNI_KIT_ACCEPT_EULA", "YES")
+    managed_host._serve(
+        dict(operation="probe_behavior", root=config["root"], runtime=runtime, min_gpu_mib=10000)
+    )
+    assert responses == [
+        {"ready": dict(available_gpu_mib=10128, minimum_gpu_mib=10000, simulator_started=False)}
+    ]
+    assert not Path(config["root"]).exists()
+
+
+def test_probe_never_builds_release_or_sends_credentials(profile, tmp_path, monkeypatch):
+    client = ManagedWorkers(profile, tmp_path, tunnel_factory=None)
+
+    def probe(python, request, archive, notify, cancelled):
+        assert not archive and set(request) == {"operation", "root", "runtime", "min_gpu_mib"}
+        assert request["operation"] == "probe_behavior"
+        raise RuntimeError("Unlicensed")
+
+    monkeypatch.setattr(client, "_acquire", probe)
+    monkeypatch.setattr(managed, "_package", lambda *_: pytest.fail("Unexpected upload"))
+    with pytest.raises(RuntimeError, match="Unlicensed"):
+        client.probe_behavior()
+    assert client.status() == {"state": "idle"}
+
+
 def test_host_never_retires_foreign_or_active_worker(tmp_path):
     run = tmp_path / "own"
     run.mkdir()
@@ -112,6 +155,8 @@ def test_host_never_retires_foreign_or_active_worker(tmp_path):
 
 def test_ssh_acquisition_and_reuse_under_exclusive_lock(tmp_path, profile, monkeypatch):
     """Run the real upload/bootstrap and lock protocol with local child processes in place of ssh."""
+    # The simulated licensed host below contains only example.py and a mock worker record.
+    monkeypatch.setenv("OMNI_KIT_ACCEPT_EULA", "YES")
     shell = tmp_path / "ssh"
     shell.write_text('#!/bin/sh\nfor arg in "$@"; do last="$arg"; done\nexec /bin/sh -c "$last"\n')
     shell.chmod(0o700)

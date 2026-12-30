@@ -1,8 +1,9 @@
-import { envName, esc, icon, iconButton, verdict } from "./data_ui.js";
+import { envName, esc, groupName, icon, iconButton, verdict } from "./data_ui.js";
 
 const fields = [
   ["env", "Environment"], ["run", "Run"], ["role", "Role"], ["phase", "Phase"],
-  ["profile", "Profile"], ["caseId", "Case ID"], ["status", "Outcome"],
+  ["profile", "Profile"], ["caseId", "Case ID"], ["status", "Outcome"], ["toolset", "Toolset"],
+  ["arm", "Group"], ["member", "Scene member"],
 ];
 const exportFiles = ["manifest.json", "samples.jsonl"];
 const number = n => n.toLocaleString("en-US");
@@ -20,13 +21,16 @@ function indexCatalog(data) {
   for (const row of data.episodes) {
     const group = byId.get(row.kind === "raw" ? row.taskKey : row.groupId);
     const text = searchText([row.task, row.caseId, row.env, envName(row.env), row.run, row.path,
-      row.instruction, row.view, row.role, row.phase, row.profile, profileName(row.profile), verdict(row),
+      row.producer, row.toolset, row.generated && "generated", row.instruction, row.view, row.role, row.phase, row.profile, profileName(row.profile), verdict(row),
+      row.pairId, row.pairId && "pair " + row.pairOrdinal, row.arm && "group " + groupName(row.arm),
+      row.member && "scene " + row.member, row.hasSegments && "controller",
       row.branch != null && "Branch " + row.branch]);
     group.rows.push({ row, text });
   }
   for (const task of tasks) {
     task.rows.sort(({ row:a }, { row:b }) =>
-      compare(a.caseId, b.caseId) || compare(a.run, b.run) || compare(a.path, b.path));
+      compare(a.pairOrdinal, b.pairOrdinal) || compare(a.arm,b.arm) ||
+      compare(a.member,b.member) || compare(a.caseId, b.caseId) || compare(a.run, b.run) || compare(a.path, b.path));
   }
   tasks.sort((a, b) => compare(a.rows[0].row.caseId, b.rows[0].row.caseId) || compare(a.task, b.task));
   return { raw: tasks, export: exports };
@@ -41,25 +45,29 @@ function matches({ row, text }, terms, filters) {
     case "rgbd": if (!row.hasFrames || row.profile !== "robot_rgbd") return false; break;
     case "depth": if (!row.hasDepth) return false; break;
     case "mask": if (!row.hasMasks) return false; break;
+    case "controller": if (!row.hasSegments) return false; break;
     case "none": if (row.hasFrames) return false; break;
   }
   return terms.every(term => text.includes(term));
 }
 
-function summary(group, shown, raw) {
+function summary(group, rows, raw) {
+  const shown = rows.length;
   const total = number(group.episodes);
   const amount = shown === group.episodes ? total : `${number(shown)}/${total}`;
   if (raw) {
-    const rate = group.episodes ? +(100 * group.successes / group.episodes).toFixed(1) + "%" : "—";
-    return `<summary title="${esc(group.env + " / " + group.task)}&#10;${group.successes} successes in ${total} episodes">
+    const successes = rows.filter(row => row.success === true).length;
+    const rate = shown ? +(100 * successes / shown).toFixed(1) + "%" : "—";
+    return `<summary title="${esc(group.env + " / " + group.task)}&#10;${successes} successes in ${shown} visible episodes · All visible phases">
       <span class="de-group-label"><strong>${esc(group.task || "Unspecified").replaceAll("/", "/<wbr>")}</strong>
-        <small>${esc(envName(group.env))} · ${rate} success</small></span>
+        <small>${esc(envName(group.env))} · ${rate} success in view</small></span>
       <span class="de-count" title="Episodes">${amount}</span></summary>`;
   }
   const profile = profileName(group.profile);
+  const release = group.manifest?.published ? "Published" : group.manifest?.diagnostic ? "Diagnostic" : "Research";
   return `<summary title="${esc(group.path)}&#10;${esc(group.profile)}">
     ${icon("folder")}<span class="de-group-label"><strong>${esc(group.name || group.path)}</strong>
-    <small>${esc([group.view, profile].filter(Boolean).join(" · "))}</small>
+    <small>${esc([group.view, profile, release].filter(Boolean).join(" · "))}</small>
     <small>${amount} episode${group.episodes === 1 ? "" : "s"} · ${count(group.samples, "sample")}</small></span></summary>`;
 }
 
@@ -68,14 +76,15 @@ function episodeRow(item) {
   const outcome = verdict(item);
   const branch = raw && item.branch != null ? `<b class="de-branch">Branch ${esc(item.branch)}</b>` : "";
   const mask = item.hasMasks ? '<b class="de-has-mask" title="Segment masks" aria-label="Has masks">M</b>' : "";
-  const name = raw ? item.caseId || item.name : item.name;
-  const detail = raw ? item.run : count(item.samples, "sample");
+  const name = item.pairId ? `Pair ${item.pairOrdinal} · ${item.member}` : raw ? item.caseId || item.name : item.name;
+  const detail = item.arm ? groupName(item.arm) : raw ? item.run : count(item.samples, "sample");
   const button = document.createElement("button");
   button.className = "de-episode";
   button.dataset.episode = item.id;
   button.dataset.outcome = outcome;
   button.title = [item.path, item.instruction, item.status].filter(Boolean).join("\n");
-  button.innerHTML = `<span class="de-case">${esc(name)}${branch}${mask}</span>
+  const tag = item.phase === "branch" && !branch ? '<b class="de-branch">Branch</b>' : branch;
+  button.innerHTML = `<span class="de-case">${esc(name)}${tag}${mask}</span>
     <span class="de-outcome"><i class="de-dot"></i>${outcome}</span>
     <small class="de-run">${esc(detail)}</small><small>${count(item.steps, "step")}</small>`;
   return button;
@@ -96,6 +105,7 @@ export function createBrowser(root, { select, refresh, openGroup }) {
         <select aria-label="Available streams" data-filter="modality">
           <option value="">All streams</option><option value="rgb">RGB only</option><option value="rgbd">RGB-D</option>
           <option value="depth">Has depth</option><option value="mask">Has masks</option>
+          <option value="controller">Controller segments</option>
           <option value="none">No frames</option>
         </select>
       </div>
@@ -135,11 +145,12 @@ export function createBrowser(root, { select, refresh, openGroup }) {
     for (const [field, label] of fields) {
       const el = find(`[data-filter="${field}"]`);
       const prior = el.value;
-      el.hidden = kind === "export" && !["env", "profile"].includes(field);
       const values = new Set(entries.map(({ row }) => field === "status" ? verdict(row) : row[field]));
+      el.hidden = kind === "export" && !["env", "profile"].includes(field) || ![...values].some(Boolean);
       el.replaceChildren(new Option(label, ""));
       for (const value of [...values].filter(Boolean).sort(compare)) {
-        el.add(new Option(field === "env" ? envName(value) : value, value));
+        const name = field === "env" ? envName(value) : field === "arm" ? groupName(value) : value;
+        el.add(new Option(name, value));
       }
       if (!el.hidden && values.has(prior)) el.value = prior;
     }
@@ -238,7 +249,7 @@ export function createBrowser(root, { select, refresh, openGroup }) {
       const details = document.createElement("details");
       details.className = raw ? "de-group de-task" : "de-group";
       details.dataset.group = group.id;
-      details.innerHTML = summary(group, rows.length, raw);
+      details.innerHTML = summary(group, rows, raw);
       function mount() {
         if (details.childElementCount > 1) return;
         const body = document.createElement("div");

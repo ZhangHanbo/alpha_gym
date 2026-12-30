@@ -1,4 +1,4 @@
-import { base, icon } from "./data_ui.js";
+import { base, icon, rgbAsset } from "./data_ui.js";
 import { boundedView, fittedImageSize, gestureView, neutralView, pointerCenterAndDistance, viewTransform } from "./camera_view.js";
 
 const names = {
@@ -612,7 +612,7 @@ export function createDataViewer(element, { seek, openFile }) {
   }
   document.addEventListener("fullscreenchange", refreshFullscreen);
 
-  function load(data, visiblePrivate = false) {
+  function load(data, visiblePrivate = false, single = false) {
     clear();
     episode = data;
     privateMode = visiblePrivate;
@@ -681,6 +681,7 @@ export function createDataViewer(element, { seek, openFile }) {
     };
     refreshFullscreen();
     configure(false);
+    if (single) layout(1, false);
   }
 
   function url(camera, index, type, candidate) {
@@ -773,7 +774,9 @@ export function createDataViewer(element, { seek, openFile }) {
       const ref = episode.receipts.find(r => r.call_id === choice.callId)?.result?.model_io;
       return ref && {path:prefix + ref.file, array:"mask_" + choice.index};
     }
-    return {path:prefix + episode.frames[source].frame, array:camera};
+    const {frame,frameBlocks} = episode.frames[source];
+    return frame === "cameras.zarr" ? rgbAsset(prefix + frame, camera, source, frameBlocks?.[camera]) :
+      {path:prefix + frame, array:camera};
   }
 
   async function render(index, job = null) {

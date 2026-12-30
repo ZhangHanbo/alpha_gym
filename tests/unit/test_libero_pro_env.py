@@ -158,6 +158,24 @@ def test_saved_instance_seed_and_native_actions_are_independent(backend):
     assert native.closed
 
 
+@pytest.mark.parametrize(
+    ("options", "has_sites", "rebuild"),
+    [
+        ({"instance": 3}, True, False),
+        ({"init_mode": "seeded"}, True, True),
+        ({"init_mode": "seeded"}, False, False),
+    ],
+)
+def test_only_seeded_site_relative_placements_rebuild_fixtures(backend, options, has_sites, rebuild):
+    backend.native.env = SimpleNamespace(
+        hard_reset=False,
+        conditional_placement_initializer=SimpleNamespace(samplers={"site": object()} if has_sites else {}),
+    )
+    with make_env(ENV_ID, task=TASK, **options) as env:
+        env.reset(seed=21)
+        assert backend.native.env.hard_reset is rebuild
+
+
 def test_seeded_mode_and_optional_cameras_use_one_frame_per_tick(backend):
     frame_options = ("robot0_eye_in_hand", 64, 48, True)
     with make_env(

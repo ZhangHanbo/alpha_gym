@@ -1,5 +1,9 @@
 # Discover, export and run cases
 
+Use [alpha-gym-data](DATA_ENGINE_V2.md) for training manifests, physical qualification, teacher trials, public program search, collection and release checks.
+
+Use [paired decisions](DATA_ENGINE_V21.md) for `alpha-gym-data generate-pairs`, `compare-programs` and `audit-decisions`. The two aligned export views are `agent_tool_call` and `controller_segment`.
+
 Use `alpha-gym-rollout` from an installed checkout or `python -m alpha_gym.envs.rollout` from the repository root. All discovery, resolution and migration commands run offline.
 
 ```bash

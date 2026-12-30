@@ -161,11 +161,11 @@ body:has(#data-engine-view:not([hidden])) .shell { width: min(108rem, 100% - 2.5
 #de-index { text-align: center; width: 55px; font-weight: 600; font-variant-numeric: tabular-nums; appearance: textfield; }
 #de-index::-webkit-inner-spin-button { appearance: none; }
 .de-time { margin-left: auto; padding-right: 9px; }
-.de-scrub { margin: 4px -3px 1px 48px; display: flex; }
+.de-scrub { margin: 4px -3px 1px 62px; display: flex; }
 .de-scrub input { width: 100%; margin: 0; cursor: pointer; }
-.de-rails { margin: 0 4px 0 55px; position: relative; }
+.de-rails { margin: 0 4px 0 69px; position: relative; }
 .de-rail { position: relative; height: 16px; display: flex; align-items: center; }
-.de-rail span { position: absolute; left: -54px; font-size: 10.5px; font-weight: 550; color: var(--muted); }
+.de-rail span { position: absolute; left: -68px; font-size: 10.5px; font-weight: 550; color: var(--muted); }
 .de-rail > div { height: 8px; width: 100%; background: #f0f3f9; position: relative; border-radius: 2px; cursor: crosshair; }
 .de-rail i { background: var(--tone); min-width: 3px; position: absolute; display: block; height: 100%; border-radius: 2px; }
 .de-rail .de-mark {

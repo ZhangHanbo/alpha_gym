@@ -110,6 +110,19 @@ def _resources(root, minimum):
     available = int(result.stdout.strip())
     if available < minimum:
         raise RuntimeError(f"Busy. GPU has {available} MiB free, requires {minimum} MiB. Existing jobs kept.")
+    return available
+
+
+def _probe(root, request):
+    """Read-only admission check. Never import Kit or acquire a simulator lease."""
+    runtime = request["runtime"]
+    if not Path(runtime["python"]).is_file():
+        raise RuntimeError("Missing native Windows Python for the managed simulator")
+    if not (Path(runtime["source"]) / "OmniGibson").is_dir() or not Path(runtime["data"]).is_dir():
+        raise RuntimeError("Missing BEHAVIOR source tree or assets on the managed host")
+    disk = next(folder for folder in (root, *root.parents) if folder.is_dir())
+    available = _resources(disk, request["min_gpu_mib"])
+    return dict(available_gpu_mib=available, minimum_gpu_mib=request["min_gpu_mib"], simulator_started=False)
 
 
 def _publish(path, data):
@@ -200,6 +213,14 @@ def _serve(request):
     root = Path(request["root"])
     if not root.is_absolute() or not root.name:
         raise ValueError("Use a dedicated absolute managed runtime directory.")
+    if os.environ.get("OMNI_KIT_ACCEPT_EULA") != "YES":
+        raise RuntimeError(
+            "Isaac license acknowledgement missing in the Windows host environment "
+            "(OMNI_KIT_ACCEPT_EULA). Only a licensed operator can enable this runtime."
+        )
+    if request.get("operation") == "probe_behavior":
+        _send(ready=_probe(root, request))
+        return
     identity = {key: request[key] for key in ("owner", "release", "case")}
     identity["runtime"] = hashlib.sha256(json.dumps(request["runtime"], sort_keys=True).encode()).hexdigest()
     with _lock(root):

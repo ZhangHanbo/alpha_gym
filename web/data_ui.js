@@ -1,5 +1,14 @@
 export const base = "/api/data-engine";
 
+// The inventory counts physical files. A link also selects one logical frame.
+export function rgbAsset(path, camera, step, block = 1) {
+  const chunk = Math.floor(step / block);
+  return {
+    path: `${path}/${camera}/${chunk}.0.0.0`,
+    array: block > 1 ? `${camera}@${step}` : camera,
+  };
+}
+
 const symbols = {
   database: '<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14a8 3 0 0 0 16 0V5M4 12a8 3 0 0 0 16 0"/>',
   folder: '<path d="M3 6a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
@@ -33,6 +42,14 @@ export const envName = id => ({
   dual_franka: "Dual Franka", libero_classic: "LIBERO Classic", libero_pro: "LIBERO-Pro",
   robocasa365: "RoboCasa365", behavior_1k: "BEHAVIOR-1K",
 })[id] || id || "Unspecified";
+
+export function groupName(arm) {
+  const strategy = {
+    A:"Composite skill", B:"Selected fixed route", B0:"Fixed route 0", B1:"Fixed route 1",
+    C:"Conditional", D:"Conditional + recovery", E:"Private teacher",
+  }[arm];
+  return [arm, strategy].filter(Boolean).join(" · ");
+}
 
 export function verdict(item) {
   if (item.kind === "export") return "Exported";

@@ -223,11 +223,12 @@ def test_preference_pairs_are_bound_to_distinct_programs_and_known_assets(tmp_pa
     source = tmp_path / "source"
     record_episode(source)
     release = tmp_path / "release"
-    export([source], release, "preference", "robot_rgbd", diagnostic=True)
+    # Build a legacy release explicitly. The v2 exporter omits unmatched trajectories.
+    export([source], release, "program", "robot_rgbd", diagnostic=True)
     (release / "samples.jsonl").write_text('{"chosen":"sample-000000","rejected":"sample-000001"}\n')
     shutil.copytree(release / "sample-000000", release / "sample-000001")
     manifest = json.loads((release / "manifest.json").read_bytes())
-    write(release / "manifest.json", dict(manifest, episodes=2, samples=1))
+    write(release / "manifest.json", dict(manifest, view="preference", episodes=2, samples=1))
     catalog = DataCatalog(release)
     left, right = catalog.catalog()["episodes"]
     assert catalog.sample(left["id"], 0)["role"] == "chosen"

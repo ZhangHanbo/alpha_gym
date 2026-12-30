@@ -1,0 +1,14 @@
+# Run from the repository root with the Classic launcher and both LIBERO archives.
+# Change root for a fresh experiment. All paths are relative to the working directory.
+root: outputs/data-engine/classic-drawer
+environment: libero_classic
+families:
+  - libero_goal/0
+scenes_per_task: 32
+profile: benchmark_rgb
+toolset: skills
+workers: 1
+branches: 8
+qualification: outputs/data-engine/classic-drawer/qualification.json
+split: production
+shard: "0/1"

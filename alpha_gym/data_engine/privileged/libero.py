@@ -70,6 +70,31 @@ def _sim(env):
     return (backend.native if env.case.env_id == "libero_classic" else backend._native).sim
 
 
+def settling_failure(sim, sampled):
+    """Detect ejected or still flying objects after the native ten-tick wait.
+
+    Free objects start above the support and can drop several centimetres.
+    The bounds are deliberately broad for a tabletop reset without commanded
+    motion. Use qpos, not renderer transforms which can lag the solver.
+    """
+    model = sim.model
+    free = np.flatnonzero(np.asarray(model.jnt_type) == 0)
+    if not len(free):
+        return None
+    ids = np.asarray(model.jnt_qposadr)[free, None] + np.arange(3)
+    dofs = np.asarray(model.jnt_dofadr)[free, None] + np.arange(6)
+    displacement = np.asarray(sim.data.qpos)[ids] - np.asarray(sampled)[ids]
+    velocity = np.asarray(sim.data.qvel)[dofs]
+    if not np.isfinite(displacement).all() or not np.isfinite(velocity).all():
+        raise ValueError("Non-finite LIBERO reset")
+    distance = float(np.linalg.norm(displacement, axis=1).max())
+    speed = float(np.linalg.norm(velocity[:, :3], axis=1).max())
+    angular = float(np.linalg.norm(velocity[:, 3:], axis=1).max())
+    if distance > 0.20 or speed > 0.25 or angular > 8.0:
+        return dict(max_travel_m=distance, max_speed_m_s=speed, max_angular_rad_s=angular)
+    return None
+
+
 def audit(env):
     case = env.case
     if (
@@ -97,8 +122,18 @@ def audit(env):
     fingerprint = sha256(planar.tobytes()).hexdigest()
     tables = _archives(case.env_id)
     hit = any(_matches(xy, table) for table in tables)
+    unstable = settling_failure(sim, qpos)
+    passive = None
+    if not hit:
+        from .passive import first_interval_failure, probe
+
+        if unstable:
+            passive = probe(sim, qpos, case, unstable)
+        else:
+            unstable = first_interval_failure(sim)
     return dict(
         safe=not hit,
+        **({"passive_drop": passive} if passive else {"unstable_reset": unstable} if unstable else {}),
         fingerprint=fingerprint,
         frozen_states_checked=sum(map(len, tables)),
         scope=case.env_id,

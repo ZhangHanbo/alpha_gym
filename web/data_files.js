@@ -55,7 +55,7 @@ function fileTree(host, files, selected, query, opened, choose) {
           row.dataset.format = f.format;
           row.title = [f.path, size(f.size), f.status].join(" · ");
           const alert = !["available","empty"].includes(f.status);
-          row.innerHTML = `<i aria-hidden="true">${f.format === "NPZ" ? "▧" : f.format === "JSONL" ? "☷" : "{}"}</i>
+          row.innerHTML = `<i aria-hidden="true">${["NPZ","Zarr","Depth"].includes(f.format) ? "▧" : f.format === "JSONL" ? "☷" : "{}"}</i>
             <span>${esc(name)}</span><small class="${alert ? "de-file-warn" : ""}">${esc(alert ? f.status : size(f.size))}</small>`;
           row.onclick = () => choose(f);
           if (f === selected) {
@@ -222,10 +222,13 @@ const columns = {
   dispatch: ["step","callId","requested","action","dtype","contract"],
   effects: ["step","success","reward","terminated","truncated","applied.values","native_metrics"],
   calibration: ["step","artifact.file","artifact.sha256"],
-  calls: ["step","callId","tool","caller","parent_call_id","arguments","version"],
+  decisions: ["step","decision_id","end_step","executed","calls"],
+  controller_segments: ["step","segment_id","phase","end_step","decision_id","tool","caller","callId","channels","stop"],
+  controller_intents: ["step","segment_id","phase","decision_id","tool","caller","callId","channels"],
+  calls: ["step","decision_id","callId","tool","caller","parent_call_id","arguments","version"],
   receipts: ["step","callId","status","steps_executed","result.reason","result"],
   world: ["step","time","physics_step","success","world"],
-  samples: ["step","assets","target.tool","observation.instruction","chosen","rejected","call.tool","action.action"],
+  samples: ["step","assets","segment_id","phase","end_step","channels","stop","target.tool","target.calls","observation.instruction","chosen","rejected","call.tool","action.action"],
 };
 const headings = {
   index:"Line",step:"Step",callId:"Call ID",status:"Status",tool:"Tool", "frame.file":"Image",
@@ -333,7 +336,7 @@ function records(host, {file,item,address,seek,pause,navigate,selectAsset,initia
       btn.onclick = action;
       links.append(btn);
     };
-    for (const ref of row.refs || []) link(ref.path, () => navigate({path:ref.path, scope:file.scope}));
+    for (const ref of row.refs || []) link(ref.path, () => navigate({path:ref.path, array:ref.array, scope:file.scope}));
     for (const ref of row.episodeRefs || []) link(ref.role + " · " + ref.name, () => selectAsset(ref.name, row.step ?? 0));
     if (row.error) {
       const warning = document.createElement("div");
@@ -542,7 +545,7 @@ export function createFiles(root, { inventory, seek, selectAsset, pause, showCam
     work.replaceChildren();
   }
   function inspect(meta, target, address) {
-    const npz = meta.format === "NPZ";
+    const npz = ["NPZ","Zarr","Depth"].includes(meta.format);
     const unit = (npz ? "array" : "record") + (meta.count === 1 ? "" : "s");
     const tabs = npz ? ["Visual","Schema"] :
       meta.format === "JSONL" ? ["Table","Document","Raw","Schema"] : ["Document","Raw","Schema"];
@@ -647,7 +650,7 @@ export function createFiles(root, { inventory, seek, selectAsset, pause, showCam
     return choose(selected, next || {});
   }
   function hide() {
-    if (file) restore = {path:file.path,scope:file.scope,...(file.format === "NPZ" ?
+    if (file) restore = {path:file.path,scope:file.scope,...(["NPZ","Zarr","Depth"].includes(file.format) ?
       {array:content?.selected()} : {})};
     ++version;
     active = false;
@@ -686,7 +689,7 @@ export function createFiles(root, { inventory, seek, selectAsset, pause, showCam
       if (!active) return null;
       if (!file || file.role === "private" || file.scope === "group") return {};
       const selection = content?.selected();
-      return {path:file.path, ...(file.format === "NPZ" ? {array:selection} : {row:selection})};
+      return {path:file.path, ...(["NPZ","Zarr","Depth"].includes(file.format) ? {array:selection} : {row:selection})};
     },
     open, hide, clear,
     synchronize(index) { step = index; if (active) content?.synchronize?.(step); },

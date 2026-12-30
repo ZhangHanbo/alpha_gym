@@ -11,12 +11,17 @@ from pathlib import Path
 from threading import Lock
 
 from . import data_file_content as content
-from .data_catalog import _PUBLIC
+from .data_catalog import _OPTIONAL, _PUBLIC
 from .data_media import checked
 
-_PUBLIC_FILES = {*_PUBLIC, "calibration.jsonl"}
+_PUBLIC_FILES = {*_PUBLIC, *_OPTIONAL}
 _PRIVATE_FILES = {
     "reset.json",
+    "intents.jsonl",
+    "controller_intents.jsonl",
+    "runtime.json",
+    "branch.json",
+    "timings.json",
     "uncertain.json",
     "privileged_plan.json",
     "frozen.json",
@@ -29,7 +34,22 @@ _PRIVATE_FILES = {
 }
 _ROOT_FILES = {"metadata.json", "audit.json", "result.json", "failure.json"}
 _RUN = {"candidates.json", "ranking.json", "trials.json", "frozen.json", "scoped.json"}
-_SPLITS = {f"splits/{name}.json" for name in ("pilot", "validation", "production", "research_test", "search")}
+_SPLITS = {
+    f"splits/{name}.json"
+    for name in (
+        "pilot",
+        "validation",
+        "production",
+        "research_test",
+        "search",
+        "test_scene",
+        "test_task",
+        "test_transfer",
+    )
+}
+_SHARD = re.compile(
+    r"(?:splits|reports)/(?:pilot|production|test_scene|test_task|test_transfer)-[0-9]+-[0-9]+\.json"
+)
 _EXPORT = {"manifest.json", "samples.jsonl"}
 _BAD_DATA = (ValueError, KeyError, TypeError, AttributeError, OSError, RuntimeError, OverflowError)
 
@@ -38,6 +58,13 @@ def _paths(folder, group, raw, private):
     """Only inspect one episode tree, or the known shared files of one group."""
     if group:
         shared = _RUN | _SPLITS if raw else _EXPORT
+        if raw and private:
+            for prefix in ("splits", "reports"):
+                path = folder / prefix
+                if path.is_dir() and not path.is_symlink():
+                    shared.update(
+                        f"{prefix}/{p.name}" for p in path.iterdir() if _SHARD.fullmatch(f"{prefix}/{p.name}")
+                    )
         if not raw or private:
             for name in sorted(shared):
                 file = folder / name
@@ -80,9 +107,25 @@ def _reference(row, name, calls):
     if not ref:
         return None
     file = ref["file"]
-    if not file.endswith(".npz") or Path(file).name != file or "\\" in file or "\x00" in file:
-        raise ValueError("Invalid NPZ reference.")
+    depth = name == "calibration.jsonl" and type(step) is int and step >= 0 and file == f"depth-{step:06d}.dz"
+    if not depth and (not file.endswith(".npz") or Path(file).name != file or "\\" in file or "\x00" in file):
+        raise ValueError("Invalid array reference.")
     return file, dict(sha256=_digest(ref.get("sha256")), step=step, callId=call_id, camera=camera)
+
+
+def _references(row, name, calls):
+    if name == "observations.jsonl" and row.get("frame", {}).get("file") == "cameras.zarr":
+        from alpha_gym.data_engine.recording.frames import frame_files
+
+        if row["step"] != row["frame"]["index"]:
+            raise ValueError("Inconsistent frame step")
+        for camera, chunk, item in frame_files(row["frame"]):
+            ref = dict(sha256=_digest(item["sha256"]), step=row["step"], camera=camera)
+            if item.get("block", 1) > 1:
+                ref["steps"] = [row["step"]]
+            yield chunk.as_posix(), ref
+    elif asset := _reference(row, name, calls):
+        yield asset
 
 
 def _expected(folder, paths, raw, private, errors):
@@ -119,8 +162,20 @@ def _expected(folder, paths, raw, private, errors):
                             row = json.loads(line)
                             if name == "calls.jsonl":
                                 calls[row["call_id"]] = row
-                            elif asset := _reference(row, name, calls):
-                                refs[prefix + asset[0]] = asset[1]
+                            else:
+                                for filename, reference in _references(row, name, calls):
+                                    key = prefix + filename
+                                    if key in refs and "steps" in reference:
+                                        previous = refs[key]
+                                        if (
+                                            "steps" not in previous
+                                            or previous["sha256"] != reference["sha256"]
+                                            or previous["steps"][-1] + 1 != reference["step"]
+                                        ):
+                                            raise ValueError("Inconsistent camera block")
+                                        previous["steps"].append(reference["step"])
+                                    else:
+                                        refs[key] = reference
                         except _BAD_DATA:
                             if len(errors) < 20:
                                 errors.append(f"{prefix}{name} · invalid reference or record {i + 1}.")
@@ -135,17 +190,20 @@ class _Owner:
     folder: Path
     group: bool
     raw: bool
+    paired: bool = False
 
     def role(self, path):
         if self.group:
             return "shared"
         if not self.raw or path.startswith("public/"):
             return "public"
-        return "metadata" if path == "metadata.json" else "private"
+        return "metadata" if path == "metadata.json" and not self.paired else "private"
 
     def known(self, path):
         if self.group:
-            return path in (_RUN | _SPLITS if self.raw else _EXPORT)
+            if self.raw:
+                return path in _RUN | _SPLITS or bool(_SHARD.fullmatch(path))
+            return path in _EXPORT
         if not self.raw:
             return path in _PUBLIC_FILES
         return (
@@ -172,7 +230,9 @@ class _File:
 
 def _descriptor(owner, name, ref, found):
     path = owner.folder / name
-    fmt = {".json": "JSON", ".jsonl": "JSONL", ".npz": "NPZ"}.get(path.suffix, "OTHER")
+    fmt = {".json": "JSON", ".jsonl": "JSONL", ".npz": "NPZ", ".dz": "Depth"}.get(path.suffix, "OTHER")
+    if "cameras.zarr" in Path(name).parts and ref.get("camera"):
+        fmt = "Zarr"
     size = 0
     try:
         if not found:
@@ -181,7 +241,7 @@ def _descriptor(owner, name, ref, found):
         if not stat.S_ISREG(st.st_mode):
             raise FileNotFoundError
         size = st.st_size
-        if fmt == "NPZ":
+        if fmt in ("NPZ", "Zarr", "Depth"):
             status = "available" if ref else "unreferenced"
         else:
             status = "available" if owner.known(name) else "unsupported"
@@ -197,6 +257,7 @@ def _descriptor(owner, name, ref, found):
         role=owner.role(name),
         status=status,
         step=ref.get("step"),
+        steps=ref.get("steps"),
         callId=ref.get("callId"),
         camera=ref.get("camera"),
         sha256=ref.get("sha256"),
@@ -217,7 +278,7 @@ class DataFiles:
     def _owner(self, key, group):
         if not group:
             entry = self.catalog._entry(key)
-            return _Owner(key, entry.path, False, entry.raw)
+            return _Owner(key, entry.path, False, entry.raw, bool(entry.summary["pairId"]))
         info = next((g for g in self.catalog.catalog()["groups"] if g["id"] == key), None)
         if info is None:
             raise FileNotFoundError("Unknown group.")
@@ -233,6 +294,10 @@ class DataFiles:
         paths = set(_paths(owner.folder, group, owner.raw, private))
         errors: list[str] = []
         refs = {} if group else _expected(owner.folder, paths, owner.raw, private, errors)
+        if owner.paired and not private:
+            # This journal includes the private intervention recipe.
+            paths.discard("metadata.json")
+            refs.pop("metadata.json", None)
         items = [
             _descriptor(owner, name, refs.get(name, {}), name in paths) for name in sorted(paths.union(refs))
         ]
@@ -256,6 +321,40 @@ class DataFiles:
             raise FileNotFoundError("The collection has changed.")
         return file
 
+    def _chunk(self, file, array_id=None):
+        """Expose the journalled frames of one physical chunk, never its padding."""
+        from alpha_gym.data_engine.recording.frames import load_frame
+
+        entry = self.catalog._entry(file.owner.id)
+        if entry.public.resolve() != entry.public:
+            raise ValueError("Indirect paths are not allowed.")
+        item = file.item
+        trace = self.catalog._trace(entry, False)
+        camera = item["camera"]
+        cache: dict = {}
+        for step in item["steps"] or [item["step"]]:
+            name = f"{camera}@{step}" if item["steps"] else camera
+            token = content.token(item["id"], name)
+            if array_id is not None and token != array_id:
+                continue
+            ref = trace.observation(step)["frame"]
+            if ref["index"] != step or ref["cameras"][camera]["sha256"] != item["sha256"]:
+                raise ValueError("Camera reference changed. Refresh the catalog.")
+            data = load_frame(entry.public, ref, cache=cache)[camera]
+            info = dict(
+                id=token,
+                name=name,
+                step=step,
+                dtype=str(data.dtype),
+                shape=list(data.shape),
+                unit=None,
+                preview="rgb",
+                camera=camera,
+                total=int(data.size),
+                example=str(data.flat[0]),
+            )
+            yield data, info
+
     def info(self, key, private=False):
         file = self._resolve(key, private)
         result = dict(
@@ -275,7 +374,11 @@ class DataFiles:
             path = file.readable()
             size = path.stat().st_size
             result.update(size=size, status="available" if size else "empty", large=size >= 1024 * 1024)
-            if result["format"] == "NPZ":
+            if result["format"] == "Zarr":
+                arrays = [info for _, info in self._chunk(file)]
+                result.update(arrays=arrays, count=len(arrays), fields=arrays, checksum="verified")
+                return result
+            if result["format"] in ("NPZ", "Depth"):
                 raw, sha = content.archive_bytes(path)
             else:
                 records = content.journal(path)
@@ -293,7 +396,9 @@ class DataFiles:
                 if result["checksum"] == "mismatch":
                     result.update(status="damaged", error="SHA-256 does not match the recorded checksum.")
             result["sha256"] = sha
-            if result["format"] == "NPZ" and size and result["checksum"] != "mismatch":
+            if result["format"] in ("NPZ", "Depth") and size and result["checksum"] != "mismatch":
+                if result["format"] == "Depth":
+                    raw = content.depth_arrays(raw)
                 arrays = content.archive_info(raw, key, result["camera"])
                 result.update(arrays=arrays, count=len(arrays), fields=arrays)
         except FileNotFoundError:
@@ -333,17 +438,25 @@ class DataFiles:
                 "perturbations.jsonl",
             ):
                 try:
-                    if asset := _reference(value, file.path.name, {}):
-                        name = str(Path(file.item["path"]).with_name(asset[0]))
-                        row["refs"] = [dict(id=content.token(owner.id, name), path=name)]
+                    for asset, ref in _references(value, file.path.name, {}):
+                        name = str(Path(file.item["path"]).parent / asset)
+                        link = dict(id=content.token(owner.id, name), path=name)
+                        if "steps" in ref:
+                            link["array"] = f"{ref['camera']}@{ref['step']}"
+                        row["refs"].append(link)
                 except _BAD_DATA:
                     row["error"] = "Invalid artifact reference."
         return response
 
     def array(self, key, array_id, *, private=False, **params):
         file = self._resolve(key, private)
-        if file.item["format"] != "NPZ":
-            raise ValueError("Expected an NPZ file.")
+        if file.item["format"] == "Zarr":
+            file.readable()
+            for data, info in self._chunk(file, array_id):
+                return content.array_values(data, info, **params)
+            raise FileNotFoundError("Unknown array.")
+        if file.item["format"] not in ("NPZ", "Depth"):
+            raise ValueError("Expected an array file.")
         return content.array_content(
             file.readable(), key, file.item["camera"], file.item["sha256"], array_id, **params
         )

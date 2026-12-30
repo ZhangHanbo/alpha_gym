@@ -206,9 +206,38 @@ class Franka:
         self._plans.clear()
         _, start, index, size, plan = entry
         action = np.column_stack([start, [20, 20]])
+        pick, place = plan
+        targets = {
+            "approach": pick[-1],
+            "descend": pick[0],
+            "close": pick[0],
+            "secure": pick[0],
+            "lift": pick[-1],
+            "transport": place[-1],
+            "lower": place[0],
+            "release": place[0],
+            "retreat": place[-1],
+            "park": start[index, :7],
+        }
+        side = ("left", "right")[index]
         for q, width, force, phase in _commands(start[index, :7], *plan):
             action[index] = np.r_[q, width, force]
-            self.ctx.step(action.flatten())
+            if getattr(self.ctx, "record_turns", False):
+                channels = [
+                    dict(
+                        controller="joint_path",
+                        effector=side,
+                        target=dict(q_rad=targets[phase].tolist(), path="requested_actions"),
+                    ),
+                    dict(
+                        controller="gripper",
+                        effector=side + "_hand",
+                        target=dict(width_m=width, force_limit_n=force),
+                    ),
+                ]
+                self.ctx.step(action.flatten(), control=dict(phase=phase, channels=channels))
+            else:
+                self.ctx.step(action.flatten())
             measured = self._state()[index]
             if phase in {"lift", "transport", "lower"} and measured[-1] < size * 0.65:
                 return dict(status="failed", stage=phase, reason="grasp_lost")

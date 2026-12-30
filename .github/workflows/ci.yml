@@ -17,7 +17,7 @@ jobs:
       - uses: astral-sh/setup-uv@v5
         with:
           python-version: ${{ matrix.python }}
-      - run: uv sync --frozen --extra dev --extra data --extra video
+      - run: uv sync --frozen --extra dev --extra data --extra video --extra engine
       - run: .venv/bin/ruff check alpha_gym tests tools .github/scripts
       - run: .venv/bin/ruff format --check alpha_gym tests tools .github/scripts
       - run: .venv/bin/mypy alpha_gym
@@ -73,13 +73,13 @@ jobs:
       - uses: astral-sh/setup-uv@v5
         with:
           python-version: "3.11"
-      - run: uv sync --frozen --extra dev
+      - run: uv sync --frozen --extra dev --extra engine
       - run: uv pip install --python .venv/bin/python "playwright==1.66.0"
       - run: .venv/bin/python -m playwright install --with-deps chromium
       - run: |
           ALPHA_GYM_REQUIRE_BROWSER=1 .venv/bin/python -m pytest -q \
             tests/e2e/test_interactive_recording_browser.py tests/e2e/test_native_recording_browser.py \
-            tests/e2e/test_catalog_browser.py
+            tests/e2e/test_catalog_browser.py tests/e2e/test_data_engine_browser.py
 
   windows-wheel:
     runs-on: windows-2022

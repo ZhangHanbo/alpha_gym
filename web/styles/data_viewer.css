@@ -8,6 +8,72 @@
   font-size: 13px;
 }
 .de-viewer:empty { display: none; }
+.de-compare-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+.de-compare-bar select {
+  min-width: 0;
+  max-width: 100%;
+  padding: 6px 9px;
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  color: var(--ink);
+  font: 550 12px/1.4 system-ui;
+  text-overflow: ellipsis;
+}
+.de-compare-bar [data-compare] { flex: 1 1 17rem; }
+.de-comparing .de-recorded-views {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0,1fr));
+  gap: 6px;
+}
+.de-comparing .de-timeline { border-top: 1px solid var(--border); }
+.de-comparing .de-timeline::before {
+  content: "Timeline and inspector follow the first episode";
+  display: block;
+  margin: 0 0 6px;
+  color: var(--muted);
+  font-size: 11px;
+}
+.de-branch-comparison .de-timeline::before {
+  content: "Timeline and inspector follow the first episode. Each branch starts at its own step 0.";
+}
+.de-comparing .de-viewer { border-radius: 0; }
+.de-comparing :is(.de-primary-caption, .de-secondary-caption) {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  height: 108px;
+  padding: 9px 12px;
+  background: white;
+  border-radius: 10px 10px 0 0;
+  border: 1px solid var(--border);
+  border-bottom: 0;
+}
+.de-comparing :is(.de-primary-caption, .de-secondary-caption) > * {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+  line-height: 15px;
+}
+.de-comparing :is(.de-primary-caption, .de-secondary-caption) output { color: var(--accent); }
+.de-comparing :is(.de-primary-caption, .de-secondary-caption) small {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  white-space: normal;
+  color: var(--muted);
+}
+.de-comparing :is(.de-primary-caption, .de-secondary-caption) b { color: #a33234; }
+@media (max-width: 48rem) {
+  .de-comparing .de-recorded-views { grid-template-columns: minmax(0,1fr); }
+}
 .de-view-empty { padding: 2.5rem; color: #63708a; text-align: center; }
 .de-view-tools, .de-view-layout, .de-pane-head, .de-pane-foot, .de-pane-scale, .de-pane-masks {
   display: flex;

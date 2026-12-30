@@ -4,7 +4,7 @@ A common episode interface for robot simulation, demonstration collection and re
 
 **Playground** lets you change the scene, controller or seed. **Benchmark** binds a versioned protocol to a population of cases, native action and observation contracts, stopping rules and a scoring procedure. Both use the same simulator adapters. You can inspect any public benchmark case in the dashboard. Interactive runs and recordings are always exploratory.
 
-[Install and run](docs/ENVIRONMENTS.md) · [Python API](docs/API.md) · [CLI](docs/CLI.md) · [Recordings](docs/RECORDING.md) · [Data engine](docs/DATA_ENGINE.md) · [Benchmark cards](docs/BENCHMARKS.md) · [Migration](docs/MIGRATION.md)
+[Install and run](docs/ENVIRONMENTS.md) · [Python API](docs/API.md) · [CLI](docs/CLI.md) · [Recordings](docs/RECORDING.md) · [RUA training data](docs/DATA_ENGINE_RUA.md) · [Data engine](docs/DATA_ENGINE_V2.md) · [Paired decisions v2.1](docs/DATA_ENGINE_V21.md) · [Pilot workflow](docs/DATA_ENGINE.md) · [Benchmark cards](docs/BENCHMARKS.md) · [Migration](docs/MIGRATION.md)
 
 ## Start locally
 

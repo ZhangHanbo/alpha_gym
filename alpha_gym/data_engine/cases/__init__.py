@@ -113,6 +113,18 @@ def example(index: int, ordinal: int):
 def validate(row):
     import re
 
+    if str(row["id"]).startswith("rua-"):
+        from ..tasks.production import validate_production
+
+        return validate_production(row)
+    if str(row["id"]).startswith("pair-"):
+        from ..tasks.pairs import validate_pair
+
+        return validate_pair(row)
+    if str(row["id"]).startswith("v2-"):
+        from ..tasks.manifest import validate_record
+
+        return validate_record(row)
     if not re.fullmatch(r"[0-9]{2}-[0-9]{3}", row["id"]):
         raise ValueError("Invalid case ID")
     original = example(*map(int, row["id"].split("-")))

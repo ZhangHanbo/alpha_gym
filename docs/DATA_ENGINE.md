@@ -1,5 +1,7 @@
 # Alpha Gym Data Engine v1
 
+For configuration-driven runs, see [Data Engine v2](DATA_ENGINE_V2.md) and its [example YAML](data-engine-v2.yaml). This guide covers the numbered pilots and shared runtime setup.
+
 Use this engine to collect simulator demonstrations for learning **which tool to call and with what arguments**. A public program chooses a tool, a separate simulator executes its commands, and an offline evaluator checks the outcome. A single `carry` decision can generate hundreds of controller actions. Its children remain in the trace without becoming additional agent labels.
 
 The engine covers a bounded set of training tasks. A freeze identifies a candidate for independent trials. It does not certify a success rate, transfer to another robot or an official benchmark score.

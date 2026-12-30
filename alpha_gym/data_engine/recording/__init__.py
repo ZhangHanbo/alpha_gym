@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import hashlib
 import os
 import time
 from pathlib import Path
@@ -12,10 +11,7 @@ import numpy as np
 from alpha_gym.recording.receipts import applied_action
 
 from ..util import append, digest, write
-
-
-def sha(path):
-    return hashlib.sha256(path.read_bytes()).hexdigest()
+from ..util import file_hash as sha
 
 
 def arrays(path, values):
@@ -74,12 +70,15 @@ class Recorder:
             ),
         )
 
+    def _depth_artifact(self, folder):
+        values = {f"{cam}/{k}": v for cam, data in self.calibration.items() for k, v in data.items()}
+        return arrays(folder / f"depth-{self.tick:06d}.npz", values)
+
     def boundary(self):
         if self.boundary_tick == self.tick:
             return
         folder = self.public if self.profile == "robot_rgbd" else self.private
-        values = {f"{cam}/{k}": v for cam, data in self.calibration.items() for k, v in data.items()}
-        artifact = arrays(folder / f"depth-{self.tick:06d}.npz", values)
+        artifact = self._depth_artifact(folder)
         append(folder / "calibration.jsonl", dict(step=self.tick, artifact=artifact))
         self.boundary_tick = self.tick
 
@@ -88,7 +87,7 @@ class Recorder:
         if (
             record["parent_call_id"] != expected
             or record["start_step"] != self.tick
-            or (record["caller"] == "agent") != (expected is None)
+            or (record["caller"] in ("agent", "policy", "human")) != (expected is None)
         ):
             raise ValueError("Invalid call hierarchy")
         self.boundary()
@@ -114,6 +113,9 @@ class Recorder:
         append(self.public / "receipts.jsonl", receipt)
 
     def command(self, ref, requested):
+        return self._command(ref, requested, segment_id=None)
+
+    def _command(self, ref, requested, *, segment_id):
         if not self.stack or self.stack[-1] != ref:
             raise ValueError("No owning tool")
         prepared = self.spec.prepare(requested)
@@ -129,6 +131,8 @@ class Recorder:
             dtype=str(prepared.dtype),
             contract=self.spec.contract,
         )
+        if segment_id is not None:
+            self.pending["segment_id"] = segment_id
         if self.prediction:
             parent, call, start, length = self.prediction
             if parent == ref and 0 <= self.tick - start < length:
@@ -153,6 +157,8 @@ class Recorder:
         self.pending = None
 
     def seal(self, summary):
+        if (self.path / "result.json").exists():
+            raise ValueError("Episode already sealed")
         self.boundary()
         if self.stack or getattr(self, "pending", None):
             raise ValueError("Incomplete execution")

@@ -22,7 +22,7 @@ class BehaviorProvider:
     def _info(self, info):
         if not self.training_snapshot:
             return info
-        from alpha_gym.data_engine.privileged.radio import snapshot
+        from .training import snapshot
 
         return dict(info, training_snapshot=snapshot(self.episode))
 

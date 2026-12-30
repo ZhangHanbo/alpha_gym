@@ -17,7 +17,7 @@ def discover(roots):
             raise FileNotFoundError(root)
         for f in root.rglob("metadata.json"):
             record = read(f)
-            if record.get("schema") == "alpha_gym.tamp/v1":
+            if record.get("schema") in {"alpha_gym.tamp/v1", "alpha_gym.trace/v2"}:
                 paths.add(f.parent)
     return sorted(paths)
 

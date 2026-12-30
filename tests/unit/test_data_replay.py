@@ -6,6 +6,7 @@ import sys
 from dataclasses import asdict
 from pathlib import Path
 from time import monotonic, sleep
+from types import SimpleNamespace
 
 import numpy as np
 import pytest
@@ -68,6 +69,40 @@ def test_first_discrepancy_and_global_maximum_are_independent():
     check.compare(2, "state", [3.0], np.array([4.0]))
     assert check.first == {"step": 1, "field": "effects.success", "error": None}
     assert check.maximum == 1
+
+
+def test_kitchen_replay_checks_both_frames_without_revealing_global_position(monkeypatch):
+    from alpha_gym.dashboard import data_replay_worker as worker
+
+    name = "robocasa365"
+    env = SimpleNamespace(case=SimpleNamespace(env_id=name), camera_names=CAMERAS[name])
+    pose = dict(
+        base_position=[1, -5, 2],
+        base_rotation=[0, 0, 1, 0],
+        gripper_qpos=[0.03, 0.03],
+        end_effector_position_relative=[0.4, 0, 0.3],
+        end_effector_rotation_relative=[0, 0, 0, 1],
+    )
+    cameras = {key: {"rgb": np.zeros((1, 1, 3), dtype=np.uint8)} for key in env.camera_names}
+    observation = dict(instruction="Close", cameras=cameras, proprioception=pose)
+    actual = {"qpos": [1, 2, 3]}
+    monkeypatch.setattr(worker, "state", lambda _: actual)
+    worlds = iter([dict(step=0, world=actual), dict(step=1, world={"qpos": [1, 2, 4]})])
+    check = _Comparison()
+    public = worker._measure(env, observation, worlds, check, 0)
+    assert check.first is None and check.maximum == 0
+    assert pose["base_position"] == [1, -5, 2]
+    assert public["base_position"].tolist() == [0, 0, 0]
+    assert public["base_rotation"].tolist() == [0, 0, 0, 1]
+    changed = _Comparison()
+    faulty = {name: value.tolist() for name, value in public.items()}
+    faulty["gripper_qpos"] = [0, 0]
+    changed.compare(0, "proprioception", faulty, public)
+    assert changed.first["field"] == "proprioception.gripper_qpos"
+    worker._measure(env, observation, worlds, check, 1)
+    assert check.first == dict(step=1, field="private_world", error=None)
+    with pytest.raises(ValueError, match="clock"):
+        worker._measure(env, observation, worlds, check, 2)
 
 
 def _record(root, *, drift=False):

@@ -22,7 +22,11 @@ class _Job:
             self.environment = meta["row"]["case"]["env_id"]
             self.digest = result["digest"]
             steps = result["steps"]
-            if meta["schema"] != "alpha_gym.tamp/v1" or type(steps) is not int or steps < 0:
+            if (
+                meta["schema"] not in {"alpha_gym.tamp/v1", "alpha_gym.trace/v2"}
+                or type(steps) is not int
+                or steps < 0
+            ):
                 raise ValueError
         except (KeyError, TypeError, ValueError, OSError) as exc:
             raise ValueError("Replay requires a sealed Data Engine episode.") from exc

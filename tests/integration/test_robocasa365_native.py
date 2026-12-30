@@ -1,6 +1,8 @@
 """Opt-in checks for registered kitchens outside the 317-task dataset registry."""
 
+import gc
 import os
+import weakref
 
 import numpy as np
 import pytest
@@ -28,6 +30,34 @@ def _check_frame_and_tick(env):
     _, reward, _, _, result = env.step([0] * 12)
     assert result["control_step"] == 1 and np.isfinite(reward)
     assert env.render()["rgb"].std() > 1
+
+
+@pytest.mark.parametrize("depth", [False, True])
+def test_delayed_renderer_cleanup_preserves_new_kitchen_pixels(depth):
+    with make_env(
+        "robocasa365", task="CloseOven", split="pretrain", camera_depths=depth, seed=11
+    ) as env:
+        # Keep the old renderer alive across the hard reset, then force its
+        # destruction while the replacement context is current.
+        backend = env._backend
+        old = backend._renderer
+        previous = weakref.ref(old)
+        env.reset()
+        assert backend._renderer is not old
+
+        def pixels():
+            image = backend._sim.render(width=256, height=256, camera_name=env.default_camera, depth=depth)
+            return image if depth else (image,)
+
+        before = pixels()
+        assert before[0].std() > 1
+        del old
+        gc.collect()
+        assert previous() is None
+        after = pixels()
+        for left, right in zip(before, after, strict=True):
+            np.testing.assert_array_equal(left, right)
+        _check_frame_and_tick(env)
 
 
 @pytest.mark.parametrize("task", EXPLORATION_TASKS)

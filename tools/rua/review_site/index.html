@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RUA 训练样本 · alpha_gym</title>
+<link rel="stylesheet" href="/review.css">
+<script src="/review.js" defer></script>
+</head>
+<body>
+<header>
+<button id="browse" aria-label="打开任务目录">☰</button>
+<svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><path d="M4 23L14 5l10 18H4Zm5-7h11" fill="none" stroke="currentColor" stroke-width="2.5"/></svg>
+<strong>alpha_gym</strong><span class="rule"></span><b>RUA 训练样本</b>
+<div class="spacer"></div><small id="version"></small>
+<button id="update">刷新数据</button></header>
+<div id="layout">
+<aside id="sidebar">
+<div class="search">
+<div class="row"><h2>轨迹目录</h2><b class="count" id="total"></b><button id="close" aria-label="收起任务目录">×</button></div>
+<select id="collection" aria-label="训练集"><option value="latest">当前采集版本</option><option id="archive" value="long">历史长任务与对照 · 单独查看</option></select>
+<p id="totals"></p>
+<div class="row filters"><button id="all" aria-pressed="true">全部</button><button id="long" aria-pressed="false">长任务</button><button id="parent" aria-pressed="false">普通对照</button></div>
+<button id="strict" aria-pressed="false" hidden>严格入选的长任务</button>
+<button id="screened" aria-pressed="false" hidden title="在严格入选的基础上，厨房轨迹还需通过额外的接触筛查">交付子集</button>
+<button id="feedback" aria-pressed="false" hidden title="查看上层收到非成功回执后做出的下一次决策">有异常反馈的轨迹</button>
+<input type="search" id="query" placeholder="按任务、指令、槽位或种子搜索" aria-label="按任务搜索">
+<div class="row"><select id="env" aria-label="筛选环境"><option value="">全部环境</option></select>
+<select id="sensor" aria-label="筛选观测"><option value="">全部观测</option><option value="robot_rgbd">RGB-D</option><option value="benchmark_rgb">RGB</option></select></div>
+</div>
+<nav id="items" aria-label="选择轨迹"></nav>
+</aside>
+<main>
+<div id="status" role="status">正在核验训练包…</div>
+<article id="detail" hidden>
+<div class="row kicker"><span id="identity"></span><div class="spacer"></div><a target="_blank" rel="noreferrer" id="dashboard">逐帧回放 ↗</a></div>
+<h1 id="title"></h1>
+<p id="qualification" hidden></p>
+<section class="switch row"><div class="row tabs"><button id="student" aria-pressed="true">视觉闭环</button><button id="expert" aria-pressed="false">特权专家</button></div><span id="meta"></span></section>
+<div id="privacy" hidden>专家独立执行，动作步与视觉轨迹不一一对应。此视图只供本机检查。</div>
+<div class="scope"><h2 id="scopeName">整条轨迹的调用分工</h2><div id="roles"></div></div>
+<div class="split">
+<section>
+<div id="cameras" class="visual"></div>
+<div id="frameBar">
+<div class="row" role="group" aria-label="相机时间点"><button id="inputFrame">决策输入</button><button id="followFrame">跟随动作</button><button id="resultFrame">执行后</button></div>
+<div class="row" id="playback"><button id="play" aria-pressed="false">播放本段</button><input type="range" id="cameraScrub" aria-label="画面对应的动作步"><output id="playStep"></output></div>
+<p id="frameTime"></p>
+</div>
+<div id="decisionBar">
+<div class="row"><h2>上层决策</h2><span class="spacer"></span><button id="prev" aria-label="上一决策">←</button><output id="turn"></output><button id="next" aria-label="下一决策">→</button></div>
+<div id="turns"></div>
+<div id="alerts" hidden></div>
+</div>
+<div class="inspect">
+<h2>调用参数</h2><pre id="call"></pre>
+<details id="nested"><summary id="inside"></summary><div id="children"></div></details>
+<details><summary id="evidenceTitle">决策时可用的证据</summary><pre id="evidence"></pre></details>
+<details id="earlier"><summary>之前的调用和反馈 · 最多 3 次</summary><pre id="history"></pre></details>
+<details id="after"><summary>执行后回执 · 不进入当前决策输入</summary><pre id="receipt"></pre></details>
+<details id="tools"><summary>当时提供给上层的工具清单</summary><pre id="registry"></pre></details>
+</div></section>
+<section class="explanation">
+<div class="row"><h2>任务计划</h2><span class="spacer"></span><span id="source"></span></div>
+<ol id="plan"></ol>
+<div class="reason"><h2 id="why">本次决策依据 · 训练标注</h2><p id="rationale"></p></div>
+<p id="note"></p>
+<details id="state"><summary>机器人本体观测</summary><pre id="proprio"></pre></details>
+<div class="actions">
+<div class="row"><h2>下层动作</h2><span id="shape"></span><span class="spacer"></span><output id="step"></output></div>
+<p id="window"></p><div id="series"><canvas id="plot" height="130" aria-label="各维动作值随时间的变化"></canvas>
+<input type="range" min="0" id="scrub" aria-label="动作步">
+<div id="vector"></div><p id="phase"></p></div></div>
+</section>
+</div>
+<footer id="lineage"></footer>
+</article>
+</main>
+</div>
+</body></html>

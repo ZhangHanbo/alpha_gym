@@ -146,18 +146,38 @@ class ManagedWorkers:
             raise ValueError("The selected layout is not in the configured MobilePush archive.")
         return dict(kind="autolife", instance_id=layout, archive_sha256=digest)
 
-    def ensure(self, env_id, task_id, options, *, progress=lambda message: None, cancelled=lambda: False):
-        if self.process is not None:
-            raise RuntimeError("Busy. Close the active managed session before starting another.")
-        case = self._case(env_id, task_id, options)
-        runtime = self.profile[case["kind"]]
-        required = ["python", "config"] if case["kind"] == "autolife" else ["python", "source", "data"]
+    def _runtime(self, kind):
+        runtime = self.profile.get(kind)
+        required = ["python", "config"] if kind == "autolife" else ["python", "source", "data"]
         if not isinstance(runtime, dict) or any(not isinstance(runtime.get(k), str) for k in required):
-            raise ValueError(f"Configure {', '.join(required)} in the {case['kind']} worker profile.")
+            raise ValueError(f"Configure {', '.join(required)} in the {kind} worker profile.")
         # The WSL-visible launcher can differ from the simulator's Windows virtualenv.
         python = _windows_executable(runtime["python"])
         if "host_python" in self.profile:
             python = _windows_executable(self.profile["host_python"])
+        return python, runtime
+
+    def probe_behavior(self):
+        """Check host admission without packaging the repository, allocating a GPU or touching workers."""
+        if self.process is not None:
+            raise RuntimeError("Busy. Close the active managed session before checking admission.")
+        python, runtime = self._runtime("behavior")
+        request = {
+            "operation": "probe_behavior",
+            "root": self.profile["root"],
+            "runtime": runtime,
+            "min_gpu_mib": self.profile.get("min_gpu_mib", 10000),
+        }
+        try:
+            return self._acquire(python, request, b"", lambda _: None, lambda: False)
+        finally:
+            self.close()
+
+    def ensure(self, env_id, task_id, options, *, progress=lambda message: None, cancelled=lambda: False):
+        if self.process is not None:
+            raise RuntimeError("Busy. Close the active managed session before starting another.")
+        case = self._case(env_id, task_id, options)
+        python, runtime = self._runtime(case["kind"])
 
         def notify(message):
             if cancelled():
@@ -248,7 +268,7 @@ class ManagedWorkers:
                 messages.put(None)
 
         threading.Thread(target=exchange, daemon=True).start()
-        deadline = time.monotonic() + 600
+        deadline = time.monotonic() + (45 if request.get("operation") == "probe_behavior" else 600)
         while time.monotonic() < deadline:
             if cancelled():
                 raise RuntimeError("Managed launch cancelled.")

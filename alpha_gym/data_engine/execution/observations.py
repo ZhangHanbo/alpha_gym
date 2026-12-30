@@ -29,9 +29,24 @@ def vector(value, n):
 
 
 def proprioception(name, value):
+    if name not in CAMERAS:
+        raise ValueError("Unknown robot")
     if name in ("behavior_1k", "dual_franka"):
         return vector(value, 61 if name == "behavior_1k" else 16)
     keys = KITCHEN.copy() if name == "robocasa365" else LIBERO.copy()
     if name == "libero_pro":
         keys.update(robot0_joint_pos_cos=7, robot0_joint_pos_sin=7, robot0_gripper_qvel=2, robot0_joint_vel=7)
     return {k: vector(value[k], length) for k, length in keys.items()}
+
+
+def public_measurements(name, value):
+    """Reject unprojected input at both raw admission and training read time."""
+    measured = proprioception(name, value)
+    if isinstance(measured, dict) and measured.keys() != value.keys():
+        raise ValueError("Nonpolicy measurements")
+    if name == "robocasa365" and (
+        not np.array_equal(measured["base_position"], [0, 0, 0])
+        or not np.array_equal(measured["base_rotation"], [0, 0, 0, 1])
+    ):
+        raise ValueError("Kitchen world localization is private")
+    return measured
