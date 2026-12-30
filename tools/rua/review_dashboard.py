@@ -47,8 +47,12 @@ def run_interpreter(installation, wheel, name, args):
     runtime = config["runtimes"][name]
     launch = runpy.run_path(str(root / "rua"))
     environment = launch["environment"](name, runtime)
-    command = launch["command"](name, runtime)[:2]
-    os.execve(command[0], [*command, *worker_arguments(name, config, args)], environment)
+    python = launch["command"](name, runtime)[0]
+    arguments = worker_arguments(name, config, args)
+    # Python 3.10 has no -P flag. Keep its implicit -c/-m search directory
+    # inside the verified deployment. Newer runtimes also honor PYTHONSAFEPATH.
+    os.chdir(root / "site")
+    os.execve(python, [python, "-s", *arguments], environment)
 
 
 def interpreters(directory, installation, config):

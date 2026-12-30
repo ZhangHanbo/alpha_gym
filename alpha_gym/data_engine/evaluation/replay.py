@@ -9,10 +9,9 @@ import numpy as np
 from alpha_gym import make_env
 from alpha_gym.core.contracts import reset_identity
 from alpha_gym.data_engine.cases import validate
-from alpha_gym.data_engine.datasets.verify import frame_data, verify
+from alpha_gym.data_engine.datasets.verify import verify
 from alpha_gym.data_engine.execution.observations import CAMERAS, proprioception
 from alpha_gym.data_engine.privileged.state import sensors, state
-from alpha_gym.data_engine.recording.trace import SCHEMA
 from alpha_gym.data_engine.util import digest, read, rows
 from alpha_gym.recording.receipts import applied_action
 
@@ -27,6 +26,8 @@ class _Comparison:
         self.rgb_frames = 0
 
     def compare_rgb(self, step, env, public, ref, cache, cameras):
+        from ..datasets.verify import frame_data
+
         with frame_data(public, ref, cache=cache) as images:
             for camera in env.camera_names:
                 actual = np.asarray((cameras.get(camera) or env.render(camera))["rgb"])
@@ -89,24 +90,28 @@ class _ResetMismatch(ValueError):
     """A verified episode failed to reproduce its initial condition."""
 
 
-def _replay_context(case, meta, private):
+def _replay_context(case, meta, private, *, legacy_viewer):
     """Use the same scene, camera profile, task binding and physics clock as collection."""
+    if legacy_viewer:
+        return make_env(case), False
+
+    from ..recording.trace import SCHEMA
+
     if meta.get("schema") != SCHEMA:
-        return make_env(case)
+        return make_env(case), False
 
     from ..execution.host import _runtime
     from ..intervention import _recipe
 
     runtime = private / "runtime.json"
     recipe = _recipe(read(runtime)) if runtime.is_file() else None
-    return _runtime(case, meta["row"], None, None, recipe, meta["profile"])
+    return _runtime(case, meta["row"], None, None, recipe, meta["profile"]), True
 
 
-def native_steps(episode: Path, result: dict, *, audit_world=False, check_rgb=False):
+def native_steps(episode: Path, result: dict, *, audit_world=False, check_rgb=False, legacy_viewer=False):
     """Yield a borrowed environment and running comparisons for a verified local episode."""
     meta = read(episode / "metadata.json")
     case = validate(meta["row"])
-    v2 = meta.get("schema") == SCHEMA
     if case.env_id not in ("dual_franka", "libero_classic", "libero_pro", "robocasa365"):
         raise ValueError("Only local simulation episodes can be replayed.")
     public, private = episode / "public", episode / "private"
@@ -115,7 +120,12 @@ def native_steps(episode: Path, result: dict, *, audit_world=False, check_rgb=Fa
     comparison = _Comparison()
     frame_cache: dict = {}
     kitchen = case.env_id == "robocasa365"
-    with _replay_context(case, meta, private) as runner:
+    context, v2 = _replay_context(case, meta, private, legacy_viewer=legacy_viewer)
+    with context as runner:
+        if legacy_viewer:
+            from alpha_gym.data_engine.tasks import bind_task
+
+            runner = bind_task(runner, meta["row"])
         observation, info = runner.reset()
         env = runner.env if v2 else runner
         if v2:

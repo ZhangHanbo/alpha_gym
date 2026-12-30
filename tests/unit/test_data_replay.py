@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import runpy
 import sys
 from dataclasses import asdict
 from pathlib import Path
@@ -163,6 +164,17 @@ def _record(root, *, drift=False):
                 success=False,
             )
         )["digest"]
+
+
+@pytest.mark.requires_pybullet
+def test_standalone_viewer_works_with_a_release_predating_shared_replay(tmp_path, monkeypatch):
+    sealed = _record(tmp_path)
+    monkeypatch.setitem(sys.modules, "alpha_gym.data_engine.evaluation.replay", None)
+    worker = runpy.run_path(str(ROOT / "alpha_gym/dashboard/data_replay_worker.py"))
+    frames = list(worker["replay"](tmp_path, sealed))
+    assert [frame["step"] for frame in frames] == [0, 1, 2]
+    assert all(frame["divergence"] is None and frame["maxError"] == 0 for frame in frames)
+    assert all(set(frame["images"]) == set(CAMERAS["dual_franka"]) for frame in frames)
 
 
 @pytest.mark.requires_pybullet

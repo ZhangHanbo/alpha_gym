@@ -8,8 +8,18 @@ from pathlib import Path
 
 from alpha_gym.dashboard.viewer import Viewer
 from alpha_gym.data_engine.datasets.verify import verify
-from alpha_gym.data_engine.evaluation.replay import _Comparison as _Comparison
-from alpha_gym.data_engine.evaluation.replay import native_steps
+
+if __package__:
+    from alpha_gym.data_engine.evaluation.replay import _Comparison as _Comparison
+    from alpha_gym.data_engine.evaluation.replay import native_steps
+else:
+    # The review launcher uses this file directly to repair one archived
+    # RoboCasa viewer. That wheel predates the shared replay module. Load
+    # only the comparison loop from this checkout, keeping its imports pinned.
+    from runpy import run_path
+
+    source = Path(__file__).resolve().parents[1] / "data_engine/evaluation/replay.py"
+    native_steps = run_path(str(source))["native_steps"]
 
 
 def replay(episode: Path, expected_digest: str):
@@ -17,7 +27,7 @@ def replay(episode: Path, expected_digest: str):
     if result["digest"] != expected_digest:
         raise ValueError("Episode changed before replay.")
     viewer = None
-    for env, step, comparison, _ in native_steps(episode, result):
+    for env, step, comparison, _ in native_steps(episode, result, legacy_viewer=not __package__):
         if viewer is None:
             viewer = Viewer(env, enabled=False)
         else:

@@ -60,6 +60,23 @@ def test_replay_interpreter_loads_the_recorded_release_and_preserves_arguments(
     assert not result.stdout
 
 
+def test_module_replay_imports_the_archived_package_even_from_the_checkout(tmp_path, installation):
+    prefix, config = installation
+    module = prefix / "site/alpha_gym/probe.py"
+    module.write_text("import sys, alpha_gym\nprint(alpha_gym.VERSION, sys.argv[1])\n")
+    config["files"][str(module.relative_to(prefix))] = file_hash(module)
+    write(prefix / "deployment.json", config)
+    exe = review_dashboard.interpreters(tmp_path, prefix, config)["robocasa_python"]
+    result = subprocess.run(
+        [exe, "-m", "alpha_gym.probe", "two words"],
+        cwd=review_dashboard.REPO,
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    assert result.stdout.strip() == "archived two words"
+
+
 def test_snapshot_and_simulator_must_be_from_same_release(tmp_path, installation):
     prefix, config = installation
     record = dict(schema="alpha_gym.rua.review/v1", wheel="other")
